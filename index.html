@@ -437,8 +437,8 @@ const CHARS=[
   trait:"뛰어타기",td:"출발역 정차 중 한 번, B로 다른 문으로 옮겨 탈 수 있음",lock:{d:"한 주 개근 1회",ok:()=>bestAny()>=1},look:{shirt:"#c9ced6",pin:"#4a7fd6",collar:"round",pants:"#1f2a44",hair:"#2b211c",hairStyle:"short",headphones:"#4a7fd6",h:.99,wx:1.1},crowdAm:1.3},
  {k:"yu",n:"유감각",age:29,job:"디자이너",home:"합정",work:"시청",st:{sta:1,eye:4,agi:4,bal:3,grit:2,mental:3},diff:2,
   trait:"눈썰미",td:"승객 카드에 ‘자주 내리는 역 후보 2곳’이 처음부터 보임 (관찰력 1단계 표시)",lock:{d:"‘계획대로!’ 누적 30회",ok:()=>(profile.planTotal||0)>=30},look:{shirt:"#c9a877",pin:"#e8843c",collar:"coat",pants:"#2b2b3a",skirt:"same",coat:true,cuffC:"same",hair:"#3a2a20",hairStyle:"long",hat:"beanie",hatC:"#e8843c",shoe:"#2b2b3a",h:.95,wx:.94}},
- {k:"jung",n:"정부장",age:47,job:"영업부장",home:"잠실",work:"시청",st:{sta:2,eye:5,agi:2,bal:4,grit:2,mental:4},diff:3,
-  trait:"연륜",td:"페이크 동작에 속지 않음 (관찰력 2단계의 페이크 간파)",lock:{d:"한 런에서 4주차 도달",ok:()=>bestAny()>=3},look:{shirt:"#3b3f46",pin:"#5b616b",shape:"v",collarC:"#ffffff",cuffC:"#ffffff",pants:"#2b2f36",hair:"#9a9ea6",hairStyle:"short",glasses:true,shoe:"#15151c",h:1.02,wx:1.1,suit:"#c0392b"}},
+ {k:"jung",n:"정부장",age:47,job:"영업부장",home:"잠실",work:"시청",st:{sta:3,eye:5,agi:2,bal:4,grit:2,mental:3},diff:3,
+  trait:"연륜",td:"페이크 동작에 속지 않음 (관찰력 2단계의 페이크 간파). 서 있을 때 체력 소모 -15%",lock:{d:"한 런에서 4주차 도달",ok:()=>bestAny()>=3},look:{shirt:"#3b3f46",pin:"#5b616b",shape:"v",collarC:"#ffffff",cuffC:"#ffffff",pants:"#2b2f36",hair:"#9a9ea6",hairStyle:"short",glasses:true,shoe:"#15151c",h:1.02,wx:1.1,suit:"#c0392b"}},
 ];
 if(!profile.best)profile.best={han:profile.bestWeek||0};   // 이전 저장 데이터: 기존 최고 기록은 한계획 것으로
 function fixProfile(){   // 예전·빈 저장 데이터 보정 (위의 처음 불러올 때 보정과 같다)
@@ -1283,7 +1283,7 @@ function endLeg(fail){
   run.lateAm=am&&g.late;   // 지각: 회사 카드에 "팀장 호출"이 끼어든다
   const lastLeg=run.leg==="pm"&&run.day===lastWorkDay();
   if(run.leg==="pm"||we)run.daysDone=(run.daysDone||0)+1;
-  run.fatigue=(run.fatigue||0)+Math.max(0,g.N-g.seatStops);run.stamina=Math.min(run.stamina,maxSta());run.arrSta=Math.min(run.arrSta,maxSta());   // 16: 서서 지난 정거장만큼 피로가 쌓인다   // 15: 끝까지 마친 통근일 (휴무는 세지 않는다)
+  run.fatigue=(run.fatigue||0)+Math.round(Math.max(0,g.N-g.seatStops)*Math.min(1,8/g.N));run.stamina=Math.min(run.stamina,maxSta());run.arrSta=Math.min(run.arrSta,maxSta());   // 16: 서서 지난 정거장만큼 피로가 쌓인다. 2026-11-30 K3안: 8정거장보다 긴 구간은 서서 간 비율 × 8 (구간이 길어 더 쌓이지 않게)   // 15: 끝까지 마친 통근일 (휴무는 세지 않는다)
   let nextTxt;
   if(we){run.stamina=clamp(g.stamina+42+(run.appt.sta||0),1,maxSta());if(run.day>lastWorkDay())settleWeek();run.appt=null;const nd=run.day+1;nextTxt=run.day>=6?"다음 주 월요일로":isOffDay(nd)?DAYS[nd]+"로":DAYS[nd]+" 출근으로";}   // 평일 공휴일의 약속은 주를 마감하지 않는다   // 약속 뒤 밤사이 회복 (일찍 자기와 같음)
   else if(am){run.leg="pm";nextTxt="회사에서";}
@@ -1679,7 +1679,7 @@ function update(rdt){
     let near=0;for(const q of movers)if(hyp(q.x-pl.x,q.y-pl.y)<56)near++;
     {const lean=pl.y>AY1+6&&DOORS.some(d=>pl.x<d.x+24||pl.x>d.x+DOOR_W-24?Math.abs(pl.x-d.cx)<DOOR_W/2+4:false);   // 문 옆에 기대기 (11): 문 쪽 출입 공간의 양 끝(칸막이 옆)
       g.lean=lean;}   // 기대기 효과는 안내하지 않는다 (가이드에서만)
-    g.stamina-=(g.lean?LEAN_K:1)*(.22+.015*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*rdt;   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
+    g.stamina-=(g.lean?LEAN_K:1)*(.22+.015*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*(CH().k==="jung"?.85:1)*rdt;   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
     if(touching&&(ix||iy||Math.abs(pl.vx)>20)){g.touch+=rdt;if(g.touch>1.2)g.nuis+=3.5*(1-.2*sk("face"))*rdt;}else g.touch=0;
   }else{
     g.stamina=Math.min(maxSta(),g.stamina+SEAT_REC*(pl.seat.pink?.6:pl.seat.narrow&&!eq("brief")?.5:isEndSeat(pl.seat)?END_REC:1)*(eq("padding")?1.15:1)*(eq("pillow")?1.2:1)*(!eq("earphone")&&callNear(pl.seat)?.7:1)*(drunkNear(pl.seat)?.7:1)*dt);   // 앉은 취객 옆자리: 회복 -30%   // 큰 소리 통화 옆자리: 회복 -30% (이어폰이면 무시)   // 좁은 자리는 회복이 절반
@@ -2428,7 +2428,7 @@ const GUIDE=[
  ["환승역","사당·교대 같은 환승역에서는 많은 사람이 한꺼번에 내리고 탄다. 문 앞에 서 있으면 하차 인파에 밀려 내릴 수 있다. 문 옆 기둥을 잡고 있으면 문턱에서 버틸 수 있지만, 내리는 사람을 막고 있어 체력이 빠지고 민폐가 오른다. 대신 환승역은 자리가 가장 많이 나는 역이기도 하다."],
  ["특수 승객","백팩은 돌 때 등 뒤를 친다. 넓게 앉은 승객 옆은 좁은 자리. 캐리어는 통로를 막고, 덜컹하면 굴러온다. 굴러오는 캐리어를 E로 잡아 주면 고마워한다. 큰 소리로 통화하는 승객의 양옆 자리는 쉬기 어렵다(이어폰이면 괜찮다). 퇴근길과 주말 밤에는 취객이 탄다. 가까이 서 있으면 지치고(체력 -0.5/초), 어깨가 들썩이면 곧 그쪽으로 쏠린다. 앉은 취객의 양옆 자리는 쉬기 어렵고, 취객은 종점까지 내리지 않는다."],
  ["공휴일과 행사일","달력의 공휴일에는 출근하지 않고 주말처럼 약속에 나가거나 쉰다. ★ 행사일에는 퇴근길의 행사 역(야구장, 공연장, 축제)에서 내리는 사람도 타는 사람도 두 배다. 주간 일정에서 미리 볼 수 있다. 비 오는 날 부딪히면 젖은 우산 때문에 민폐가 조금 더 오른다."],
- ["누적 피로와 주차","서서 지난 정거장만큼 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 회색). 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
+ ["누적 피로와 주차","서서 지난 정거장만큼(8정거장보다 긴 구간은 서서 간 비율만큼) 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 회색). 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
  ["체력·민폐·멘붕","체력이 바닥나면 그 통근은 실패. 앉아 있으면 회복된다. 부딪히거나 빤히 보거나 배려석에 앉으면 민폐가 오르고, 가득 차도 실패. 계획이 틀어지면 붕괴 스택이 쌓이고, 다 차면 멘붕(시야가 좁아짐): 가만히 서서 심호흡하거나 앉으면 풀린다."],
  ["포인트와 성장","번 포인트는 통근이 끝날 때마다 바로 지갑에 들어온다. 런 도중에는 평일 퇴근 뒤 집이나 주말에 상점에서 쓰고, 패시브 스킬은 탈락하거나 퇴사해 런이 끝났을 때만 찍는다. 오래 버틸수록 끝날 때 버틴 날 보너스를 더 받는다."],
  ["계획표","통근 전에 지킬 계획을 최대 3개(다이어리를 챙기면 4개) 적는다. 지키면 보상, 2개 이상 적어 모두 지키면 루틴 콤보가 오른다. 날마다 평소·비·지연·한산·만원 같은 변수가 있고, 주간 일정의 예보로 미리 볼 수 있다."],
