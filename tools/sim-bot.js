@@ -123,6 +123,7 @@ var __bot=(function(){
             if(run.cardEv==="sick"&&has("sleep"))k="sleep";else if((run.fatigue||0)>=9&&has("sleep"))k="sleep";else if((run.fatigue||0)>=9&&has("stairs")&&run.arrSta>40)k="stairs";else if(run.arrSta<50&&has("snack"))k="snack";}
           else if(pol==="quiet"){const q=o.find(x=>{const cc=deck.find(c=>c.k===x);return cc.fx&&cc.fx.crowd;});if(q)k=q;}
           info.card=k;chooseCard(k);}
+        else if(run.day>lastWorkDay()&&run.day<5)showWeekend();   // 금요일이 공휴일이라 목요일 퇴근으로 주를 마감했으면: 공휴일부터 쉰다 (게임에서는 주간 일정 → 주말 화면)
         else if(run.day>=5){restWeekend();if(run.week<=maxWeeks)showPlatform();}   // 주말은 쉰다 (04)
         else showPlatform();
         while(run&&mode==="weekend"&&run.week<=maxWeeks)restDay();   // 평일 공휴일 (04): 쉰다

@@ -1,6 +1,6 @@
 // 헤드리스 난이도 시뮬레이션.
 // index.html의 게임 스크립트를 화면 없이 그대로 실행하고, 봇이 여러 주를 통근한 결과를 집계한다.
-// 사용: node tools/sim.js [런 수=40] [최대 주차=2] [시드=1] [--plans] [--allskills] [--char=han|oh|yu|jung] [--bots=고수,숙련] [--json 파일]
+// 사용: node tools/sim.js [런 수=40] [최대 주차=2] [시드=1] [--plans] [--allskills] [--char=han|oh|yu|jung] [--bots=고수,숙련] [--json 파일] [--sub=바꿀값.json]
 const fs=require("fs"),path=require("path"),vm=require("vm");
 const args=process.argv.slice(2),flags=args.filter(a=>a.startsWith("--")),nums=args.filter(a=>/^\d+$/.test(a)).map(Number);
 const RUNS=nums[0]||40,WEEKS=nums[1]||2,SEED=nums[2]||1;
@@ -8,6 +8,8 @@ const jsonAt=args.indexOf("--json"),jsonOut=jsonAt>=0?args[jsonAt+1]:null;
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const m=html.match(/<script>\s*([\s\S]*?)<\/script>/);
 if(!m){console.error("게임 스크립트를 찾지 못했습니다.");process.exit(1);}
+{const subAt=args.find(a=>a.startsWith("--sub="));   // 수치 비교용: --sub=파일.json ([["바꿀 글","바꿀 값"], ...])로 게임 코드의 글을 바꿔 돌린다
+  if(subAt){const subs=JSON.parse(fs.readFileSync(subAt.slice(6),"utf8"));for(const [a,b] of subs){if(!m[1].includes(a)){console.error("--sub: 찾지 못함: "+a);process.exit(1);}m[1]=m[1].split(a).join(b);}console.log("수치 바꿈 "+subs.length+"건: "+subAt.slice(6));}}
 
 function makeContext(seed){
   // 화면 요소는 무엇을 해도 받아 주는 빈 객체로 대신한다
