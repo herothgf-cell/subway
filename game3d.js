@@ -7,6 +7,7 @@ if(!window.THREE||!C||typeof CAR==="undefined"){window.draw3D=null;return;}
 const S=1/58,X=x=>(x-640)*S,Z=y=>(y-370)*S,HW=CAR.h/2*S,HL=CAR.w/2*S;
 const V=C.V,basic=C.basic,TYPE={};for(const T of C.TYPES)TYPE[T.key]=T;
 const lerp=(a,b,t)=>a+(b-a)*t;
+const BAR_Y=2.12,BELT=.2,RR=.08,DOWN=new THREE.Vector3(0,-1,0);   // 손잡이 봉 높이, 끈 길이, 고리 반지름 (고리 중심 약 1.82m)
 let R=null;
 
 function paper(grid,rx,ry,base){const t=C.canvasTex(512,512,x=>{x.fillStyle=base||"#f7f0dc";x.fillRect(0,0,512,512);
@@ -33,28 +34,31 @@ function init(){
     x.fillStyle="rgba(255,225,60,.8)";x.fillRect(n?70:40,66,n?250:330,34);x.fillStyle=C.INK;x.font='700 60px "Gaegu","Malgun Gothic",sans-serif';x.fillText(["오늘의 계획: 앉아서 간다","월요병엔 착석","계획대로, 2호선"][n%3],n%3===0?28:72,88);});
   for(const side of[-1,1]){const zw=side*(HW+.05),zi=side*(HW-.012);
     // 좌석 구간: 벽, 창문, 2호선 띠, 광고
-    for(let b=0;b<3;b++){const x0=DOORS[b].x+DOOR_W,cx=X(x0+BW/2),w=BW*S;
-      add(slab(w,2.5,.1,wallMat),cx,1.2,zw);add(slab(w-.5,.62,.03,win),cx,1.58,zi);add(slab(w,.05,.03,green),cx,1.18,zi);
-      const ad=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.34),new THREE.MeshBasicMaterial({map:adTex(b+(side>0?1:0))}));ad.rotation.y=side>0?Math.PI:0;add(ad,cx,2.1,side*(HW-.02));}
-    add(slab((DOORS[0].x-CAR.x)*S,2.5,.1,wallMat),X((CAR.x+DOORS[0].x)/2),1.2,zw);
-    add(slab((CAR.x+CAR.w-DOORS[3].x-DOOR_W)*S,2.5,.1,wallMat),X((DOORS[3].x+DOOR_W+CAR.x+CAR.w)/2),1.2,zw);
+    for(const c of SEAT_SECS){const cx=X(c.x+c.w/2),w=c.w*S;   // 7인석과 양 끝 노약자석 구간
+      add(slab(w,2.5,.1,wallMat),cx,1.2,zw);add(slab(w-(c.elder?.3:.5),.62,.03,win),cx,1.58,zi);add(slab(w,.05,.03,green),cx,1.18,zi);
+      if(c.elder){const lb=C.canvasTex(256,64,x=>{x.fillStyle="#E0A53A";x.fillRect(0,0,256,64);x.fillStyle="#fff";x.font='800 40px "Pretendard","Malgun Gothic",sans-serif';x.textAlign="center";x.fillText("노약자석",128,46);});
+        const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),new THREE.MeshBasicMaterial({map:lb}));m.rotation.y=side>0?Math.PI:0;add(m,cx,2.1,side*(HW-.02));continue;}   // 노약자석 표지
+      const ad=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.34),new THREE.MeshBasicMaterial({map:adTex(c.b+(side>0?1:0))}));ad.rotation.y=side>0?Math.PI:0;add(ad,cx,2.1,side*(HW-.02));}
+    {const l=SEAT_SECS[0].x-CAR.x,r=SEAT_SECS[4].x+SEAT_SECS[4].w;add(slab(l*S,2.5,.1,wallMat),X(CAR.x+l/2),1.2,zw);add(slab((CAR.x+CAR.w-r)*S,2.5,.1,wallMat),X((r+CAR.x+CAR.w)/2),1.2,zw);}   // 객차 끝 벽
     // 출입문: 아래쪽(+z) 문만 열린다
     for(const d of DOORS){const cx=X(d.cx),dw=DOOR_W*S;add(slab(dw,.38,.1,wallMat),cx,2.21,zw);
       for(const dir of[-1,1]){const pn=C.box(dw/2-.01,2.02,.05,"#e9eef0");const g=slab(dw/2-.14,.8,.06,win);g.position.y=.42;pn.add(g);add(pn,cx+dir*dw/4,1.01,zi+side*.02);if(side>0)doors.push({m:pn,cx,dir,dw});}
       for(const ex of[d.x,d.x+DOOR_W]){const pole=C.cyl(.022,2.4,"#dfe6ea");add(pole,X(ex),1.2,side*(HW-.78));poles.push(pole);}}
-    // 손잡이 봉과 손잡이
-    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,HL*2-.4,8),basic("#dfe6ea"));bar.rotation.z=Math.PI/2;add(bar,0,2.12,side*(HW-1.05));
-    for(let b=0;b<3;b++)for(let k=0;k<BENCH;k++){const x=X(DOORS[b].x+DOOR_W+SEAT_W*(k+.5));
-      add(slab(.03,.2,.012,basic("#f4f1e8")),x,2.01,side*(HW-1.05));const ring=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,6,14),basic("#dfe6ea"));add(ring,x,1.86,side*(HW-1.05));rings.push({mesh:ring,home:ring.position.clone(),b,k,side:side>0?"bot":"top",moved:false});}
+    // 손잡이 봉과 걸린 손잡이: 좌석 한 칸마다 하나(좌석 수만큼). 끈 끝에 고리가 매달려 있고, 잡으면 끈째 손 쪽으로 기울며 조금 당겨진다
+    const bz=side*(HW-1.05),bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,HL*2-.4,8),basic("#dfe6ea"));bar.rotation.z=Math.PI/2;add(bar,0,BAR_Y,bz);
+    for(let b=0;b<SEAT_SECS.length;b++)for(let k=0;k<SEAT_SECS[b].w/SEAT_W;k++){const x=X(SEAT_SECS[b].x+SEAT_W*(k+.5)),st=new THREE.Group();add(st,x,BAR_Y-.016,bz);   // 노약자석 위에도 3개씩 (54개)
+      const belt=slab(.034,BELT,.012,basic("#f4f1e8"));belt.position.y=-BELT/2;st.add(belt);
+      const ring=C.mk(new THREE.TorusGeometry(RR,.015,8,22),"#eef2f4",null,{thin:true});ring.position.y=-BELT-RR;st.add(ring);
+      rings.push({st,belt,ring,pivot:st.position.clone(),home:V(x,BAR_Y-.016-BELT-RR,bz),b,k,side:side>0?"bot":"top",moved:false});}
   }
   // 좌석
   for(const s of makeSeats()){const dir=s.side==="top"?-1:1,x=X(s.x),z=Z(s.y);
-    add(C.box(SEAT_W*S-.04,.1,.56,s.pink?"#ffb3cf":"#9fcbec"),x,.4,z);add(C.box(SEAT_W*S-.04,.5,.09,s.pink?"#ffd0e2":"#c3e0f5"),x,.74,z+dir*.31);}
-  for(let b=0;b<3;b++)for(const side of[-1,1]){const cx=X(DOORS[b].x+DOOR_W+BW/2),z=side*(HW-27*S);add(C.box(BW*S,.34,.52,"#7fb0d6"),cx,.17,z);
-    for(const ex of[-1,1])add(C.box(.04,.72,.62,"#dfe6ea"),cx+ex*(BW*S/2+.02),.62,z);}
+    add(C.box(SEAT_W*S-.04,.1,.56,s.pink?"#ffb3cf":s.elder?"#f5c06a":"#9fcbec"),x,.4,z);add(C.box(SEAT_W*S-.04,.5,.09,s.pink?"#ffd0e2":s.elder?"#f9d79a":"#c3e0f5"),x,.74,z+dir*.31);}   // 노약자석은 주황
+  for(const c of SEAT_SECS)for(const side of[-1,1]){const cx=X(c.x+c.w/2),z=side*(HW-27*S);add(C.box(c.w*S,.34,.52,c.elder?"#d9a64e":"#7fb0d6"),cx,.17,z);
+    for(const ex of[-1,1])add(C.box(.04,.72,.62,"#dfe6ea"),cx+ex*(c.w*S/2+.02),.62,z);}
   const zoneG=new THREE.Group();zoneG.visible=false;scene.add(zoneG);   // 손잡이를 잡을 수 있는 바닥 영역: 개발용(?debug=1)과 튜토리얼 손잡이 단계에서 보인다
   {const zm=basic("#00c060",{transparent:true,opacity:.3,depthWrite:false});
-    for(let b=0;b<3;b++){const x0=DOORS[b].x+DOOR_W-4,w=BW+8;for(const ay of[AY0,AY1]){const m=new THREE.Mesh(new THREE.BoxGeometry(w*S,.02,52*S),zm);m.position.set(X(x0+w/2),.03,Z(ay));zoneG.add(m);}}
+    for(const c of SEAT_SECS){const x0=c.x-4,w=c.w+8;for(const ay of[AY0,AY1]){const m=new THREE.Mesh(new THREE.BoxGeometry(w*S,.02,52*S),zm);m.position.set(X(x0+w/2),.03,Z(ay));zoneG.add(m);}}
     for(const d of DOORS)for(const px of[d.x,d.x+DOOR_W])for(const py of POLE_Y){const m=new THREE.Mesh(new THREE.BoxGeometry(44*S,.02,60*S),zm);m.position.set(X(px),.03,Z(py));zoneG.add(m);}}
   const tutM=new THREE.Group();tutM.visible=false;scene.add(tutM);   // 튜토리얼 목표 지점: 큰 초록 원과 옅은 바닥
   {const ring=new THREE.Mesh(new THREE.TorusGeometry(34*S,.045,8,36),basic("#00c060"));ring.rotation.x=Math.PI/2;tutM.add(ring);
@@ -63,6 +67,7 @@ function init(){
   const meP=makeMe();
   const meHold=new THREE.Group();meHold.add(meP.root);scene.add(meHold);
   R={renderer,scene,cam,doors,poles,rings,zoneG,tutM,units:new Map(),pool:{},me:{p3:meP,hold:meHold,walk:0,lx:0,ly:0},camPos:V(0,1.7,0),fp:0,fr:0,pd:0,g:null,v:new THREE.Vector3()};
+  if(typeof DEBUG!=="undefined"&&DEBUG)window.R3D=R;   // 개발용(?debug=1): 콘솔에서 3D 장면 확인
 }
 /* ---------- 승객 ---------- */
 function unitFor(p){
@@ -163,6 +168,10 @@ function makeMeLook(lk){   // 주인공 모델: 캐릭터(02)마다 차림(prota
       x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(F-26,34);x.lineTo(F,150);x.lineTo(F+26,34);x.stroke();x.fillStyle="#ffffff";x.fillRect(F-15,150,30,38);x.lineWidth=4;x.strokeStyle=C.INK;x.strokeRect(F-15,150,30,38);x.fillStyle="#00A84D";x.fillRect(F-10,156,20,6);
       if(B!==undefined){x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(B-40,30);x.quadraticCurveTo(B,46,B+40,30);x.stroke();}}}));   // 뒷목의 줄
 }
+// 걸린 손잡이: 잡은 손에 고리 아래쪽을 붙이고, 끈은 봉에서 고리까지 이어지게 기울이고 늘인다. 놓으면 제자리
+function pullStrap(o,hand){const c=V(hand.x,hand.y+.02+RR,hand.z).sub(o.pivot),L=Math.max(.05,c.length());
+  o.st.quaternion.setFromUnitVectors(DOWN,c.normalize());o.belt.scale.y=Math.max(.2,(L-RR)/BELT);o.belt.position.y=-(L-RR)/2;o.ring.position.y=-L;o.moved=true;}
+function restStrap(o){o.st.quaternion.identity();o.belt.scale.y=1;o.belt.position.y=-BELT/2;o.ring.position.y=-BELT-RR;o.moved=false;}
 function syncMe(g,dt,time){
   if(R.me.charK!==profile.char){const me=R.me;R.me.charK=profile.char;if(me.p3){me.hold.remove(me.p3.root);}me.p3=makeMe();me.hold.add(me.p3.root);me.mats=null;me.bag=null;me.bagK=null;me.phone=null;}   // 캐릭터가 바뀌면 다시 만든다
   const P=g.pl,me=R.me,p3=me.p3;p3.root.rotation.set(0,0,0);p3.torso.rotation.set(0,0,0);
@@ -187,27 +196,35 @@ function syncMe(g,dt,time){
   const want=Math.PI/2-(P.turn?P.face:P.gaze);let d=want-me.hold.rotation.y;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.hold.rotation.y+=d*Math.min(1,dt*12);
   C.setSit(p3,false);p3.root.position.set(0,.86*(p3.o.h||1),0);
   C.reach(p3.arms[1],V(.245,-.04,.04));C.reach(p3.arms[-1],V(-.245,-.04,.04));p3.neck.rotation.set(.05,0,0);
-  // 손잡이 잡기: 좌석 앞에서는 걸려 있는 고리를, 그 고리 앞에 다른 승객이 서 있으면 위의 봉을, 문 옆에서는 기둥을 잡는다. 휴대용 손잡이만 주황 고리를 따로 그린다
+  // 손잡이 잡기 (2026-11-30 개편): 좌석 앞에서는 가장 가까운 고리를 잡는다(고리는 좌석 수만큼이고 다른 승객은 고리를 쥐지 않으므로 늘 빈 고리를 잡는다).
+  // 손은 고리 아래쪽을 쥐고, 고리는 손에 붙은 채 끈째 손 쪽으로 기울거나 조금 당겨진다. 문 옆에서는 기둥을 잡는다. 휴대용 손잡이만 주황 고리를 따로 그린다
   {if(!R.gripV){const rg=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),basic("#f08a24"));rg.visible=false;R.scene.add(rg);R.gripV={rg};}
     const on=(P.brace||P.grip)&&!P.seat&&!R.me.hide;let T=V(.2,.84,.08),ring=null,world=null;
     if(on&&P.brace){const wx=X(P.x),wz=Z(P.y);
       if(nearPole(P.x,P.y)){let q=null,bd=1e9;for(const o of R.poles){const d=(o.position.x-wx)**2+(o.position.z-wz)**2;if(d<bd){bd=d;q=o;}}
         if(q)world=V(q.position.x,1.32,q.position.z);}
-      else{let q=null,bd=1e9;for(const o of R.rings){const d=(o.home.x-wx)**2+(o.home.z-wz)**2;if(d<bd){bd=d;q=o;}}
-        if(q){const st=g.seats.find(o=>o.zone===q.b&&o.k===q.k&&o.side===q.side),h=st&&st.holder,taken=!!(h&&h.state==="standing"&&Math.hypot(h.x-st.fx,h.y-st.fy)<18);
-          if(taken||bd>.3)world=V(wx,2.1,q.home.z);else{world=q.home.clone();ring=q;}}}
-      if(world){me.hold.updateMatrixWorld(true);T=p3.torso.worldToLocal(world.clone());}}
+      else{let bd=.6*.6;for(const o of R.rings){const d=(o.home.x-wx)**2+(o.home.z-wz)**2;if(d<bd){bd=d;ring=o;}}
+        if(ring)world=V(ring.home.x,ring.home.y-RR-.02,ring.home.z);}}   // 고리 아래쪽 테두리가 손바닥을 지나가게 쥔다
+    // 고리를 잡을 때는 고리가 어깨 바깥쪽 위에 오도록 몸을 고리 옆으로 조금(최대 0.22m) 비켜 세운다. 고리가 머리 위에 있으면 팔이 큰 머리를 뚫고 지나간다 (2026-11-30 플레이 의견)
+    {const off=me.gripOff||(me.gripOff=V(0,0,0)),w=V(0,0,0);
+      if(ring){const th=me.hold.rotation.y,h=p3.o.h||1,rx=Math.cos(th),rz=-Math.sin(th),fx=Math.sin(th),fz=Math.cos(th);
+        w.set(ring.home.x-rx*.3*h-fx*.04*h-X(P.x),0,ring.home.z-rz*.3*h-fz*.04*h-Z(P.y));const l=w.length();if(l>.22)w.multiplyScalar(.22/l);}
+      off.lerp(w,Math.min(1,dt*10));me.hold.position.set(X(P.x)+off.x,0,Z(P.y)+off.z);}
+    if(world){me.hold.updateMatrixWorld(true);T=p3.torso.worldToLocal(world.clone());if(ring){T.x=Math.max(T.x,.27);T.z=Math.max(T.z,.02);}}   // 남는 차이는 끈이 기울어 받는다
     if(on)C.reach(p3.arms[1],T);
     let hand=null;
     if(on){me.hold.updateMatrixWorld(true);const arm=p3.arms[1],dl=T.clone().sub(arm.S),L=Math.min(dl.length(),arm.a+arm.b);hand=p3.torso.localToWorld(arm.S.clone().addScaledVector(dl.normalize(),L));}
-    for(const o of R.rings){if(o===ring&&hand&&hand.distanceTo(o.home)<.5){o.mesh.position.set(hand.x,hand.y+.02,hand.z);o.moved=true;}else if(o.moved){o.mesh.position.copy(o.home);o.moved=false;}}   // 잡은 고리는 손 쪽으로 당겨진다
+    for(const o of R.rings){if(o===ring&&hand)pullStrap(o,hand);else if(o.moved)restStrap(o);}
     const gv=R.gripV;gv.rg.visible=!!(on&&P.grip&&hand);if(gv.rg.visible){gv.rg.position.set(hand.x,hand.y+.03,hand.z);gv.rg.rotation.set(0,me.hold.rotation.y,0);}}
   // 휴대폰 보는 척 (07): 왼손에 휴대폰을 들고 고개를 숙인다
   if(P.phone&&!me.phone){const ph=new THREE.Group();ph.add(C.box(.09,.17,.018,"#15181c"));const sc=new THREE.Mesh(new THREE.PlaneGeometry(.07,.14),basic("#8fd0ff"));sc.position.z=-.011;sc.rotation.y=Math.PI;ph.add(sc);
     ph.position.set(-.07,.2,.37);ph.rotation.set(-.95,0,.12);p3.torso.add(ph);me.phone=ph;}
   if(me.phone)me.phone.visible=!!P.phone;
   if(P.phone){C.reach(p3.arms[-1],V(-.07,.14,.36));p3.neck.rotation.set(.5,0,0);}                                                                 // 손잡이를 잡는다
-  if(P.turn){const s=P.turn.side*(Math.cos(me.hold.rotation.y)>0?1:-1);C.reach(p3.arms[1],V(.1,.3,.44));C.reach(p3.arms[-1],V(-.1,.3,.44));p3.neck.rotation.y=-s*.9;}   // 몸을 돌리고 팔로 막는다
+  if(P.turn){   // 길 터 주기 (2026-11-30 개편): 몸을 옆으로 돌려 납작하게 서고, 팔은 가슴 쪽으로 당겨 붙이고, 고개만 내리는 사람(좌석) 쪽으로 돌린다. 두 팔을 앞으로 뻗던 자세는 어색했다
+    const sz=P.turn.s.side==="top"?-1:1,th=me.hold.rotation.y;let ph=(sz>0?0:Math.PI)-th;while(ph>Math.PI)ph-=Math.PI*2;while(ph<-Math.PI)ph+=Math.PI*2;
+    if(!(P.brace&&!R.me.hide)){C.reach(p3.arms[1],V(.09,.17,.19));p3.torso.rotation.x=-.06;}   // 손잡이를 잡고 있으면 그 팔은 그대로 둔다
+    C.reach(p3.arms[-1],V(-.07,.11,.21));p3.neck.rotation.set(.12,clamp(ph,-.75,.75),0);}
   const sp=Math.hypot(P.x-me.lx,P.y-me.ly)*S/Math.max(dt,.001),k=Math.min(1,sp/1.2);me.lx=P.x;me.ly=P.y;me.walk+=dt*11*k;legs(p3,me.walk,k);
 }
 /* ---------- 덧그림 (말풍선, 표시) ---------- */
@@ -286,6 +303,7 @@ window.draw3D=function(time){
   R.pd=P.seat?0:(px-R.camPos.x)*cfx+(pz-R.camPos.z)*cfz;                                                    // 카메라에서 나까지의 거리
   // 문
   for(const d of R.doors)d.m.position.x=d.cx+d.dir*(d.dw/4+g.door*(d.dw/2-.06));
+  {const a=.02+Math.min(.1,(g.shake||0)*.04);for(const o of R.rings)if(!o.moved)o.st.rotation.set(0,0,Math.sin(time*2.1+o.k*.25+o.b)*a);}   // 걸린 손잡이는 열차 흔들림에 따라 조금씩 흔들린다
   // 승객
   const alive=new Set();
   for(const p of g.ps){if(p.state==="gone")continue;alive.add(p.id);syncPerson(p,dt,time,R.camPos.x,R.camPos.z,cfx,cfz);}

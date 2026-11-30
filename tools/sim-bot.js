@@ -27,7 +27,7 @@ var __bot=(function(){
   }
   // 이 좌석 승객이 곧 내릴 것 같은 정도 (0이면 근거 없음)
   function prio(s,cfg){
-    const p=s.occ,g=G;if(!p||p==="player"||s.pink||(p.vis||0)<.5)return 0;
+    const p=s.occ,g=G;if(!p||p==="player"||spSeat(s)||(p.vis||0)<.5)return 0;
     if(p.dest===g.st&&g.phase==="dwell"&&p.delay!=null)return 4;
     const ts=tellState(p);
     if(ts===1||(ts===2&&sk("obs")<2))return hint(p).stage>=2?4:3;
@@ -54,7 +54,7 @@ var __bot=(function(){
     }
     // 빈자리가 닿으면 앉는다
     const fs=nearestFreeSeat();
-    if(fs&&!fs.pink&&!(st.noSit&&st.noSit())){st.sitW=(st.sitW||0)+DT;if(st.sitW>=cfg.react){st.sitW=0;trySit(fs);return;}}else st.sitW=0;
+    if(fs&&!spSeat(fs)&&!(st.noSit&&st.noSit())){st.sitW=(st.sitW||0)+DT;if(st.sitW>=cfg.react){st.sitW=0;trySit(fs);return;}}else st.sitW=0;
     if(P.turn)return;
     // 환승역(S)에 가까워지면 문 앞을 벗어난다
     if(cfg.avoidDoor&&P.y>AY1+2&&((g.phase==="dwell"&&XFER[g.route[g.st]]==="S"&&g.st<g.N)||(g.phase==="run"&&XFER[g.route[g.st+1]]==="S"&&g.t>T_RUN*.5))){keys.KeyW=true;return;}
@@ -76,7 +76,7 @@ var __bot=(function(){
       }else if(playerSlot()){st.target=null;   // 이미 좌석 앞에 서 있으면 근거 없이 돌아다니지 않는다
       }else if(!st.target||st.target.occ==="player"||!st.target.occ){
         // 근거가 없으면 앞자리가 비어 있는 가까운 좌석 앞에 선다
-        let b=null,bd=1e9;for(const s of g.seats)if(!s.pink&&!s.holder){const d=hyp(s.fx-P.x,s.fy-P.y);if(d<bd){bd=d;b=s;}}
+        let b=null,bd=1e9;for(const s of g.seats)if(!spSeat(s)&&!s.holder){const d=hyp(s.fx-P.x,s.fy-P.y);if(d<bd){bd=d;b=s;}}
         st.target=b;
       }
     }

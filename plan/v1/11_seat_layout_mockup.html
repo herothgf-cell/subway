@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>좌석 배치 시안</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1f2a44;--sub:#5b6472;--line:#00A84D;--warn:#E5484D;--bd:#dfe3e6;--car:#f7f0dc;--seat:#9fcbec;--pink:#ffb3cf;--elder:#f5b342;--door:#F2B705;--ring:#7d8a96}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181c;--card:#1e2329;--ink:#e8ecef;--sub:#9aa3ad;--bd:#323a43;--car:#2a2f36;--ring:#a9b4bf}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}h3{font-size:16px;margin:18px 0 6px}
+.sub{color:var(--sub);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.card b{display:block;font-size:16px}.card p{margin:6px 0 0;color:var(--sub);font-size:13.5px}
+.fig{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:12px 0}
+.fig h3{margin:0 0 2px}.fig p{margin:0 0 8px;color:var(--sub);font-size:13.5px}
+.rec{border:2px solid var(--line)}
+svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden}
+td,th{border-bottom:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top;font-size:14px}
+th{background:rgba(0,168,77,.1)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;background:rgba(0,168,77,.14);color:var(--line)}
+.tag.no{background:rgba(229,72,77,.12);color:var(--warn)}
+.q{background:rgba(229,72,77,.08);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:4px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid rgba(0,0,0,.25)}
+.scroll{overflow-x:auto}
+small{color:var(--sub)}
+a{color:var(--line)}
+</style></head>
+<body><main>
+<h1>좌석 배치 시안: 노약자석 넣기</h1>
+<p class="sub">2026-11-30 · 11 좌석 등급의 보충 시안. 실제 서울 지하철(1~8호선) 한 칸의 좌석 배치와 지금 게임을 비교하고, 노약자석을 넣는 두 가지 안을 그렸다. <b>2026-11-30 기획자 결정으로 시안 A를 구현했다</b>(노약자석 규칙은 아래 제안대로, 휠체어 공간은 V1 제외).</p>
+
+<div class="grid">
+  <div class="card"><b>실제 한 칸</b><p>문 4개 사이에 7인석 3개(양쪽 6개), 객차 양 끝에 노약자석(교통약자 지정석) 3석씩 4곳. 7인석 42 + 노약자석 12 = <b style="display:inline">54석</b>. 임산부 배려석은 칸당 2석.</p></div>
+  <div class="card"><b>지금 게임</b><p>7인석 6개 = 42석. 양 끝은 0.74m 벽뿐이라 <b style="display:inline">노약자석이 없다</b>. 임산부 배려석은 7인석마다 한 자리씩 6석. 고리 42개(좌석 수와 같음).</p></div>
+  <div class="card"><b>추천: 시안 A</b><p>객차 양 끝을 늘려 노약자석 3석씩을 넣는다. 좌석 폭·문 폭·통로 규칙은 그대로라 지금 수치를 건드리지 않는다. 고리도 54개로.</p></div>
+</div>
+
+<div class="legend" style="margin-top:14px">
+  <span><i style="background:var(--seat)"></i>일반석</span>
+  <span><i style="background:var(--pink)"></i>임산부 배려석</span>
+  <span><i style="background:var(--elder)"></i>노약자석(교통약자 지정석)</span>
+  <span><i style="background:var(--door)"></i>출입문</span>
+  <span><i style="background:transparent;border:2px solid var(--ring);border-radius:50%"></i>걸린 고리</span>
+  <span><i style="background:#9aa7b2;border-radius:50%"></i>문 옆 기둥</span>
+</div>
+
+<div class="fig"><h3>지금 게임</h3><p>객차 1160px(약 20m). 좌석 한 칸 34px(0.59m), 문 90px. 양 끝 43px은 비어 있다.</p><div class="scroll"><svg id="cur"></svg></div></div>
+<div class="fig rec"><h3>시안 A (추천): 양 끝에 노약자석 3석씩, 객차를 늘린다 <span class="tag">추천</span></h3><p>객차 1296px(약 22.3m, +2.3m). 양 끝 111px에 노약자석 3석(34px 그대로) + 벽 9px. 임산부 배려석은 실제처럼 칸 가운데 7인석의 양 끝 2석. 고리 54개.</p><div class="scroll"><svg id="a"></svg></div></div>
+<div class="fig"><h3>시안 B: 객차 길이는 그대로, 좌석 폭을 줄인다</h3><p>좌석 한 칸 34 → 29px(0.5m). 7인석이 203px로 줄고 양 끝이 95px이 되어 노약자석 3석이 들어간다. 좌석 앞 자리(슬롯) 간격이 좁아져 지금 수치(앞자리 인정 30px, 막기 46px 등)를 다시 맞춰야 한다.</p><div class="scroll"><svg id="b"></svg></div></div>
+
+<h2>세 안 비교</h2>
+<div class="scroll"><table>
+<tr><th></th><th>지금</th><th>시안 A (추천)</th><th>시안 B</th></tr>
+<tr><td>좌석</td><td>42</td><td>54 (노약자석 12)</td><td>54 (노약자석 12)</td></tr>
+<tr><td>임산부 배려석</td><td>6 (7인석마다 1)</td><td>2 (실제처럼)</td><td>2</td></tr>
+<tr><td>걸린 고리</td><td>42</td><td>54</td><td>54</td></tr>
+<tr><td>객차 길이</td><td>1160px ≈ 20.0m</td><td>1296px ≈ 22.3m</td><td>1160px</td></tr>
+<tr><td>좌석 폭</td><td>34px ≈ 0.59m</td><td>그대로</td><td>29px ≈ 0.50m</td></tr>
+<tr><td>바뀌는 코드</td><td>-</td><td><code>CAR.w</code>·<code>X0</code>, 탑뷰 화면 맞춤(약 0.9배), 3D 벽·바닥 길이, 좌석 만들기(<code>makeSeats</code>)에 끝 구간</td><td>A의 좌석 만들기 + 좌석 폭에 묶인 수치 전부(슬롯, 막기, 앉기 범위, 충돌)</td></tr>
+<tr><td>난이도 영향</td><td>-</td><td>서 있는 자리가 늘어 같은 인원이면 조금 덜 붐빈다. 승객 수 식으로 맞출 수 있다</td><td>좌석 앞 다툼이 더 촘촘해진다. 다시 재야 한다</td></tr>
+</table></div>
+
+<h2>노약자석 규칙 제안</h2>
+<table>
+<tr><th>항목</th><th>제안</th><th>이유</th></tr>
+<tr><td>누가 앉나</td><td>통근을 시작할 때 노약자석의 70%에 어르신·등산복 어르신이 앉아 있다. 어르신은 탈 때 가까운 끝 문(1·4번)으로 타서 빈 노약자석부터 찾는다</td><td>실제로 끝 칸 끝자리에 어르신이 모인다. 양보 이벤트의 어르신이 갈 곳이 생긴다</td></tr>
+<tr><td>내가 앉으면</td><td>앉을 수는 있지만 비어 있어도 민폐가 계속 오른다(임산부 배려석의 1.5배). "앉아서 도착" 등 앉기 계획에서는 빠진다. 어르신이 그 앞에 서면 바로 양보 안내</td><td>지금 임산부 배려석 규칙과 같은 틀. 급하면 잠깐 쉬는 선택지로 남긴다</td></tr>
+<tr><td>노약자석 앞</td><td>고리 3개가 있어 손잡이를 잡을 수 있다. 서 있는 승객이 적어(끝 구간은 인파 배치 가중치 0.5) 덜 밀리지만, 앉을 자리는 거의 나지 않는다</td><td>"쉬어 가는 자리"와 "앉으러 가는 자리"의 선택을 만든다</td></tr>
+<tr><td>임산부 배려석</td><td>칸당 6석 → 2석(칸 가운데 7인석의 양 끝). 나머지 4석은 일반석</td><td>실제 배치. 일반석이 4석 늘어 조금 쉬워진다</td></tr>
+</table>
+
+<h2>정할 것</h2>
+<div class="q">
+<b>1.</b> 객차 길이를 늘릴지(A) 좌석 폭을 줄일지(B) — 추천은 A.<br>
+<b>2.</b> 노약자석에 앉을 때: 위 제안(앉을 수 있지만 민폐 1.5배) / 아예 앉지 못하게.<br>
+<b>3.</b> 임산부 배려석을 실제처럼 2석으로 줄일지, 지금 6석을 둘지.<br>
+<b>4.</b> 휠체어·유아차 공간(일부 칸의 끝 구간)을 넣을지 — 넣으면 그 칸은 노약자석이 줄고 서 있는 자리가 넓어진다. V1에서는 빼는 것을 추천.
+</div>
+
+<h2>참고</h2>
+<p><small>노약자석(교통약자 지정석)은 1985년부터 열차 양쪽 끝에, 임산부 배려석은 2013년 12월부터 1~8호선 칸당 2석(가운데 7인석의 양 끝)으로 운영한다는 서울시 자료를 따랐다. 실제 차량의 치수(좌석 폭, 문 폭)는 차종마다 달라 게임 수치(좌석 34px)를 그대로 썼다.<br>
+<a href="https://news.seoul.go.kr/traffic/archives/13937">서울시 교통분야 누리집: 교통약자 배려석</a> · <a href="https://mediahub.seoul.go.kr/archives/953212">분홍색 임산부 배려석 1~8호선 확대</a> · <a href="https://mediahub.seoul.go.kr/archives/894957">지하철 분홍좌석은 임산부배려석입니다</a></small></p>
+</main>
+<script>
+// 배치도: 게임 좌표(px)로 그린다. 위가 top 쪽 좌석, 아래가 bot 쪽 좌석(문이 열리는 쪽)
+const NS="http://www.w3.org/2000/svg";
+function draw(id,o){
+  const svg=document.getElementById(id),H=260,pad=20,L=o.end*2+o.door*4+o.seat*7*3,W=1296+pad*2;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H+70}`);
+  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  const x0=pad+(1296-L)/2,y0=24,SD=38;
+  el("rect",{x:x0,y:y0,width:L,height:H,rx:10,fill:css("--car"),stroke:css("--ink"),"stroke-width":3});
+  // 구간 나누기
+  const secs=[];let x=x0;
+  secs.push({k:"end",x,w:o.end});x+=o.end;
+  for(let i=0;i<4;i++){secs.push({k:"door",x,w:o.door,i});x+=o.door;if(i<3){secs.push({k:"bench",x,w:o.seat*7,b:i});x+=o.seat*7;}}
+  secs.push({k:"end",x,w:o.end,last:true});
+  const seat=(sx,side,fill)=>{const y=side==="top"?y0+8:y0+H-8-SD;el("rect",{x:sx+1,y,width:o.seat-2,height:SD,rx:4,fill,stroke:css("--ink"),"stroke-width":1.5});};
+  const ringAt=(cx,side)=>el("circle",{cx,cy:side==="top"?y0+61:y0+H-61,r:6,fill:"none",stroke:css("--ring"),"stroke-width":2.5});
+  let rings=0,seats=0;
+  for(const s of secs){
+    if(s.k==="door"){for(const side of["top","bot"]){const y=side==="top"?y0-4:y0+H-4;el("rect",{x:s.x+6,y,width:s.w-12,height:8,rx:3,fill:css("--door")});}
+      for(const px of[s.x,s.x+s.w])for(const py of[y0+45,y0+H-45])el("circle",{cx:px,cy:py,r:5,fill:"#9aa7b2"});
+      el("text",{x:s.x+s.w/2,y:y0+H/2+5,"text-anchor":"middle","font-size":13,fill:css("--sub")},(s.i+1)+"번 문");}
+    if(s.k==="bench")for(const side of["top","bot"])for(let k=0;k<7;k++){
+      const pink=o.pink==="each"?((side==="top"&&k===0)||(side==="bot"&&k===6)):(o.pink==="mid"&&s.b===1&&side==="top"&&(k===0||k===6));
+      seat(s.x+k*o.seat,side,pink?css("--pink"):css("--seat"));ringAt(s.x+(k+.5)*o.seat,side);rings++;seats++;}
+    if(s.k==="end"){
+      if(o.elder)for(const side of["top","bot"])for(let k=0;k<3;k++){const sx=s.last?s.x+k*o.seat:s.x+s.w-(3-k)*o.seat;seat(sx,side,css("--elder"));ringAt(sx+o.seat/2,side);rings++;seats++;}
+      el("text",{x:s.x+s.w/2,y:y0+H/2+5,"text-anchor":"middle","font-size":12,fill:css("--sub")},o.elder?"노약자석":"벽");}
+  }
+  el("text",{x:x0,y:y0+H+30,"font-size":15,"font-weight":800,fill:css("--ink")},`좌석 ${seats} · 고리 ${rings} · 길이 ${L}px (약 ${(L/58).toFixed(1)}m)`);
+  el("text",{x:x0+L,y:y0+H+30,"text-anchor":"end","font-size":13,fill:css("--sub")},"위: top 쪽 좌석 · 아래: bot 쪽(승강장 쪽 문)");
+}
+const render=()=>{for(const id of["cur","a","b"])document.getElementById(id).innerHTML="";
+  draw("cur",{end:43,door:90,seat:34,elder:false,pink:"each"});
+  draw("a",{end:111,door:90,seat:34,elder:true,pink:"mid"});
+  draw("b",{end:95.5,door:90,seat:29,elder:true,pink:"mid"});};
+render();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
+</script>
+</body></html>
