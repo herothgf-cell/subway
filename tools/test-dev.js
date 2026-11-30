@@ -69,5 +69,14 @@ test("old_constant_names_gone",()=>{const src=SCRIPT;   // 상수 30개를 조�
 test("getters_follow_tune",()=>{const c=load({search:"?debug=1"});
   run(c,"tuneSet('fatRest',20);tuneSet('bonusDay',30)");eq(run(c,"FAT.restDay"),20);eq(run(c,"DAY_BONUS.day"),30);});
 
+test("devAct_test_buttons",()=>{const c=load({search:"?debug=1"});   // 표시 탭의 시험 버튼과 키 1·2·3이 같은 동작을 쓴다
+  run(c,"devAct('sta')");eq(run(c,"G"),null);   // 통근 중이 아니면 아무것도 하지 않는다
+  run(c,"startRun();G={stamina:50,nuis:10,collapse:0,meltUsed:false,melt:0,fx:[],pl:{x:0,y:0}};mode='play'");
+  run(c,"devAct('sta')");eq(run(c,"G.stamina"),30);
+  run(c,"devAct('nuis')");eq(run(c,"G.nuis"),30);
+  run(c,"devAct('full')");eq(run(c,"G.stamina"),run(c,"maxSta()"));
+  run(c,"G.stamina=10;devAct('sta')");eq(run(c,"G.stamina"),1);   // 체력은 1 밑으로 내려가지 않는다 (지금 시험 키와 같다)
+  run(c,"mode='menu';G.stamina=50;devAct('sta')");eq(run(c,"G.stamina"),50);});
+
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
