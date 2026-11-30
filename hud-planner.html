@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>플래너 HUD 시안 · 계획대로, 2호선</title>
+<style>
+:root{--line:#00A84D;--ink:#14181c;--paper:#F3F0E8;--font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--font);padding:20px 16px 28px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}h1 span{color:var(--line)}
+.sub{color:#b9bcbf;font-size:13.5px;line-height:1.6;margin:0 0 14px;max-width:860px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar b{font-size:13px;color:#b9bcbf;margin-right:2px}
+.bar .sep{width:1px;height:24px;background:#3a4148;margin:0 6px}
+button{font-family:inherit;font-weight:800;font-size:13.5px;border:2px solid #3a4148;background:#20262c;color:var(--paper);border-radius:9px;padding:8px 14px;cursor:pointer}
+button.on{background:var(--line);border-color:var(--line);color:#fff}
+button:focus-visible{outline:3px solid #ffe34d;outline-offset:2px}
+.game{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0d1013}
+.game iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#err{display:none;background:#E5484D;color:#fff;border-radius:8px;padding:12px 14px;margin-bottom:12px;font-weight:700;line-height:1.5}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}
+.notes div{background:#20262c;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.6;color:#d5d8da}
+.notes b{display:block;color:#fff;font-size:14.5px;margin-bottom:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>플래너 HUD 시안<span>.</span></h1>
+<p class="sub">객차 벽(모눈종이), 광고(손글씨), 인트로, 튜토리얼 메모는 이미 "파워 J의 플래너"입니다. 통근 중 HUD만 웹 대시보드 모양이라 따로 놀았습니다. 아래는 실제 게임(<code>index.html</code>)을 그대로 띄우고 HUD에만 <code>hud-planner.css</code>를 입힌 것입니다. 게임은 그대로 플레이할 수 있고, 위 버튼으로 원래 HUD와 바로 비교합니다.</p>
+<div id="err"></div>
+<div class="bar">
+  <b>HUD</b>
+  <button data-skin="0">지금 HUD</button>
+  <button data-skin="1" class="on">플래너 HUD</button>
+  <span class="sep"></span>
+  <b>미리 보기</b>
+  <button id="pvPlan" title="통근 중에 누르면 계획표에 예시 항목 3개를 채웁니다">계획표 채우기</button>
+  <button id="pvGood">"계획대로!" 도장</button>
+  <button id="pvBad">실패 알림</button>
+</div>
+<div class="game"><iframe id="g" src="index.html" title="계획대로, 2호선 게임 화면"></iframe></div>
+<div class="notes">
+  <div><b>계획표가 주인공</b>줄 노트 한 장. 이룬 계획은 초록 체크와 형광펜, 틀어진 계획은 빨간 줄. 게임 제목이 "계획대로"인 만큼 화면에서 가장 눈에 띄게 했습니다.</div>
+  <div><b>"계획대로!"는 도장</b>예측이 맞은 착석은 포인트 숫자 대신 도장이 쾅 찍힙니다. 이 게임에서 가장 기뻐야 할 순간에 손맛을 주는 연출입니다. 움직임 줄이기 설정이면 애니메이션 없이 찍힙니다.</div>
+  <div><b>조작 안내는 줄이기</b>아래 키 띠를 오른쪽 아래 작은 쪽지로 접었습니다. 그 순간 필요한 키는 가운데 형광펜 문구가 알려 줍니다.</div>
+  <div><b>남은 일</b>체력 막대의 위험 색(노랑·빨강)은 코드가 직접 칠해서, 시안에서는 빗금 초록으로 고정됩니다. 옮길 때는 클래스로 바꿔야 합니다. 정산·상점 같은 큰 화면도 아직 원래 모양입니다.</div>
+</div>
+</div>
+<script>
+"use strict";
+const fr=document.getElementById("g"),err=document.getElementById("err");
+let skin=1;
+const doc=()=>{try{return fr.contentDocument;}catch(e){return null;}};
+function showErr(m){err.style.display="block";err.textContent=m;}
+function inject(){
+  const d=doc();
+  if(!d||!d.head){showErr("게임 화면에 접근할 수 없습니다. 파일을 바로 열지 말고 로컬 서버(예: python -m http.server)나 GitHub Pages로 열어 주세요.");return;}
+  if(!d.getElementById("plannerFont")){
+    const f=d.createElement("link");f.id="plannerFont";f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap";d.head.appendChild(f);
+    const c=d.createElement("link");c.id="plannerCss";c.rel="stylesheet";c.href="hud-planner.css";d.head.appendChild(c);
+  }
+  apply();
+}
+function apply(){const d=doc();if(d&&d.body)d.body.classList.toggle("planner",!!skin);
+  document.querySelectorAll("[data-skin]").forEach(b=>b.classList.toggle("on",+b.dataset.skin===skin));}
+fr.addEventListener("load",inject);
+document.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>{skin=+b.dataset.skin;apply();fr.focus();});
+const w=()=>fr.contentWindow;
+document.getElementById("pvGood").onclick=()=>{try{w().toast("계획대로! 예측한 자리에 앉았습니다.","good");}catch(e){showErr("도장을 띄우지 못했습니다: "+e.message);}fr.focus();};
+document.getElementById("pvBad").onclick=()=>{try{w().toast("계획 붕괴: 찜한 자리를 뺏겼습니다.","bad");}catch(e){showErr("알림을 띄우지 못했습니다: "+e.message);}fr.focus();};
+document.getElementById("pvPlan").onclick=()=>{
+  try{const ok=w().eval(`(()=>{if(typeof G==="undefined"||!G)return false;
+      G.dp=[["scan","done"],["quiet","pending"],["nobump","fail"]].map(([k,s])=>Object.assign({},DP(k),{status:s}));return true;})()`);
+    if(!ok)showErr("통근이 시작된 뒤(열차 안)에 눌러 주세요.");else err.style.display="none";
+  }catch(e){showErr("계획표를 채우지 못했습니다: "+e.message);}
+  fr.focus();
+};
+</script>
+</body>
+</html>

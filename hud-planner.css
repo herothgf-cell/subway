@@ -1,0 +1,95 @@
+/* 플래너 HUD 테마 시안 (hud-planner.html 에서 index.html 에 주입해 본다)
+   객차(모눈종이 벽, 손글씨 광고)·인트로·튜토리얼 메모는 이미 "파워 J의 플래너"인데
+   통근 중 HUD만 웹 대시보드라서, HUD를 같은 플래너 말투로 맞춘다.
+   모두 body.planner 아래에만 걸리므로 클래스를 빼면 원래 HUD로 돌아간다. */
+body.planner{
+  --p-ink:#1f2a44; --p-paper:#fffdf2; --p-hl:#ffe34d; --p-red:#e5484d; --p-mint:#8ff0b4; --p-pink:#ff9db0;
+  --p-rule:rgba(90,140,200,.3); --p-hand:"Gaegu","Nanum Pen Script","Malgun Gothic",sans-serif;
+}
+/* 공통: 수첩에 붙인 쪽지 */
+body.planner .plate,body.planner #dplan,body.planner #card{
+  background:var(--p-paper);border:3px solid var(--p-ink);border-radius:4px;box-shadow:3px 4px 0 rgba(31,42,68,.28);color:var(--p-ink);font-family:var(--p-hand)}
+body.planner #top{gap:18px;top:14px}
+
+/* 요일: 마스킹테이프로 붙인 플래너 탭 */
+body.planner #dayplate{transform:rotate(-2deg);position:relative;min-width:180px;padding:10px 14px 8px}
+body.planner #dayplate:before{content:"";position:absolute;left:50%;top:-11px;width:70px;height:20px;margin-left:-35px;background:rgba(255,227,77,.72);transform:rotate(3deg)}
+body.planner #roundel{background:var(--p-paper);color:var(--p-ink);border:3px solid var(--p-ink);font-family:var(--p-hand);font-size:22px;box-shadow:inset 0 0 0 3px var(--p-paper),inset 0 0 0 7px #00A84D}
+body.planner #dayplate b{font-size:23px;font-weight:700}
+body.planner #dayplate small{font-size:15px;color:var(--p-ink);opacity:.75}
+
+/* 노선: 펜으로 그린 줄, 지금 역은 형광펜 동그라미, 회사는 빨간 펜 */
+body.planner #routeplate{transform:rotate(.6deg);padding:6px 18px 4px}
+body.planner #led{background:none;color:var(--p-ink);font-size:19px;font-weight:700;height:26px;padding:0;letter-spacing:0}
+body.planner #led:not(:empty){background:linear-gradient(transparent 52%,var(--p-hl) 52% 90%,transparent 90%) no-repeat;background-size:auto;display:inline-block;max-width:100%;padding:0 6px}
+body.planner #route{margin-top:6px}
+body.planner #route:before{height:0;background:none;border-top:3px solid var(--p-ink);border-radius:50%;top:6px;transform:rotate(-.4deg)}
+body.planner .stop{font-size:15px;color:var(--p-ink);opacity:.8}
+body.planner .stop i{width:15px;height:15px;border:3px solid var(--p-ink);background:var(--p-paper)}
+body.planner .stop.past{opacity:.45}body.planner .stop.past i{background:var(--p-ink)}
+body.planner .stop.now{opacity:1;font-weight:700}
+body.planner .stop.now i{background:var(--p-hl);border-color:var(--p-ink);transform:scale(1.5)}
+body.planner .stop.goal{opacity:1;font-weight:700}
+body.planner .stop.goal i{border-color:var(--p-red);background:var(--p-paper);box-shadow:0 0 0 3px var(--p-paper),0 0 0 5px var(--p-red)}
+body.planner .stop.goal em{background:none;color:var(--p-red);font-size:16px;display:inline-block;transform:rotate(8deg);padding:0}
+
+/* 체력·민폐: 빗금 친 칸 */
+body.planner #meters{transform:rotate(1.4deg);width:270px}
+body.planner .meter{font-size:17px}
+body.planner .meter span{width:38px}
+body.planner .meter em{font-size:18px;width:32px}
+body.planner .bar{height:14px;background:var(--p-paper);border:2.5px solid var(--p-ink);border-radius:3px}
+body.planner .bar div{border-radius:0}
+body.planner #sbar{background:repeating-linear-gradient(-55deg,#8ff0b4 0 5px,#5fd08e 5px 9px)!important}
+body.planner #nbar{background:repeating-linear-gradient(-55deg,#ff9db0 0 5px,#ff7d95 5px 9px)}
+
+/* 포인트: 쪽지 대신 빨간 펜 글씨 */
+body.planner #ptplate{background:none;border:0;box-shadow:none;transform:rotate(-4deg);padding:4px 6px;display:flex;flex-direction:column;justify-content:center}
+body.planner #ptplate small{font-size:15px;color:var(--p-ink);opacity:.8}
+body.planner #ptplate b{font-size:34px;color:var(--p-red);line-height:1}
+body.planner #ptplate b:after{content:" P";font-size:20px}
+
+/* 계획표: 줄 노트 한 장. 이 시안에서 가장 힘을 준 곳 */
+body.planner #dplan{top:132px;width:236px;padding:6px 14px 10px 30px;transform:rotate(-1.2deg);font-size:19px;line-height:30px;
+  background:var(--p-paper) repeating-linear-gradient(transparent 0 29px,var(--p-rule) 29px 30px);background-position:0 6px;border-left-width:3px}
+body.planner #dplan:before{content:"";position:absolute;left:20px;top:0;bottom:0;width:2px;background:#f0a0a0}
+body.planner #dplan:after{content:"";position:absolute;right:-14px;top:-10px;width:56px;height:20px;background:rgba(143,240,180,.75);transform:rotate(28deg)}
+body.planner #dplan b{font-size:15px;color:var(--p-ink);opacity:.75;margin:0}
+body.planner #dplan b kbd{background:var(--p-paper);color:var(--p-ink);border:2px solid var(--p-ink);border-bottom-width:2px;font-family:var(--p-hand);font-size:13px}
+body.planner #dplan div{font-weight:700;gap:8px}
+body.planner #dplan i{width:20px;height:20px;margin-top:5px;border:2.5px solid var(--p-ink);border-radius:3px;font-size:0;position:relative;background:var(--p-paper)}
+body.planner #dplan .done i:after{content:"✔";position:absolute;left:1px;top:-14px;font-size:28px;color:#00A84D;transform:rotate(-8deg)}
+body.planner #dplan .done span{background:linear-gradient(transparent 50%,var(--p-hl) 50% 88%,transparent 88%);color:var(--p-ink)}
+body.planner #dplan .fail{text-decoration:none;color:var(--p-ink);opacity:.55}
+body.planner #dplan .fail span{position:relative}
+body.planner #dplan .fail span:after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:3px;background:var(--p-red);transform:rotate(-2deg)}
+body.planner #dplan .fail i:after{content:"✕";position:absolute;left:2px;top:-10px;font-size:24px;color:var(--p-red)}
+
+/* 승객 카드: 테이프 붙인 인덱스 카드 */
+body.planner #card{font-size:17px;line-height:1.35;border-left-width:3px;transform:rotate(1deg);padding:12px 14px}
+body.planner #card:before{content:"";position:absolute;left:24px;top:-11px;width:60px;height:20px;background:rgba(255,227,77,.72);transform:rotate(-4deg)}
+body.planner #card b{font-size:21px}
+body.planner #card .hint{color:#007a38}body.planner #card .act{font-size:15px;color:var(--p-ink);opacity:.7}
+
+/* 안내·조작 문구: 형광펜 한 줄 */
+body.planner #banner,body.planner #prompt{background:linear-gradient(transparent 22%,var(--p-hl) 22% 92%,transparent 92%);border:0;box-shadow:none;border-radius:0;
+  color:var(--p-ink);font-family:var(--p-hand);font-size:26px;font-weight:700;padding:0 14px;transform:translateX(-50%) rotate(-1.2deg);text-shadow:0 0 6px var(--p-paper)}
+body.planner #prompt kbd{background:var(--p-paper);color:var(--p-ink);border:2.5px solid var(--p-ink);border-bottom-width:2.5px;font:700 20px var(--p-hand);padding:0 7px}
+
+/* 알림: 보통은 쪽지, 좋은 일은 도장, 나쁜 일은 빨간 펜 */
+body.planner .toast{background:var(--p-paper);color:var(--p-ink);border:2.5px solid var(--p-ink);border-radius:3px;font:700 20px var(--p-hand);box-shadow:3px 3px 0 rgba(31,42,68,.25)}
+body.planner .toast.bad{background:var(--p-paper);color:var(--p-red);border-color:var(--p-red);transform:rotate(1.5deg)}
+body.planner .toast.good{background:none;border:0;box-shadow:none;color:#00A84D;font-size:28px;line-height:1.1;padding:18px 30px;position:relative;max-width:300px;text-align:center;white-space:normal;word-break:keep-all;
+  text-shadow:1px 1px 0 var(--p-paper),-1px -1px 0 var(--p-paper);animation:stamp .42s cubic-bezier(.3,1.6,.5,1) both}
+body.planner .toast.good:before{content:"";position:absolute;inset:0;border:4px solid #00A84D;border-radius:46% 54% 50% 50%/60% 52% 48% 40%;
+  background:rgba(255,253,242,.86);z-index:-1;box-shadow:inset 0 0 0 3px rgba(255,253,242,.9),inset 0 0 0 6px rgba(0,168,77,.55)}
+@keyframes stamp{0%{transform:scale(1.9) rotate(-14deg);opacity:0}60%{transform:scale(.94) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){body.planner .toast.good{animation:none;transform:rotate(-6deg)}}
+
+/* 조작 안내: 아래 띠를 접어 왼쪽 아래 작은 쪽지로. 그 순간 필요한 키는 위 형광펜 줄이 알려 준다 */
+body.planner #bottom{bottom:8px;background:none;color:var(--p-ink);border-radius:0;padding:0;gap:0 2px;flex-wrap:nowrap;white-space:nowrap;
+  font:700 14px var(--p-hand);text-shadow:0 0 3px var(--p-paper),0 0 3px var(--p-paper),0 0 6px var(--p-paper)}
+body.planner #bottom span{margin-right:8px;opacity:.8}
+body.planner #bottom kbd{background:var(--p-paper);color:var(--p-ink);border:2px solid var(--p-ink);border-bottom-width:2px;font:700 12px var(--p-hand);padding:0 4px;text-shadow:none}
+body.planner #planslots{opacity:1!important;color:var(--p-ink);font-size:19px;background:var(--p-paper);border:2.5px solid var(--p-ink);border-radius:4px;padding:0 10px;text-shadow:none;transform:rotate(-1deg)}
+body.planner #lockhint{background:var(--p-paper);color:var(--p-ink);border:3px solid var(--p-ink);border-radius:4px;font:700 24px var(--p-hand);box-shadow:4px 5px 0 rgba(31,42,68,.3)}
