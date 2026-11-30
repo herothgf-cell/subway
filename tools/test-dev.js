@@ -62,5 +62,12 @@ test("devChanged_counts",()=>{const c=load({search:"?debug=1"});
 test("card_base_reads_tune",()=>{const c=load({search:"?debug=1"});
   run(c,"tuneSet('homeBase',40);tuneSet('workBase',25)");eq(run(c,"CARD_BASE.home"),40);eq(run(c,"CARD_BASE.work"),25);});
 
+test("old_constant_names_gone",()=>{const src=SCRIPT;   // 상수 30개를 조정값으로 옮긴 뒤에는 옛 이름과 옛 식이 남지 않는다 (주석 포함)
+  for(const n of ["SEAT_REC","END_REC","LEAN_K","REROLL_P","EVENT_P","DRUNK_R","T_RUN","T_DWELL","DEVOPT","DEV_DEF"])
+    eq(new RegExp("\\b"+n+"\\b").test(src),false,n);
+  for(const s of [".22+.015*","?128:104",".08*Math.max","46+3.2*L"])eq(src.includes(s),false,s);});
+test("getters_follow_tune",()=>{const c=load({search:"?debug=1"});
+  run(c,"tuneSet('fatRest',20);tuneSet('bonusDay',30)");eq(run(c,"FAT.restDay"),20);eq(run(c,"DAY_BONUS.day"),30);});
+
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);

@@ -57,7 +57,7 @@ var __bot=(function(){
     if(fs&&!spSeat(fs)&&!(st.noSit&&st.noSit())){st.sitW=(st.sitW||0)+DT;if(st.sitW>=cfg.react){st.sitW=0;trySit(fs);return;}}else st.sitW=0;
     if(P.turn)return;
     // 환승역(S)에 가까워지면 문 앞을 벗어난다
-    if(cfg.avoidDoor&&P.y>AY1+2&&((g.phase==="dwell"&&XFER[g.route[g.st]]==="S"&&g.st<g.N)||(g.phase==="run"&&XFER[g.route[g.st+1]]==="S"&&g.t>T_RUN*.5))){keys.KeyW=true;return;}
+    if(cfg.avoidDoor&&P.y>AY1+2&&((g.phase==="dwell"&&XFER[g.route[g.st]]==="S"&&g.st<g.N)||(g.phase==="run"&&XFER[g.route[g.st+1]]==="S"&&g.t>TUNE.tRun*.5))){keys.KeyW=true;return;}
     // 손잡이
     if(g.phase==="run"){
       const j=g.jolts.find(j=>!j.done&&g.t>=j.at-.45);
