@@ -115,7 +115,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(p.contend&&p.ct!=null&&p.ct<.35){lean=1-p.ct/.35;x+=Math.sign(p.contend.fx-p.x)*lean*5;}               // 빈자리 쪽으로 몸을 기울인다
     const dx=X(x)-camX,dz=Z(y)-camZ,along=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);
     u.hold.visible=dx*dx+dz*dz>.2;                                                                               // 카메라 코앞이면 숨김
-    const blk=along<R.pd+.25&&lat<.6?1:dx*dx+dz*dz<.9?.8:0;u.gh+=(blk-u.gh)*Math.min(1,dt*9);ghost(u,typeof DEVOPT!=="undefined"&&DEVOPT.ghost?u.gh:0);   // 2026-12-01: 기본은 투명하게 하지 않는다 (개발용 설정)         // 카메라와 나 사이를 가리면 반투명
+    const blk=along<R.pd+.25&&lat<.6?1:dx*dx+dz*dz<.9?.8:0;u.gh+=(blk-u.gh)*Math.min(1,dt*9);ghost(u,typeof DEV!=="undefined"&&DEV.show.ghost?u.gh:0);   // 2026-12-01: 기본은 투명하게 하지 않는다 (개발용 설정)         // 카메라와 나 사이를 가리면 반투명
     u.hold.position.set(X(x),0,Z(y));
     let ry=Math.PI/2-(p.face||0);if(p.state==="leaving"&&p.step===-1)ry=p.exitSeat&&p.exitSeat.side==="top"?0:Math.PI;
     u.hold.rotation.y=ry;
@@ -191,7 +191,7 @@ function syncMe(g,dt,time){
     if(!me.mats.includes(o.material))me.mats.push(o.material);
     if(!o.userData.edge){const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,40),EDGE_MAT);e.visible=false;e.renderOrder=3;o.add(e);o.userData.edge=e;}
     me.edges.push(o.userData.edge);});}
-  {const pz=Z(P.y),fz=Math.sin(P.gaze),front=typeof DEVOPT!=="undefined"&&DEVOPT.ghost&&Math.abs(pz)>HW-1.3&&fz*pz>0&&Math.abs(fz)>.45;
+  {const pz=Z(P.y),fz=Math.sin(P.gaze),front=typeof DEV!=="undefined"&&DEV.show.ghost&&Math.abs(pz)>HW-1.3&&fz*pz>0&&Math.abs(fz)>.45;
     if(me.front!==front){me.front=front;for(const m of me.mats){m.colorWrite=true;m.transparent=front;m.opacity=front?.45:1;m.depthWrite=!front;m.needsUpdate=true;}for(const o of me.outl)o.visible=!front;for(const e of me.edges)e.visible=front;}}   // 좌석 쪽을 볼 때는 몸 전체를 반투명하게 채우고 윤곽선을 그린다 (2026-11-26: 선만 그리고 팔만 채우던 것이 어색함)
   const want=Math.PI/2-(P.turn?P.face:P.gaze);let d=want-me.hold.rotation.y;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.hold.rotation.y+=d*Math.min(1,dt*12);
   C.setSit(p3,false);p3.root.position.set(0,.86*(p3.o.h||1),0);
