@@ -123,6 +123,7 @@ h2{font-size:25px;margin:4px 0 12px;letter-spacing:-.02em}
 .tag{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:3px 10px;font-size:12.5px;font-weight:700;margin-bottom:8px}
 .wallet{position:absolute;right:36px;top:30px;font-weight:800;font-size:16px}
 #phonefx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .16s;background:radial-gradient(ellipse at 50% 44%,rgba(12,15,20,0) 24%,rgba(12,15,20,.88) 60%)}
+#phonefx i,#phonefx b{display:none}#phonefx.fp i,#phonefx.fp b{display:block}   /* 서 있을 때(어깨 너머 시점)는 캐릭터가 직접 휴대폰을 본다. 화면 아래의 휴대폰은 앉은 시점에서만 */
 #phonefx i{position:absolute;left:50%;bottom:-190px;width:230px;height:370px;transform:translateX(-50%) rotate(-5deg);background:#0c0f14;border:3px solid #2a3240;border-radius:28px;box-shadow:0 0 46px rgba(143,208,255,.4)}
 #phonefx i:after{content:"";position:absolute;left:12px;right:12px;top:14px;bottom:70px;border-radius:14px;background:linear-gradient(#bfe3ff,#8fd0ff)}
 #phonefx b{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);color:#cfe9ff;font-size:13px;font-weight:800;white-space:nowrap;text-shadow:0 1px 3px #000}
@@ -735,7 +736,11 @@ let lastDiary=null;
 /* 회사·집 선택지 (17, 2026-11-26 결정): 체력 회복은 기준값(회사 +20, 집 +45. 2026-11-30 F안: 12·35에서 올림)으로 통일하고, 카드는 정보·계획·포인트·통근 조건을 주고받는다.
    매번 카드 3장(되도록 서로 다른 축) + "그냥 쉬기". 방금 고른 카드는 다음에 나오지 않는다. 다시 뽑기 하루 1회 20P. 등급은 보류 */
 // 2026-11-30: 카드마다 체력 증감(sta)을 성격에 맞게 다시 준다. 야근은 회복보다 소모가 커서 체력이 줄고, 반차·일찍 자기는 더 찬다
-const CARD_BASE={work:20,home:45},REROLL_P=20;
+/* 개발용 설정 (?debug=1로 열면 타이틀 화면에서 바꾼다). 브라우저에 따로 저장하고, 없으면 기본값 */
+const DEV_DEF={ghost:false,homeBase:35};   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기. 2026-12-01 기본은 끔 / homeBase: 집 "그냥 쉬기" 회복. 45 → 35
+const DEVOPT=(()=>{let v={};try{v=JSON.parse(localStorage.getItem("plan-line2-dev")||"{}")||{};}catch(e){}return Object.assign({},DEV_DEF,v);})();
+function devSave(){try{localStorage.setItem("plan-line2-dev",JSON.stringify(DEVOPT));}catch(e){}}
+const CARD_BASE={work:20,get home(){return DEVOPT.homeBase;}},REROLL_P=20;
 const AXIS={info:["정보","#3a7bd5"],plan:["계획","#00A84D"],pts:["포인트","#c9a227"],cond:["통근 조건","#8a5cc7"],rest:["","#9aa0a6"]};
 const WORK_CARDS=[
  {k:"leave",n:"그냥 쉬기 (칼퇴)",base:true,ax:"rest",d:"기준 회복만 받는다"},
@@ -2215,7 +2220,7 @@ function hud(){
   if(sk("excuse"))$("qhelp").style.opacity=g.excuseCd>0?.4:1;
   $("planslots").textContent=g.pl.seat?"착석 중":"찜 "+g.plans.length+" / "+(1+sk("plan"))+(g.meltUsed?"":"   ·   붕괴 "+"●".repeat(g.collapse)+"○".repeat(Math.max(0,meltAt()-g.collapse)));
   $("meltfx").style.display=mode==="play"&&g.melt>0?"block":"none";
-  $("phonefx").style.opacity=mode==="play"&&!paused&&g.pl.phone?1:0;   // 휴대폰 보는 척: 화면 가장자리가 어두워지고 아래에 휴대폰이 올라온다
+  $("phonefx").style.opacity=mode==="play"&&!paused&&g.pl.phone?1:0;$("phonefx").classList.toggle("fp",!!g.pl.seat);   // 휴대폰 보는 척: 화면 가장자리가 어두워지고 아래에 휴대폰이 올라온다
   {const el=$("dplan"),on=mode==="play"&&g.dp.length>0;let h="";
     const fold=!!profile.dpFold,nd=g.dp.filter(d=>d.status==="done").length;   // Tab으로 접고 편다 (개선점: 계획표 겹침)
     if(on&&fold)h="<b><span>"+(run?planName():"계획표")+" ✔ "+nd+"/"+g.dp.length+"</span><kbd>Tab</kbd></b>";
@@ -2271,7 +2276,10 @@ function devCalHtml(){   // 개발용 (?debug=1): 타이틀에서 달력 연도�
   const first=ymd(calStart()).slice(5);
   return `<div class="devcal"><b>개발용 달력</b> <label>연도 <select id="dvY">${ys.map(y=>`<option${y===CAL_YEAR?" selected":""}>${y}</option>`).join("")}</select></label>
    <label>시작 <input id="dvS" value="${CAL_START||""}" placeholder="오늘" maxlength="5" size="5"></label><button id="dvT">오늘로</button>
-   <small id="dvN">1주차 ${first} (월)부터${LUNAR[CAL_YEAR]?"":" · 음력 공휴일 표 없음"} · 새 런부터 적용</small></div>`;
+   <small id="dvN">1주차 ${first} (월)부터${LUNAR[CAL_YEAR]?"":" · 음력 공휴일 표 없음"} · 새 런부터 적용</small></div>
+   <div class="devcal"><b>개발용 설정</b> <label><input type="checkbox" id="dvG"${DEVOPT.ghost?" checked":""}> 가까운 캐릭터 투명 처리</label>
+   <label>집 기준 회복 <select id="dvH">${[25,30,35,40,45].map(v=>`<option${v===DEVOPT.homeBase?" selected":""}>${v}</option>`).join("")}</select></label>
+   <small>바로 적용되고 이 브라우저에 저장됩니다 (기본: 투명 처리 끔, 집 회복 ${DEV_DEF.homeBase})</small></div>`;
 }
 function devCalBind(){
   const sync=()=>{try{const u=new URL(location.href);u.searchParams.set("year",CAL_YEAR);if(CAL_START)u.searchParams.set("start",CAL_START);else u.searchParams.delete("start");history.replaceState(null,"",u);}catch(e){}
@@ -2279,6 +2287,8 @@ function devCalBind(){
   $("dvY").onchange=()=>{CAL_YEAR=+$("dvY").value;sync();};
   $("dvS").onchange=()=>{const v=$("dvS").value.trim();if(!v)CAL_START=null;else if(/^\d{1,2}-\d{1,2}$/.test(v))CAL_START=v;else{$("dvS").value=CAL_START||"";toast("시작 날짜는 05-04처럼 월-일로 적습니다.");return;}sync();};
   $("dvT").onclick=()=>{CAL_START=null;$("dvS").value="";sync();};
+  $("dvG").onchange=()=>{DEVOPT.ghost=$("dvG").checked;devSave();};
+  $("dvH").onchange=()=>{DEVOPT.homeBase=+$("dvH").value;devSave();};
 }
 /* 런 저장 (불러오기): 통근 직전(승강장)과 주말 화면에서 저장하고, 런이 끝나면 지운다 */
 const rkey=()=>KEY+"-run";
