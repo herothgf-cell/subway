@@ -40,7 +40,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <p class="status">게임 코드(<code>index.html</code>)를 확인해 장마다 표시했다. <span class="st ok">구현됨</span> <span class="st part">일부 구현</span> <span class="st wait">보류</span> <span class="st cut">V1 제외</span></p>
 <div class="tw"><table>
 <tr><th>장</th><th>내용</th><th>상태</th><th>비고</th></tr>
-<tr><td>2</td><td>달력 구조</td><td><span class="st ok">구현됨</span></td><td>7일 주간, 4주차 금요일 월급날</td></tr>
+<tr><td>2</td><td>달력 구조</td><td><span class="st ok">구현됨</span></td><td>7일 주간, 4주마다(4·8·12주차…) 금요일 월급날 (2026-11-30 확정)</td></tr>
 <tr><td>3</td><td>날짜 유형</td><td><span class="st part">일부 구현</span></td><td>출근일, 약속, 휴무, 월급날, 공휴일(2026-11-26, 실제 달력). 동행자는 V1 제외</td></tr>
 <tr><td>4</td><td>주말 약속</td><td><span class="st part">일부 구현</span></td><td>4종(친구 모임, 결혼식, 야구 관람, 본가 방문). 데이트는 V1 제외. 연속 거절 규칙은 없다</td></tr>
 <tr><td>5</td><td>그날의 변수</td><td><span class="st part">일부 구현</span></td><td>비, 열차 지연, 한산한 날, 만원 열차, 행사일(2026-11-26). 한파·폭염은 V1 제외</td></tr>
@@ -58,7 +58,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 
 <h2>2. 달력 구조 <span class="st ok">구현됨</span></h2>
 <ul>
-<li>1주 = 7일. 4주 = 1개월. 한 달의 마지막 금요일은 월급날.</li>
+<li>1주 = 7일. 4주 = 1개월. 한 달의 마지막 금요일은 월급날. 곧 <b>4주마다(4·8·12주차…) 금요일</b>이다. 실제 달력의 날짜가 아니라 주차로 센다 (2026-11-30 확정).</li>
 <li>평일은 <b>출근</b>(집 → 회사, 회사 → 집 왕복), 주말은 <b>약속</b> 또는 <b>휴무</b>.</li>
 <li>체력이 0이 되거나 민폐 게이지가 가득 차면 그 주에서 런이 끝나는 규칙은 유지한다.</li>
 </ul>
@@ -72,7 +72,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <tr><td>약속</td><td>토·일</td><td>집 ↔ 약속 장소</td><td>목적지가 매번 다름. 동행자가 붙을 수 있음 (<a href="99_misc_ideas_v1.html">99</a>)</td><td><span class="st part">일부 구현</span> 한 방향만. 동행자는 <span class="st cut">V1 제외</span></td></tr>
 <tr><td>휴무</td><td>토·일</td><td>없음</td><td>체력 완전 회복. 포인트 없음</td><td><span class="st ok">구현됨</span></td></tr>
 <tr><td>공휴일</td><td>평일 중 가끔</td><td>약속 또는 휴무</td><td>주말과 같게 처리</td><td><span class="st ok">구현됨 (2026-11-26)</span><br>실제 달력(기본 2026년, 대체공휴일 포함). 1주차는 설정 연도에서 오늘과 같은 날짜가 든 주. 금요일이 공휴일이면 그 전 출근일에 주 마감. 1주차 월요일은 출근. 개발용 <code>?year=2027&amp;start=05-04</code></td></tr>
-<tr><td>월급날</td><td>4주차 금요일</td><td>집 ↔ 회사</td><td>퇴근길 최대 혼잡. 완주하면 상점 품목 추가 (<a href="10_item_v1.html">10</a>)</td><td><span class="st ok">구현됨</span></td></tr>
+<tr><td>월급날</td><td>4주마다 금요일 (4·8·12주차…)</td><td>집 ↔ 회사</td><td>퇴근길 최대 혼잡. 완주하면 상점 품목 추가 (<a href="10_item_v1.html">10</a>)</td><td><span class="st ok">구현됨</span></td></tr>
 </table></div>
 
 <h2>4. 주말 약속 <span class="st part">일부 구현</span></h2>
@@ -111,7 +111,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 </ul>
 
 <h2>7. 화면 <span class="st part">일부 구현</span></h2>
-<p class="status"><b>구현</b>: 월요일 출근 전 7칸 주간 일정(날짜 유형, 예보, 한산·만원, 월급날, 약속 제안). 하루가 끝나면 ✔ 또는 ✕(줄 긋기). 금요일 퇴근 뒤와 주말 화면에서 다시 볼 수 있다. / <b>보류</b>: 행사 아이콘, 칸마다 계획표 미리 적기와 달성 보너스(12).</p>
+<p class="status"><b>구현</b>: 월요일 출근 전 7칸 주간 일정(날짜 유형, 예보, 한산·만원, 월급날, 약속 제안). 하루가 끝나면 ✔ 또는 ✕(줄 긋기). 금요일 퇴근 뒤와 주말 화면에서 다시 볼 수 있다. 월급날이 있는 주에는 "이번 주 금요일은 월급날"을, 다른 주에는 다음 월급날의 주차를 알린다(2026-11-30, 예전에는 매주 "4주차 금요일은 월급날"로 고정). / <b>보류</b>: 행사 아이콘, 칸마다 계획표 미리 적기와 달성 보너스(12).</p>
 <p class="note">주말 화면의 패시브 스킬·상점 버튼은 <a href="15_growth_loop_v1.html">15 성장 구조</a>의 결정(2026-11-25)에 따라 바뀔 예정이다.</p>
 <ul>
 <li><b>주간 플래너</b>: 월요일 아침에 7칸짜리 주간 일정이 펼쳐진다. 날짜별 유형, 예보, 행사 아이콘.</li>

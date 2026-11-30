@@ -356,7 +356,7 @@ const APPTS=[
  {k:"baseball",n:"야구 관람",dests:["종합운동장"],dir:"back",d:"경기가 끝난 뒤 귀가 인파",crowd:1.4,bonus:50},
  {k:"family",n:"본가 방문",dests:["강변"],dir:"go",d:"캐리어를 끌고 탄다 (내 충돌 범위 +25%). 도착하면 체력 +20",carrier:true,bonus:30,sta:20},
 ];
-const isPayday=d=>run.week%4===0&&d===4;   // 4주차 금요일
+const isPayday=d=>run.week%4===0&&d===4;   // 4주마다(4·8·12주차…) 금요일 (04, 2026-11-30 확정)
 function makeWeek(){   // 주 초에 이번 주 일정을 정한다: 비(예보 70% 적중), 한산한 날, 월급날, 주말 약속 제안, 공휴일, 행사일
   if(!run.date0)run.date0=ymd(addDays(calStart(),-7*(run.week-1)));   // 이전 저장 데이터: 지금 주를 이번 주 날짜로
   const pmR=routeBetween(workSt(),homeSt()),evs=EVENTS.filter(e=>pmR.indexOf(e.st)>0&&pmR.indexOf(e.st)<pmR.length-1);
@@ -747,7 +747,7 @@ const WORK_CARDS=[
  {k:"tip",n:"동료의 귀띔",ax:"info",sta:-5,fx:{exactBoard:true},d:"퇴근길 승강장 안내판이 정확하다"},
  {k:"pmplan",n:"퇴근 계획 세우기",ax:"plan",sta:-5,fx:{cand:2},d:"퇴근길 계획표 후보 +2"},
  {k:"overtime",n:"야근",ax:"pts",sta:-25,pts:25,fx:{crowd:.65},homeLess:1,d:"+25P. 퇴근길 승객 -35%",bad:"쉬지 못해 체력이 줄어든다. 오늘 집 카드가 2장만 나온다"},
- {k:"dinner",n:"회식",ax:"pts",sta:-15,pts:35,fx:{crowd:.8,tipsy:true},hangover:8,d:"+35P. 퇴근길 승객 -20%",bad:"걸음이 살짝 미끄러짐. 내일 출근 시작 체력 -8"},
+ {k:"dinner",n:"회식",ax:"pts",sta:-15,pts:35,fx:{crowd:.8,tipsy:true},hangover:8,d:"+35P. 퇴근길 승객 -20%",bad:"걸음이 살짝 미끄러짐. 다음 출근 시작 체력 -8 (금요일이면 월요일)"},
  {k:"halfday",n:"반차",ax:"cond",sta:10,fx:{crowd:.7,ptsMul:.7},weekly:true,d:"낮 시간이라 한산 (퇴근길 승객 -30%)",bad:"이번 퇴근 포인트 -30%. 주 1회"},
  {k:"stairs",n:"계단으로 퇴근",ax:"cond",fat:-2,sta:-10,d:"누적 피로 -2"},
 ];
@@ -801,8 +801,8 @@ function showCard(){
   const evTxt={boss:"지각해서 팀장에게 불려 갔습니다. 오늘 회사 카드의 체력 회복 -6.",deadline:"프로젝트 마감. 오늘은 야근을 피할 수 없습니다. 대신 내일(금요일)은 반차를 낼 수 있습니다.",sick:"몸살 기운이 있습니다. 일찍 자지 않으면 내일 최대 체력이 10 줄어듭니다."}[run.cardEv];
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[work?run.day:run.day-1]} · ${work?"회사에서":"집에서"}</span>
    <h2>${work?"퇴근은 어떻게 할까요?":"오늘 밤은 어떻게 보낼까요?"}</h2>
-   <p class="sub">도착 체력 <b>${Math.round(arr)}</b>${hang?" · 오늘 회식으로 내일 출근 체력 -"+hang:""}. 카드 한 장을 고르거나 그냥 쉽니다. 카드에 따라 ${work?"퇴근길":"내일 출근길"}이 달라집니다.${evTxt?"<br><b>"+evTxt+"</b>":""}</p>
-   <div class="plans">${run.cardOpts.map(k=>{const c=deck.find(x=>x.k===k),gn=cardGain(c,work),after=Math.round(clamp(arr+gn.sta-hang,1,maxSta())),ax=AXIS[c.ax||"rest"];
+   <p class="sub">도착 체력 <b>${Math.round(arr)}</b>${hang?" · 회식 숙취: 다음 출근을 시작할 때 체력 -"+hang:""}. 카드 한 장을 고르거나 그냥 쉽니다. 카드에 따라 ${work?"퇴근길":"내일 출근길"}이 달라집니다.${evTxt?"<br><b>"+evTxt+"</b>":""}</p>
+   <div class="plans">${run.cardOpts.map(k=>{const c=deck.find(x=>x.k===k),gn=cardGain(c,work),after=Math.round(clamp(arr+gn.sta,1,maxSta())),ax=AXIS[c.ax||"rest"];
      return `<button class="pl${c.base?" base":""}" data-k="${k}" style="border-left:6px solid ${ax[1]}"><span class="pn"><b>${ax[0]?`<small style="color:${ax[1]}">${ax[0]}</small> `:""}${c.n}</b><span style="color:var(--line-d)">${c.d}</span>${c.bad?`<br><span style="color:var(--bad)">${c.bad}</span>`:""}</span><span class="st" style="width:auto;font-weight:800;color:${gn.sta<0?"var(--bad)":gn.sta>CARD_BASE[work?"work":"home"]?"var(--line-d)":gn.sta<CARD_BASE[work?"work":"home"]?"#b25e00":"var(--mute)"}">체력 ${gn.sta>=0?"+":""}${gn.sta} → ${after}</span><span class="pp">${gn.pts?"+"+gn.pts+"P":""}</span></button>`;}).join("")}</div>
    <p class="sub">그냥 쉬면 체력 +${CARD_BASE[work?"work":"home"]}. 카드에 따라 더 차거나 덜 차고, 야근처럼 오히려 줄기도 합니다 · ${fatTxt()}</p>
    <div class="btns">${run.cardEv!=="deadline"?`<button class="btn ghost" id="brr" ${run.rerollKey===run.week+"-"+run.day+"-"+run.leg||profile.points<REROLL_P?"disabled":""}>다시 뽑기 (${REROLL_P}P, 하루 1회)</button>`:""}${work?"":`<button class="btn" id="bit">상점 들르기</button>`}</div>`);
@@ -817,8 +817,8 @@ function chooseCard(k){
   if(c.workout)run.workouts++;
   if(c.fat)run.fatigue=Math.max(0,(run.fatigue||0)+c.fat);   // 16 누적 피로를 푸는 카드
   if(c.forecast&&run.sched&&run.sched[run.day]){const o=run.sched[run.day];o.fc=o.rain;toast("날씨 앱: 내일은 "+(o.rain?"비가 옵니다.":"비가 오지 않습니다."));}
-  run.stamina=clamp(run.arrSta+gn.sta-(work?0:run.hangover||0),1,maxSta());
-  if(!work){run.hangover=0;run.homeLess=0;}
+  run.stamina=clamp(run.arrSta+gn.sta,1,maxSta());   // 회식 숙취는 여기서 빼지 않고 다음 출근을 시작할 때 뺀다 (startLeg)
+  if(!work)run.homeLess=0;
   if(gn.pts){run.points+=gn.pts;profile.points+=gn.pts;saveProfile();}
   if(c.homeLess)run.homeLess=c.homeLess;if(c.hangover)run.hangover=c.hangover;if(c.weekly)run.halfUsed=true;
   if(c.clear)run.collapseNext=0;
@@ -1042,6 +1042,8 @@ const homeSt=()=>CH().home,workSt=()=>CH().work;
 function startLeg(doorIdx){
   const am=run.leg==="am",L=level();
   const route=legRoute();
+  const hang=am&&run.hangover||0;   // 회식 숙취 (08, 2026-11-30): 다음 출근을 시작할 때 체력 -8. 상한에 먹히지 않고, 금요일 회식이면 월요일 출근에 붙는다
+  if(hang){run.stamina=Math.max(1,run.stamina-hang);run.hangover=0;}
   G={route,legKey:run.leg,N:route.length-1,st:0,phase:"dwell",t:T_DWELL-3.2,door:1,doorOpen:true,
     seats:makeSeats(),ps:[],pl:{x:DOORS[doorIdx].cx,y:BY1-6,vx:0,vy:0,seat:null,brace:false,face:-Math.PI/2,walk:0,gaze:-Math.PI/2,gazeT:-Math.PI/2,gazeHold:0},
     stamina:run.stamina,nuis:0,plans:[],jolts:[],timers:[],bumps:0,bumpCd:0,pts:0,seatStops:0,planHits:0,yields:0,
@@ -1101,6 +1103,7 @@ function startLeg(doorIdx){
   xferPrep(1);
   mode="play";paused=false;$("ov").classList.remove("on");$("intro").classList.remove("on");$("toasts").innerHTML="";$("tutmemo").style.display=$("tutcard").style.display="none";
   buildRoute();toast("목표: "+route[route.length-1]+"역("+(am?"회사":"집")+")까지 "+(route.length-1)+"정거장. 도착 전에 체력이 바닥나면 탈락.");
+  if(hang)toast("회식 다음 출근: 체력 -"+hang,"bad");
   if(g.tut)tutTick(0);   // 처음 통근의 요령 안내는 가이드("자리 잡는 법")로 옮겼다
   stopArriveMusic();preloadArriveMusic();
   {const ks=[CH().k==="oh"?"B: 뛰어타기 (출발 전 한 번)":"",eq("pack")?"T: 가방 앞으로 메기":"",eq("coffee")?"C: 커피 마시기 (한 번)":""].filter(Boolean);if(ks.length)toast("챙긴 물건 · "+ks.join(" · "));}
@@ -2496,7 +2499,7 @@ function showWeek(next,done){   // 주간 일정: 7칸에 날짜 유형, 예보,
      <i>${o.fc?"☂":"☀"}${o.quiet&&!we?" 한산":o.packed&&!we?" 만원":""}${o.event&&!we?" ★ 행사":""}</i>${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}</div>`;};
   const evl=run.sched.filter(o=>o.event&&!o.hol).map(o=>`★ ${DAYS[o.d]} 저녁 ${o.event.st} ${o.event.n}`),hl=run.sched.filter(o=>o.hol).map(o=>`${DAYS[o.d]} ${o.hol}`);
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 · ${mdTxt(dayDate(run.week,0))}~${mdTxt(dayDate(run.week,6))} · 주간 일정</span><h2>${done?"이번 주 돌아보기":"이번 주는 이렇습니다"}</h2>
-   <p class="sub"><b>${pressLine()}</b>${run.week>=2?"<br><small>"+pressList().join(" · ")+"</small>":""}<br>${fatTxt()}.</p><p class="sub"><b>${fatTxt()}.</b> 예보는 70%쯤 맞습니다. 한산한 날은 승객이 적고, 만원인 날은 훨씬 붐빕니다. 4주차 금요일은 월급날이라 퇴근길이 가장 붐빕니다. 주말과 공휴일에는 약속에 나가거나 쉴 수 있습니다. ★ 행사일에는 퇴근길의 행사 역에서 많이 내리고 탑니다.</p>
+   <p class="sub"><b>${pressLine()}</b>${run.week>=2?"<br><small>"+pressList().join(" · ")+"</small>":""}<br>${fatTxt()}.</p><p class="sub"><b>${fatTxt()}.</b> 예보는 70%쯤 맞습니다. 한산한 날은 승객이 적고, 만원인 날은 훨씬 붐빕니다. ${run.week%4===0?"이번 주 금요일은 월급날이라 퇴근길이 가장 붐빕니다.":"다음 월급날은 "+Math.ceil(run.week/4)*4+"주차 금요일입니다."} 주말과 공휴일에는 약속에 나가거나 쉴 수 있습니다. ★ 행사일에는 퇴근길의 행사 역에서 많이 내리고 탑니다.</p>
    <div class="week">${run.sched.map(cell).join("")}</div>${hl.length||evl.length?`<p class="sub">${hl.length?"공휴일: "+hl.join(", "):""}${hl.length&&evl.length?"<br>":""}${evl.join("<br>")}</p>`:""}${DEBUG?`<p class="sub"><small>개발용: ${CAL_YEAR}년 달력${LUNAR[CAL_YEAR]?"":" (음력 공휴일 표 없음)"} · 타이틀 화면에서 연도·시작 날짜를 바꿉니다 (새 런부터)</small></p>`:""}
    <div class="btns"><button class="btn go" id="b1">${done?"주말로":"월요일 출근 준비"}</button></div>`);
   $("b1").onclick=next;
@@ -2526,7 +2529,7 @@ function restDay(){const o=run.sched[run.day];o.res="ok";run.fatigue=Math.max(0,
 function restWeekend(){run.fatigue=Math.max(0,(run.fatigue||0)-2*FAT.restDay);run.stamina=maxSta();startWeek();}   // 시뮬레이션: 주말을 모두 쉰다
 function startWeek(){   // 새 주 월요일
   run.week++;run.day=0;run.leg="am";run.combo=0;run.appt=null;run.sched=null;
-  run.needCard=false;run.workouts=0;run.sick=false;run.hangover=0;run.homeLess=0;run.halfUsed=false;run.halfFri=false;run.dayFx={};run.hist={work:[],home:[]};
+  run.needCard=false;run.workouts=0;run.sick=false;run.homeLess=0;run.halfUsed=false;   // 회식 숙취(hangover)는 지우지 않는다: 금요일 회식은 월요일 출근에 붙는다run.halfFri=false;run.dayFx={};run.hist={work:[],home:[]};
   run.stamina=Math.min(maxSta(),run.stamina);
 }
 function showShop(after){   // 스킬 화면: 세 계열이 세 노선, 단계가 역. 4·7단계에 계열 보너스(환승역)
