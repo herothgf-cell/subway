@@ -66,7 +66,7 @@ function open(){
   if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;}   // 잠금 해제보다 먼저 멈춰야 일시정지 화면이 뜨지 않는다
   for(const k in keys)keys[k]=false;   // 누르고 있던 이동·손잡이 키가 닫은 뒤에 남지 않게
   if(document.pointerLockElement)document.exitPointerLock();
-  render();panel.classList.add("on");refresh();
+  wasPlay=mode==="play"&&!!G;render();panel.classList.add("on");refresh();
 }
 function close(){
   if(!isOpen)return;isOpen=false;
@@ -75,6 +75,14 @@ function close(){
   if(pausedByPanel){pausedByPanel=false;if(mode==="play"&&paused){paused=false;annPause(false);}}   // 열기 전부터 떠 있던 일시정지 화면은 그대로 둔다
 }
 const toggle=()=>isOpen?close():open();
+let wasPlay=false;
+function tick(){   // 매 프레임: 패널이 열린 채 통근이 시작되거나 이어지면(문 고르기, 계속하기 등) 바로 멈춘다. 패널이 열린 동안 게임은 진행되지 않는다
+  if(!isOpen)return;
+  if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;for(const k in keys)keys[k]=false;if(document.pointerLockElement)document.exitPointerLock();}
+  const play=mode==="play"&&!!G;if(play!==wasPlay&&DEV.ui.tab==="show")render();   // 시험 버튼을 켜고 끈다
+  wasPlay=play;
+}
+(function watch(){tick();requestAnimationFrame(watch);})();
 
 panel.addEventListener("click",e=>{
   const tb=e.target.closest(".dvtab");if(tb){DEV.ui.tab=tb.dataset.tab;devSave();render();return;}
@@ -137,6 +145,6 @@ tabs.scene=el=>{
   el.querySelector(".dvT").onclick=()=>{CAL_START=null;el.querySelector(".dvS").value="";sync();};
 };
 
-window.devPanel={open,close,toggle,isOpen:()=>isOpen,refresh,render,tabs};
+window.devPanel={open,close,toggle,isOpen:()=>isOpen,refresh,render,tick,tabs};
 refresh();   // 저장해 둔 바뀐 값이 있으면 처음부터 구석에 보인다
 })();
