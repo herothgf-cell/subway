@@ -164,7 +164,7 @@ function makeMeLook(lk){   // 주인공 모델: 캐릭터(02)마다 차림(prota
       if(B!==undefined){x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(B-40,30);x.quadraticCurveTo(B,46,B+40,30);x.stroke();}}}));   // 뒷목의 줄
 }
 function syncMe(g,dt,time){
-  if(R.me.charK!==profile.char){const me=R.me;R.me.charK=profile.char;if(me.p3){me.hold.remove(me.p3.root);}me.p3=makeMe();me.hold.add(me.p3.root);me.mats=null;me.bag=null;me.bagK=null;}   // 캐릭터가 바뀌면 다시 만든다
+  if(R.me.charK!==profile.char){const me=R.me;R.me.charK=profile.char;if(me.p3){me.hold.remove(me.p3.root);}me.p3=makeMe();me.hold.add(me.p3.root);me.mats=null;me.bag=null;me.bagK=null;me.phone=null;}   // 캐릭터가 바뀌면 다시 만든다
   const P=g.pl,me=R.me,p3=me.p3;p3.root.rotation.set(0,0,0);p3.torso.rotation.set(0,0,0);
   if(P.seat||me.hide){me.hold.visible=false;me.lx=P.x;me.ly=P.y;return;}                                                                     // 앉으면 1인칭
   me.hold.visible=true;me.hold.position.set(X(P.x),0,Z(P.y));
@@ -187,7 +187,12 @@ function syncMe(g,dt,time){
   const want=Math.PI/2-(P.turn?P.face:P.gaze);let d=want-me.hold.rotation.y;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.hold.rotation.y+=d*Math.min(1,dt*12);
   C.setSit(p3,false);p3.root.position.set(0,.86*(p3.o.h||1),0);
   C.reach(p3.arms[1],V(.245,-.04,.04));C.reach(p3.arms[-1],V(-.245,-.04,.04));p3.neck.rotation.set(.05,0,0);
-  if(P.brace||P.grip)C.reach(p3.arms[1],V(.2,.84,.08));                                                                 // 손잡이를 잡는다
+  if(P.brace||P.grip)C.reach(p3.arms[1],V(.2,.84,.08));
+  // 휴대폰 보는 척 (07): 왼손에 휴대폰을 들고 고개를 숙인다
+  if(P.phone&&!me.phone){const ph=new THREE.Group();ph.add(C.box(.09,.17,.018,"#15181c"));const sc=new THREE.Mesh(new THREE.PlaneGeometry(.07,.14),basic("#8fd0ff"));sc.position.z=-.011;sc.rotation.y=Math.PI;ph.add(sc);
+    ph.position.set(-.07,.2,.37);ph.rotation.set(-.95,0,.12);p3.torso.add(ph);me.phone=ph;}
+  if(me.phone)me.phone.visible=!!P.phone;
+  if(P.phone){C.reach(p3.arms[-1],V(-.07,.14,.36));p3.neck.rotation.set(.5,0,0);}                                                                 // 손잡이를 잡는다
   {if(!R.gripV){const sl=new THREE.Mesh(new THREE.CylinderGeometry(.048,.052,1,12),basic("#3b3f46")),hd=new THREE.Mesh(new THREE.SphereGeometry(.062,14,12),basic(p3.o.skin||"#ffe2c4")),
       rg=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),basic("#ffd23f")),gp=new THREE.Group();gp.add(sl,hd,rg);R.scene.add(gp);R.gripV={gp,sl,hd,rg};}
     const gv=R.gripV,on=(P.brace||P.grip)&&!P.seat&&!R.me.hide;gv.gp.visible=on;
@@ -281,7 +286,8 @@ window.draw3D=function(time){
   for(const p of g.ps){if(p.state==="gone")continue;alive.add(p.id);syncPerson(p,dt,time,R.camPos.x,R.camPos.z,cfx,cfz);}
   for(const [id,u] of[...R.units])if(!alive.has(id))release(id,u);
   syncMe(g,dt,time);
-  R.zoneG.visible=(typeof DEBUG!=="undefined"&&DEBUG)||!!(g.tut&&g.tut.zones);
+  R.zoneG.visible=(typeof DEBUG!=="undefined"&&DEBUG)||!!(g.tut&&g.tut.zones)||!!g.zoneShow;   // 손잡이 키를 누르는 동안과 흔들림 예고 때는 본 게임에서도 보인다
+  {const fovT=P.phone?54:74;if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   R.renderer.render(R.scene,R.cam);
   overlay(g,time);

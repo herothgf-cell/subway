@@ -61,7 +61,7 @@ var __bot=(function(){
     // 손잡이
     if(g.phase==="run"){
       const j=g.jolts.find(j=>!j.done&&g.t>=j.at-.45);
-      if(j){if(j.roll==null)j.roll=Math.random()<(j.warn?cfg.brace:cfg.braceDepart);if(j.roll){keys.ShiftLeft=true;return;}}
+      if(j){if(j.roll==null)j.roll=Math.random()<(j.warn&&!j.dep?cfg.brace:cfg.braceDepart);if(j.roll){keys.ShiftLeft=true;return;}}
     }
     // 목표 좌석 고르기 (0.5초마다)
     st.thinkT=(st.thinkT||0)-DT;
