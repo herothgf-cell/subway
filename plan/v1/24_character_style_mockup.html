@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>캐릭터 새 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+/* 기획자에게 보여 줄 캐릭터 시안 검토 페이지. 22 UI 컨셉 시안과 같은 말투: 어두운 바탕 위에 남색 사인 판과 플래너 종이
+   LAYOUT 결론 → 라인업(지금/새 시안) → 표정 → 조립 구조(분해도 + 갈아입히기) → 객차 장면 → 다음 순서 */
+:root{color-scheme:dark;--bg:#101419;--bg2:#181d24;--bg3:#222a33;--tx:#eef0f3;--tx2:#c3c9d1;--line:#00A84D;--hl:#FFE34D;--edge:#2e3742;
+--sign:#1F2636;--sign2:#2B3448;--paper:#FFFDF4;--ink:#1F2A44;--red:#E5484D;
+--sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--hand:"Gaegu","Nanum Pen Script",var(--sans)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:14px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:900;text-wrap:balance}
+h2 small{display:block;font:500 15px/1.5 var(--sans);color:var(--tx2);letter-spacing:0;margin-top:4px;max-width:760px}
+p{margin:0}.sub{color:var(--tx2);max-width:760px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.verdict{background:var(--sign);border-top:5px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px}
+.verdict h3{margin:0;font-size:19px;font-weight:900}.verdict h3 b{color:var(--hl)}
+.verdict ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:15px;color:#e3e7ee}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button,.chips button{font:700 15px var(--sans);color:var(--tx);background:var(--bg2);border:1px solid var(--edge);border-radius:999px;padding:6px 15px;cursor:pointer}
+.tabs button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--hl);color:#14181c;border-color:var(--hl)}
+button:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.paper{background:var(--paper);border-radius:12px;overflow:hidden;border:1px solid var(--edge)}
+.scroll{overflow-x:auto}
+.lineup{min-width:880px}
+.lineup canvas{display:block;width:100%;aspect-ratio:2480/840}
+.names{display:grid;grid-template-columns:repeat(8,1fr);padding:0 2.2% 10px;font:700 17px var(--hand);color:var(--ink);text-align:center}
+.faces{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.faces figure{margin:0;background:var(--paper);border-radius:10px;overflow:hidden;border:1px solid var(--edge)}
+.faces canvas{display:block;width:100%;aspect-ratio:1}
+.faces figcaption{background:var(--sign);color:#fff;font:700 14px var(--sans);text-align:center;padding:4px 2px}
+.kit{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.explode{position:relative}
+.explode canvas{display:block;width:100%;aspect-ratio:11/13}
+.explode svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.explode polyline{fill:none;stroke:#1F2A44;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.dot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--line);border:2px solid var(--ink);transform:translate(-50%,-50%)}
+.tag{position:absolute;transform:translateY(-50%);font:700 13.5px var(--sans);background:var(--sign);color:#fff;border-radius:6px;padding:2px 8px;white-space:nowrap;border-left:4px solid var(--line)}
+.tag.l{left:2.5%}.tag.r{right:2.5%;border-left:0;border-right:4px solid var(--line)}
+.tag i{font:500 12px var(--sans);color:#c3cbda;font-style:normal;margin-left:5px}
+.dress{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;background:var(--bg2);border:1px solid var(--edge);border-radius:12px;padding:14px}
+.dress .view{background:var(--paper);border-radius:10px;overflow:hidden;align-self:start;touch-action:pan-y;cursor:grab}
+.dress canvas{display:block;width:100%;aspect-ratio:3/4.6}
+.rows{display:grid;gap:9px;align-content:start}
+.row{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:start}
+.row>b{font:700 14px var(--sans);color:var(--tx2);padding-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{font-size:13.5px;padding:3px 11px;font-weight:500}
+.hint{font-size:13.5px;color:var(--tx2)}
+.scene{border-radius:12px;overflow:hidden;border:1px solid var(--edge);background:#161b20}
+.scene canvas{display:block;width:100%;aspect-ratio:16/9}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.next div{background:var(--bg2);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;font-size:15px;color:var(--tx2)}
+.next b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+#err{background:var(--red);color:#fff;border-radius:8px;padding:12px 14px;font-weight:700}
+@media(max-width:900px){.top,.kit,.dress,.next{grid-template-columns:1fr}.faces{grid-template-columns:repeat(4,minmax(0,1fr))}.dress .view{max-width:300px;justify-self:center;width:100%}}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="in">
+  <div class="top">
+    <div style="display:grid;gap:12px">
+      <h1>사람 캐릭터 새 시안</h1>
+      <p class="sub">툰 셰이딩과 펜 선은 그대로 두고, 캐릭터를 처음부터 다시 빚었습니다. 머리, 얼굴, 상의, 하의, 손, 신발, 소품이 따로 떨어진 조립식이라 아이템과 옷을 갈아 끼울 수 있습니다.</p>
+      <div id="err" hidden></div>
+    </div>
+    <div class="verdict">
+      <h3>고른 그림체: <b>플래너 피규어</b> (4.5등신)</h3>
+      <ul>
+        <li>얼굴이 커서 어깨 너머 거리에서도 표정과 시선이 읽힙니다.</li>
+        <li>팔다리 길이와 관절은 지금과 같아서 "내릴 낌새" 몸짓을 그대로 씁니다.</li>
+        <li>볼터치는 빨간 펜 빗금, 선은 남색 펜. 플래너에 그린 사람처럼 보이게 했습니다.</li>
+      </ul>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in">
+  <h2>라인업<small>같은 승객 유형을 지금 버전과 새 시안으로 나란히 봅니다.</small></h2>
+  <div class="tabs" id="lineTabs"><button type="button" data-v="new" aria-pressed="true">새 시안</button><button type="button" data-v="old" aria-pressed="false">지금</button></div>
+  <div class="paper scroll"><div class="lineup"><canvas id="line" width="2480" height="840"></canvas><div class="names" id="names"></div></div></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in">
+  <h2>표정 8종<small>눈꺼풀, 눈동자 방향, 눈썹, 입을 따로 움직여 만듭니다. 졸림과 잠듦, 곁눈질은 승객의 상태와 시선 눈치에 바로 쓸 수 있습니다.</small></h2>
+  <div class="tabs" id="faceTabs"></div>
+  <div class="faces" id="faces"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in">
+  <h2>조립 구조<small>부위마다 칸이 따로 있고, 칸에 부품을 끼웁니다. 아이템을 장착하면 그 칸만 바뀝니다.</small></h2>
+  <div class="kit">
+    <div class="paper explode" id="explode"><canvas id="ex" width="1100" height="1300"></canvas></div>
+    <div class="dress">
+      <div class="view" id="dview"><canvas id="dress" width="600" height="920"></canvas></div>
+      <div class="rows" id="rows"></div>
+      <p class="hint" style="grid-column:1/-1">칩을 누르면 그 칸의 부품만 바뀝니다. 캐릭터는 끌어서 돌릴 수 있습니다.</p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in">
+  <h2>객차 안에서<small>게임과 같은 어깨 너머 시점입니다.</small></h2>
+  <div class="tabs" id="sceneTabs"><button type="button" data-v="new" aria-pressed="true">새 시안</button><button type="button" data-v="old" aria-pressed="false">지금</button></div>
+  <div class="scene"><canvas id="scene" width="1600" height="900"></canvas></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in">
+  <h2>승인하시면</h2>
+  <div class="next">
+    <div><b>승객 11종 + 주인공 4명</b>지금 차림을 새 부품으로 옮깁니다. 자세와 "내릴 낌새" 동작은 지금 것을 그대로 씁니다.</div>
+    <div><b>아이템 연결</b>백팩, 서류 가방, 텀블러 같은 장착 아이템이 가방 칸과 손 칸에 끼워져 화면에 보입니다.</div>
+    <div><b>표정 연결</b>졸림, 잠듦, 짜증, 놀람을 승객 상태에 맞춰 바꿉니다. 어느 상황에 어떤 표정을 쓸지는 따로 여쭙겠습니다.</div>
+  </div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../characters.js"></script>
+<script src="24_charkit.js"></script>
+<script>
+"use strict";
+(function(){
+const errBox=document.getElementById("err"),fail=m=>{errBox.hidden=false;errBox.textContent=m;};
+if(!window.THREE||!window.CharKit||!window.Chars){fail("3D 라이브러리를 불러오지 못했습니다. 새로 고침해 주세요.");return;}
+try{
+const K=window.CharKit,O=window.Chars,T=THREE,V=K.V;
+const SPECS=[
+ {key:"me",name:"J (주인공)",expr:"neutral",body:{skin:"#f3d0b4"},head:{face:{}},hair:{style:"neat",color:"#1d1b1a"},top:{type:"shirt",color:"#a9c8e8",lanyard:"#00A84D"},bottom:{type:"slacks",color:"#26304a"},shoes:{type:"loafer",color:"#5a3d2b"},hands:{}},
+ {key:"office",name:"정장 직장인",expr:"neutral",body:{wx:1.1,h:1.06,skin:"#ecc49e"},head:{face:{bag:1,eyeH:.92}},hair:{style:"neat",color:"#15151c"},acc:{glasses:"square"},top:{type:"suit",color:"#3b3f46",tie:"#e5484d"},bottom:{type:"slacks",color:"#2b2f36"},shoes:{type:"loafer",color:"#15151c"},hands:{},held:{L:{type:"briefcase"},R:{type:"phone"}}},
+ {key:"student",name:"과잠 대학생",expr:"sleepy",body:{skin:"#f3d0b4"},head:{face:{}},hair:{style:"messy",color:"#2b2b3a"},top:{type:"varsity",color:"#2f4fa8",sleeve:"#f3ead2"},bottom:{type:"jeans",color:"#4a5568",roll:1,belt:false},shoes:{type:"sneaker",color:"#fffdf5"},hands:{},bag:{type:"backpack",color:"#1f2a44"},held:{R:{type:"book"}}},
+ {key:"transfer",name:"환승 검색하는 사람",expr:"glance",body:{wx:.94,h:1.04,skin:"#f3d0b4"},head:{face:{}},hair:{style:"dandy",color:"#1d1b1a"},acc:{headphones:"#ffd43b"},top:{type:"hoodie",color:"#7d55c7"},bottom:{type:"slacks",color:"#3b3f46",belt:false},shoes:{type:"sneaker",color:"#fffdf5"},hands:{},held:{R:{type:"phone"}}},
+ {key:"sleeper",name:"깊이 잠든 승객",expr:"asleep",body:{wx:1.14,wz:1.12,skin:"#f3d0b4"},head:{face:{}},hair:{style:"dandy",color:"#1d1b1a"},hat:{type:"beanie",color:"#374151"},top:{type:"padding",color:"#a9afb8"},bottom:{type:"slacks",color:"#3b3f46",belt:false},shoes:{type:"sneaker",color:"#2b2f36",sole:"#e9edf2",toe:"#2b2f36"},hands:{}},
+ {key:"mom",name:"임산부 배지 승객",expr:"smile",body:{belly:1,h:.95,skin:"#f6d6bd"},head:{face:{lash:1,blush:1,iris:"#5a3a26"}},hair:{style:"long",color:"#5a3d2e"},top:{type:"dress",color:"#f08fb5"},bottom:{type:"skirt",color:"#f08fb5"},shoes:{type:"loafer",color:"#b5506f"},hands:{}},
+ {key:"shopper",name:"쇼핑백을 든 사람",expr:"smile",body:{wx:1.14,wz:1.15,h:.92,skin:"#f0ccb0"},head:{face:{lash:1,blush:1}},hair:{style:"perm",color:"#7a4a2c"},top:{type:"cardigan",color:"#f0b429"},bottom:{type:"slacks",color:"#8a6a4a",belt:false},shoes:{type:"loafer",color:"#8a6a4a"},hands:{},held:{L:{type:"shopping",color:"#e5484d"},R:{type:"shopping",color:"#fffdf5"}}},
+ {key:"elder",name:"지팡이를 짚은 어르신",expr:"neutral",body:{h:.84,skin:"#e6bf9a",wx:.98},head:{face:{wrinkle:1,bag:1,eyeH:.85,eyeW:.92,brow:"#b9b4aa"}},hair:{style:"thin",color:"#cfcac0"},hat:{type:"flatcap",color:"#6b5a48"},acc:{glasses:"round"},top:{type:"vest",color:"#a89a7c",shirt:"#7a5a3c"},bottom:{type:"slacks",color:"#5a5246"},shoes:{type:"loafer",color:"#3a2a20"},hands:{},held:{L:{type:"cane"}}},
+ {key:"teen",name:"교복 입은 학생",expr:"neutral",body:{h:.86,wx:.92,skin:"#f6d6bd"},head:{face:{lash:1,blush:1}},hair:{style:"bob",color:"#2b211c"},acc:{earbuds:1},top:{type:"vest",color:"#2f8f7a",shirt:"#ffffff",tie:"#ffd43b"},bottom:{type:"skirt",color:"#6b7280",len:.3},shoes:{type:"sneaker",color:"#fffdf5"},hands:{},bag:{type:"backpack",color:"#ffd43b"}},
+ {key:"hiker",name:"등산복 어르신",expr:"smile",body:{h:.92,wx:1.12,wz:1.2,belly:.5,skin:"#e8c09a"},head:{face:{wrinkle:1,brow:"#8a857c"}},hair:{style:"neat",color:"#c9c5bd"},hat:{type:"brim",color:"#6b7a3a"},top:{type:"hiking",color:"#e8622c"},bottom:{type:"slacks",color:"#4a4f57",belt:false},shoes:{type:"sneaker",color:"#5a3d2b",sole:"#2b2f36",toe:"#5a3d2b"},hands:{},bag:{type:"backpack",color:"#3f7a4a"}}
+];
+const spec=k=>JSON.parse(JSON.stringify(SPECS.find(s=>s.key===k)));
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);
+const scene=bg=>{const sc=new T.Scene();sc.background=new T.Color(bg);sc.add(new T.AmbientLight(0xffffff,.7));const dl=new T.DirectionalLight(0xffffff,.4);dl.position.set(1,3,1.5);sc.add(dl);return sc;};
+const paint=(cv,sc,cam)=>{R.setSize(cv.width,cv.height,false);R.render(sc,cam);const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);x.drawImage(R.domElement,0,0);};
+const blob=(sc,x,z,r)=>{const m=new T.Mesh(new T.CircleGeometry(r||.3,24),new T.MeshBasicMaterial({color:"#1f2a44",transparent:true,opacity:.13}));m.rotation.x=-Math.PI/2;m.position.set(x,.004,z);m.scale.set(1,.55,1);sc.add(m);};
+const press=(box,fn)=>box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const o of box.querySelectorAll("button"))o.setAttribute("aria-pressed",o===b?"true":"false");fn(b.dataset.v);});
+// 손에 든 것을 몸통 기준 자리에 놓는다 (자세 코드가 자리를 정할 때)
+const hold=(c,k,pos,rot)=>{const g=c.prop[k];if(!g)return;c.torso.add(g);g.position.set(pos[0],pos[1],pos[2]);g.rotation.set(rot[0],rot[1],rot[2]);};
+
+/* ---------- 새 시안: 서 있는 자세 ---------- */
+const STAND={
+  me:c=>{c.neck.rotation.set(.02,-.1,0);},
+  office:c=>{c.reach(-1,[-.08,.25,.27]);hold(c,"R",[-.07,.3,.3],[-.55,0,0]);c.neck.rotation.set(.3,-.12,0);},
+  student:c=>{c.reach(1,[.13,.37,.13]);c.neck.rotation.set(.16,.05,.05);c.torso.rotation.x=.06;},
+  transfer:c=>{c.reach(1,[.07,.34,.28]);c.reach(-1,[-.07,.33,.28]);hold(c,"R",[0,.4,.31],[-.4,0,0]);c.neck.rotation.set(.22,.12,0);},
+  sleeper:c=>{c.reach(1,[-.08,.22,.25]);c.reach(-1,[.08,.17,.26]);c.neck.rotation.set(.42,0,.14);c.torso.rotation.x=.05;},
+  mom:c=>{c.reach(1,[.09,.15,.27]);c.neck.rotation.set(.03,.14,0);c.torso.rotation.x=-.04;},
+  shopper:c=>{c.neck.rotation.set(0,-.15,0);},
+  elder:c=>{c.torso.rotation.x=.26;c.reach(1,[.05,.15,.4]);c.reach(-1,[-.03,.11,.4]);hold(c,"L",[.03,.13,.45],[-.26,0,0]);c.neck.rotation.set(-.16,.1,0);},
+};
+function standNew(key){const s=spec(key),c=K.create(s);c.expr(s.expr);c.root.position.y=.86*c.b.h;(STAND[key]||(()=>{}))(c);return c;}
+/* ---------- 지금 버전 ---------- */
+function oldMe(){const lk={shirt:"#a9c8e8",pin:"#4a86c8",pants:"#26304a",hair:"#1d1b1a",hairStyle:"side",shoe:"#5a3d2b",h:1};
+  return O.person(Object.assign({collar:"shirt",collarC:"same",cuffC:"shade",pants:"#2b3340",shoe:"#fffdf5"},lk,{cloth:(x,F,B)=>{
+    x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(F-26,34);x.lineTo(F,150);x.lineTo(F+26,34);x.stroke();x.fillStyle="#ffffff";x.fillRect(F-15,150,30,38);x.lineWidth=4;x.strokeStyle=O.INK;x.strokeRect(F-15,150,30,38);x.fillStyle="#00A84D";x.fillRect(F-10,156,20,6);
+    if(B!==undefined){x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(B-40,30);x.quadraticCurveTo(B,46,B+40,30);x.stroke();}}}));}
+const oldType=k=>O.TYPES.find(t=>t.key===k);
+function standOld(key){if(key==="me"){const p=oldMe();O.setSit(p,false);p.root.position.y=.86;O.hang(p,1);O.hang(p,-1);return p;}
+  const t=oldType(key),p=O.person(Object.assign({},t.o));t.build(p);O.setSit(p,false);p.root.position.set(0,.86*(p.o.h||1),0);t.stand(p,1.3);return p;}
+
+/* ---------- 라인업 ---------- */
+const LINE=["me","office","student","transfer","sleeper","mom","shopper","elder"],GAP=.78;
+document.getElementById("names").innerHTML=LINE.map(k=>"<span>"+SPECS.find(s=>s.key===k).name+"</span>").join("");
+function lineScene(kind){const sc=scene("#FFFDF4");LINE.forEach((k,i)=>{const p=kind==="new"?standNew(k):standOld(k),g=new T.Group();g.add(p.root);g.position.x=i*GAP;g.rotation.y=.28;sc.add(g);blob(sc,i*GAP,.05,.3);});
+  const fl=new T.Mesh(new T.PlaneGeometry(40,6),new T.MeshBasicMaterial({color:"#f3ead2"}));fl.rotation.x=-Math.PI/2;fl.position.y=-.001;sc.add(fl);return sc;}
+const lineCam=new T.OrthographicCamera(-.5,(LINE.length-1)*GAP+.5,2.1,-.088,.1,30);lineCam.position.set(0,0,10);lineCam.lookAt(0,0,0);
+const lineCv=document.getElementById("line"),lineSc={};
+const showLine=v=>{lineSc[v]=lineSc[v]||lineScene(v);paint(lineCv,lineSc[v],lineCam);};
+press(document.getElementById("lineTabs"),showLine);showLine("new");
+
+/* ---------- 표정 ---------- */
+const FACE_KEYS=["me","student","mom","elder"],faceBox=document.getElementById("faces"),faceTabs=document.getElementById("faceTabs");
+faceTabs.innerHTML=FACE_KEYS.map((k,i)=>'<button type="button" data-v="'+k+'" aria-pressed="'+(i===0)+'">'+SPECS.find(s=>s.key===k).name+"</button>").join("");
+const faceCvs=Object.keys(K.EXPR).map(e=>{const f=document.createElement("figure"),cv=document.createElement("canvas");cv.width=cv.height=320;const cap=document.createElement("figcaption");cap.textContent=K.EXPR[e].name;f.append(cv,cap);faceBox.append(f);return [e,cv];});
+const faceCam=new T.PerspectiveCamera(20,1,.1,20);
+function showFaces(key){const s=spec(key);delete s.held;delete s.bag;const c=K.create(s),sc=scene("#FFFDF4");c.root.position.y=.86*c.b.h;sc.add(c.root);sc.updateMatrixWorld(true);
+  const hp=new T.Vector3();c.neck.getWorldPosition(hp);hp.y+=.215*c.b.h;faceCam.position.set(hp.x+.42,hp.y+.04,hp.z+1.95);faceCam.lookAt(hp.x,hp.y-.015,hp.z);
+  for(const [e,cv] of faceCvs){c.expr(e);paint(cv,sc,faceCam);}}
+press(faceTabs,showFaces);showFaces("me");
+
+/* ---------- 분해도 ---------- */
+(function(){const s=spec("me");s.acc={glasses:"round"};s.bag={type:"backpack",color:"#1f2a44"};s.held={L:{type:"briefcase"},R:{type:"phone"}};
+  const c=K.create(s),sc=scene("#FFFDF4");c.root.position.y=1.12;c.root.rotation.y=.62;sc.add(c.root);
+  c.neck.position.y+=.13;for(const o of c.parts.hair)o.position.y+=.2;for(const o of c.parts.acc)o.position.z+=.2;
+  for(const sx of[-1,1])c.arms[sx].sh.position.x+=sx*.17;for(const o of c.parts.hands)o.position.y-=.1;for(const o of c.parts.held)o.position.y-=.24;
+  for(const L of c.legs)L.th.position.y-=.2;for(const o of c.parts.bottom)if(o.parent===c.root)o.position.y-=.1;for(const o of c.parts.shoes)o.position.y-=.14;for(const o of c.parts.bag)o.position.z-=.34;
+  const cam=new T.PerspectiveCamera(25,11/13,.1,30);cam.position.set(0,1.3,6.6);cam.lookAt(0,1.22,0);const cv=document.getElementById("ex");paint(cv,sc,cam);
+  const box=document.getElementById("explode"),ctr=objs=>{const b=new T.Box3();for(const o of objs)b.expandByObject(o);return b.getCenter(new T.Vector3());};
+  const big=objs=>{let best=objs[0],bv=-1;for(const o of objs){const s=new T.Box3().setFromObject(o).getSize(new T.Vector3()),v=s.x*s.y*s.z;if(v>bv){bv=v;best=o;}}return [best];};
+  const side=(slot,sx)=>c.parts[slot].filter(o=>{let p=o;while(p&&p!==c.arms[sx].sh&&p!==c.legs[sx>0?1:0].th)p=p.parent;return !!p;});
+  // 이름표는 양옆 기둥에 세우고, 부품까지 선을 긋는다
+  const TAGS=[["머리카락","hair",ctr(c.parts.hair),"l"],["가방","bag",ctr(big(c.parts.bag)),"l"],["하의","bottom",ctr(c.parts.bottom.filter(o=>o.parent===c.root)),"l"],["신발","shoes",ctr(side("shoes",-1)),"l"],
+    ["얼굴·표정","head",ctr([c.parts.head[1]]),"r"],["안경·헤드폰","acc",ctr(c.parts.acc),"r"],["상의","top",ctr(side("top",1)),"r"],["손","hands",ctr(side("hands",1)),"r"],["손에 든 것","held",ctr(side("held",1)),"r"]];
+  const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");box.append(svg);
+  for(const sd of["l","r"]){let prev=-99;const list=TAGS.filter(t=>t[3]===sd).map(t=>{const q=t[2].clone().project(cam);return {t,x:(q.x*.5+.5)*100,y:(-q.y*.5+.5)*100};}).sort((a,b)=>a.y-b.y);
+    for(const it of list){const ly=Math.max(it.y,prev+7.5);prev=ly;
+      const ln=document.createElementNS(NS,"polyline");ln.setAttribute("points",(sd==="l"?6:94)+","+ly+" "+(sd==="l"?Math.min(it.x-4,30):Math.max(it.x+4,70))+","+ly+" "+it.x+","+it.y);svg.append(ln);
+      const d=document.createElement("span");d.className="dot";d.style.left=it.x+"%";d.style.top=it.y+"%";box.append(d);
+      const el=document.createElement("span");el.className="tag "+sd;el.innerHTML=it.t[0]+"<i>"+it.t[1]+"</i>";el.style.top=ly+"%";box.append(el);}}
+})();
+
+/* ---------- 갈아입히기 ---------- */
+(function(){const cur=spec("me"),rows=document.getElementById("rows");let c=null,ang=.5,drag=null,exprName="neutral";
+  const ROWS=[
+    ["머리","hair",[["단정","neat"],["댄디","dandy"],["부스스","messy"],["단발","bob"],["긴 머리","long"],["묶음","pony"],["파마","perm"]].map(([n,s])=>[n,()=>({style:s,color:cur.hair.color})])],
+    ["머리 색","hair",[["검정","#1d1b1a"],["짙은 갈색","#3a2a20"],["밝은 갈색","#7a4a2c"],["회색","#c9c5bd"]].map(([n,col])=>[n,()=>({style:cur.hair.style,color:col})])],
+    ["모자","hat",[["없음",null],["비니",{type:"beanie",color:"#374151"}],["납작모자",{type:"flatcap",color:"#6b5a48"}],["챙 모자",{type:"brim",color:"#6b7a3a"}]]],
+    ["얼굴 소품","acc",[["없음",null],["둥근 안경",{glasses:"round"}],["네모 안경",{glasses:"square"}],["헤드폰",{headphones:"#ffd43b"}],["마스크",{mask:true}]]],
+    ["상의","top",[["셔츠+사원증",{type:"shirt",color:"#a9c8e8",lanyard:"#00A84D"}],["정장",{type:"suit",color:"#3b3f46",tie:"#e5484d"}],["후드티",{type:"hoodie",color:"#7d55c7"}],["패딩",{type:"padding",color:"#a9afb8"}],["과잠",{type:"varsity",color:"#2f4fa8",sleeve:"#f3ead2"}],["가디건",{type:"cardigan",color:"#f0b429"}],["조끼",{type:"vest",color:"#a89a7c",shirt:"#ffffff",tie:"#26304a"}],["반팔티",{type:"tee",color:"#8fd0b8"}],["등산복",{type:"hiking",color:"#e8622c"}]]],
+    ["하의","bottom",[["슬랙스",{type:"slacks",color:"#26304a"}],["청바지",{type:"jeans",color:"#4a6a9a",roll:1}],["반바지",{type:"shorts",color:"#8a6a4a"}],["치마",{type:"skirt",color:"#6b7280"}]]],
+    ["신발","shoes",[["구두",{type:"loafer",color:"#5a3d2b"}],["운동화",{type:"sneaker",color:"#fffdf5"}],["부츠",{type:"boots",color:"#2b2f36"}]]],
+    ["가방","bag",[["없음",null],["백팩",{type:"backpack",color:"#1f2a44"}],["백팩 앞으로",{type:"backpack",color:"#1f2a44",front:1}],["크로스백",{type:"cross",color:"#5a3d2b"}]]],
+    ["손에 든 것","held",[["없음",null],["서류 가방",{L:{type:"briefcase"}}],["쇼핑백",{L:{type:"shopping"}}],["책",{L:{type:"book"}}],["커피",{L:{type:"cup"}}]]],
+    ["표정","expr",Object.keys(K.EXPR).map(e=>[K.EXPR[e].name,e])],
+    ["체형","body",[["기본",{}],["큰 키",{h:1.08,wx:1.06}],["작은 키",{h:.86,wx:.95}],["통통",{wx:1.16,wz:1.18,belly:.8,h:.95}]]],
+  ];
+  const sc=scene("#FFFDF4"),holder=new T.Group();sc.add(holder);blob(sc,0,.05,.32);
+  const R2=new T.WebGLRenderer({canvas:document.getElementById("dress"),antialias:true});R2.setPixelRatio(1);
+  const cam=new T.PerspectiveCamera(22,600/920,.1,30);cam.position.set(0,1.05,5.6);cam.lookAt(0,.93,0);
+  function build(){if(c)holder.remove(c.root);c=K.create(cur);c.expr(exprName);c.root.position.y=.86*c.b.h;holder.add(c.root);}
+  build();
+  ROWS.forEach(([label,slot,items],ri)=>{const row=document.createElement("div");row.className="row";row.innerHTML="<b>"+label+"</b>";const chips=document.createElement("div");chips.className="chips";
+    items.forEach(([n],i)=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.dataset.v=i;b.id="opt-"+ri+"-"+i;b.setAttribute("aria-pressed",i===0?"true":"false");chips.append(b);});
+    press(chips,i=>{let v=items[+i][1];if(typeof v==="function")v=v();
+      if(slot==="expr"){exprName=v;c.expr(v);}else if(slot==="body"){cur.body=Object.assign({skin:cur.body.skin},v);build();}
+      else{if(v)cur[slot]=v;else delete cur[slot];c.set(slot,v);}draw();});
+    row.append(chips);rows.append(row);});
+  const still=window.matchMedia("(prefers-reduced-motion: reduce)").matches;let last=performance.now(),seen=true;
+  function draw(){holder.rotation.y=ang;R2.render(sc,cam);}
+  function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!drag&&!still&&seen&&!document.hidden){ang+=dt*.45;draw();}requestAnimationFrame(tick);}
+  const view=document.getElementById("dview");
+  view.addEventListener("pointerdown",e=>{drag={x:e.clientX,a:ang};view.setPointerCapture(e.pointerId);});
+  view.addEventListener("pointermove",e=>{if(drag){ang=drag.a+(e.clientX-drag.x)*.012;draw();}});
+  const end=()=>{drag=null;};view.addEventListener("pointerup",end);view.addEventListener("pointercancel",end);
+  if(window.IntersectionObserver)new IntersectionObserver(es=>{seen=es[0].isIntersecting;}).observe(view);
+  draw();requestAnimationFrame(tick);
+})();
+
+/* ---------- 객차 장면 ---------- */
+const CX=.3,SEATX=[-.93,-.31,.31,.93].map(x=>x+CX),ME=[CX-1.3,.92],TR=[CX+1.42,.62];
+function car(sc){const B=c=>new T.MeshBasicMaterial({color:c}),TM=c=>new T.MeshToonMaterial({color:c});
+  const pl=(w,h,c,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),B(c));m.position.set(x,y,z);sc.add(m);return m;};
+  const bx=(w,h,d,c,x,y,z,om)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),TM(c));m.position.set(x,y,z);m.add(new T.Mesh(m.geometry,om||O.OM));sc.add(m);return m;};
+  const fl=new T.Mesh(new T.PlaneGeometry(14,8),B("#e9dfc6"));fl.rotation.x=-Math.PI/2;sc.add(fl);
+  pl(14,3.4,"#f7f0dc",CX,1.7,-.42);pl(14,.3,"#e4dac0",CX,.15,-.415);
+  for(const wx of[-.86,.86]){pl(1.62,.76,"#1f2a44",CX+wx,1.4,-.416);pl(1.52,.66,"#1F2636",CX+wx,1.4,-.412);
+    for(const [dx,w] of[[-.3,.1],[-.12,.035],[.42,.06]]){const g=new T.Mesh(new T.PlaneGeometry(w,.9),B("#2e3a55"));g.position.set(CX+wx+dx,1.4,-.408);g.rotation.z=-.5;g.scale.y=.76;sc.add(g);}
+    pl(1.62,.06,"#f7f0dc",CX+wx,1.05,-.404);pl(1.62,.06,"#f7f0dc",CX+wx,1.75,-.404);pl(.1,.9,"#f7f0dc",CX+wx-.86,1.4,-.404);pl(.1,.9,"#f7f0dc",CX+wx+.86,1.4,-.404);}
+  pl(14,.05,"#00A84D",CX,.95,-.41);
+  // 광고판: 플래너 종이에 형광펜
+  [["#FFE34D",-1.3],["#00A84D",-.43],["#E5484D",.43],["#FFE34D",1.3]].forEach(([c,x],i)=>{pl(.74,.3,"#1f2a44",CX+x,2.13,-.414);pl(.7,.26,"#FFFDF4",CX+x,2.13,-.41);pl(.2,.16,c,CX+x-.2,2.13,-.406);for(const [w,y] of[[.34,2.18],[.28,2.13],[.2,2.08]])pl(w,.022,"#1F2A44",CX+x-.06+w/2,y,-.406);});
+  bx(2.6,.34,.46,"#7fb0d6",CX,.17,-.04);
+  SEATX.forEach((x,i)=>{bx(.6,.11,.5,i%2?"#a9d2ee":"#9fcbec",x,.4,-.02);bx(.6,.5,.1,i%2?"#cbe5f6":"#c3e0f5",x,.74,-.3);});
+  for(const s of[-1,1]){bx(.035,.66,.52,"#e6ebf1",CX+s*1.27,.6,-.03);const p=new T.Mesh(new T.CylinderGeometry(.02,.02,1.95,10),TM("#c9ced6"));p.position.set(CX+s*1.27,.975,.25);p.add(new T.Mesh(p.geometry,O.OM2));sc.add(p);}
+  const bar=new T.Mesh(new T.CylinderGeometry(.018,.018,8,10),TM("#c9ced6"));bar.rotation.z=Math.PI/2;bar.position.set(CX,1.95,.55);sc.add(bar);
+  for(const x of[-1.24,-.62,0,.62,1.24]){const r=new T.Mesh(new T.TorusGeometry(.07,.012,8,20),B("#fffdf5"));r.position.set(CX+x,1.64,.55);r.add(new T.Mesh(r.geometry,O.OM2));sc.add(r);const st=new T.Mesh(new T.BoxGeometry(.03,.24,.008),B("#8a8f98"));st.position.set(CX+x,1.82,.55);sc.add(st);}}
+const SIT={
+  student:c=>{c.set("bag",{type:"backpack",color:"#1f2a44",front:1});c.reach(1,[.13,.3,.34]);c.reach(-1,[-.13,.3,.34]);hold(c,"R",[0,.14,.36],[-1.2,0,0]);c.neck.rotation.set(.26,.1,.08);c.torso.rotation.x=.05;},
+  office:c=>{hold(c,"L",[0,.15,.31],[-Math.PI/2,0,0]);c.reach(1,[.1,.18,.33]);c.reach(-1,[-.09,.29,.28]);hold(c,"R",[-.08,.34,.31],[-.6,0,0]);c.neck.rotation.set(.26,-.08,0);c.torso.rotation.x=.03;},
+  mom:c=>{c.reach(1,[.09,.16,.28]);c.reach(-1,[-.09,.12,.28]);c.neck.rotation.set(.04,-.2,0);c.torso.rotation.x=-.04;},
+  sleeper:c=>{c.reach(1,[-.08,.22,.25]);c.reach(-1,[.08,.17,.26]);c.neck.rotation.set(.2,0,.2);c.torso.rotation.x=.08;},
+};
+const stand=(sc,root,x,z,ry)=>{const g=new T.Group();g.add(root);g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);blob(sc,x,z+.08);};
+function sceneNew(){const sc=scene("#161b20");car(sc);
+  ["student","office","mom","sleeper"].forEach((k,i)=>{const s=spec(k),c=K.create(s);c.expr(s.expr);c.sit(true);c.root.position.set(0,.46+.07*c.b.h,.02);SIT[k](c);const g=new T.Group();g.add(c.root);g.position.x=SEATX[i];sc.add(g);blob(sc,SEATX[i],.12);});
+  const me=K.create(spec("me"));me.root.position.y=.86;me.neck.rotation.set(.1,-.5,0);stand(sc,me.root,ME[0],ME[1],Math.PI+.2);
+  stand(sc,standNew("transfer").root,TR[0],TR[1],-.7);return sc;}
+function sceneOld(){const sc=scene("#161b20");car(sc);
+  ["student","office","mom","sleeper"].forEach((k,i)=>{const t=oldType(k),p=O.person(Object.assign({},t.o));t.build(p);const h=p.o.h||1,g=new T.Group();g.position.x=SEATX[i];g.add(p.root);O.setSit(p,true);p.root.position.set(0,.46+.07*h,.02);t.sit(p,0,1.3);if(k!=="sleeper")p.eyes(p.o.eyes||"open");sc.add(g);blob(sc,SEATX[i],.12);});
+  const me=oldMe();O.setSit(me,false);me.root.position.set(0,.86,0);O.hang(me,1);O.hang(me,-1);me.neck.rotation.set(.1,-.5,0);stand(sc,me.root,ME[0],ME[1],Math.PI+.2);
+  stand(sc,standOld("transfer").root,TR[0],TR[1],-.7);return sc;}
+const sceneCam=new T.PerspectiveCamera(56,16/9,.1,40);sceneCam.position.set(-.35,1.72,2.5);sceneCam.lookAt(.3,1.0,0);
+const sceneCv=document.getElementById("scene"),sceneSc={};
+const showScene=v=>{sceneSc[v]=sceneSc[v]||(v==="new"?sceneNew():sceneOld());paint(sceneCv,sceneSc[v],sceneCam);};
+press(document.getElementById("sceneTabs"),showScene);showScene("new");
+document.documentElement.dataset.ready="1";
+}catch(e){fail("그리는 중 오류가 났습니다: "+e.message);console.error(e);}
+})();
+</script>
+</body>
+</html>
