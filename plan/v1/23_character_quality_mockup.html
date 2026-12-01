@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캐릭터 퀄업 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+/* 기획자에게 보여 줄 비교판: 같은 객차 장면을 지금 / A / B / C로 갈아 끼워 본다. 캐릭터 코드는 23_chars_hq.js (characters.js 복사본 + 퀄업 옵션) */
+:root{color-scheme:dark;--bg:#101419;--bg2:#181d24;--edge:#2e3742;--tx:#eef0f3;--tx2:#c3c9d1;--line:#00A84D;--hl:#FFE34D;--sign:#1F2636;--paper:#FFFDF4;--ink:#1F2A44;
+--sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--hand:"Gaegu",var(--sans)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);padding:28px 16px 48px}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;font-weight:900;letter-spacing:-.02em}
+.sub{color:var(--tx2);max-width:820px;margin:0 0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{font:700 16px var(--sans);color:var(--tx);background:var(--bg2);border:1px solid var(--edge);border-radius:999px;padding:7px 16px;cursor:pointer}
+.tabs button.on{background:var(--hl);color:#14181c;border-color:var(--hl)}
+.tabs button i{font-style:normal;font:700 13px var(--sans);background:var(--line);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}
+.stage{display:grid;gap:10px}
+.scene{border-radius:12px;overflow:hidden;border:1px solid var(--edge);background:#161b20;aspect-ratio:16/9}
+.scene canvas{width:100%;height:100%;display:block}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.faces{grid-template-columns:1fr 1fr}}
+.faces figure{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--edge);background:#f3ead2}
+.faces canvas{width:100%;aspect-ratio:1;display:block}
+.faces figcaption{font:500 12px var(--sans);color:var(--tx2);background:var(--bg2);padding:3px 8px}
+.cap{margin:10px 0 0;color:var(--tx2);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+.card{background:var(--sign);border-radius:12px;padding:16px 18px;border-top:5px solid var(--line);position:relative}
+.card.rec{outline:2px solid var(--hl)}
+.card h2{font-size:21px;margin:0 0 6px;font-weight:900}
+.card h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--line);color:#fff;font-size:15px;margin-right:8px;vertical-align:2px}
+.card p{margin:0 0 10px;color:#d7dce6;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chips span{font:500 13px var(--sans);background:#2B3448;border-radius:6px;padding:2px 8px;color:#e8ebf2}
+.cost{font:700 14px var(--sans);color:var(--hl)}
+.stamp{position:absolute;right:14px;top:-14px;font:700 20px var(--hand);color:#E5484D;border:2.5px solid #E5484D;border-radius:8px;padding:0 8px;background:var(--paper);transform:rotate(6deg)}
+.note{margin-top:22px;background:var(--bg2);border:1px solid var(--edge);border-radius:12px;padding:14px 18px;color:var(--tx2);font-size:14.5px}
+.note b{color:var(--tx)}
+#err{display:none;background:#E5484D;color:#fff;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="in">
+<h1>사람 캐릭터 퀄업 시안</h1>
+<p class="sub">같은 객차 장면(어깨 너머 시점, 앉은 승객 셋)을 네 가지로 그렸습니다. 몸짓으로 "내릴 낌새"를 읽는 지금의 3D 구조는 그대로 두고, 보이는 부분만 다듬는 방향입니다.</p>
+<div id="err"></div>
+<div class="tabs" id="tabs"></div>
+<div class="stage">
+  <div class="scene"><canvas id="sc" width="1280" height="720"></canvas></div>
+  <div class="faces" id="faces"></div>
+</div>
+<p class="cap" id="cap"></p>
+
+<div class="cards">
+  <div class="card"><h2><b>A</b>얼굴·머리·손</h2>
+    <p>가까이서 가장 많이 보는 곳만 바꿉니다. 몸과 명암은 지금 그대로입니다.</p>
+    <div class="chips"><span>그린 눈(홍채·하이라이트·눈꺼풀)</span><span>눈썹·코·입 모양</span><span>머리 결·천사 고리</span><span>뾰족한 앞머리·뒷머리</span><span>엄지가 나온 손</span></div>
+    <div class="cost">작업량 작음 · 2~3일</div></div>
+  <div class="card rec"><span class="stamp">추천</span><h2><b>B</b>A + 몸·명암</h2>
+    <p>A에 옷 주름과 3단 명암, 가장자리 빛을 더해 몸이 덩어리처럼 보이지 않게 합니다.</p>
+    <div class="chips"><span>A 전부</span><span>겨드랑이·허리 주름</span><span>옆구리·밑단 음영</span><span>3단 명암</span><span>가장자리 빛(림 라이트)</span><span>턱 밑 그림자</span></div>
+    <div class="cost">작업량 중간 · 3~5일</div></div>
+  <div class="card"><h2><b>C</b>A + 펜 해칭 그림체</h2>
+    <p>그림자를 펜으로 빗금 친 것처럼 그려 플래너 손그림 느낌으로 바꿉니다. 객차 배경도 맞춰 바꿔야 어울립니다.</p>
+    <div class="chips"><span>A 전부</span><span>옷 주름</span><span>빗금 그림자</span><span>종이 결</span><span>조금 굵은 펜 선</span></div>
+    <div class="cost">작업량 큼 · 5~7일 (배경 포함)</div></div>
+</div>
+<div class="note"><b>넣지 않은 방향:</b> 2D 스프라이트나 외부 3D 모델로 바꾸는 것은 뺐습니다. 승객이 책을 넣고, 가방을 쥐고, 고개를 드는 "내릴 낌새"를 지금은 팔다리를 그때그때 움직여 만드는데, 스프라이트는 자세마다 그림을 따로 그려야 하고 외부 모델은 그림체와 동작을 모두 새로 맞춰야 합니다.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="23_chars_hq.js"></script>
+<script>
+"use strict";
+const err=m=>{const e=document.getElementById("err");e.style.display="block";e.textContent=m;};
+if(!window.THREE||!window.CharsHQ)err("three.js를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+else (async()=>{
+try{await Promise.race([document.fonts.load('700 48px Gaegu'),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+const C=window.CharsHQ,Q=C.Q,T=k=>C.TYPES.find(t=>t.key===k);
+const OPTS=[
+  {k:"now",label:"지금",q:{face:0,hair:0,hands:0,body:0,shade:"toon"},cap:"지금: 점 눈과 한 줄 입, 매끈한 헬멧 같은 머리, 둥근 벙어리장갑 손."},
+  {k:"A",label:"A 얼굴·머리·손",q:{face:1,hair:1,hands:1,body:0,shade:"toon"},cap:"A: 그린 눈(홍채·하이라이트·윗눈꺼풀), 눈썹·코·입, 머리 결과 하이라이트 띠, 앞머리 다발, 엄지가 나온 손."},
+  {k:"B",label:"B 몸·명암",rec:1,q:{face:1,hair:1,hands:1,body:1,shade:"rim"},cap:"B: A에 옷 주름, 옆구리·밑단 음영, 3단 명암, 가장자리 빛, 턱 밑 그림자를 더했습니다."},
+  {k:"C",label:"C 펜 해칭",q:{face:1,hair:1,hands:1,body:1,shade:"hatch"},cap:"C: A에 옷 주름을 더하고, 그림자를 펜 빗금으로 바꿨습니다. 배경은 그대로라 캐릭터만 그림체가 다릅니다."}];
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1280,720,false);
+const toonE=(c)=>new THREE.MeshToonMaterial({color:c});
+const ebox=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),toonE(c));m.position.set(x,y,z);const o=new THREE.Mesh(m.geometry,C.OM);m.add(o);return m;};
+function makeMe(){const lk={shirt:"#a9c8e8",pin:"#4a86c8",pants:"#26304a",hair:"#1d1b1a",hairStyle:"side",shoe:"#5a3d2b",h:1};   // 주인공(유감각), game3d.js makeMeLook과 같은 차림
+  return C.person(Object.assign({collar:"shirt",collarC:"same",cuffC:"shade",pants:"#2b3340",shoe:"#fffdf5"},lk,{cloth:(x,F,B)=>{
+    x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(F-26,34);x.lineTo(F,150);x.lineTo(F+26,34);x.stroke();x.fillStyle="#ffffff";x.fillRect(F-15,150,30,38);x.lineWidth=4;x.strokeStyle=C.INK;x.strokeRect(F-15,150,30,38);x.fillStyle="#00A84D";x.fillRect(F-10,156,20,6);
+    if(B!==undefined){x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(B-40,30);x.quadraticCurveTo(B,46,B+40,30);x.stroke();}}}));}
+function passenger(key,v){const t=T(key),p=C.person(Object.assign({},t.o,v?t.vars[v-1]:{}));t.build(p);return {t,p};}
+function sit(u,x,tt){const h=u.p.o.h||1,g=new THREE.Group();g.position.set(x,0,0);g.add(u.p.root);C.setSit(u.p,true);u.p.root.position.set(0,.46+.07*h,.02);u.t.sit(u.p,0,tt);if(u.t.key!=="sleeper")u.p.eyes(u.p.o.eyes||"open");return g;}
+function stand(u,tt){const h=u.p.o.h||1;C.setSit(u.p,false);u.p.root.position.set(0,.86*h,0);u.t.stand(u.p,tt);return u.p.root;}
+function build(q){Object.assign(Q,q);
+  const sc=new THREE.Scene();sc.background=new THREE.Color("#161b20");sc.add(new THREE.AmbientLight(0xffffff,.7));const dl=new THREE.DirectionalLight(0xffffff,.4);dl.position.set(1,3,1.5);sc.add(dl);
+  // 객차: 바닥, 벽, 창 띠, 좌석
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,8),new THREE.MeshBasicMaterial({color:"#efe6cf"}));fl.rotation.x=-Math.PI/2;sc.add(fl);
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshBasicMaterial({color:"#f7f0dc"}));wall.position.set(0,1.5,-.42);sc.add(wall);
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(12,.62),new THREE.MeshBasicMaterial({color:"#1f2636"}));win.position.set(0,1.36,-.41);sc.add(win);
+  const ad=new THREE.Mesh(new THREE.PlaneGeometry(12,.06),new THREE.MeshBasicMaterial({color:"#00A84D"}));ad.position.set(0,1.02,-.405);sc.add(ad);
+  sc.add(ebox(3.4,.12,.5,"#9fcbec",0,.4,-.02));sc.add(ebox(3.4,.5,.1,"#c3e0f5",0,.74,-.3));sc.add(ebox(3.4,.34,.46,"#7fb0d6",0,.17,-.04));
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,6,10),new THREE.MeshBasicMaterial({color:"#c9ced6"}));bar.rotation.z=Math.PI/2;bar.position.set(0,1.95,.55);sc.add(bar);
+  for(const x of[-1.1,-.45,.2,.85])for(const s of[0]){const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.012,8,20),new THREE.MeshBasicMaterial({color:"#fffdf5"}));r.position.set(x,1.64,.55);sc.add(r);const o=new THREE.Mesh(r.geometry,C.OM2);r.add(o);
+    const st=new THREE.Mesh(new THREE.BoxGeometry(.03,.24,.008),new THREE.MeshBasicMaterial({color:"#8a8f98"}));st.position.set(x,1.82,.55);sc.add(st);}
+  const tt=1.3,seated=[["student",0],["office",0],["mom",0],["sleeper",0]].map(([k,v],i)=>{const u=passenger(k,v);sc.add(sit(u,-1.05+i*.62,tt));return u;});
+  const me=makeMe();C.setSit(me,false);me.root.position.set(0,.86,0);C.hang(me,1);C.hang(me,-1);me.neck.rotation.set(.12,0,0);const mg=new THREE.Group();mg.add(me.root);mg.position.set(-.62,0,1.02);mg.rotation.y=Math.PI+.12;sc.add(mg);
+  const st=passenger("transfer",0),sg=new THREE.Group();sg.add(stand(st,tt));sg.position.set(1.28,0,.95);sg.rotation.y=-.75;sc.add(sg);
+  // 초상화용(장면 밖): 어르신
+  const el=passenger("elder",0),eg=new THREE.Group();eg.add(stand(el,tt));eg.position.set(8,0,0);sc.add(eg);
+  for(const g of[...seated.map(u=>u.p.root.parent),mg,sg]){const sh=new THREE.Mesh(new THREE.CircleGeometry(.3,24),new THREE.MeshBasicMaterial({color:"#1f2a44",transparent:true,opacity:.13}));sh.rotation.x=-Math.PI/2;sh.position.set(g.position.x,.004,g.position.z+.1);sh.scale.set(1,.55,1);sc.add(sh);}
+  return {sc,faces:[["대학생",seated[0].p],["직장인",seated[1].p],["임산부 배지 승객",seated[2].p],["어르신",el.p]],front:[mg,sg]};}
+const cam=new THREE.PerspectiveCamera(56,16/9,.1,40);
+const fcam=new THREE.PerspectiveCamera(24,1,.05,20);
+const shots=OPTS.map(o=>{const b=build(o.q);
+  cam.position.set(-.1,1.78,2.35);cam.lookAt(.05,.95,0);R.setSize(1280,720,false);R.render(b.sc,cam);const scene=R.domElement.toDataURL();
+  R.setSize(420,420,false);for(const g of b.front)g.visible=false;const faces=b.faces.map(([n,p])=>{const keep=p.neck.rotation.clone();p.neck.rotation.set(-.04,0,0);p.eyes(p.o.eyes&&p.o.eyes!=="closed"?p.o.eyes:"open");b.sc.updateMatrixWorld(true);
+    const hp=new THREE.Vector3();p.neck.getWorldPosition(hp);hp.y+=.2;const dir=new THREE.Vector3(0,0,1).applyQuaternion(p.neck.getWorldQuaternion(new THREE.Quaternion()));dir.y=0;dir.normalize();
+    fcam.position.copy(hp).addScaledVector(dir,1.12).add(new THREE.Vector3(0,.04,0));fcam.lookAt(hp);R.render(b.sc,fcam);p.neck.rotation.copy(keep);return [n,R.domElement.toDataURL()];});
+  return {scene,faces};});
+const tabs=document.getElementById("tabs"),sc=document.getElementById("sc").getContext("2d"),fx=document.getElementById("faces"),cap=document.getElementById("cap");
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src;});
+const imgs=await Promise.all(shots.map(async s=>({scene:await img(s.scene),faces:await Promise.all(s.faces.map(async([n,u])=>[n,await img(u)]))})));
+function show(i){[...tabs.children].forEach((b,j)=>b.classList.toggle("on",i===j));sc.drawImage(imgs[i].scene,0,0);cap.textContent=OPTS[i].cap;
+  fx.innerHTML="";for(const [n,im] of imgs[i].faces){const f=document.createElement("figure"),c=document.createElement("canvas");c.width=420;c.height=420;c.getContext("2d").drawImage(im,0,0);f.appendChild(c);const fc=document.createElement("figcaption");fc.textContent=n;f.appendChild(fc);fx.appendChild(f);}
+  try{localStorage.setItem("cq-tab",i);}catch(e){}}
+OPTS.forEach((o,i)=>{const b=document.createElement("button");b.innerHTML=o.label+(o.rec?"<i>추천</i>":"");b.onclick=()=>show(i);tabs.appendChild(b);});
+let s0=+new URLSearchParams(location.search).get("v");if(!(s0>=0&&s0<4)){try{s0=+localStorage.getItem("cq-tab")||0;}catch(e){s0=0;}}
+show(s0);document.body.dataset.ready="1";
+})().catch(e=>err("그리는 중 오류: "+e.message));
+</script>
+</body>
+</html>
