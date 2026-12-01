@@ -26,11 +26,12 @@ button{font-family:inherit;cursor:pointer}
 #roundel{width:38px;height:38px;border-radius:50%;background:var(--line);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center;flex:none}
 #dayplate b{display:block;font-size:17px;line-height:1.15}
 #dayplate small{color:var(--mute);font-size:12px}
-#routeplate{flex:1;padding:8px 18px 6px}
+#routeplate{flex:1;min-width:0;padding:8px 18px 6px}   /* min-width:0: 역이 많아도 판이 늘어나지 않고 안에서 민다 (2026-12-01) */
 #led{font-size:13px;color:#ffb22e;background:#1a1410;border-radius:5px;padding:4px 10px;height:24px;overflow:hidden;white-space:nowrap;letter-spacing:.02em}
-#route{display:flex;align-items:flex-start;margin-top:8px;position:relative}
+#routewin{overflow:hidden;margin-top:8px;position:relative}   /* 2026-12-01: 역이 많으면 줄이지 않고 지금 역이 보이게 옆으로 민다 */
+#route{display:flex;align-items:flex-start;position:relative;transition:transform .5s}
 #route:before{content:"";position:absolute;left:8px;right:8px;top:6px;height:5px;background:var(--line);border-radius:3px}
-.stop{flex:1;text-align:center;font-size:11.5px;color:var(--mute);position:relative;padding-top:18px}
+.stop{flex:1 0 64px;text-align:center;font-size:11.5px;color:var(--mute);position:relative;padding-top:18px;white-space:nowrap;letter-spacing:-.02em}
 .stop:first-child{text-align:left;flex:.5}.stop:last-child{text-align:right;flex:.5}
 .stop i{position:absolute;top:1px;left:50%;margin-left:-8px;width:15px;height:15px;border-radius:50%;background:#fff;border:3.5px solid var(--line)}
 .stop:first-child i{left:0;margin-left:0}.stop:last-child i{left:auto;right:0}
@@ -41,7 +42,7 @@ button{font-family:inherit;cursor:pointer}
 .stop .tl b{display:inline-block;min-width:14px;height:14px;border-radius:7px;padding:0 3px;margin:0 1px;font-size:9.5px;line-height:14px;color:#fff;font-weight:800;text-align:center;letter-spacing:-.03em}
 .stop.past .tl{opacity:.45}
 .stop.past{color:#b9bcbf}.stop.past i{background:var(--line)}
-.stop.goal{color:var(--ink);font-weight:800}.stop.goal i{border-color:var(--ink);background:var(--ink)}.stop.goal em{font-style:normal;background:var(--ink);color:#fff;border-radius:4px;padding:0 5px;margin-left:3px;font-size:10.5px}
+.stop.goal{color:var(--ink);font-weight:800}.stop.goal i{border-color:var(--ink);background:var(--ink)}.stop.goal em{display:block;width:max-content;margin:2px auto 0;font-style:normal;background:var(--ink);color:#fff;border-radius:4px;padding:0 5px;font-size:10.5px;white-space:nowrap}
 .stop.now{color:var(--ink);font-weight:800}.stop.now i{background:var(--warn);border-color:var(--ink);transform:scale(1.2)}
 #meters{width:290px;display:flex;flex-direction:column;gap:7px;justify-content:center}
 .meter{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
@@ -64,6 +65,7 @@ kbd{display:inline-block;background:#2a3036;border-radius:5px;padding:2px 7px;fo
 .sk b{font:800 11.5px var(--font);letter-spacing:-.02em}
 .sk .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,0) 0 var(--a,360deg),rgba(8,10,12,.72) var(--a,360deg) 360deg)}
 .sk .cs{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:900 24px var(--font);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.sk.lock{border-color:#59606a;opacity:.55}.sk.lock:after{content:"잠김";position:absolute;right:4px;top:5px;font:800 10px var(--font);color:#cfd4d8}
 .sk.cool{border-color:#59606a}.sk.cool .cs{display:flex}.sk.cool b,.sk.cool svg{opacity:.45}
 .sk.ready{animation:skReady .7s ease-out}.sk.used{animation:skUsed .35s ease-out}
 @keyframes skReady{0%{box-shadow:0 0 0 0 rgba(0,168,77,.9)}100%{box-shadow:0 0 0 16px rgba(0,168,77,0)}}
@@ -175,6 +177,8 @@ h2{font-size:25px;margin:4px 0 12px;letter-spacing:-.02em}
 #phonefx b{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);color:#cfe9ff;font-size:13px;font-weight:800;white-space:nowrap;text-shadow:0 1px 3px #000}
 #sval{width:auto;min-width:30px}
 #fval{width:auto;min-width:30px;color:var(--fat)}
+.ftk{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:rgba(31,42,68,.45)}   /* 16 피로 단계 경계 (2026-12-01) */
+#fname.s1{color:#8a6d00}#fname.s2{color:#c2410c}#fname.s3{color:#E5484D}#fname small{display:block;font-size:9.5px;font-weight:700;line-height:1;margin-top:-1px}
 #meltfx{position:absolute;inset:0;display:none;background:radial-gradient(ellipse at center,rgba(20,24,28,0) 34%,rgba(20,24,28,.8) 76%)}
 /* 출근 일기 */
 .diary{position:relative;margin-top:14px;background:#fffdf5;border-radius:10px;border-left:5px solid var(--warn);padding:12px 16px 12px 18px;background-image:repeating-linear-gradient(transparent,transparent 29px,#e6ebe4 29px,#e6ebe4 30px);background-position:0 40px}
@@ -285,10 +289,10 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
     <div id="meltfx"></div><div id="phonefx"><i></i><b>휴대폰 보는 척 · 시야가 좁아집니다</b></div>
     <div id="top">
       <div class="plate" id="dayplate"><div id="roundel">2</div><div><b id="daytxt">월요일 출근</b><small id="weektxt">1주차</small></div></div>
-      <div class="plate" id="routeplate"><div id="led"></div><div id="route"></div></div>
+      <div class="plate" id="routeplate"><div id="led"></div><div id="routewin"><div id="route"></div></div></div>
       <div class="plate" id="meters">
         <div class="meter"><span>체력</span><div class="bar" style="position:relative"><div id="sbar"></div><i id="sfat"></i></div><em id="sval">100</em></div>
-        <div class="meter"><span>피로</span><div class="bar" style="position:relative"><div id="fbar"></div><i id="fpend"></i></div><em id="fval">0</em></div>
+        <div class="meter" id="fmeter"><span id="fname">피로</span><div class="bar" style="position:relative"><div id="fbar"></div><i id="fpend"></i><b class="ftk" style="left:25%"></b><b class="ftk" style="left:50%"></b><b class="ftk" style="left:75%"></b></div><em id="fval">0</em></div>
         <div class="meter"><span>민폐</span><div class="bar"><div id="nbar"></div></div><em id="nval">0</em></div>
       </div>
       <div class="plate" id="ptplate"><small>보유 포인트</small><b id="pts">0</b></div>
@@ -335,6 +339,11 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"누적 피로",k:"fatPer",n:"최대 체력 -1이 되는 피로",v:3,min:1,max:10,step:1,when:"now",doc:"16"},
  {g:"누적 피로",k:"fatFloor",n:"최대 체력 하한",v:60,min:30,max:100,step:5,when:"now",doc:"16"},
  {g:"누적 피로",k:"fatRest",n:"쉬는 날 하루 피로 회복",v:15,min:0,max:40,step:1,when:"rest",doc:"16"},
+ {g:"누적 피로",k:"fatStep",n:"피로 단계 폭 (뻐근·지침·녹초 경계)",v:20,min:5,max:50,step:5,when:"leg",doc:"16"},
+ {g:"누적 피로",k:"fatS1",n:"뻐근: 서 있을 때 소모 더하기",v:.1,min:0,max:.8,step:.05,when:"leg",doc:"16"},
+ {g:"누적 피로",k:"fatS2",n:"지침: 서 있을 때 소모 더하기",v:.2,min:0,max:.8,step:.05,when:"leg",doc:"16"},
+ {g:"누적 피로",k:"fatS3",n:"녹초: 서 있을 때 소모 더하기",v:.3,min:0,max:.8,step:.05,when:"leg",doc:"16"},
+ {g:"누적 피로",k:"fatWalk",n:"녹초: 걸음 줄이기",v:.05,min:0,max:.3,step:.01,when:"leg",doc:"16"},
  {g:"혼잡",k:"crowdBase",n:"서 있는 승객 기본",v:46,min:10,max:100,step:1,when:"leg",doc:"16"},
  {g:"혼잡",k:"crowdLv",n:"서 있는 승객 레벨당",v:3.2,min:0,max:8,step:.1,when:"leg",doc:"16"},
  {g:"혼잡",k:"crowdPm",n:"서 있는 승객 퇴근 더하기",v:6,min:0,max:30,step:1,when:"leg",doc:"16"},
@@ -355,9 +364,10 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"포인트",k:"rerollP",n:"카드 다시 뽑기 비용",v:20,min:0,max:100,step:5,when:"now",doc:"17"},
  {g:"시간",k:"tRun",n:"역 사이 주행 시간 (초)",v:14,min:6,max:30,step:.5,when:"seg",doc:"-"},
  {g:"시간",k:"tDwell",n:"정차 시간 (초)",v:7.5,min:3,max:20,step:.5,when:"seg",doc:"-"},
+ {g:"시간",k:"seatSpeed",n:"앉았을 때 시간 배속 (게임에서 고르기 전 기본)",v:3,min:1,max:8,step:.5,when:"now",doc:"-"},
 ];
 const TUNE=Object.fromEntries(TUNE_DEF.map(d=>[d.k,d.v]));   // 지금 값. 게임은 이 값을 읽는다
-const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true};   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
+const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false};   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
 const tuneDef=k=>TUNE_DEF.find(d=>d.k===k);
 function tuneClamp(d,x){   // 범위로 자르고 한 칸에 맞춘다. 빈 글자·null·숫자가 아닌 값은 NaN (Number("")는 0이라 따로 막는다)
   if(x==null||(typeof x==="string"&&!x.trim()))return NaN;
@@ -401,7 +411,7 @@ function loadProfile(){
 }
 function saveProfile(){try{localStorage.setItem(KEY,JSON.stringify(profile));}catch(e){}}
 let profile=loadProfile();
-const sk=k=>profile.skills[k]||0;
+const sk=k=>DEBUG&&DEV.show.skills?((SKILLS.find(s=>s.k===k)||{cost:[]}).cost.length):profile.skills[k]||0;   // 개발용 "스킬 전부 켜기"면 최대 단계
 
 /* ========== 데이터 ========== */
 const STATIONS=["신림","봉천","서울대입구","낙성대","사당","방배","서초","교대","강남"];   // 한계획 구간 (승객 가중치의 기준 구간)
@@ -503,7 +513,7 @@ const SKILLS=[   // 비용: 1단계는 처음 값 그대로, 2·3단계는 2배 
  {k:"hip",n:"빠른 엉덩이",line:"body",cost:[50,200],d:["착석 거리 +25%, 경쟁자 반응이 느려짐","착석 거리 +50%, 경쟁자 반응이 더 느려짐"]},
  {k:"xfer",n:"환승 고수",line:"body",cost:[50,240],d:["사람에게 떠밀리는 거리 -40%","쓸려 내리지 않음, 환승역 정차 중 경쟁자 반응이 느려짐"]},
  {k:"plan",n:"플랜 B",line:"plan",cost:[60,260],d:["찜 슬롯 2개","찜 슬롯 3개"]},
- {k:"excuse",n:"“잠시만요”",line:"plan",cost:[50,220],d:["Q: 주변 승객이 길을 터 줌 (12초 대기)","대기 시간 7초로 단축"]},
+ {k:"excuse",n:"“잠시만요”",line:"plan",cost:[50,220],d:["Q: 시선 앞 승객이 반걸음 비켜 주고, 3초 동안 비집고 지나감(덜 부딪힘). 12초 대기","대기 7초, 비집기 4초"]},
  {k:"face",n:"철면피",line:"plan",cost:[40,180],d:["민폐 게이지 상승 -20%","민폐 게이지 상승 -40%"]},
  {k:"routine",n:"칼각 루틴",line:"plan",cost:[60,240,400],d:["계획표 후보 +1","루틴 콤보 최대치 +2","통근마다 계획 후보 1개를 새로 뽑기"]},
  {k:"alarm",n:"두 번째 알람",line:"plan",cost:[40,180],d:["도착 시한 여유 +1대","열차를 보내기 전에 다음 열차 혼잡도를 미리 봄"]},
@@ -882,6 +892,12 @@ const FAT={get per(){return TUNE.fatPer;},get floor(){return TUNE.fatFloor;},get
 const maxStaRaw=()=>100+10*(stat("sta")-3)+(run&&run.workouts>=3?5:0)-(run&&run.sick?10:0);   // 최대 체력: 홈트 3회 +5, 몸살 -10
 const fatLoss=()=>{if(!run||!run.fatigue)return 0;const raw=maxStaRaw();return Math.max(0,Math.min(Math.floor(run.fatigue/FAT.per),raw-Math.min(raw,FAT.floor)));};
 const maxSta=()=>maxStaRaw()-fatLoss();
+// 16 피로 단계 (2026-12-01 기획자 의견 "피로 누적에 따라 체력이 빨리 줄어드는 게 체감이 안 된다" → 6장 추천안 적용): 통근을 시작할 때의 누적 피로로 단계를 정한다.
+// 뻐근(20~)·지침(40~)·녹초(60~): 서 있을 때 기본 소모 +10·+20·+30%, 녹초는 걸음 -5%. 4장의 최대 체력 감소는 그대로 둔다. 값은 개발용 패널(누적 피로)에서 바꾼다
+const FAT_STAGE=["멀쩡","뻐근","지침","녹초"];
+const fatStage=f=>f>=TUNE.fatStep*3?3:f>=TUNE.fatStep*2?2:f>=TUNE.fatStep?1:0;
+const fatDrainAdd=s=>[0,TUNE.fatS1,TUNE.fatS2,TUNE.fatS3][s]||0;
+const fatNow=()=>G&&G.fatStage!=null?G.fatStage:fatStage(run&&run.fatigue||0);   // 통근 중에는 시작할 때 정한 단계
 const FAT_GAUGE=80;   // 16 누적 피로 게이지의 끝 (2026-11-30): 80을 넘으면 꽉 찬 채로 숫자만 오른다
 const fatPct=f=>Math.min(100,Math.max(0,f)/FAT_GAUGE*100);
 const fatPend=g=>Math.round(Math.max(0,g.st-g.seatStops)*Math.min(1,8/g.N));   // 이번 통근에서 지금까지 쌓일 피로 (정산의 fatGain과 같은 식, 서서 지난 정거장)
@@ -997,12 +1013,14 @@ function drunkLurch(p,dir){   // D. 덜컹할 때 한쪽으로 확 쏠린다. �
   g.stamina-=bumpDmg();g.bumps++;g.shake=Math.max(g.shake,.18);if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
   dpSet("nobump",false,"취객에게 밀림");say(P,pick(["으악","어이쿠"]));g.fx.push({x:P.x,y:P.y-26,t:0,txt:"취객에게 밀림 · 체력 -"+bumpDmg()});sfx("bump");ev("drunkHit");
 }
-function carrierHit(){const g=G,P=g.pl;g.stamina-=bumpDmg();g.bumps++;g.shake=Math.max(g.shake,.18);if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
-  dpSet("nobump",false,"캐리어에 부딪힘");say(P,pick(["악, 발등…","어어어"]));g.fx.push({x:P.x,y:P.y-26,t:0,txt:"캐리어에 부딪힘 · 체력 -"+bumpDmg()});sfx("bump");ev("carrierHit");}
+function carrierHit(){const g=G,P=g.pl,c=g.carrier,dmg=bumpDmg()+2;g.stamina-=dmg;g.bumps++;g.shake=Math.max(g.shake,.3);if(c){P.vx+=Math.sign(c.vx||1)*140*(1-.5*brK());}   // 2026-12-01: 발등을 찍혀 체력 -(충돌+2), 굴러온 쪽으로 밀린다
+  toast("굴러온 캐리어에 발등을 찍혔습니다 (체력 -"+dmg+"). 굴러올 때 E로 잡을 수 있습니다.","bad");if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
+  dpSet("nobump",false,"캐리어에 부딪힘");say(P,pick(["악, 발등…","어어어"]));g.fx.push({x:P.x,y:P.y-26,t:0,txt:"캐리어에 부딪힘 · 체력 -"+dmg});sfx("bump");ev("carrierHit");if(c)say(c.owner,pick(["어머, 죄송해요!","괜찮으세요?!"]));}
 function catchCarrier(){   // 굴러오는 캐리어를 E로 잡아 준다: +10P, 민폐 -10
   const g=G,c=g&&g.carrier,P=g&&g.pl;if(!c||c.roll<=0||P.seat||hyp(P.x-c.x,P.y-c.y)>60)return false;
   c.roll=0;c.vx=0;c.owner.hx=c.x-16;c.owner.hy=c.y;c.owner.wt=4;addPts(10,"캐리어 잡아 줌");g.nuis=Math.max(0,g.nuis-10);say(c.owner,pick(["앗, 감사합니다!","죄송해요, 고맙습니다"]));
-  dex("carrier").ok++;saveProfile();sfx("tick");ev("carrierOk");return true;
+  g.fx.push({x:P.x,y:P.y-26,t:0,txt:"캐리어를 잡아 줌 · +10P · 민폐 -10"});g.shake=Math.max(g.shake,.08);c.caught=1;   // 2026-12-01: 잡은 표시
+  dex("carrier").ok++;saveProfile();sfx("good");ev("carrierOk");return true;
 }
 function sprawlSide(s){   // 넓게 앉은 승객이 좁게 만드는 옆자리 (배려석 제외)
   const c=G.seats.filter(o=>o.zone===s.zone&&o.side===s.side&&Math.abs(o.k-s.k)===1&&!spSeat(o)&&!o.narrow);
@@ -1055,8 +1073,9 @@ function updateSpecials(dt){
       if(!P.seat&&!c.hit&&Math.abs(c.vx)>40&&hyp(P.x-c.x,P.y-c.y)<20){c.hit=true;carrierHit();}
       // 굴러가는 캐리어는 서 있는 사람 다리에 걸려 멈춘다 (2026-12-01 플레이 의견: 사람을 통과해 굴러갔다)
       for(const q of g.ps){if(q===o||q.state==="seated"||q.state==="gone"||q.state==="boarding")continue;const dx=c.x-q.x,dy=c.y-q.y,d=hyp(dx,dy);
-        if(d<16&&d>.01&&Math.sign(-dx)===Math.sign(c.vx)){c.x=q.x+dx/d*16;c.vx*=-.15;c.roll=Math.min(c.roll,.25);if(!(q.ouch>0)){q.ouch=3;say(q,pick(["어이쿠","앗, 발!","(휘청)"]));}break;}}
-      if(c.roll<=0){c.vx=0;o.hx=c.x-16;o.hy=c.y;o.wt=4;}}   // 멈추면 주인이 가지러 온다
+        if(d<16&&d>.01&&Math.sign(-dx)===Math.sign(c.vx)){c.x=q.x+dx/d*16;q.sway=Math.sign(c.vx)*6;c.vx*=-.15;c.roll=Math.min(c.roll,.25);if(!(q.ouch>0)){q.ouch=3;say(q,pick(["어이쿠","앗, 발!","(휘청)"]));}break;}}   // 걸린 사람은 휘청한다
+      if(!c.warned&&!P.seat&&Math.abs(c.vx)>40&&Math.sign(P.x-c.x)===Math.sign(c.vx)&&Math.abs(P.x-c.x)<240&&Math.abs(P.y-c.y)<40){c.warned=1;toast("캐리어가 굴러옵니다! 가까이 오면 E로 잡으세요.");}   // 2026-12-01: 내 쪽으로 굴러오면 미리 알린다
+      if(c.roll<=0){c.vx=0;c.warned=0;o.hx=c.x-16;o.hy=c.y;o.wt=4;}}   // 멈추면 주인이 가지러 온다
     else if(o.state==="leaving"||hyp(o.x+16-c.x,o.y-c.y)<34){   // 주인을 따라다닌다. 내릴 때는 주인 뒤에 끌려가고(사람 사이를 통과하지 않게), 서 있을 때는 주인 옆
       const mv=hyp(o.x-(c.ox??o.x),o.y-(c.oy??o.y));if(mv>.3){c.hx=(o.x-c.ox)/mv;c.hy=(o.y-c.oy)/mv;}c.ox=o.x;c.oy=o.y;
       const tx=o.state==="leaving"&&c.hx!=null?o.x-c.hx*15:o.x+16,ty=o.state==="leaving"&&c.hy!=null?o.y-c.hy*15:o.y,k=Math.min(1,dt*6);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;
@@ -1079,6 +1098,9 @@ const TOP_Y=CAR.y+8+SEAT_D/2, BOT_Y=CAR.y+CAR.h-8-SEAT_D/2;
 const AY0=CAR.y+8+SEAT_D+15, AY1=CAR.y+CAR.h-8-SEAT_D-15;     // 통로(좌석 앞) 이동 범위
 const BY0=CAR.y+8+13, BY1=CAR.y+CAR.h-8-13;                    // 출입문 앞 공간 이동 범위
 const FRONT_GAP=9;   // 좌석 앞에 서는 자리: 통로 가장자리에서 9px(0.16m) 안쪽 (2026-12-01: 2px이면 서 있는 사람 발끝이 앉은 사람 무릎에 겹쳤다)
+// 2026-12-01 2차: 발이 겹치지 않게 17px로 옮기고 통로 가장자리 10px를 막아 봤으나 통로가 좁아져 난이도가 크게 올랐다(고수 봇·스킬 없음 40런, 1주 개근 33% → 8%).
+// 그래서 규칙은 9px·가장자리 제한 없음으로 두고, 3D 그림에서만 좌석 앞 줄 사람을 통로 쪽으로 옮겨 그린다(game3d.js visY)
+const AISLE_EDGE=0;   // 문 앞(베이)이 아닌 통로의 가장자리 막기 (0 = 막지 않음)
 /* 손잡이 위치 (개선점): 좌석 앞 손잡이 줄(3D의 손잡이 봉 아래)과 출입문 양옆 기둥에서만 잡을 수 있다 */
 const POLE_Y=[370-85,370+85];
 const brK=()=>G.pl.brace?1:G.pl.grip?.5:0;   // 손잡이 효과: 손잡이 1, 휴대용 손잡이 0.5
@@ -1091,12 +1113,13 @@ function nearHandle(x,y){
 const BAYS=DOORS.map(d=>[d.x+5,d.x+DOOR_W-5]);   // 출입문 앞만 벽 쪽으로 걸어갈 수 있다 (양 끝은 노약자석)
 function constrain(e){
   e.x=clamp(e.x,CAR.x+16,CAR.x+CAR.w-16);
-  if(e.y<AY0||e.y>AY1){
+  const a0=AY0+AISLE_EDGE,a1=AY1-AISLE_EDGE;
+  if(e.y<a0||e.y>a1){
     let ok=false;
     for(const b of BAYS){
-      if(e.x>=b[0]-10&&e.x<=b[1]+10){if(e.x<b[0]||e.x>b[1]){e.x=clamp(e.x,b[0],b[1]);e.y+=e.y<AY0?2.4:-2.4;}ok=true;break;}
+      if(e.x>=b[0]-10&&e.x<=b[1]+10){if(e.x<b[0]||e.x>b[1]){e.x=clamp(e.x,b[0],b[1]);e.y+=e.y<a0?2.4:-2.4;}ok=true;break;}
     }
-    if(ok)e.y=clamp(e.y,BY0,BY1);else e.y=clamp(e.y,AY0,AY1);
+    if(ok)e.y=clamp(e.y,BY0,BY1);else e.y=clamp(e.y,a0,a1);
   }
 }
 function makeSeats(){
@@ -1119,6 +1142,10 @@ const keys={}; const mouse={x:-99,y:-99,inside:false};
 const JOLT_STA=1;   // 열차 흔들림에 손잡이를 안 잡아 밀릴 때 체력 감소 (2026-11-30)
 const NUIS_DECAY=.8;   // 앉아 있을 때 체력 회복(게임 시간 초당, 앉으면 시간이 3배로 흐름), 민폐 게이지 자연 감소(초당). 2026-11-24: 1 → .65, 1.3 → .8 (너무 쉬워서). 2026-11-30 난이도 F안: 회복 .65 → .8
 const runT=()=>G&&G.tRun||TUNE.tRun;   // 이번 구간의 주행 시간 (한강 구간은 길다)
+const SEAT_SPDS=[1,2,3,4,6,8];   // 앉아 있을 때 고를 수 있는 배속 (2026-12-01)
+const seatSpd=()=>clamp(profile.seatSpeed||TUNE.seatSpeed,1,8);   // 고른 배속이 없으면 조정값(개발용 패널 "앉았을 때 시간 배속", 기본 3)
+function seatSpdStep(d){const cur=seatSpd();let i=SEAT_SPDS.findIndex(v=>v>=cur-.01);if(i<0)i=SEAT_SPDS.length-1;if(SEAT_SPDS[i]>cur+.01&&d<0)i++;i=clamp(i+d,0,SEAT_SPDS.length-1);
+  profile.seatSpeed=SEAT_SPDS[i];saveProfile();toast("앉아 있을 때 시간 배속 ×"+SEAT_SPDS[i]);sfx("tick");}
 
 function level(){return (run.week-1)*4+Math.min(4,run.day)+(run.leg!=="am"?.5:0);}
 function startRun(){
@@ -1246,6 +1273,8 @@ function startLeg(doorIdx){
   mode="play";paused=false;$("ov").classList.remove("on");$("intro").classList.remove("on");$("toasts").innerHTML="";$("tutmemo").style.display=$("tutcard").style.display="none";
   buildRoute();toast("목표: "+route[route.length-1]+"역("+(am?"회사":"집")+")까지 "+(route.length-1)+"정거장. 도착 전에 체력이 바닥나면 탈락.");
   if(hang)toast("회식 다음 출근: 체력 -"+hang,"bad");
+  if(run.leg==="we"&&run.appt&&run.appt.carrier)toast("캐리어를 끌고 탑니다. 내 몸이 차지하는 자리가 25% 넓어져 사람과 더 잘 부딪힙니다 (도착하면 체력 +"+run.appt.sta+").");   // 본가 방문 (04): 3D에서는 내 오른쪽 뒤에 캐리어가 보인다
+  {const fs=fatStage(run.fatigue||0);g.fatStage=fs;if(fs)toast("오늘은 "+FAT_STAGE[fs]+" 상태로 출발합니다. 서 있을 때 체력이 "+Math.round(fatDrainAdd(fs)*100)+"% 더 빨리 줄어듭니다"+(fs>=3?", 걸음도 "+Math.round(TUNE.fatWalk*100)+"% 느립니다":"")+".","bad");}   // 16 피로 단계 (2026-12-01)
   if(g.tut)tutTick(0);   // 처음 통근의 요령 안내는 가이드("자리 잡는 법")로 옮겼다
   stopArriveMusic();preloadArriveMusic();
   {const ks=[CH().k==="oh"?"B: 뛰어타기 (출발 전 한 번)":"",eq("pack")?"T: 가방 앞으로 메기":"",eq("coffee")?"C: 커피 마시기 (한 번)":""].filter(Boolean);if(ks.length)toast("챙긴 물건 · "+ks.join(" · "));}
@@ -1314,7 +1343,7 @@ function arrive(){
   if(g.tut)n=Math.min(n,2,Math.max(0,14-cur));   // 18 튜토리얼 통근은 끝까지 한산하게: 역마다 2명까지, 서 있는 승객 14명까지
   for(let i=0;i<n;i++)spawnBoarder(xg?xg.dwell-7.5+rand(0,3.4):1.7+rand(0,2.4),null);
   // 양보 이벤트
-  if(g.pl.seat&&!g.pl.seat.pink&&!g.yieldDone&&g.st<g.N-1&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.85:.42)))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 노약자석에 앉아 있으면 85%
+  if(g.pl.seat&&!g.pl.seat.pink&&!g.yieldDone&&g.st<g.N-1&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.12)))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 12%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)
     g.yieldDone=true;g.yieldSeen=true;
     let d=DOORS[0];for(const q of DOORS)if(Math.abs(q.cx-g.pl.x)<Math.abs(d.cx-g.pl.x))d=q;
     const e=spawnBoarder(1.4,"elder",{door:d.i,elder:true});e.dest=99;assignHints(e);
@@ -1548,9 +1577,10 @@ function standUp(p){
   if(s.holder)stepAside(s.holder,s);
 }
 // 좌석 앞 사람은 내리는 사람을 위해 덜 붐비는 쪽으로 비켜 선다
+// 2026-12-01: 비켜 선 쪽의 반대(내리는 사람이 지나가는 쪽)를 보고 선다. 전에는 등을 보였다
 function turnBody(s,side){
   dpSet("giveway",true);
-  const P=G.pl;P.turn={s,side,x:s.fx+side*12};P.turnRel=false;P.screen={s,side};P.face=side>0?0:Math.PI;P.vx=0;   // 반걸음 옆으로 (2026-11-30: 5px 순간 이동 → 12px로 미끄러지듯)
+  const P=G.pl;P.turn={s,side,x:s.fx+side*12};P.turnRel=false;P.screen={s,side};P.face=side>0?Math.PI:0;P.vx=0;   // 반걸음 옆으로 (2026-11-30: 5px 순간 이동 → 12px로 미끄러지듯)
   for(const q of G.ps)if(q.front===s&&Math.sign(q.x-s.fx)===side){q.hx=s.fx-side*28;q.hy=s.fy;}   // 그쪽에 비켜 있던 앞사람은 반대편으로
   sfx("tick");
 }
@@ -1660,15 +1690,26 @@ function togglePlan(s){
 }
 function excuse(){
   const g=G;if(g.pl.seat){askRoom();return;}   // 앉아 있을 때 Q: 넓게 앉은 옆 승객에게 "실례합니다"
-  if(!sk("excuse")||g.excuseCd>0)return;
-  g.excuseCd=sk("excuse")>1?7:12;say(g.pl,"잠시만요, 지나갈게요");sfx("tick");
+  if(!sk("excuse")){if(DEBUG)toast("[개발] “잠시만요”를 찍지 않았습니다. 개발용 패널(` 키) 표시 탭의 ‘스킬 전부 켜기’로 시험할 수 있습니다.");return;}
+  if(g.excuseCd>0)return;
+  // 2026-12-01 A안 (시안 09_excuse_mockup.html): 전에는 둘레 95px의 서 있는 사람이 모두 42px씩 흩어져 모세의 기적 같았다.
+  // 이제 시선 앞 부채꼴(좌우 30°, 70px) 안의 그냥 서 있는 사람만 반걸음(14px) 옆으로 비킨다. 좌석 앞을 지키는(손잡이 잡은) 사람은 자리를 떠나지 않고
+  // 좌석 쪽으로 6px 붙으며 상체를 젖힌다(1.5초). 대신 3초(2단계 4초) 동안 내가 어깨를 틀어 비집고 지나간다: 충돌 범위 -40%, 걸으며 닿아도 민폐·충돌·체력 피해 없음
+  const P=g.pl,lv=sk("excuse"),fx=Math.cos(P.gaze),fy=Math.sin(P.gaze),rx=-fy,ry=fx;
+  g.excuseCd=lv>1?7:12;g.squeeze=lv>1?4:3;say(P,"잠시만요, 지나갈게요");sfx("tick");
+  g.fx.push({x:P.x,y:P.y-26,t:0,txt:"잠시만요 · "+g.squeeze+"초 동안 비집고 지나갑니다"});
   {const el=$("skQ");if(el){el.classList.remove("used");void el.offsetWidth;el.classList.add("used");}}
-  for(const q of g.ps)if(q.state==="standing"){
-    const dx=q.x-g.pl.x,dy=q.y-g.pl.y,d=hyp(dx,dy);
-    if(d<95&&d>1&&q.sp==="backpack"&&!q.bpFront){q.bpFront=true;q.bpWarn=false;say(q,"아, 죄송해요");dex("backpack").ok++;saveProfile();}   // 가방을 앞으로 멘다
-    if(d<95&&d>1){const h={x:q.x+dx/d*42,y:q.y+dy/d*30};constrain(h);q.hx=h.x;q.hy=h.y;q.wt=4;}
+  let ans=null,ad=1e9;
+  for(const q of g.ps){if(q.state!=="standing"||q.delay!=null)continue;
+    const dx=q.x-P.x,dy=q.y-P.y,d=hyp(dx,dy);if(d<1||d>EXCUSE.r||(dx*fx+dy*fy)/d<Math.cos(EXCUSE.half))continue;   // 시선 앞 부채꼴 밖은 그대로
+    if(q.sp==="backpack"&&!q.bpFront){q.bpFront=true;q.bpWarn=false;say(q,"아, 죄송해요");dex("backpack").ok++;saveProfile();}   // 가방을 앞으로 멘다
+    if(q.slot){const s=q.slot;q.hy=s.fy+(s.side==="top"?-EXCUSE.tuck:EXCUSE.tuck);q.tuckT=1.5;q.yieldT=1.5;continue;}   // 손잡이 잡은 사람: 제자리에서 좌석 쪽으로 붙고 상체만
+    const sd=dx*rx+dy*ry>=0?1:-1,h={x:q.x+rx*sd*EXCUSE.step,y:q.y+ry*sd*EXCUSE.step};constrain(h);q.hx=h.x;q.hy=h.y;q.wt=4;q.yieldT=1.2;   // 내 진행 방향 옆으로 반걸음
+    if(d<ad){ad=d;ans=q;}
   }
+  if(ans)say(ans,pick(["네~","아, 네","(살짝 비켜 준다)"]));   // 대답은 가장 가까운 한 명만
 }
+const EXCUSE={r:70,half:Math.PI/6,step:14,tuck:6,shrink:.6};   // 잠시만요 A안 수치 (가정값): 부채꼴 70px·좌우 30°, 반걸음 14px, 좌석 쪽 붙기 6px, 비집기 충돌 범위 ×0.6
 function shove(q){
   const g=G,s=q.slot;dropSlot(q);q.sq=0;q.cool=7;
   if(s){s.resv=4;g.pl.into={s,t:.6};}   // 비켜 준 틈으로 내가 들어간다
@@ -1690,8 +1731,8 @@ function bump(q,hard){
 function update(rdt){
   const g=G,pl=g.pl;g.zoneShow=false;
   if(g.tut)tutTick(rdt);
-  const dt=g.tut&&g.tut.hold?0:rdt*((pl.seat&&!g.yieldEv)?3:1);   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다
-  g.t+=dt;g.bumpCd-=rdt;g.excuseCd=Math.max(0,g.excuseCd-rdt);g.shake=Math.max(0,g.shake-rdt);
+  const dt=g.tut&&g.tut.hold?0:rdt*((pl.seat&&!g.yieldEv)?seatSpd():1);   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
+  g.t+=dt;g.bumpCd-=rdt;g.excuseCd=Math.max(0,g.excuseCd-rdt);if(g.squeeze>0)g.squeeze-=rdt;g.shake=Math.max(0,g.shake-rdt);
   g.door+=((g.doorOpen?1:0)-g.door)*Math.min(1,rdt*6);
   if(g.phase==="run")g.scroll+=dt*clamp(Math.min(g.t,runT()-g.t)*1.2,0,1)*520;
   for(let i=g.timers.length-1;i>=0;i--){g.timers[i].t-=dt;if(g.timers[i].t<=0){const f=g.timers[i].fn;g.timers.splice(i,1);f();}}
@@ -1737,7 +1778,8 @@ function update(rdt){
   const movers=g.ps.filter(p=>p.state!=="seated");g.exitBlock=false;
   for(const p of g.ps){
     if(p.bt>0){p.bt-=rdt;if(p.bt<=0)p.bubble=null;}
-    if(p.ouch>0)p.ouch-=rdt;if(p.shCd>0)p.shCd-=rdt;   // 밀쳐진 승객의 말풍선, 밀치고 가는 승객의 재사용 대기
+    if(p.ouch>0)p.ouch-=rdt;if(p.shCd>0)p.shCd-=rdt;if(p.yieldT>0)p.yieldT-=rdt;
+    if(p.tuckT>0){p.tuckT-=dt;if(p.tuckT<=0&&p.slot)p.hy=p.slot.fy;}   // 잠시만요로 좌석 쪽에 붙었던 사람은 1.5초 뒤 제자리   // 밀쳐진 승객의 말풍선, 밀치고 가는 승객의 재사용 대기
     if(p.fakeT>0)p.fakeT-=dt;
     if(p.sway)p.sway*=Math.pow(.02,dt);
     switch(p.state){
@@ -1761,7 +1803,7 @@ function update(rdt){
           if(!pl.seat&&hyp(h.x-pl.x,h.y-pl.y)<40)continue;if(movers.some(q=>q!==p&&q.state==="standing"&&hyp(q.x-h.x,q.y-h.y)<28))continue;p.hx=h.x;p.hy=h.y;break;}}}
       // 2026-12-01: 서 있을 목표 자리에 이미 사람이 있거나 내가 있으면 목표를 그만큼 비켜 잡는다. 같은 곳을 두고 서로 밀며 비비지 않게 (좌석 앞을 지키는 사람은 제자리)
       p.ovT=(p.ovT||0)-dt;if(p.ovT<=0&&!p.slot){p.ovT=rand(.5,.9);let ox=0,oy=0;
-        for(const q of movers){if(q===p||q.state!=="standing")continue;const ex=p.hx-q.x,ey=p.hy-q.y,e=hyp(ex,ey);if(e<26&&e>.01){ox+=ex/e*(26-e);oy+=ey/e*(26-e);}}
+        for(const q of movers){if(q===p||q.state!=="standing")continue;const ex=p.hx-q.x,ey=p.hy-q.y,e=hyp(ex,ey);if(e<31&&e>.01){ox+=ex/e*(31-e);oy+=ey/e*(31-e);}}
         if(!pl.seat){const ex=p.hx-pl.x,ey=p.hy-pl.y,e=hyp(ex,ey);if(e<34&&e>.01){ox+=ex/e*(34-e);oy+=ey/e*(34-e);}}
         if(ox||oy){const h={x:p.hx+ox,y:p.hy+oy};constrain(h);p.hx=h.x;p.hy=h.y;}}
       steer(p,p.hx,p.hy,p.elder?52:34,dt,movers,true);break;
@@ -1836,7 +1878,7 @@ function update(rdt){
     const ev=g.yieldEv,e=ev.p;
     if(!pl.seat||!g.ps.includes(e)){e.elder=false;g.yieldEv=null;if(ev.active)dpSet("yield",false,"양보하지 않음");}
     else{
-      if(!ev.active&&e.state==="standing"&&hyp(e.x-e.hx,e.y-e.hy)<14){ev.active=true;say(e,"아이고, 다리야…");}
+      if(!ev.active&&e.state==="standing"&&hyp(e.x-pl.seat.fx,e.y-pl.seat.fy)<26){ev.active=true;say(e,"아이고, 다리야…");sfx("tick");}   // 내 자리 바로 앞에 와서 선 뒤에야 알림·양보 (2026-12-01: 문 앞에서 타자마자 알림이 떴다)
       if(ev.active&&!(g.tut&&g.tut.hold)){ev.t+=rdt;g.nuis+=4.2*(1-.2*sk("face"))*rdt;
         if(ev.t>9){e.elder=false;const sp=freeSpot(null);e.hx=sp.x;e.hy=sp.y;g.yieldEv=null;toast("어르신이 다른 칸으로 가셨습니다.","bad");dpSet("yield",false,"양보하지 않음");}}
     }
@@ -1856,7 +1898,7 @@ function update(rdt){
     if(pl.turn){if(!keys.KeyA&&!keys.KeyD&&!keys.KeyW&&!keys.KeyS)pl.turnRel=true;
       if(!pl.turnRel)ix=iy=0;else if(ix||iy){pl.turn=null;pl.screen=null;}
       if(pl.turn&&!ix&&!iy){const s=pl.turn.s,k=Math.min(1,rdt*14);pl.x+=(pl.turn.x-pl.x)*k;pl.y+=(s.fy-pl.y)*k;}}   // 길 터 주기: 반걸음 옆으로 미끄러지듯 비켜 선다
-    const m=hyp(ix,iy)||1,sp=128*(g.cfx.speed||1)*(pl.phone&&!(eq("book")&&!pl.brace&&!pl.grip)?.7:1)*walkK()*(1+.06*(stat("agi")-3)),ik=g.cfx.tipsy?Math.min(1,rdt*4):eq("runner")?Math.min(1,rdt*9):1;   // 러닝화도 관성이 붙는다   // 회식 뒤에는 걸음에 관성이 붙는다
+    const m=hyp(ix,iy)||1,sp=128*(g.cfx.speed||1)*(pl.phone&&!(eq("book")&&!pl.brace&&!pl.grip)?.7:1)*walkK()*(fatNow()>=3?1-TUNE.fatWalk:1)*(1+.06*(stat("agi")-3)),ik=g.cfx.tipsy?Math.min(1,rdt*4):eq("runner")?Math.min(1,rdt*9):1;   // 러닝화도 관성이 붙는다   // 회식 뒤에는 걸음에 관성이 붙는다
     pl.wx=(pl.wx||0)+(ix/m*sp-(pl.wx||0))*ik;pl.wy=(pl.wy||0)+(iy/m*sp-(pl.wy||0))*ik;
     const mvx=pl.wx+pl.vx,mvy=pl.wy;
     pl.vx*=Math.pow(.012,rdt);if(Math.abs(pl.vx)<3)pl.vx=0;
@@ -1869,7 +1911,7 @@ function update(rdt){
     constrain(pl);
     for(const q of pl.into?[]:movers){
       if(q.state==="gone"||(q.state==="boarding"&&q.step===0)||(q.state==="leaving"&&(q.step!==0||pl.turn)))continue;   // 좌석에서 막 일어난 사람은 나를 밀지 않는다
-      const dx=pl.x-q.x,dy=pl.y-q.y,d=hyp(dx,dy),R=(pl.screen&&q.slot?14:20)*bodyK()+(g.mod.radius||0);
+      const dx=pl.x-q.x,dy=pl.y-q.y,d=hyp(dx,dy),R=((pl.screen&&q.slot?14:20)*bodyK()+(g.mod.radius||0))*(g.squeeze>0?EXCUSE.shrink:1);   // 잠시만요로 비집는 동안 좁게
       if(d<R&&d>.01){
         // 좌석 앞 사람은 버티고, 자리로 달려드는 사람에게는 내가 벽이 된다(스크린)
         const lv=q.state==="leaving"&&q.step===0;   // 내리는 사람은 내 옆을 비집고 지나간다
@@ -1888,7 +1930,7 @@ function update(rdt){
           if(was<.5&&q.sq>=.5)say(q,pick(["…?","어어","왜 밀어요"]));
           if(q.sq>=1.2)shove(q);
         }
-        if(g.bumpCd<=0&&speed>40)bump(q,Math.abs(pl.vx)>60);
+        if(g.bumpCd<=0&&speed>40&&!(g.squeeze>0))bump(q,Math.abs(pl.vx)>60);   // 비집는 동안은 부딪힘으로 치지 않는다
       }
     }
     constrain(pl);
@@ -1910,8 +1952,8 @@ function update(rdt){
     let near=0;for(const q of movers)if(hyp(q.x-pl.x,q.y-pl.y)<56)near++;
     {const lean=pl.y>AY1+6&&DOORS.some(d=>pl.x<d.x+24||pl.x>d.x+DOOR_W-24?Math.abs(pl.x-d.cx)<DOOR_W/2+4:false);   // 문 옆에 기대기 (11): 문 쪽 출입 공간의 양 끝(칸막이 옆)
       g.lean=lean;}   // 기대기 효과는 안내하지 않는다 (가이드에서만)
-    g.stamina-=(g.lean?TUNE.leanK:1)*(TUNE.standBase+TUNE.standNear*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*(CH().k==="jung"?.85:1)*rdt;   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
-    myPush=touching&&!!(ix||iy||Math.abs(pl.vx)>20);   // 내가 움직여 사람을 미는 중 (가만히 있는데 남이 와서 닿는 것은 내 민폐가 아니다)
+    g.stamina-=(1+fatDrainAdd(fatNow()))*(g.lean?TUNE.leanK:1)*(TUNE.standBase+TUNE.standNear*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*(CH().k==="jung"?.85:1)*rdt;   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
+    myPush=touching&&!!(ix||iy||Math.abs(pl.vx)>20)&&!(g.squeeze>0);   // 내가 움직여 사람을 미는 중 (가만히 있는데 남이 와서 닿는 것은 내 민폐가 아니다)
     if(myPush){g.touch+=rdt;if(g.touch>1.2)g.nuis+=3.5*(1-.2*sk("face"))*rdt;}else g.touch=0;
   }else{
     g.stamina=Math.min(maxSta(),g.stamina+TUNE.seatRec*(spSeat(pl.seat)?.6:pl.seat.narrow&&!eq("brief")?.5:isEndSeat(pl.seat)?TUNE.endRec:1)*(eq("padding")?1.15:1)*(eq("pillow")?1.2:1)*(!eq("earphone")&&callNear(pl.seat)?.7:1)*(drunkNear(pl.seat)?.7:1)*dt);   // 앉은 취객 옆자리: 회복 -30%   // 큰 소리 통화 옆자리: 회복 -30% (이어폰이면 무시)   // 좁은 자리는 회복이 절반
@@ -2041,12 +2083,13 @@ function steer(p,tx,ty,sp,dt,movers,sep){
     for(const q of movers)if(q!==p&&!(q.state==="boarding"&&q.step===0))look(q);
     if(G&&!G.pl.seat)look(G.pl);
     if(blk>0){const s=lat>0?-1:1;vx+=-fy*s*sp*1.1*blk;vy+=fx*s*sp*1.1*blk;const k=1-.5*blk;vx*=k;vy*=k;}}
-  if(sep&&G&&!G.pl.seat){const ex=p.x-G.pl.x,ey=p.y-G.pl.y,e=hyp(ex,ey);if(e<30&&e>.01){const f=(30-e)*5;vx+=ex/e*f;vy+=ey/e*f;}}
+  if(sep&&G&&!G.pl.seat){const ex=p.x-G.pl.x,ey=p.y-G.pl.y,e=hyp(ex,ey),pr=G.squeeze>0?20:30;if(e<pr&&e>.01){const f=(pr-e)*5;vx+=ex/e*f;vy+=ey/e*f;}}
   if(G&&G.carrier&&p!==G.carrier.owner){const c=G.carrier,ex=p.x-c.x,ey=p.y-c.y,e=hyp(ex,ey);if(e<20&&e>.01){const f=(20-e)*5;vx+=ex/e*f;vy+=ey/e*f;}}   // 세워 둔 캐리어 자리에는 서지 않는다   // 서 있는 승객은 나와도 사람끼리처럼 거리를 둔다 (2026-12-01: 손잡이를 잡고 서 있는데 승객이 다가와 비볐다)
   for(const q of movers){
     if(q===p||q.state==="boarding"&&q.step===0)continue;
     const ex=p.x-q.x,ey=p.y-q.y,e=hyp(ex,ey);
-    if(e<27&&e>.01){const f=(27-e)*(sep?5:p.rude?1.2:2.2);vx+=ex/e*f;vy+=ey/e*f;
+    const sr=sep?31:27;   // 서 있는 사람끼리는 31px (2026-12-01: 27이면 어깨가 겹쳤다)
+    if(e<sr&&e>.01){const f=(sr-e)*(sep?5:p.rude?1.2:2.2);vx+=ex/e*f;vy+=ey/e*f;
       if(p.rude&&!sep&&e<22&&q.state==="standing"&&q.delay==null){const k=(22-e)*3.2*dt;q.x-=ex/e*k;q.y-=ey/e*k;constrain(q);   // 밀치고 가는 승객은 서 있는 사람을 밀어낸다
         if(!(q.ouch>0)&&Math.random()<.3){q.ouch=4;say(q,pick(["아, 좀…","밀지 마세요","어어"]));}}}
   }
@@ -2425,10 +2468,12 @@ const LINE_C={"1호선":["#0052A4","1"],"3호선":["#EF7C1C","3"],"4호선":["#0
   "경의중앙선":["#77C4A3","경의중앙"],"공항철도":["#0090D2","공항"],"수인분당선":["#F5A200","수인분당"],"신분당선":["#D4003B","신분당"],"신림선":["#6789CA","신림"]};   // 노선 색과 표지 글자 (서울 지하철 노선도 색)
 function buildRoute(){
   const g=G;const goal=goalName();
-  const lab=i=>g.N<=10||i===0||i===g.N||Math.abs(i-g.st)<=2||(i>g.st&&i<=g.st+4);   // 정거장이 많으면 가까운 역만 이름을 적는다
+  const lab=i=>true;   // 2026-12-01: 역 간격을 줄이지 않으니 모든 역 이름을 적는다 (전에는 정거장이 많으면 가까운 역만)
   const tl=n=>{const tr=(ST[n]&&ST[n].tr)||[];return tr.length?`<span class="tl">${tr.map(t=>{const c=LINE_C[t]||["#7b8187",t.replace(/선$/,"")];return `<b style="background:${c[0]}" title="${t}">${c[1]}</b>`;}).join("")}</span>`:"";};   // 갈아탈 노선 표지
   $("route").innerHTML=g.route.map((n,i)=>{const xf=((ST[n]&&ST[n].tr)||[]).length>0;
     return `<div class="stop ${i<g.st?"past":i===g.st?"now":""} ${i===g.N?"goal":""} ${xf?"xf":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+goal+"</em>":""}${xf&&lab(i)?tl(n):""}</div>`;}).join("");
+  {const win=$("routewin"),r=$("route");if(win)r.style.width=Math.max(win.clientWidth,(g.N+1)*64)+"px";const cur=r.children[Math.min(g.st,r.children.length-1)];   // 지금 역이 가운데 오도록 민다 (끝에서는 멈춤)
+    if(win&&cur){const max=Math.max(0,r.scrollWidth-win.clientWidth),x=clamp(cur.offsetLeft+cur.offsetWidth/2-win.clientWidth/2,0,max);r.style.transform="translateX("+(-x)+"px)";}}
   $("daytxt").textContent=DAYS[run.day]+" "+legName();
   $("weektxt").textContent=g.st>=g.N?"도착":g.route[g.N]+"("+goal+")까지 "+(g.N-g.st)+"정거장";
 }
@@ -2446,11 +2491,13 @@ function hud(){
   $("sbar").style.background=g.stamina<25?"#E5484D":g.stamina<50?"#d99a00":"#00A84D";
   $("nbar").style.width=g.nuis+"%";$("sval").textContent=Math.ceil(g.stamina)+(fatLoss()?" / "+maxSta():"");
   {const f=run&&run.fatigue||0,pend=g.fatGain!=null?0:fatPend(g),fp=$("fpend");$("fbar").style.width=fatPct(f)+"%";fp.style.left=fatPct(f)+"%";fp.style.width=(fatPct(f+pend)-fatPct(f))+"%";
-   const t=f+(pend?"+"+pend:"");if($("fval").textContent!==t)$("fval").textContent=t;}   // 16 누적 피로 게이지: 지금 피로 + 이번 통근에서 쌓일 만큼(줄무늬). 정산에서 피로를 더한 뒤(fatGain)에는 미리 보기를 지운다
+   const t=f+(pend?"+"+pend:"");if($("fval").textContent!==t)$("fval").textContent=t;
+   const fs=fatNow(),nm=fs?FAT_STAGE[fs]+"<small>소모 +"+Math.round(fatDrainAdd(fs)*100)+"%</small>":"피로";if($("fname").dataset.v!==nm){$("fname").dataset.v=nm;$("fname").innerHTML=nm;$("fname").className=fs?"s"+fs:"";}
+   {document.querySelectorAll("#fmeter .ftk").forEach((b,i)=>{b.style.left=Math.min(100,(i+1)*TUNE.fatStep/FAT_GAUGE*100)+"%";});}}   // 피로 단계: 이름표가 뻐근·지침·녹초로 바뀌고 소모 증가를 보인다   // 16 누적 피로 게이지: 지금 피로 + 이번 통근에서 쌓일 만큼(줄무늬). 정산에서 피로를 더한 뒤(fatGain)에는 미리 보기를 지운다
   $("nval").textContent=Math.floor(g.nuis);
   $("pts").textContent=run?profile.points+g.pts:0;$("led").textContent=g.led;
-  {const el=$("skQ"),on=!!sk("excuse")&&!g.pl.seat;el.style.display=on?"":"none";   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
-   if(on){const tot=sk("excuse")>1?7:12,cd=g.excuseCd>0,a=cd?Math.round((1-g.excuseCd/tot)*360):360,t=cd?Math.ceil(g.excuseCd)+"":"";
+  {const own=!!sk("excuse"),el=$("skQ"),on=(own||DEBUG)&&!g.pl.seat;el.style.display=on?"":"none";el.classList.toggle("lock",!own);   // 개발용(?debug=1)에서는 안 찍었어도 잠긴 칸으로 보인다   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
+   if(on&&own){const tot=sk("excuse")>1?7:12,cd=g.excuseCd>0,a=cd?Math.round((1-g.excuseCd/tot)*360):360,t=cd?Math.ceil(g.excuseCd)+"":"";
      if(el.dataset.a!==a+""){el.style.setProperty("--a",a+"deg");el.dataset.a=a+"";}if(el.querySelector(".cs").textContent!==t)el.querySelector(".cs").textContent=t;
      if(el.classList.contains("cool")!==cd){el.classList.toggle("cool",cd);if(!cd){el.classList.remove("ready");void el.offsetWidth;el.classList.add("ready");}}}}
   $("planslots").textContent=g.pl.seat?"착석 중":"찜 "+g.plans.length+" / "+(1+sk("plan"))+(g.meltUsed?"":"   ·   붕괴 "+"●".repeat(g.collapse)+"○".repeat(Math.max(0,meltAt()-g.collapse)));
@@ -2659,7 +2706,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
 }
 /* ========== 가이드 (개선점: 가이드 버튼). 화면에 표시하지 않는 규칙(자리 등급 등)은 여기에서만 알려 준다 ========== */
 const GUIDE=[
- ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 Shift·Space로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, Esc는 일시정지. 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
+ ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 Shift·Space로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, Esc는 일시정지. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
  ["곧 내릴 사람 읽기","앉은 승객은 내리기 전에 몸짓(낌새)을 보인다. 짐을 챙기거나 휴대폰을 넣는 식이다. 낌새가 보이기 전에 찜해 두고 그 자리에 앉으면 '계획대로', 끝자리를 계획대로 앉으면 '완벽한 계획대로'. 페이크 동작에 속지 말 것. 오래 빤히 보면 눈이 마주쳐 민폐가 오른다."],
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 돌린 쪽은 내 몸이 막고, 반대편 사람과 눈치 싸움이다. 빈자리가 나면 E로 앉는다."],
@@ -2667,7 +2714,7 @@ const GUIDE=[
  ["환승역","사당·교대 같은 환승역에서는 많은 사람이 한꺼번에 내리고 탄다. 문 앞에 서 있으면 하차 인파에 밀려 내릴 수 있다. 문 옆 기둥을 잡고 있으면 문턱에서 버틸 수 있지만, 내리는 사람을 막고 있어 체력이 빠지고 민폐가 오른다. 대신 환승역은 자리가 가장 많이 나는 역이기도 하다."],
  ["특수 승객","백팩은 돌 때 등 뒤를 친다. 넓게 앉은 승객 옆은 좁은 자리. 캐리어는 통로를 막고, 덜컹하면 굴러온다. 굴러오는 캐리어를 E로 잡아 주면 고마워한다. 큰 소리로 통화하는 승객의 양옆 자리는 쉬기 어렵다(이어폰이면 괜찮다). 퇴근길과 주말 밤에는 취객이 탄다. 가까이 서 있으면 지치고(체력 -0.5/초), 어깨가 들썩이면 곧 그쪽으로 쏠린다. 앉은 취객의 양옆 자리는 쉬기 어렵고, 취객은 종점까지 내리지 않는다."],
  ["공휴일과 행사일","달력의 공휴일에는 출근하지 않고 주말처럼 약속에 나가거나 쉰다. ★ 행사일에는 퇴근길의 행사 역(야구장, 공연장, 축제)에서 내리는 사람도 타는 사람도 두 배다. 주간 일정에서 미리 볼 수 있다. 비 오는 날 부딪히면 젖은 우산 때문에 민폐가 조금 더 오른다."],
- ["누적 피로와 주차","서서 지난 정거장만큼(8정거장보다 긴 구간은 서서 간 비율만큼) 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 회색). 체력 아래 보라색 피로 게이지가 지금까지 쌓인 피로이고, 끝의 줄무늬는 이번 통근에서 쌓일 만큼이다. 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
+ ["누적 피로와 주차","서서 지난 정거장만큼(8정거장보다 긴 구간은 서서 간 비율만큼) 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 회색). 체력 아래 보라색 피로 게이지가 지금까지 쌓인 피로이고, 끝의 줄무늬는 이번 통근에서 쌓일 만큼이다. 피로가 20·40·60을 넘은 채 출발하면 뻐근·지침·녹초 단계가 되어 서 있을 때 체력이 10·20·30% 더 빨리 줄고, 녹초면 걸음도 느려진다(피로 줄 이름표에 보인다). 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
  ["체력·민폐·멘붕","체력이 바닥나면 그 통근은 실패. 앉아 있으면 회복된다. 부딪히거나 빤히 보거나 배려석·노약자석에 앉으면 민폐가 오르고, 가득 차도 실패. 계획이 틀어지면 붕괴 스택이 쌓이고, 다 차면 멘붕(시야가 좁아짐): 가만히 서서 심호흡하거나 앉으면 풀린다."],
  ["포인트와 성장","번 포인트는 통근이 끝날 때마다 바로 지갑에 들어온다. 런 도중에는 평일 퇴근 뒤 집이나 주말에 상점에서 쓰고, 패시브 스킬은 탈락하거나 퇴사해 런이 끝났을 때만 찍는다. 오래 버틸수록 끝날 때 버틴 날 보너스를 더 받는다."],
  ["계획표","통근 전에 지킬 계획을 최대 3개(다이어리를 챙기면 4개) 적는다. 지키면 보상, 2개 이상 적어 모두 지키면 루틴 콤보가 오른다. 날마다 평소·비·지연·한산·만원 같은 변수가 있고, 주간 일정의 예보로 미리 볼 수 있다."],
@@ -2690,7 +2737,7 @@ function showDoors(){
   const am=run.leg==="am",rt=legRoute(),from=rt[0],to=rt[rt.length-1];
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${from} → ${to}</span>
    <h2>목표: ${to}역(${goalName()})까지 ${rt.length-1}정거장</h2>
-   <p class="sub">${to}역에 도착할 때까지 체력을 지키면 성공입니다. 서 있으면 체력이 줄고 앉으면 회복됩니다.<br>${run.mod.name}. 현재 체력 <b>${Math.round(run.stamina)}</b> / ${maxSta()} · ${fatTxt()}. 어느 문 앞에 설까요?<br>${sk("regular")?"단골 칸이라 안내판의 혼잡도가 정확합니다."+(run.doorSeats?" ‘곧 빌 자리’는 그 문 앞 좌석 중 2정거장 안에 비는 자리 수입니다.":""):"승강장 안내판의 칸 혼잡도는 대체로 맞지만, 항상 정확하진 않습니다."}</p>
+   <p class="sub">${to}역에 도착할 때까지 체력을 지키면 성공입니다. 서 있으면 체력이 줄고 앉으면 회복됩니다.<br>${run.mod.name}. 현재 체력 <b>${Math.round(run.stamina)}</b> / ${maxSta()} · ${fatTxt()}${fatStage(run.fatigue||0)?" · <b style=\"color:var(--bad)\">"+FAT_STAGE[fatStage(run.fatigue||0)]+": 서 있을 때 체력 소모 +"+Math.round(fatDrainAdd(fatStage(run.fatigue||0))*100)+"%"+(fatStage(run.fatigue||0)>=3?", 걸음 -"+Math.round(TUNE.fatWalk*100)+"%":"")+"</b>":""}. 어느 문 앞에 설까요?<br>${sk("regular")?"단골 칸이라 안내판의 혼잡도가 정확합니다."+(run.doorSeats?" ‘곧 빌 자리’는 그 문 앞 좌석 중 2정거장 안에 비는 자리 수입니다.":""):"승강장 안내판의 칸 혼잡도는 대체로 맞지만, 항상 정확하진 않습니다."}</p>
    ${tutLeg()?`<div class="tutp"><small>튜토리얼 1/12</small>탈 문 고르기. 안내판의 혼잡도를 보고 덜 붐비는 문 앞에 서자. 첫 출근이라 오늘은 객차가 한산하다.</div>`:""}
    <div class="doors">${dv.map((v,i)=>`<button class="door" data-i="${i}"><span class="n">${i+1}</span>번 문<br><span class="c ${lab(v)[1]}">${lab(v)[0]}</span>${run.doorSeats?`<br><span class="seats">곧 빌 자리 ${run.doorSeats[i]}</span>`:""}</button>`).join("")}</div>
    <div class="btns"><button class="btn ghost" id="bskip">열차 한 대 보내기 (여유 ${Math.max(0,slackN()-run.trains)}대 남음)</button></div>
@@ -2962,6 +3009,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyF"&&focus&&focus.state==="seated")togglePlan(focus.seat);
   if(e.code==="KeyQ")excuse();
   if(e.code==="KeyB"&&G&&CH().k==="oh"&&!G.jumped&&G.st===0&&G.phase==="dwell"&&!G.pl.seat){G.jumped=true;jumpBoard();}
+  if((e.code==="Equal"||e.code==="NumpadAdd"||e.code==="Minus"||e.code==="NumpadSubtract")&&G&&G.pl.seat){seatSpdStep(e.code==="Equal"||e.code==="NumpadAdd"?1:-1);return;}   // 앉아 있을 때 배속 (= 빠르게, − 느리게)
   if(e.code==="KeyX"&&G&&G.pl.seat&&!G.yieldEv&&G.st<G.N-1){G.ff=!G.ff;toast(G.ff?"앉은 채 도착까지 건너뜁니다 (X로 멈춤). 양보할 일이 생기면 멈춥니다.":"건너뛰기를 멈췄습니다.");}
   if(e.code==="KeyT"&&eq("pack")&&G&&!G.pl.seat){G.pl.packFront=!G.pl.packFront;toast(G.pl.packFront?"가방을 앞으로 멨습니다 (이동 속도 -5%).":"가방을 다시 뒤로 멨습니다.");sfx("tick");}
   if(e.code==="KeyC"&&eq("coffee")&&G){if(G.coffeeUsed)toast("커피는 이미 다 마셨습니다.");else{G.coffeeUsed=true;G.coffeeT=30;G.stamina=Math.min(maxSta(),G.stamina+10);toast("커피 한 모금. 체력 +10. 30초 동안은 부딪히지 않게 조심.","good");sfx("good");}}
@@ -2977,6 +3025,7 @@ frame.addEventListener("mousemove",e=>{
   if(view==="q"){if(locked()&&G&&mode==="play"&&!paused){G.pl.gazeT+=e.movementX*.0026;pitch3=clamp(pitch3+e.movementY*.002,-.55,.5);}return;}
   const p=toWorld(e);mouse.x=p.x;mouse.y=p.y;mouse.inside=true;});
 frame.addEventListener("mouseleave",()=>{mouse.inside=false;});
+frame.addEventListener("wheel",e=>{if(mode==="play"&&!paused&&G&&G.pl.seat&&!SHOT.open){e.preventDefault();seatSpdStep(e.deltaY<0?1:-1);}},{passive:false});   // 앉아 있을 때 휠로 배속 (위로 빠르게)
 frame.addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("mouseup",e=>{if(e.button===2)keys.Mouse2=false;});
 frame.addEventListener("mousedown",e=>{   // 3D에서 마우스가 잠기면 클릭이 잠금 대상(frame)으로 온다. 그래서 cv가 아니라 frame에서 받는다

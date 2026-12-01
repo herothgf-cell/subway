@@ -27,13 +27,13 @@ function eq(a,b,label){if(!Object.is(a,b))throw new Error((label?label+": ":"")+
 function test(name,fn){try{fn();pass++;console.log("  통과  "+name);}catch(e){fail++;console.log("  실패  "+name+" — "+e.message);}}
 
 const WANT={standBase:.22,standNear:.015,seatRec:.8,endRec:1.3,leanK:.6,workBase:0,homeBase:35,
-  fatPer:3,fatFloor:60,fatRest:15,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,
+  fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,
   pCarrier:.3,pCall:.35,pDrunk:.4,drunkDrain:.5,drunkR:58,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
-  bonusDay:15,bonusWk:.1,rerollP:20,tRun:14,tDwell:7.5};
+  bonusDay:15,bonusWk:.1,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3};
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 
 test("defaults_match_old_constants",()=>{const c=load();
-  eq(run(c,"JSON.stringify(TUNE)"),JSON.stringify(WANT));   // 키 30개, 표 순서, 옛 상수 값
+  eq(run(c,"JSON.stringify(TUNE)"),JSON.stringify(WANT));   // 키 36개(2026-12-01: 피로 단계 5개, 앉았을 때 배속 추가), 표 순서, 옛 상수 값
   eq(run(c,"TUNE_DEF.every(d=>d.min<=d.v&&d.v<=d.max&&d.step>0&&tuneClamp(d,d.v)===d.v&&d.when in TUNE_WHEN&&!!d.g&&!!d.n&&!!d.doc)"),true);});
 test("stored_ignored_without_debug",()=>{const c=load({store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:.5},show:{ghost:true}})}});
   eq(run(c,"TUNE.seatRec"),.8);eq(run(c,"DEV.show.ghost"),false);

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잠시만요 시안</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1f2a44;--sub:#5b6472;--line:#00A84D;--warn:#E5484D;--bd:#dfe3e6;--car:#f7f0dc;--seat:#9fcbec;--ring:#7d8a96;--me:#00A84D;--pax:#8b95a1;--hold:#4a86c8;--move:#E5484D;--cone:rgba(0,168,77,.13)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181c;--card:#1e2329;--ink:#e8ecef;--sub:#9aa3ad;--bd:#323a43;--car:#2a2f36;--ring:#a9b4bf;--pax:#6f7984;--cone:rgba(0,168,77,.2)}}
+:root[data-theme="dark"]{--bg:#15181c;--card:#1e2329;--ink:#e8ecef;--sub:#9aa3ad;--bd:#323a43;--car:#2a2f36;--ring:#a9b4bf;--pax:#6f7984;--cone:rgba(0,168,77,.2)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}h3{font-size:16px;margin:0 0 2px}
+.sub{color:var(--sub);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.fig{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.fig p{margin:2px 0 8px;color:var(--sub);font-size:13.5px}
+.rec{border:2px solid var(--line)}
+svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden}
+td,th{border-bottom:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top;font-size:14px}
+th{background:rgba(0,168,77,.1)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;background:rgba(0,168,77,.14);color:var(--line)}
+.tag.no{background:rgba(229,72,77,.12);color:var(--warn)}
+.q{background:rgba(229,72,77,.08);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:8px 0 12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+.scroll{overflow-x:auto}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+small{color:var(--sub)}
+</style></head>
+<body><main>
+<h1>“잠시만요” 상황 시안</h1>
+<p class="sub">2026-12-01 · 09 패시브 스킬의 보충 시안. <b>A안으로 결정·구현함(2026-12-01)</b>. 같은 그림을 <a href="img/09_excuse_mockup.svg">이미지</a>로도 두었고 09 기획서에 첨부했다. 기획자 의견: 잠시만요를 쓰면 여러 승객이 마구 움직여 모세의 기적 같고 치트키 같다. 시선 방향의 가까운 승객만 움직이고, 손잡이를 잡은 승객은 (내릴 사람이 아니면) 자리를 지키며 앞으로 살짝 붙거나 상체만 비켜 준다. 지나갈 때 부딪히는 것을 덜어 주는 쪽이 맞다.</p>
+
+<div class="q"><b>지금 동작</b>: Q를 누르면 내 둘레 95px(약 1.6m) 안의 <b>서 있는 승객 모두</b>가 나에게서 42px 멀어지는 자리로 옮겨 간다. 좌석 앞을 지키던(손잡이 잡은) 사람도 자리를 떠난다. 뒤에 있는 사람까지 움직인다. 내가 부딪히는 규칙은 그대로다.</div>
+
+<div class="legend"><span><i style="background:var(--me)"></i>나 (시선 방향 화살표)</span><span><i style="background:var(--hold)"></i>좌석 앞에서 손잡이를 잡은 승객</span><span><i style="background:var(--pax)"></i>그냥 서 있는 승객</span><span><i style="background:var(--move)"></i>움직임</span></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--move)"/></marker>
+ <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--me)"/></marker>
+ <g id="car"><rect x="0" y="0" width="520" height="220" rx="10" fill="var(--car)"/>
+  <rect x="20" y="8" width="480" height="34" rx="5" fill="var(--seat)"/><rect x="20" y="178" width="480" height="34" rx="5" fill="var(--seat)"/>
+  <line x1="20" y1="58" x2="500" y2="58" stroke="var(--ring)" stroke-width="2" stroke-dasharray="3 5"/><line x1="20" y1="162" x2="500" y2="162" stroke="var(--ring)" stroke-width="2" stroke-dasharray="3 5"/></g>
+</defs></svg>
+
+<h2>지금과 세 가지 안</h2>
+<div class="grid">
+
+<div class="fig"><h3>지금 <span class="tag no">모세의 기적</span></h3><p>둘레의 서 있는 사람이 모두 흩어진다. 손잡이 잡은 사람도 자리를 떠난다.</p>
+<svg viewBox="0 0 520 220" role="img" aria-label="지금: 내 둘레의 모든 승객이 바깥으로 흩어진다"><use href="#car"/>
+ <circle cx="170" cy="110" r="95" fill="none" stroke="var(--move)" stroke-width="2" stroke-dasharray="6 5"/>
+ <g fill="var(--hold)"><circle cx="110" cy="70" r="13"/><circle cx="165" cy="70" r="13"/><circle cx="220" cy="70" r="13"/><circle cx="275" cy="70" r="13"/><circle cx="110" cy="150" r="13"/><circle cx="165" cy="150" r="13"/><circle cx="220" cy="150" r="13"/><circle cx="330" cy="150" r="13"/></g>
+ <g fill="var(--pax)"><circle cx="235" cy="108" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="104" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <circle cx="170" cy="110" r="14" fill="var(--me)"/><line x1="184" y1="110" x2="214" y2="110" stroke="var(--me)" stroke-width="3" marker-end="url(#ag)"/>
+ <g stroke="var(--move)" stroke-width="2.5" marker-end="url(#ar)"><line x1="235" y1="108" x2="268" y2="104"/><line x1="95" y1="112" x2="60" y2="114"/><line x1="110" y1="70" x2="86" y2="48"/><line x1="165" y1="70" x2="165" y2="40"/><line x1="220" y1="70" x2="240" y2="44"/><line x1="110" y1="150" x2="86" y2="174"/><line x1="165" y1="150" x2="165" y2="182"/><line x1="220" y1="150" x2="244" y2="176"/></g>
+</svg></div>
+
+<div class="fig rec"><h3>A안 비집고 지나가기 <span class="tag">추천</span></h3><p>시선 앞 부채꼴(60°, 1.2m)의 <b>그냥 서 있는 사람만</b> 반걸음 옆으로. 손잡이 잡은 사람은 제자리에서 좌석 쪽으로 살짝 붙고 상체를 젖혀 준다. 대신 3초 동안 나는 어깨를 틀어 좁게 지나간다.</p>
+<svg viewBox="0 0 520 220" role="img" aria-label="A안: 시선 앞 부채꼴의 서 있는 승객만 반걸음 비키고 손잡이 잡은 승객은 좌석 쪽으로 살짝 붙는다"><use href="#car"/>
+ <path d="M170 110 L300 35 A150 150 0 0 1 300 185 Z" fill="var(--cone)" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+ <g fill="var(--hold)"><circle cx="110" cy="70" r="13"/><circle cx="165" cy="70" r="13"/><circle cx="220" cy="66" r="13"/><circle cx="275" cy="66" r="13"/><circle cx="110" cy="150" r="13"/><circle cx="165" cy="150" r="13"/><circle cx="220" cy="154" r="13"/><circle cx="330" cy="150" r="13"/></g>
+ <g fill="var(--pax)"><circle cx="248" cy="96" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="118" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <circle cx="170" cy="110" r="14" fill="var(--me)"/><line x1="184" y1="110" x2="214" y2="110" stroke="var(--me)" stroke-width="3" marker-end="url(#ag)"/>
+ <g stroke="var(--move)" stroke-width="2.5" marker-end="url(#ar)"><line x1="240" y1="106" x2="248" y2="90"/><line x1="300" y1="108" x2="302" y2="124"/><line x1="220" y1="76" x2="220" y2="64"/><line x1="275" y1="76" x2="275" y2="64"/><line x1="220" y1="144" x2="220" y2="156"/></g>
+ <g fill="none" stroke="var(--move)" stroke-width="2"><path d="M208 58 q12 -10 24 0"/><path d="M263 58 q12 -10 24 0"/><path d="M208 162 q12 10 24 0"/></g>
+ <text x="300" y="212" font-size="12" fill="var(--sub)" text-anchor="middle">손잡이 잡은 사람: 좌석 쪽으로 6px + 상체 젖힘</text>
+</svg></div>
+
+<div class="fig"><h3>B안 앞사람 한 명만</h3><p>시선 방향에서 가장 가까운 한 사람만 한 걸음(20px) 비킨다. 그 밖에는 아무도 움직이지 않고, 내 충돌 규칙도 그대로.</p>
+<svg viewBox="0 0 520 220" role="img" aria-label="B안: 시선 방향의 가장 가까운 한 사람만 비킨다"><use href="#car"/>
+ <g fill="var(--hold)"><circle cx="110" cy="70" r="13"/><circle cx="165" cy="70" r="13"/><circle cx="220" cy="70" r="13"/><circle cx="275" cy="70" r="13"/><circle cx="110" cy="150" r="13"/><circle cx="165" cy="150" r="13"/><circle cx="220" cy="150" r="13"/><circle cx="330" cy="150" r="13"/></g>
+ <g fill="var(--pax)"><circle cx="240" cy="88" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="104" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <circle cx="170" cy="110" r="14" fill="var(--me)"/><line x1="184" y1="110" x2="214" y2="110" stroke="var(--me)" stroke-width="3" marker-end="url(#ag)"/>
+ <g stroke="var(--move)" stroke-width="2.5" marker-end="url(#ar)"><line x1="238" y1="108" x2="240" y2="90"/></g>
+</svg></div>
+
+<div class="fig"><h3>C안 지금 방식을 줄이기</h3><p>반경 95 → 55px, 손잡이 잡은 사람은 빼고, 시선 뒤쪽 사람도 뺀다. 움직임은 여전히 “흩어짐”이라 치트키 느낌은 남는다.</p>
+<svg viewBox="0 0 520 220" role="img" aria-label="C안: 반경을 줄이고 손잡이 잡은 사람은 빼되 흩어지는 방식은 그대로"><use href="#car"/>
+ <path d="M170 110 L170 55 A55 55 0 0 1 170 165 Z" fill="none" stroke="var(--move)" stroke-width="2" stroke-dasharray="6 5"/>
+ <g fill="var(--hold)"><circle cx="110" cy="70" r="13"/><circle cx="165" cy="70" r="13"/><circle cx="220" cy="70" r="13"/><circle cx="275" cy="70" r="13"/><circle cx="110" cy="150" r="13"/><circle cx="165" cy="150" r="13"/><circle cx="220" cy="150" r="13"/><circle cx="330" cy="150" r="13"/></g>
+ <g fill="var(--pax)"><circle cx="252" cy="104" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="104" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <circle cx="170" cy="110" r="14" fill="var(--me)"/><line x1="184" y1="110" x2="214" y2="110" stroke="var(--me)" stroke-width="3" marker-end="url(#ag)"/>
+ <g stroke="var(--move)" stroke-width="2.5" marker-end="url(#ar)"><line x1="222" y1="108" x2="252" y2="104"/></g>
+</svg></div>
+</div>
+
+<h2>A안 규칙 (추천, 가정값)</h2>
+<div class="scroll"><table>
+<tr><th>항목</th><th>규칙</th><th>왜</th></tr>
+<tr><td>움직이는 사람</td><td>시선 방향 부채꼴(좌우 30°씩) 70px(1.2m) 안의 <b>그냥 서 있는 사람</b>만. 내 진행 방향에서 옆으로 반걸음(14px). 뒤쪽·옆쪽 사람은 그대로</td><td>내가 가려는 쪽만 열린다. "모두 흩어짐"이 아니라 "앞사람이 살짝 비켜 줌"</td></tr>
+<tr><td>손잡이 잡은 사람<br><small>(좌석 앞을 지키는 사람)</small></td><td>자리를 떠나지 않는다. 좌석 쪽으로 6px 붙고, 3D에서 상체를 좌석 쪽으로 젖히며 고리 잡은 팔은 그대로. 1.5초 뒤 제자리. 다음 역에서 내릴 사람만 자리를 내준다(지금 규칙)</td><td>기획자 의견: 손잡이 잡은 사람은 잘 안 비켜 준다. 앞으로 살짝 움직이거나 상체만 지나가게 해 주는 느낌</td></tr>
+<tr><td>비집기 (나)</td><td>3초 동안 어깨를 틀어 지나간다: 내 충돌 범위 -40%, 걸으며 닿아도 민폐가 오르지 않고 충돌 횟수·체력 피해 없음. 3D에서는 몸을 옆으로 틀고 한 손을 앞으로("잠시만요" 손짓)</td><td>"지나갈 때 부딪히는 걸 완화"가 스킬의 몫. 길은 내 몸이 만든다</td></tr>
+<tr><td>대기 시간</td><td>그대로 12초(2단계 7초). 2단계는 비집기 4초로 늘린다</td><td>2단계의 차이를 대기 시간과 지속 시간 둘로</td></tr>
+<tr><td>말풍선·소리</td><td>나 "잠시만요", 비킨 사람 "네~" 같은 짧은 대답 하나(가까운 한 명만). 손잡이 잡은 사람은 대답 없이 몸만</td><td>여러 명이 동시에 반응하면 다시 모세 느낌</td></tr>
+<tr><td>백팩 승객</td><td>부채꼴 안에 있으면 지금처럼 가방을 앞으로 멘다</td><td>지금 규칙 유지</td></tr>
+</table></div>
+
+<h2>세 안 비교</h2>
+<div class="scroll"><table>
+<tr><th></th><th>지금</th><th>A안 (추천)</th><th>B안</th><th>C안</th></tr>
+<tr><td>움직이는 사람</td><td>둘레 모두 (보통 5~10명)</td><td>시선 앞 0~3명</td><td>1명</td><td>둘레 1~4명</td></tr>
+<tr><td>손잡이 잡은 사람</td><td>자리를 떠남</td><td>좌석 쪽으로 붙고 상체만</td><td>그대로</td><td>그대로</td></tr>
+<tr><td>내가 지나갈 때</td><td>그대로 부딪힘</td><td>3초 동안 덜 부딪힘</td><td>그대로</td><td>그대로</td></tr>
+<tr><td>치트키 느낌</td><td>강함</td><td>약함</td><td>약함 (효과도 약함)</td><td>중간</td></tr>
+<tr><td>구현 비용</td><td>-</td><td>중 (부채꼴, 비집기 상태, 3D 상체 젖힘·손짓)</td><td>하</td><td>하</td></tr>
+</table></div>
+
+<h2>정할 것</h2>
+<ul>
+<li>안: A / B / C (추천 A)</li>
+<li>A안이면 수치: 부채꼴 60°·70px, 반걸음 14px, 비집기 3초(2단계 4초)·충돌 범위 -40%. 시험해 보고 조정</li>
+<li>비집는 동안 다른 사람과 닿는 것을 아예 없앨지(통과), 범위만 줄일지(추천: 범위만 줄임. 몸이 겹쳐 보이지 않게)</li>
+</ul>
+</main></body></html>

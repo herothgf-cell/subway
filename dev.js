@@ -39,12 +39,16 @@ st.textContent=`
 #devpanel .dvbtns{display:flex;flex-wrap:wrap;gap:6px}
 #devpanel .dvrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:700}
 #devpanel select,#devpanel .dvrow input{font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:1px 4px;background:#fff;user-select:text}
-#devbadge{position:absolute;left:24px;bottom:106px;z-index:40;display:none;pointer-events:none;background:rgba(229,72,77,.92);color:#fff;font:800 12px var(--font);padding:3px 10px;border-radius:999px}
+#devchip{position:absolute;right:6px;top:2px;z-index:41;font:800 11px var(--font);color:#fff;background:rgba(20,24,28,.82);border:0;border-radius:999px;padding:2px 9px;cursor:pointer}   /* 2026-12-01: 패널을 여는 버튼을 늘 보이게 (백틱 키를 몰라도) */
+#devbadge{position:absolute;left:112px;bottom:64px;z-index:40;display:none;pointer-events:none;background:rgba(229,72,77,.92);color:#fff;font:800 12px var(--font);padding:3px 10px;border-radius:999px}
 `;
 document.head.appendChild(st);
 const panel=document.createElement("div");panel.id="devpanel";
 const badge=document.createElement("div");badge.id="devbadge";
-frame.appendChild(panel);frame.appendChild(badge);
+const chip=document.createElement("button");chip.id="devchip";chip.textContent="개발용 설정 `";chip.title="개발용 패널 열기·닫기 (` 키)";
+frame.appendChild(panel);frame.appendChild(badge);frame.appendChild(chip);
+for(const ev of ["mousedown","mouseup","contextmenu"])chip.addEventListener(ev,e=>e.stopPropagation());   // 누른 것이 게임(마우스 잠금)으로 가지 않게
+chip.addEventListener("click",e=>{e.stopPropagation();toggle();});
 
 const TABS=[["scene","상황"],["tune","수치"],["show","표시"]];
 const tabs={};   // 탭 내용: tabs.scene / tabs.tune / tabs.show = el => void (Task 4에서 등록)
@@ -122,6 +126,7 @@ tabs.tune=el=>{
 tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"<i>●</i> ":"";
   el.innerHTML=`<h4>화면 표시</h4>
    <label class="dvck"><input type="checkbox" data-s="zones"${DEV.show.zones?" checked":""}> ${mk("zones")}손잡이 영역<small>바닥의 초록 영역과 왼쪽 아래 "영역 안/밖". 튜토리얼 손잡이 단계와 손잡이 키를 누르는 동안에는 늘 보인다</small></label>
+   <label class="dvck"><input type="checkbox" data-s="skills"${DEV.show.skills?" checked":""}> ${mk("skills")}스킬 전부 켜기<small>모든 스킬을 최대 단계로 찍은 것으로 시험한다(Q 잠시만요 등). 저장 데이터의 스킬과 포인트는 그대로</small></label>
    <label class="dvck"><input type="checkbox" data-s="ghost"${DEV.show.ghost?" checked":""}> ${mk("ghost")}가까운 캐릭터 투명 처리<small>카메라와 나 사이를 가리는 승객을 선만 남기고, 좌석 쪽을 볼 때 내 몸을 반투명하게</small></label>
    <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
    <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>`;

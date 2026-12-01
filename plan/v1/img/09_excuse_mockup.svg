@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 640" font-family="Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
+<title>잠시만요 시안: 지금과 A·B·C안</title>
+<defs>
+ <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E5484D"/></marker>
+ <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00A84D"/></marker>
+ <g id="car"><rect x="0" y="0" width="520" height="220" rx="10" fill="#f7f0dc"/>
+  <rect x="20" y="8" width="480" height="34" rx="5" fill="#9fcbec"/><rect x="20" y="178" width="480" height="34" rx="5" fill="#9fcbec"/>
+  <line x1="20" y1="58" x2="500" y2="58" stroke="#7d8a96" stroke-width="2" stroke-dasharray="3 5"/><line x1="20" y1="162" x2="500" y2="162" stroke="#7d8a96" stroke-width="2" stroke-dasharray="3 5"/></g>
+ <g id="hold"><g fill="#4a86c8"><circle cx="110" cy="70" r="13"/><circle cx="165" cy="70" r="13"/><circle cx="110" cy="150" r="13"/><circle cx="165" cy="150" r="13"/><circle cx="330" cy="150" r="13"/></g></g>
+ <g id="me"><circle cx="170" cy="110" r="14" fill="#00A84D"/><line x1="184" y1="110" x2="214" y2="110" stroke="#00A84D" stroke-width="3" marker-end="url(#ag)"/></g>
+</defs>
+<rect width="1080" height="640" fill="#ffffff"/>
+
+<!-- 지금 -->
+<g transform="translate(10,40)">
+ <text x="0" y="-12" font-size="20" font-weight="800" fill="#1f2a44">지금 <tspan fill="#E5484D" font-size="15">모세의 기적: 둘레의 서 있는 사람이 모두 흩어짐</tspan></text>
+ <use href="#car"/>
+ <circle cx="170" cy="110" r="95" fill="none" stroke="#E5484D" stroke-width="2" stroke-dasharray="6 5"/>
+ <use href="#hold"/><g fill="#4a86c8"><circle cx="220" cy="70" r="13"/><circle cx="275" cy="70" r="13"/><circle cx="220" cy="150" r="13"/></g>
+ <g fill="#8b95a1"><circle cx="235" cy="108" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="104" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <use href="#me"/>
+ <g stroke="#E5484D" stroke-width="2.5" marker-end="url(#ar)"><line x1="235" y1="108" x2="268" y2="104"/><line x1="95" y1="112" x2="60" y2="114"/><line x1="110" y1="70" x2="86" y2="48"/><line x1="165" y1="70" x2="165" y2="40"/><line x1="220" y1="70" x2="240" y2="44"/><line x1="110" y1="150" x2="86" y2="174"/><line x1="165" y1="150" x2="165" y2="182"/><line x1="220" y1="150" x2="244" y2="176"/></g>
+</g>
+
+<!-- A안 -->
+<g transform="translate(550,40)">
+ <rect x="-6" y="-36" width="532" height="268" rx="12" fill="none" stroke="#00A84D" stroke-width="3"/>
+ <text x="0" y="-12" font-size="20" font-weight="800" fill="#1f2a44">A안 비집고 지나가기 <tspan fill="#00A84D" font-size="15">채택·구현 (2026-12-01)</tspan></text>
+ <use href="#car"/>
+ <path d="M170 110 L300 35 A150 150 0 0 1 300 185 Z" fill="rgba(0,168,77,.13)" stroke="#00A84D" stroke-width="1.5" stroke-dasharray="5 4"/>
+ <use href="#hold"/><g fill="#4a86c8"><circle cx="220" cy="66" r="13"/><circle cx="275" cy="66" r="13"/><circle cx="220" cy="154" r="13"/></g>
+ <g fill="#8b95a1"><circle cx="248" cy="96" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="118" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <use href="#me"/>
+ <g stroke="#E5484D" stroke-width="2.5" marker-end="url(#ar)"><line x1="240" y1="106" x2="248" y2="90"/><line x1="300" y1="108" x2="302" y2="124"/><line x1="220" y1="76" x2="220" y2="64"/><line x1="275" y1="76" x2="275" y2="64"/><line x1="220" y1="144" x2="220" y2="156"/></g>
+ <g fill="none" stroke="#E5484D" stroke-width="2"><path d="M208 58 q12 -10 24 0"/><path d="M263 58 q12 -10 24 0"/><path d="M208 162 q12 10 24 0"/></g>
+ <text x="260" y="206" font-size="13" fill="#5b6472" text-anchor="middle">부채꼴 안 서 있는 사람만 반걸음 · 손잡이 잡은 사람은 좌석 쪽으로 붙고 상체만</text>
+</g>
+
+<!-- B안 -->
+<g transform="translate(10,360)">
+ <text x="0" y="-12" font-size="20" font-weight="800" fill="#1f2a44">B안 앞사람 한 명만 <tspan fill="#5b6472" font-size="15">가장 가까운 한 사람만 한 걸음</tspan></text>
+ <use href="#car"/>
+ <use href="#hold"/><g fill="#4a86c8"><circle cx="220" cy="70" r="13"/><circle cx="275" cy="70" r="13"/><circle cx="220" cy="150" r="13"/></g>
+ <g fill="#8b95a1"><circle cx="240" cy="88" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="104" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <use href="#me"/>
+ <g stroke="#E5484D" stroke-width="2.5" marker-end="url(#ar)"><line x1="238" y1="108" x2="240" y2="90"/></g>
+</g>
+
+<!-- C안 -->
+<g transform="translate(550,360)">
+ <text x="0" y="-12" font-size="20" font-weight="800" fill="#1f2a44">C안 지금 방식을 줄이기 <tspan fill="#5b6472" font-size="15">반경 55px, 손잡이 잡은 사람 빼기</tspan></text>
+ <use href="#car"/>
+ <path d="M170 110 L170 55 A55 55 0 0 1 170 165 Z" fill="none" stroke="#E5484D" stroke-width="2" stroke-dasharray="6 5"/>
+ <use href="#hold"/><g fill="#4a86c8"><circle cx="220" cy="70" r="13"/><circle cx="275" cy="70" r="13"/><circle cx="220" cy="150" r="13"/></g>
+ <g fill="#8b95a1"><circle cx="252" cy="104" r="13"/><circle cx="95" cy="112" r="13"/><circle cx="300" cy="104" r="13"/><circle cx="380" cy="116" r="13"/></g>
+ <use href="#me"/>
+ <g stroke="#E5484D" stroke-width="2.5" marker-end="url(#ar)"><line x1="222" y1="108" x2="252" y2="104"/></g>
+</g>
+
+<g transform="translate(10,618)" font-size="13" fill="#5b6472">
+ <circle cx="8" cy="-4" r="7" fill="#00A84D"/><text x="20" y="0">나 (화살표: 시선 방향)</text>
+ <circle cx="190" cy="-4" r="7" fill="#4a86c8"/><text x="202" y="0">좌석 앞에서 손잡이를 잡은 승객</text>
+ <circle cx="420" cy="-4" r="7" fill="#8b95a1"/><text x="432" y="0">그냥 서 있는 승객</text>
+ <line x1="580" y1="-4" x2="610" y2="-4" stroke="#E5484D" stroke-width="2.5" marker-end="url(#ar)"/><text x="618" y="0">움직임</text>
+</g>
+</svg>
