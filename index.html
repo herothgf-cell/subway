@@ -381,6 +381,52 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 @keyframes stampIn{from{transform:rotate(-4deg) scale(1.6);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#stamp.on{animation:none}}
 
+/* ===== 22 UI 컨셉 C 2단계: 탈 문 고르기·주간 일정 팝업 (.sheet.cc), ? 안내 팝업 (2026-12-01) =====
+   팝업 머리(주차·구간 태그)는 남색 띠, 체력·오늘·누적 피로·압박 같은 숫자 칸과 승강장 안내판은 남색 판, 주간 달력과 튜토리얼 메모는 종이 */
+.sheet.cc:before{display:none}
+.sheet.cc>.tag{display:flex;align-items:center;gap:10px;margin:-30px -36px 18px;border-radius:16px 16px 0 0;padding:12px 36px;background:var(--sign);color:#fff;font-size:15px;font-weight:700;border-bottom:5px solid var(--line)}
+.sheet.cc>.tag:before{content:"2";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--line);color:#fff;font-weight:900;font-size:15px;flex:none}
+.sheet.cc>.wallet{top:15px;color:#fff;z-index:1;font-size:17px;font-weight:900}
+.sheet.cc .ptile{background:var(--sign);border:0;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.sheet.cc .pth{color:var(--signSub)}.sheet.cc .pth .pv{color:#fff}.sheet.cc .pth .pv small{color:var(--signSub)}
+.sheet.cc .ptile .ti{background:transparent;border-color:#fff;color:#fff}.sheet.cc .ptile .ti:hover{background:#fff;color:var(--sign)}
+.sheet.cc .pgauge{background:var(--track)}.sheet.cc .pgauge .gcur{background:#2fd47a}.sheet.cc .pgauge .glock{background:var(--sfat);opacity:1;border-left:2px solid var(--sign)}
+.sheet.cc .ptile .today{color:#fff}
+.sheet.cc .fgw{background:var(--track)}.sheet.cc .fgw i{background:var(--sfat)}.sheet.cc .fgw u{background:var(--sign)}
+.sheet.cc .fgl{color:var(--signSub)}.sheet.cc .fgl .on{color:#B9AEFF}
+.sheet.cc .press .chip.cn{background:#E4E1D8}
+.sheet.cc .chip.cdk{background:#3A4458}
+/* 승강장 안내판: 실제 안내판처럼 남색 판 하나 (제목 줄 + 문 4칸) */
+.sheet.cc .pdh{background:var(--sign);color:#fff;border-radius:12px 12px 0 0;margin:6px 0 0;padding:12px 16px 8px;font-size:16px}
+.sheet.cc .pdh .ti{background:transparent;border-color:#fff;color:#fff}.sheet.cc .pdh .ti:hover{background:#fff;color:var(--sign)}
+.sheet.cc .pdh .chip.cn{background:#E4E1D8}
+.sheet.cc .doors{background:var(--sign);border-radius:0 0 12px 12px;padding:4px 14px 16px;gap:10px}
+.sheet.cc .door{background:var(--sign2);border:3px solid transparent;color:#fff}
+.sheet.cc .door:hover,.sheet.cc .door:focus-visible{background:var(--sign2);border-color:var(--hl);outline:0}
+.sheet.cc .door .n{font-size:40px}.sheet.cc .door .n small{color:var(--signSub)}
+.sheet.cc .dmeter i{background:var(--track)}
+.sheet.cc .door .seats{color:var(--signSub)}
+/* 튜토리얼 메모: 종이에 테이프 */
+.sheet.cc .tutp{position:relative;background:#FFFDF4;border-left:0;border-radius:3px;padding:12px 16px 10px;margin:10px 0 12px;font:700 21px/1.3 var(--hand);box-shadow:0 3px 0 rgba(0,0,0,.14),0 0 0 1px #ebe5d3;transform:rotate(-.5deg)}
+.sheet.cc .tutp:before{content:"";position:absolute;left:24px;top:-8px;width:60px;height:16px;background:rgba(255,227,77,.85)}
+.sheet.cc .tutp small{color:#4b5563}
+/* 주간 달력: J가 적은 플래너 한 장 */
+.sheet.cc .week{position:relative;background:#FFFDF4;border-radius:10px;padding:16px 10px 10px;box-shadow:inset 0 0 0 2px #E6E1D3}
+.sheet.cc .week:before{content:"";position:absolute;left:50%;top:-9px;width:84px;height:17px;margin-left:-42px;background:rgba(0,168,77,.5);z-index:1}
+.sheet.cc .wd{background:#fff;border-color:#E6E1D3}
+.sheet.cc .wd.we{background:#FBF3EC}
+.sheet.cc .wd.now{border-color:var(--line)}
+.sheet.cc .wd em{font-family:var(--hand);font-size:24px;line-height:1;color:var(--bad);top:2px}
+.sheet.cc .wd.strike .ty{text-decoration:line-through 2px var(--bad)}
+.sheet.cc .evc .hov{background:var(--sign)}
+/* ? 안내 팝업: 머리는 남색 띠, 몸통은 밝은 바탕 */
+.ptip{padding:0 0 16px;border-top:0;background:var(--paper)}
+.ptip h3{background:var(--sign);color:#fff;margin:0 0 12px;padding:12px 96px 12px 22px;border-bottom:5px solid var(--line);font-size:18px}
+.ptip>p,.ptip>.ft{margin-left:22px;margin-right:22px}
+.ptip>table{width:calc(100% - 44px);margin:0 22px}
+.ptip .x{top:11px;right:12px;background:var(--sign2);color:#fff}
+.ptip td{border-top-color:#e4dfd2}
+.ptip p,.ptip .ft{color:#2f3640}
 </style>
 </head>
 <body>
@@ -2704,7 +2750,7 @@ function seatAt(x,y){const up=view==="q"?40:SEAT_D/2+6;for(const s of G.seats)if
 
 /* ========== 화면 ========== */
 function sheet(html){if(document.pointerLockElement)document.exitPointerLock();   // 팝업이 뜨면 바로 마우스로 누를 수 있게 (개선점)
-  $("intro").classList.remove("on");$("tutmemo").style.display=$("tutcard").style.display="none";$("sheet").innerHTML=html;$("ov").classList.add("on");banner(null);prompt(null);$("card").style.display="none";
+  $("intro").classList.remove("on");$("tutmemo").style.display=$("tutcard").style.display="none";$("sheet").className="sheet";$("sheet").innerHTML=html;$("ov").classList.add("on");banner(null);prompt(null);$("card").style.display="none";
   tipClose();$("sheet").querySelectorAll(".ti[data-tip]").forEach(b=>b.onclick=()=>tipShow(b.dataset.tip));}   // ? 버튼: 누르면 안내 팝업이 한 겹 더 (21 시안 B)
 /* ========== 안내 팝업 (21 시안 B, 2026-12-01 승인) ==========
    팝업에 효과 설명 글을 늘어놓지 않는다. 칸마다 ? 버튼을 두고, 누르면 그 항목에서 나올 수 있는 경우를 모두 적은 안내 팝업을 한 겹 더 띄운다.
@@ -2965,6 +3011,7 @@ function showDoors(){   // 21 시안 B (2026-12-01 승인): 목표는 도착지�
    <div class="pdh">어느 문 앞에 설까요? <button class="ti" data-tip="board">?</button>${sk("regular")?'<span class="chip cn" style="margin-left:auto">단골 칸: 안내판 정확</span>':run.fx&&run.fx.exactBoard?'<span class="chip cn" style="margin-left:auto">오늘은 안내판 정확</span>':""}</div>
    <div class="doors">${dv.map((v,i)=>{const l=lab(v);return `<button class="door" data-i="${i}"><div class="n">${i+1}<small>번 문</small></div><div class="dmeter">${[0,1,2].map(n=>`<i${n<l[2]?` style="background:${mc[l[2]-1]}"`:""}></i>`).join("")}</div><span class="chip ${l[1]}">${l[0]}</span>${run.doorSeats?`<span class="seats">곧 빌 자리 ${run.doorSeats[i]}</span>`:""}</button>`;}).join("")}</div>
    <div class="btns"><button class="btn ghost" id="bskip">열차 한 대 보내기</button><span class="late${left<0?" bad":""}">${left<0?"지각":"여유 "+left+"대"} <button class="ti" data-tip="late">?</button></span>${sk("alarm")>=2?`<span class="late" style="margin-left:auto">다음 열차 <span class="chip ${lab(run.nextCrowd.reduce((a,c)=>a+c.w,0)/3)[1]}">${lab(run.nextCrowd.reduce((a,c)=>a+c.w,0)/3)[0]}</span></span>`:""}</div>`);
+  $("sheet").classList.add("cc");   // 22 UI 컨셉 C 2단계
   document.querySelectorAll(".door").forEach(b=>b.onclick=()=>startLeg(+b.dataset.i));
   $("bskip").onclick=skipTrain;
 }
@@ -2993,6 +3040,7 @@ function showWeek(next,done){   // 주간 일정 (21 시안 B, 2026-12-01 승인
     <div class="ptile"><div class="pth">이번 주 압박 <button class="ti" data-tip="press">?</button><span class="pv">${pn?pn+"겹":"없음"}</span></div><div class="press">${pch.length?pch.join(""):'<span class="chip cn">평소와 같은 한 주</span>'}</div></div>
    </div>${DEBUG?`<p class="sub" style="margin:10px 0 0"><small>개발용: ${CAL_YEAR}년 달력${LUNAR[CAL_YEAR]?"":" (음력 공휴일 표 없음)"} · 개발용 패널(\` 키)의 상황 탭에서 연도·시작 날짜를 바꿉니다 (새 런부터)</small></p>`:""}
    <div class="btns"><button class="btn go" id="b1">${done?"주말로":"월요일 출근 준비"}</button></div>`);
+  $("sheet").classList.add("cc");   // 22 UI 컨셉 C 2단계
   $("b1").onclick=next;
 }
 function settleWeek(){   // 한 주(또는 주말 약속)의 통계를 마감한다 (04·15)
