@@ -41,7 +41,7 @@ p{margin:0}.sub{color:var(--tx2);max-width:720px}
 
 <div class="band"><div class="in">
   <h1>캐릭터 그림체 후보</h1>
-  <p class="sub">같은 두 사람(주인공 J, 가디건 입은 승객)을 일곱 가지 그림체로 그렸습니다. A와 B는 보내 주신 참고 그림의 얼굴 표현을 따랐고 표정 6가지를 같이 넣었습니다. 등신은 지금 게임과 같습니다. 캐릭터 모양만 보시고 마음에 드는 쪽을 알려 주세요. 표정과 옷 종류는 고른 그림체 위에 얹습니다.</p>
+  <p class="sub">맨 위 가, 나, 다는 보내 주신 그림, 세포들, 지금 게임 세 가지 사이에서 섞은 시안입니다. 기우는 쪽만 다르게 잡았고, 표정 6가지를 같이 넣었습니다. 아래 A부터 G는 앞서 보여 드린 후보입니다.</p>
   <div id="err" hidden></div>
   <div class="grid" id="grid"></div>
 </div></div>
@@ -93,6 +93,29 @@ const FACE={
     if(m==="open"){D();x.fillStyle="#7a2a2a";x.fill();x.save();x.clip();x.fillStyle="#f58f86";x.beginPath();x.ellipse(mx,my+42,30,17,0,0,TAU);x.fill();x.restore();D();x.stroke();}
     else if(m==="o"){x.ellipse(mx,my+14,17,22,0,0,TAU);x.fillStyle="#7a2a2a";x.fill();x.stroke();}
     else{if(m==="flat"){x.moveTo(mx-28,my+10);x.lineTo(mx+28,my+10);}else if(m==="frown"){x.moveTo(mx-34,my+24);x.quadraticCurveTo(mx,my-10,mx+34,my+24);}else{x.moveTo(mx-40,my-2);x.quadraticCurveTo(mx,my+34,mx+40,my-2);}x.stroke();}},
+  // 섞은 얼굴: 눈은 까만 큰 눈(dark) 또는 흰자가 보이는 눈(white), 연하게 번지는 볼, 작은 입. 표정은 세포 얼굴과 같은 방식(눈꺼풀, 눈웃음)
+  mix:(x,who,o)=>{const e=CELL[o.expr]||CELL["기본"],E=o.eye,line=o.line||"#3a2a2a",lw=o.lw||9,dk="#2c2126";x.lineCap="round";x.lineJoin="round";
+    for(const s of[-1,1]){const k=e.big||1,cx=X(s*E.az),cy=Y(E.el),rx=E.rx*k,ry=E.ry*k;
+      if(o.part==="brow"){const yb=cy-ry-lw*1.7+(e.brow||0),bt=e.browTilt||0;x.strokeStyle="#2a2020";x.lineWidth=lw*(who==="P"?.8:1.1);x.beginPath();x.moveTo(cx-s*rx*.5,yb+bt);x.quadraticCurveTo(cx,yb-(bt?0:rx*.16),cx+s*rx*.6,yb-bt*.6);x.stroke();continue;}
+      {const bx=X(s*(E.az+15)),by=Y(E.el-E.ry/4-8),R=E.rx*.62+14;x.save();x.translate(bx,by);x.scale(1,.68);const g=x.createRadialGradient(0,0,2,0,0,R);g.addColorStop(0,"rgba(246,120,132,.72)");g.addColorStop(.6,"rgba(246,120,132,.38)");g.addColorStop(1,"rgba(246,120,132,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,TAU);x.fill();x.restore();}
+      if(e.eye){x.strokeStyle=line;x.lineWidth=lw*1.25;x.beginPath();if(e.eye==="up")x.arc(cx,cy+rx*.42,rx*.74,Math.PI*1.14,Math.PI*1.86);else x.arc(cx,cy-rx*.36,rx*.74,Math.PI*.14,Math.PI*.86);x.stroke();continue;}
+      x.save();x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);
+      if(E.type==="white"){x.fillStyle="#fff";x.fill();x.clip();const px=cx-s*rx*.13,py=cy+ry*.07+(e.py||0),pr=rx*.62*(e.pupil||1);x.fillStyle=dk;x.beginPath();x.arc(px,py,pr,0,TAU);x.fill();
+        x.fillStyle="#fff";x.beginPath();x.arc(px-pr*.36,py-pr*.4,pr*.32,0,TAU);x.fill();x.beginPath();x.arc(px+pr*.4,py+pr*.44,pr*.14,0,TAU);x.fill();}
+      else{const g=x.createLinearGradient(0,cy-ry,0,cy+ry);g.addColorStop(0,dk);g.addColorStop(.6,dk);g.addColorStop(1,who==="P"?"#7a4a3a":"#5a4040");x.fillStyle=g;x.fill();x.clip();
+        x.fillStyle="#fff";x.beginPath();x.ellipse(cx-rx*.28,cy-ry*.4,rx*.34,rx*.4,0,0,TAU);x.fill();x.beginPath();x.arc(cx+rx*.32,cy+ry*.46,rx*.15,0,TAU);x.fill();}
+      if(e.lid){const yl=cy-ry+2*ry*e.lid,t=(e.tilt||0)*rx/58,xi=cx-s*(rx+10),xo=cx+s*(rx+10);x.fillStyle=o.lidColor;x.beginPath();x.moveTo(xi,cy-ry-10);x.lineTo(xo,cy-ry-10);x.lineTo(xo,yl-t);x.lineTo(xi,yl+t);x.closePath();x.fill();
+        x.strokeStyle=line;x.lineWidth=lw;x.beginPath();x.moveTo(xi,yl+t);x.lineTo(xo,yl-t);x.stroke();}
+      x.restore();x.strokeStyle=line;
+      if(E.type==="white"){x.lineWidth=lw;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);x.stroke();}
+      else if(!e.lid){x.lineWidth=lw*.9;x.beginPath();x.ellipse(cx,cy,rx+2,ry+2,0,Math.PI*1.08,Math.PI*1.92);x.stroke();}
+      if(who==="P"){x.lineWidth=lw*.7;for(const a of[-.72,-.42]){x.beginPath();x.moveTo(cx+s*Math.cos(a)*rx,cy+Math.sin(a)*ry);x.lineTo(cx+s*Math.cos(a)*(rx+lw*1.6),cy+Math.sin(a)*ry-lw);x.stroke();}}}
+    if(o.part==="brow")return;
+    const mx=X(0),my=Y(E.el-E.ry/4-12),m=e.mouth,u=o.mouth||1;x.strokeStyle=line;x.lineWidth=lw*.9;
+    const D=()=>{x.beginPath();x.moveTo(mx-30*u,my-8*u);x.lineTo(mx+30*u,my-8*u);x.bezierCurveTo(mx+28*u,my+36*u,mx-28*u,my+36*u,mx-30*u,my-8*u);x.closePath();};
+    if(m==="open"){D();x.fillStyle="#8a3a3a";x.fill();x.save();x.clip();x.fillStyle="#f79a9a";x.beginPath();x.ellipse(mx,my+26*u,19*u,11*u,0,0,TAU);x.fill();x.restore();D();x.stroke();}
+    else if(m==="o"){x.beginPath();x.ellipse(mx,my+10*u,10*u,13*u,0,0,TAU);x.fillStyle="#8a3a3a";x.fill();x.stroke();}
+    else{x.beginPath();if(m==="flat"){x.moveTo(mx-15*u,my+8*u);x.lineTo(mx+15*u,my+8*u);}else if(m==="frown"){x.moveTo(mx-18*u,my+16*u);x.quadraticCurveTo(mx,my-4*u,mx+18*u,my+16*u);}else{x.moveTo(mx-20*u,my+2*u);x.quadraticCurveTo(mx,my+20*u,mx+20*u,my+2*u);}x.stroke();}},
   // 웹툰: 가는 눈매, 작은 눈동자, 코와 입은 짧은 선
   toon:(x,who)=>{x.lineCap="round";x.lineJoin="round";
     for(const s of[-1,1]){const cx=X(s*23.5),cy=Y(-5);
@@ -129,13 +152,15 @@ function proportion(c,o){const kt=o.kt||1,kl=o.kl||1,ka=o.ka||1,hs=o.headScale||
   const rootY=kl*.87-.01,total=rootY+kt*.528+(.14+.13)*hd*hs[1];c.root.scale.setScalar(HEIGHT/total);c.root.position.y=rootY*HEIGHT/total;
   c.hang(1);c.hang(-1);return c;}
 function kitFig(who,o){const c=K.create(kitSpec(who,o));proportion(c,o);const root=c.root;
-  if(o.face==="cell"){const sk=c.b.skin,lid=o.clay?K.mix(sk,"#ffffff",.3):K.mix(sk,"#ffffff",.1);c.parts.head[4].visible=false;
+  if(o.face==="cell"||o.face==="mix"){const sk=c.b.skin,lid=o.clay?K.mix(sk,"#ffffff",.3):K.mix(sk,"#ffffff",.1);c.parts.head[4].visible=false;
     const bm=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false}),brow=new T.Mesh(K.faceGeo(),bm);brow.renderOrder=6;brow.position.set(0,c.hy,0);c.neck.add(brow);
-    root.userData.setExpr=en=>{const op={expr:en,soft:o.soft,lidColor:lid};c.faceMat.map=K.ctex(496,384,x=>FACE.cell(x,who,op));c.faceMat.needsUpdate=true;bm.map=K.ctex(496,384,x=>FACE.cell(x,who,Object.assign({part:"brow"},op)));bm.needsUpdate=true;};
+    root.userData.setExpr=en=>{const op=Object.assign({expr:en,soft:o.soft,lidColor:lid},o.faceOpt);c.faceMat.map=K.ctex(496,384,x=>FACE[o.face](x,who,op));c.faceMat.needsUpdate=true;bm.map=K.ctex(496,384,x=>FACE[o.face](x,who,Object.assign({part:"brow"},op)));bm.needsUpdate=true;};
     root.userData.setExpr(who==="P"?"기쁨":"기본");}
   else{c.faceMat.map=K.ctex(496,384,x=>FACE[o.face](x,who));c.faceMat.needsUpdate=true;}
   if(o.flatHair)for(const m of c.parts.hair)if(m.isMesh)m.material=K.toon(LOOK[who].hair,"hair");
-  if(o.thick)root.traverse(m=>{if(m.isMesh&&m.material.side===T.BackSide&&m.material.customProgramCacheKey){m.material=K.outline(+(parseFloat(m.material.customProgramCacheKey().slice(2))*o.thick).toFixed(4));m.material.color.set("#17161a");}});
+  if(o.hairScale){for(const m of c.parts.hair)m.scale.multiplyScalar(o.hairScale);   // 머리카락을 부풀리고 정수리에 삐친 머리 한 가닥
+    const V=K.V,r=K.HR*o.hairScale,t=K.mesh(K.blade([V(-.004,r*1.0,.012),V(.004,r*1.2,.008),V(.03,r*1.3,.002)],.017,.011),K.toon(LOOK[who].hair,"hair"),K.OL.fine);t.position.set(0,c.hy,0);c.neck.add(t);}
+  if(o.thick)root.traverse(m=>{if(m.isMesh&&m.material.side===T.BackSide&&m.material.customProgramCacheKey){m.material=K.outline(+(parseFloat(m.material.customProgramCacheKey().slice(2))*o.thick).toFixed(4));m.material.color.set(o.ink||"#17161a");}});
   if(o.clay)root.traverse(m=>{if(!m.isMesh||m.material.depthTest===false)return;if(m.material.side===T.BackSide){m.visible=false;return;}if(m.material===c.faceMat)return;
     const mp=m.material.map||null,cl=mp?new T.Color(0xffffff):m.material.color;m.material=new T.MeshLambertMaterial({color:cl,map:mp,emissive:cl,emissiveMap:mp,emissiveIntensity:.24});});
   return root;}
@@ -174,7 +199,14 @@ function polyFig(who){const L=LOOK[who],g=new T.Group(),M=c=>new T.MeshLambertMa
   g.scale.setScalar(HEIGHT/1.82);return g;}
 
 /* ---------- 카드 ---------- */
+const SOFT={J:"#fad6bd",P:"#fcdcc6"};
 const STYLES=[
+  {id:"가",heads:3.3,wide:1,name:"섞은 시안, 그림 쪽",ratio:"3.3등신",good:"둥글고 큰 머리, 부푼 머리카락, 크고 까만 눈에 하이라이트, 연한 볼. 보내 주신 그림에 가장 가깝습니다.",warn:"머리가 좌석 한 칸에 거의 꽉 찹니다.",
+    make:w=>kitFig(w,{body:{head:1.85,wx:1.02,wz:1.04},headScale:[1.1,.97,1.05],kt:.88,kl:.78,ka:.86,hand:1.06,skin:SOFT,face:"mix",faceOpt:{eye:{type:"dark",az:25,el:-11,rx:54,ry:72},line:"#3a2a2a",lw:10,mouth:1.15},thick:.93,ink:"#3d2c30",flatHair:1,hairScale:1.07,hairJ:"dandy",hairP:"bob"})},
+  {id:"나",heads:3.7,wide:1,name:"섞은 시안, 세포 쪽",ratio:"3.7등신",good:"흰자가 보이는 큰 눈이라 시선과 표정이 더 과장됩니다. 세포들 쪽 표현을 더 섞었습니다.",warn:"선이 조금 더 굵습니다.",
+    make:w=>kitFig(w,{body:{head:1.7,wx:1.01},headScale:[1.1,.97,1.05],kt:.93,kl:.88,ka:.93,skin:SOFT,face:"mix",faceOpt:{eye:{type:"white",az:20.5,el:-8,rx:62,ry:72},line:"#2a2024",lw:11,mouth:1.25},thick:1.18,ink:"#2a2024",flatHair:1,hairScale:1.06,hairJ:"neat",hairP:"bob"})},
+  {id:"다",heads:4.5,wide:1,name:"섞은 시안, 지금 게임 쪽",ratio:"4.5등신",good:"등신과 펜 선은 지금 게임 그대로 두고, 얼굴과 머리카락만 새 그림체로 바꿨습니다.",warn:"좌석 간격과 자세를 그대로 쓸 수 있습니다.",
+    make:w=>kitFig(w,{body:{head:1.5},headScale:[1.08,.98,1.04],skin:SOFT,face:"mix",faceOpt:{eye:{type:"dark",az:23,el:-8,rx:32,ry:45},line:"#1f2a44",lw:8,mouth:.9},flatHair:1,hairScale:1.05,hairJ:"dandy",hairP:"bob"})},
   {id:"A",heads:4.5,wide:1,name:"세포 얼굴 카툰",ratio:"4.5등신",good:"가운데로 붙은 큰 흰자 눈, 점 눈동자, 진한 동그란 볼, 굵은 선, 큰 입. 보내 주신 웹툰 쪽 얼굴 표현입니다.",warn:"등신은 지금 게임과 같습니다. 눈꺼풀과 눈동자 위치, 입 모양으로 표정을 만듭니다.",
     make:w=>kitFig(w,{body:{head:1.5},headScale:[1.13,.99,1.06],skin:{J:"#f4c39c",P:"#f8d0ae"},face:"cell",thick:1.45,flatHair:1,hairJ:"neat",hairP:"long"})},
   {id:"B",heads:4.5,wide:1,name:"세포 얼굴 3D",ratio:"4.5등신",good:"같은 얼굴을 선 없이 부드러운 명암과 색 눈동자로. 보내 주신 무비 쪽 느낌입니다.",warn:"지금 UI의 펜 선 느낌과는 결이 조금 다릅니다.",
