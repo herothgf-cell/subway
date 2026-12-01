@@ -191,7 +191,7 @@ const TYPES=[
  {key:"sleeper",vars:[{shirt:"#4a4f5a",hatC:"#b23a3a",h:1.04},{shirt:"#7a8450",hatC:"#f3ead2",wx:1.1,h:.95,skin:"#f6cfa8"}],name:"깊이 잠든 승객",color:"#9aa0a8",desc:"고개가 꾸벅꾸벅. 종점까지 갈 기세다.",item:"패딩, 비니, 팔짱",tell:"화들짝 깨서 두리번거린다 (늦게 알아챔)",
   o:{shirt:"#a9afb8",shape:"puffy",collar:"high",collarC:"same",cuffC:"#374151",hemC:"#374151",pants:"#3b3f46",hair:"#1d1b1a",hairStyle:"short",hat:"beanie",hatC:"#374151",wx:1.2,wz:1.25,h:1,eyes:"closed",
      cloth:(x,F)=>{for(const y of[58,104,150,196,238])line(x,[[0,y],[512,y]],5);line(x,[[F,20],[F,256]],5);}},
-  build:p=>{const z=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(160,160,x=>{x.fillStyle=INK;x.font="700 86px Gaegu";x.fillText("z",18,140);x.font="700 60px Gaegu";x.fillText("z",76,84);x.font="700 42px Gaegu";x.fillText("z",116,42);}),transparent:true,depthTest:false}));
+  build:p=>{const z=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(160,160,x=>{x.fillStyle=INK;x.font="700 86px Gaegu";x.fillText("z",18,140);x.font="700 60px Gaegu";x.fillText("z",76,84);x.font="700 42px Gaegu";x.fillText("z",116,42);}),transparent:true,depthWrite:false}));
     z.scale.set(.32,.32,1);z.userData.fx=true;p.prop.zz=z;p.root.add(z);},
   stand:(p,t)=>{p.eyes("closed");R(p,1,[-.07,.22,.24]);R(p,-1,[.07,.17,.25]);p.neck.rotation.set(.5+Math.sin(t*1.3)*.06,0,.15);p.torso.rotation.x=.06;p.root.rotation.z=Math.sin(t*.8)*.03;put(p.prop.zz,[.26,1.08,.1]);p.prop.zz.visible=true;},
   sit:(p,k,t)=>{p.eyes(k>.5?"wide":"closed");R(p,1,lv([-.07,.22,.24],[.13,.09,.38],k));R(p,-1,lv([.07,.17,.25],[-.13,.09,.38],k));
