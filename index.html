@@ -460,22 +460,22 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 /* 회사·집 카드: 머리 띠만 C. 카드 고르기 자체는 그대로 */
 .sheet.cc>h2{margin-top:4px}
 /* 회사·집 카드 (22 C 3단계 다시 잡기): 카드를 가로로 늘어놓고, 숫자는 카드 아래 남색 띠에 게이지로. 규칙 문단은 ? 안내 팝업으로 */
-.sheet.cardsheet{width:900px}
+.sheet.cardsheet{width:min(1160px,95vw);max-height:min(800px,96vh);padding-bottom:24px}
 .sheet.cc .cstat{margin:0 0 12px}
 .sheet.cc .cev{background:#FFF4D6;border-left:6px solid #d99a00;border-radius:8px;padding:9px 14px;font-size:14.5px;font-weight:800;color:#5a4300;margin:0 0 12px}
 .sheet.cc .ccards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:12px}
-.sheet.cc .ccard{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#FFFDF4;border:0;border-radius:10px;padding:0;overflow:hidden;font:inherit;color:#1F2A44;box-shadow:0 0 0 2px #E6E1D3,0 4px 0 rgba(0,0,0,.12);border-top:8px solid var(--ax);min-height:236px;transition:transform .12s}
+.sheet.cc .ccard{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#FFFDF4;border:0;border-radius:10px;padding:0;overflow:hidden;font:inherit;color:#1F2A44;box-shadow:0 0 0 2px #E6E1D3,0 4px 0 rgba(0,0,0,.12);border-top:8px solid var(--ax);min-height:290px;transition:transform .12s}
 .sheet.cc .ccard:hover:not(:disabled),.sheet.cc .ccard:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 3px var(--hl),0 8px 0 rgba(0,0,0,.14);outline:0}
 .sheet.cc .ccard:disabled{opacity:.5;cursor:default}
 .sheet.cc .ccard .cax{align-self:flex-start;margin:12px 14px 0;font-size:12px;font-weight:900;color:#fff;background:var(--ax);border-radius:999px;padding:1px 9px}
-.sheet.cc .ccard .cn{margin:8px 14px 4px;font:700 25px/1.15 var(--hand);color:#1F2A44}
-.sheet.cc .ccard .cg{margin:0 14px;font-size:13.5px;font-weight:700;line-height:1.4;color:#007a38}
-.sheet.cc .ccard .cbad{margin:4px 14px 0;font-size:13px;font-weight:700;line-height:1.4;color:#c4363b}
-.sheet.cc .ccard .cft{margin-top:auto;background:var(--sign);padding:10px 12px;display:grid;gap:6px}
-.sheet.cc .ccard .cr{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;font-size:12.5px;font-weight:700;color:var(--signSub)}
+.sheet.cc .ccard .cn{margin:10px 16px 6px;font:700 27px/1.15 var(--hand);color:#1F2A44}
+.sheet.cc .ccard .cg{margin:2px 16px 0;font-size:15px;font-weight:700;line-height:1.45;color:#007a38}
+.sheet.cc .ccard .cbad{margin:6px 16px 0;font-size:14.5px;font-weight:700;line-height:1.45;color:#c4363b}
+.sheet.cc .ccard .cft{margin-top:auto;background:var(--sign);padding:12px 14px;display:grid;gap:7px}
+.sheet.cc .ccard .cr{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;font-size:13.5px;font-weight:700;color:var(--signSub)}
 .sheet.cc .ccard .cr em{font-style:normal}
 .sheet.cc .ccard .mg{display:block;height:8px;background:var(--track);border-radius:4px;overflow:hidden}.sheet.cc .ccard .mg i{display:block;height:100%}
-.sheet.cc .ccard .cr b{font-size:13.5px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet.cc .ccard .cr b{font-size:14.5px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sheet.cc .ccard .cr b.dn{color:#FF9EA2}.sheet.cc .ccard .cr b.up{color:#6BEBA4}
 /* 스킬 화면 (22 C 다시 잡기): 계열마다 남색 노선도 판 */
 .sheet.skillsheet{width:880px}
