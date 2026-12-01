@@ -60,7 +60,13 @@ button{font-family:inherit;cursor:pointer}
 kbd{display:inline-block;background:#2a3036;border-radius:5px;padding:2px 7px;font:700 11.5px var(--font);color:#fff;border-bottom:2px solid #000;margin-right:3px}
 #bottom span{margin-right:12px}
 /* 액티브 스킬 칸 (2026-12-01): Q "잠시만요"를 단축키 안내 글자 대신 스킬 아이콘으로 보인다. 재사용 대기는 시계 방향으로 걷히는 어둠과 남은 초 */
-#skillbar{position:absolute;left:24px;bottom:58px;display:flex;gap:10px;pointer-events:none}
+#skillbar{position:absolute;left:24px;bottom:58px;display:flex;gap:10px;pointer-events:none;align-items:flex-end}
+/* 손 두 개 (20, 2026-12-01): 왼손·오른손에 쥔 것. 빈 손은 흐리게, 손이 모자라 놓은 순간 빨갛게 */
+#hands{display:flex;gap:4px}
+.hd{width:52px;height:60px;border-radius:12px;background:rgba(14,17,20,.86);border:2px solid #59606a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;opacity:.5}
+.hd small{font:800 9.5px var(--font);color:#cfd4d8}.hd svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hd b{font:800 9.5px var(--font);letter-spacing:-.04em;white-space:nowrap;min-height:11px}
+.hd.on{opacity:1;border-color:var(--line)}.hd.drop{border-color:var(--bad);background:rgba(120,20,24,.9);opacity:1}
 .sk{position:relative;width:76px;height:76px;border-radius:14px;background:rgba(14,17,20,.86);border:3px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.35);color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .sk kbd{position:absolute;left:5px;top:5px;font:900 12px var(--font);background:#fff;color:#1d2320;border-radius:5px;padding:1px 6px;box-shadow:none}
 .sk svg{width:34px;height:30px;margin-top:6px}
@@ -300,7 +306,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
       </div>
       <div class="plate" id="ptplate"><small>보유 포인트</small><b id="pts">0</b></div>
     </div>
-    <div id="skillbar"><div class="sk" id="skQ" style="display:none"><kbd>Q</kbd><svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg><b>잠시만요</b><i class="cd"></i><span class="cs"></span></div></div><div id="lockhint">화면을 클릭하면 마우스로 둘러볼 수 있습니다</div><div id="dplan"></div><div id="banner"></div><div id="toasts"></div><div id="prompt"></div><div id="card"></div><div id="tutmemo"></div><div id="tutcard"></div>
+    <div id="skillbar"><div id="hands" title="손 두 개: 쥔 것은 놓을 때까지 그 손에 있습니다"><div class="hd" id="hdL"><small>왼손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div><div class="hd" id="hdR"><small>오른손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div></div><div class="sk" id="skQ" style="display:none"><kbd>Q</kbd><svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg><b>잠시만요</b><i class="cd"></i><span class="cs"></span></div></div><div id="lockhint">화면을 클릭하면 마우스로 둘러볼 수 있습니다</div><div id="dplan"></div><div id="banner"></div><div id="toasts"></div><div id="prompt"></div><div id="card"></div><div id="tutmemo"></div><div id="tutcard"></div>
     <div id="bottom">
       <span><kbd>WASD</kbd>이동</span><span><kbd>마우스</kbd>둘러보기</span><span><kbd>F</kbd>보고 있는 자리 찜</span>
       <span><kbd>E</kbd>앉기 · 일어서기</span><span><kbd>우클릭</kbd>/<kbd>Shift</kbd>손잡이 잡기</span><span><kbd>R</kbd>휴대폰 보는 척</span><span><kbd>Tab</kbd>계획표 접기</span><span><kbd>Esc</kbd>일시정지 · 가이드</span>
@@ -536,7 +542,7 @@ const ITEMS=[
  {k:"bare",slot:"bag",n:"맨몸",p:0,cap:1,d:"충돌 범위 -10%"},
  {k:"cross",slot:"bag",n:"크로스백",p:0,cap:2,d:"기본 가방"},
  {k:"pack",slot:"bag",n:"백팩",p:150,cap:3,d:"소지품 3칸",bad:"충돌 범위 +15%. T로 앞으로 메면 없어지지만 그동안 이동 속도 -5%"},
- {k:"brief",slot:"bag",n:"서류 가방",p:130,cap:2,d:"앉으면 무릎 위에 올려 둔다. 넓게 앉은 옆 승객이 있어도 회복이 줄지 않음",bad:"손잡이를 잡는 동안 찜할 수 없음"},
+ {k:"brief",slot:"bag",n:"서류 가방",p:130,cap:2,d:"앉으면 무릎 위에 올려 둔다. 넓게 앉은 옆 승객이 있어도 회복이 줄지 않음",bad:"왼손이 늘 묶임: 손잡이를 잡는 동안 찜할 수 없고, 휴대폰을 보거나 커피를 마시면 손잡이를 놓음"},
  {k:"eco",slot:"bag",n:"에코백",p:100,cap:2,d:"가벼워서 충돌 범위 -5%"},
  {k:"shirt",slot:"cloth",n:"셔츠와 사원증",p:0,d:"기본 옷"},
  {k:"suit",slot:"cloth",n:"정장",p:120,d:"자리 양보 포인트 +20%",bad:"서 있을 때 체력 소모 +5%"},
@@ -1699,7 +1705,7 @@ function trySit(target){
 function togglePlan(s){
   const g=G;if(g.pl.seat||!s.occ||s.occ==="player"||spSeat(s))return;
   if(g.melt>0){toast("멘붕 중에는 찜할 수 없습니다.");return;}
-  if(eq("brief")&&(g.pl.brace||g.pl.grip)){toast("서류 가방을 든 손으로 손잡이를 잡고 있어 찜할 수 없습니다.");return;}
+  if(eq("brief")&&(g.pl.brace||g.pl.grip)){toast("두 손이 다 찼습니다(서류 가방, 손잡이). 손잡이를 놓아야 찜할 수 있습니다.");return;}   // 20 손 두 개 규칙
   const i=g.plans.findIndex(p=>p.seat===s);
   if(i>=0){const ci=g.claims.findIndex(c=>c.pid===g.plans[i].pid);if(ci>=0)g.claims.splice(ci,1);g.plans.splice(i,1);dpSet("planA",false,"찜을 취소함");return;}
   const max=1+sk("plan");if(g.plans.length>=max)g.plans.shift();
@@ -1745,6 +1751,31 @@ function bump(q,hard){
   say(g.pl,pick(["죄송합니다!","앗, 죄송해요","실례했습니다"]));
   if(q&&Math.random()<.5)say(q,pick(["아…","저기요","조심 좀…","(한숨)"]));
   sfx("bump");
+}
+
+/* ========== 손 두 개 규칙 (추가 기획서 20, 2026-12-01 결정: A안) ==========
+   손은 두 개고 게임이 알아서 쥔다(장착 화면 없음). 손을 바꿔 잡지 않는다: 쥔 것은 놓을 때까지 그 손에 있다 (어느 손인지는 game3d.js가 정해 pl.hands에 적는다).
+   서류 가방은 왼손을 늘 차지한다(서 있을 때. 앉으면 무릎 위). 그래서 서류 가방을 든 날 손잡이 + 휴대폰(또는 커피 마시기)은 손이 모자란다:
+   나중에 누른 쪽이 이긴다. 손잡이를 잡은 채 R을 누르면 손잡이를 놓고(덜컹하면 그대로 흔들린다), 휴대폰을 보다가 손잡이를 누르면 휴대폰을 넣는다.
+   커피(C)는 마시는 HAND_SIP초 동안 그 손을 쓴다: 그동안 휴대폰은 내리고, 서류 가방을 든 날은 손잡이도 놓는다 */
+const HAND_SIP=1.2;
+function handRule(g,pl,wantHold,wantPhone){
+  g.handN=g.handN||0;
+  if(wantHold&&!pl.hWas)pl.hAt=++g.handN;if(wantPhone&&!pl.pWas)pl.pAt=++g.handN;pl.hWas=wantHold;pl.pWas=wantPhone;   // 누른 순서
+  const sip=pl.sip>0;let hold=wantHold,phone=wantPhone&&!sip,drop=false;
+  if(eq("brief")&&hold&&(phone||sip)){if(sip||(pl.pAt||0)>(pl.hAt||0)){hold=false;drop=true;}else phone=false;}
+  if(drop&&!pl.handDrop){g.handFlash=.7;if(!g.handTold){g.handTold=true;toast("손이 모자라 손잡이를 놓았습니다 (왼손 서류 가방, 오른손 "+(sip?"커피":"휴대폰")+").","bad");}}
+  pl.handDrop=drop;
+  return {hold,phone};
+}
+const HAND_IC={brief:["서류 가방","M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 9V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"],
+  ring:["손잡이","M12 2v7M12 9a5.5 5.5 0 1 0 .01 0z"],pole:["기둥","M12 2v20M8 9h8M8 13h8"],grip:["휴대용 손잡이","M12 2v7M12 9a5.5 5.5 0 1 0 .01 0z"],
+  phone:["휴대폰","M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"],cup:["커피","M6 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 2v3M13 2v3"]};
+function handsNow(g){   // HUD의 손 아이콘에 보일 것. 3D가 정한 손(pl.hands)이 있으면 그대로, 없으면(화면 없는 시험) 차림대로
+  const pl=g.pl;if(pl.seat)return {L:null,R:pl.sip>0?"cup":pl.phone?"phone":null};
+  if(pl.hands)return pl.hands;
+  const b=profile.equip.bag,side=["cross","eco","brief"].includes(b),h={L:b==="brief"?"brief":null,R:null},hh=side?"R":"L",ph=b==="brief"||!side?"R":"L";
+  if(pl.brace||pl.grip)h[hh]=pl.grip?"grip":"ring";if(pl.sip>0)h[ph]="cup";else if(pl.phone)h[ph]="phone";return h;
 }
 
 /* ========== 갱신 ========== */
@@ -1911,7 +1942,8 @@ function update(rdt){
     const ok=want&&nearHandle(pl.x,pl.y),grip=want&&!ok&&eq("grip");
       if(want&&!ok&&!grip&&!pl.noHandle){pl.noHandle=true;toast("여기에는 잡을 손잡이가 없습니다. 좌석 앞이나 문 옆 기둥으로 가세요.");}
       if(!want)pl.noHandle=false;
-      pl.brace=ok;pl.grip=grip;}   // 휴대용 손잡이 (10): 손잡이가 없는 곳에서 절반 효과
+      const hr=handRule(g,pl,ok||grip,!!keys.KeyR);
+      pl.brace=ok&&hr.hold;pl.grip=grip&&hr.hold;pl.phone=hr.phone;}   // 휴대용 손잡이 (10): 손잡이가 없는 곳에서 절반 효과. 손이 모자라면 손잡이나 휴대폰 중 하나가 꺼진다 (20)
     let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iy=(keys.KeyS?1:0)-(keys.KeyW?1:0);
     if(view==="q"){const fw=-iy,rt=ix,gc=Math.cos(pl.gaze),gs=Math.sin(pl.gaze);ix=gc*fw-gs*rt;iy=gs*fw+gc*rt;if(Math.abs(ix)<1e-6)ix=0;if(Math.abs(iy)<1e-6)iy=0;}   // 3D: W는 시선 방향으로
     if(pl.brace||pl.grip)ix=iy=0;
@@ -1983,7 +2015,8 @@ function update(rdt){
   if(pl.screen){const s=pl.screen.s;if(pl.seat||s.occ||Math.abs(pl.x-s.fx)>46||Math.abs(pl.y-s.fy)>30)pl.screen=null;}
   if(!pl.screen&&!pl.seat)for(const s of g.seats){   // 내리는 사람이 있는 좌석 옆 앞줄에 서 있으면 자동으로 그쪽을 막는다
     const dx=pl.x-s.fx;if(s.exiting&&Math.abs(dx)>=8&&Math.abs(dx)<46&&Math.abs(pl.y-s.fy)<22){pl.screen={s,side:Math.sign(dx)};break;}}
-  pl.phone=!!keys.KeyR;   // 휴대폰 보는 척: 게이지 ×0.3, 시야각 -50%, 이동 -30%
+  if(pl.sip>0)pl.sip-=rdt;if(g.handFlash>0)g.handFlash-=rdt;
+  if(pl.seat){pl.phone=!!keys.KeyR&&!(pl.sip>0);pl.handDrop=false;}   // 휴대폰 보는 척: 게이지 ×0.3, 시야각 -50%, 이동 -30%. 서 있을 때는 위 handRule이 정한다 (20 손 두 개 규칙)
   if(g.coffeeT>0)g.coffeeT-=rdt;
   if(eq("pack")&&!pl.seat&&!pl.packFront&&g.phase==="run"){g.packBack=(g.packBack||0)+rdt;if(g.packBack>3)dpSet("packfront",false,"가방을 뒤로 멤");}   // "백팩은 앞으로"
   updateGaze(rdt);updateSight(rdt);updateStare(rdt);updateSpecials(dt);
@@ -2526,6 +2559,8 @@ function hud(){
    {document.querySelectorAll("#fmeter .ftk").forEach((b,i)=>{b.style.left=Math.min(100,(i+1)*TUNE.fatStep/FAT_GAUGE*100)+"%";});}}   // 피로 단계: 이름표가 뻐근·지침·녹초로 바뀌고 소모 증가를 보인다   // 16 누적 피로 게이지: 지금 피로 + 이번 통근에서 쌓일 만큼(줄무늬). 정산에서 피로를 더한 뒤(fatGain)에는 미리 보기를 지운다
   $("nval").textContent=Math.floor(g.nuis);
   $("pts").textContent=run?profile.points+g.pts:0;$("led").textContent=g.led;
+  {const h=handsNow(g),drop=g.handFlash>0;for(const k of["L","R"]){const el=$("hd"+k),v=h[k]||"",key=v+(drop&&!v?"!":"");if(el.dataset.v===key)continue;el.dataset.v=key;   // 20 손 두 개 규칙
+      el.className="hd"+(v?" on":"")+(drop&&!v?" drop":"");el.querySelector("path").setAttribute("d",v?HAND_IC[v][1]:"");el.querySelector("b").textContent=v?HAND_IC[v][0]:drop?"놓음":"빈 손";}}
   {const own=!!sk("excuse"),el=$("skQ"),on=(own||DEBUG)&&!g.pl.seat;el.style.display=on?"":"none";el.classList.toggle("lock",!own);   // 개발용(?dev=1)에서는 안 찍었어도 잠긴 칸으로 보인다   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
    if(on&&own){const tot=sk("excuse")>1?7:12,cd=g.excuseCd>0,a=cd?Math.round((1-g.excuseCd/tot)*360):360,t=cd?Math.ceil(g.excuseCd)+"":"";
      if(el.dataset.a!==a+""){el.style.setProperty("--a",a+"deg");el.dataset.a=a+"";}if(el.querySelector(".cs").textContent!==t)el.querySelector(".cs").textContent=t;
@@ -2745,7 +2780,7 @@ const GUIDE=[
  ["곧 내릴 사람 읽기","앉은 승객은 내리기 전에 몸짓(낌새)을 보인다. 짐을 챙기거나 휴대폰을 넣는 식이다. 낌새가 보이기 전에 찜해 두고 그 자리에 앉으면 '계획대로', 끝자리를 계획대로 앉으면 '완벽한 계획대로'. 페이크 동작에 속지 말 것. 오래 빤히 보면 눈이 마주쳐 민폐가 오른다."],
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 돌린 쪽은 내 몸이 막고, 반대편 사람과 눈치 싸움이다. 빈자리가 나면 E로 앉는다."],
- ["서 있을 때","출입문 옆 칸막이에 기대 서면 덜 지친다. 다만 그 자리는 내리는 사람이 지나는 곳이라 환승역에서 쓸려 내리기 쉽다. 손잡이는 좌석 앞 손잡이 줄과 출입문 양옆 기둥에서만 잡을 수 있다. 급정거 경고가 뜨면 손잡이를 잡을 것."],
+ ["서 있을 때","출입문 옆 칸막이에 기대 서면 덜 지친다. 다만 그 자리는 내리는 사람이 지나는 곳이라 환승역에서 쓸려 내리기 쉽다. 손잡이는 좌석 앞 손잡이 줄과 출입문 양옆 기둥에서만 잡을 수 있다. 급정거 경고가 뜨면 손잡이를 잡을 것. 손은 두 개다: 화면 왼쪽 아래에 왼손·오른손에 쥔 것이 보인다. 서류 가방은 왼손을 늘 차지해서, 그날은 손잡이를 잡은 채 휴대폰을 보면(R) 손잡이를 놓고, 휴대폰을 보다가 손잡이를 잡으면 휴대폰을 넣는다."],
  ["환승역","사당·교대 같은 환승역에서는 많은 사람이 한꺼번에 내리고 탄다. 문 앞에 서 있으면 하차 인파에 밀려 내릴 수 있다. 문 옆 기둥을 잡고 있으면 문턱에서 버틸 수 있지만, 내리는 사람을 막고 있어 체력이 빠지고 민폐가 오른다. 대신 환승역은 자리가 가장 많이 나는 역이기도 하다."],
  ["특수 승객","백팩은 돌 때 등 뒤를 친다. 넓게 앉은 승객 옆은 좁은 자리. 캐리어는 통로를 막고, 덜컹하면 굴러온다. 굴러오는 캐리어를 E로 잡아 주면 고마워한다. 큰 소리로 통화하는 승객의 양옆 자리는 쉬기 어렵다(이어폰이면 괜찮다). 퇴근길과 주말 밤에는 취객이 탄다. 가까이 서 있으면 지치고(체력 -0.5/초), 어깨가 들썩이면 곧 그쪽으로 쏠린다. 앉은 취객의 양옆 자리는 쉬기 어렵고, 취객은 종점까지 내리지 않는다."],
  ["공휴일과 행사일","달력의 공휴일에는 출근하지 않고 주말처럼 약속에 나가거나 쉰다. ★ 행사일에는 퇴근길의 행사 역(야구장, 공연장, 축제)에서 내리는 사람도 타는 사람도 두 배다. 주간 일정에서 미리 볼 수 있다. 비 오는 날 부딪히면 젖은 우산 때문에 민폐가 조금 더 오른다."],
@@ -3160,7 +3195,7 @@ addEventListener("keydown",e=>{
   if((e.code==="Equal"||e.code==="NumpadAdd"||e.code==="Minus"||e.code==="NumpadSubtract")&&G&&G.pl.seat){seatSpdStep(e.code==="Equal"||e.code==="NumpadAdd"?1:-1);return;}   // 앉아 있을 때 배속 (= 빠르게, − 느리게)
   if(e.code==="KeyX"&&G&&G.pl.seat&&!G.yieldEv&&G.st<G.N-1){G.ff=!G.ff;toast(G.ff?"앉은 채 도착까지 건너뜁니다 (X로 멈춤). 양보할 일이 생기면 멈춥니다.":"건너뛰기를 멈췄습니다.");}
   if(e.code==="KeyT"&&eq("pack")&&G&&!G.pl.seat){G.pl.packFront=!G.pl.packFront;toast(G.pl.packFront?"가방을 앞으로 멨습니다 (이동 속도 -5%).":"가방을 다시 뒤로 멨습니다.");sfx("tick");}
-  if(e.code==="KeyC"&&eq("coffee")&&G){if(G.coffeeUsed)toast("커피는 이미 다 마셨습니다.");else{G.coffeeUsed=true;G.coffeeT=30;G.stamina=Math.min(maxSta(),G.stamina+10);toast("커피 한 모금. 체력 +10. 30초 동안은 부딪히지 않게 조심.","good");sfx("good");}}
+  if(e.code==="KeyC"&&eq("coffee")&&G){if(G.coffeeUsed)toast("커피는 이미 다 마셨습니다.");else{G.coffeeUsed=true;G.coffeeT=30;G.pl.sip=HAND_SIP;G.stamina=Math.min(maxSta(),G.stamina+10);toast("커피 한 모금. 체력 +10. 30초 동안은 부딪히지 않게 조심.","good");sfx("good");}}
   if(e.code==="KeyM"){profile.voice=profile.voice===false;saveProfile();if(profile.voice===false){annStop();stopArriveMusic();}toast(profile.voice===false?"안내방송: 끔":"안내방송: 켬");}
 });
 addEventListener("keyup",e=>{keys[e.code]=false;});
