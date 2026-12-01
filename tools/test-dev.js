@@ -1,4 +1,4 @@
-// 개발용 설정 툴 시험 (19, 1단계). index.html의 게임 스크립트를 화면 없이 돌려 조정값(TUNE)과 개발용 저장(DEV)을 확인한다.
+// 개발용 설정 툴 시험 (19, 1·2단계). index.html의 게임 스크립트를 화면 없이 돌려 조정값(TUNE)과 개발용 저장(DEV)을 확인한다.
 // 사용: node tools/test-dev.js   (실패가 있으면 종료 코드 1)
 "use strict";
 const fs=require("fs"),path=require("path"),vm=require("vm");
@@ -38,38 +38,38 @@ test("defaults_match_old_constants",()=>{const c=load();
 test("stored_ignored_without_debug",()=>{const c=load({store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:.5},show:{ghost:true}})}});
   eq(run(c,"TUNE.seatRec"),.8);eq(run(c,"DEV.show.ghost"),false);
   run(c,"devSave()");eq(saved(c).tune.seatRec,.5);});   // 디버그가 아닌 세션은 저장값을 덮지 않는다
-test("stored_applied_with_debug",()=>{const c=load({search:"?debug=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:.5},show:{ghost:true}})}});
+test("stored_applied_with_debug",()=>{const c=load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:.5},show:{ghost:true}})}});
   eq(run(c,"TUNE.seatRec"),.5);eq(run(c,"DEV.show.ghost"),true);eq(run(c,"DEV.show.zones"),true);});
-test("old_format_migrates",()=>{const c=load({search:"?debug=1",store:{"plan-line2-dev":JSON.stringify({ghost:true,homeBase:30})}});
+test("old_format_migrates",()=>{const c=load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify({ghost:true,homeBase:30})}});
   eq(run(c,"TUNE.homeBase"),30);eq(run(c,"DEV.show.ghost"),true);
   run(c,"devSave()");const s=saved(c);eq(s.v,2);eq(s.tune.homeBase,30);eq("ghost" in s,false);});
-test("bad_stored_values",()=>{const c=load({search:"?debug=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:99,fatPer:"abc",nope:5}})}});
+test("bad_stored_values",()=>{const c=load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:99,fatPer:"abc",nope:5}})}});
   eq(run(c,"TUNE.seatRec"),2);eq(run(c,"TUNE.fatPer"),3);eq(run(c,"'nope' in TUNE"),false);
-  const d=load({search:"?debug=1",store:{"plan-line2-dev":"{"}});eq(run(d,"JSON.stringify(TUNE)"),JSON.stringify(WANT));});
-test("tuneSet_snaps_and_saves",()=>{const c=load({search:"?debug=1"});
+  const d=load({search:"?dev=1",store:{"plan-line2-dev":"{"}});eq(run(d,"JSON.stringify(TUNE)"),JSON.stringify(WANT));});
+test("tuneSet_snaps_and_saves",()=>{const c=load({search:"?dev=1"});
   eq(run(c,"tuneSet('seatRec',.83)"),.85);eq(run(c,"TUNE.seatRec"),.85);
   eq(saved(c).tune.seatRec,.85);
   eq(run(c,"tuneSet('seatRec',.8)"),.8);eq("seatRec" in saved(c).tune,false);});
-test("tuneSet_invalid",()=>{const c=load({search:"?debug=1"});
+test("tuneSet_invalid",()=>{const c=load({search:"?dev=1"});
   eq(run(c,"tuneSet('seatRec','')"),.8);eq(run(c,"tuneSet('seatRec','  ')"),.8);eq(run(c,"tuneSet('seatRec','abc')"),.8);eq(run(c,"tuneSet('seatRec',null)"),.8);
   eq(run(c,"tuneSet('seatRec',-5)"),.2);
   eq(run(c,"tuneSet('nope',1)"),undefined);eq(run(c,"'nope' in TUNE"),false);});
-test("devChanged_counts",()=>{const c=load({search:"?debug=1"});
+test("devChanged_counts",()=>{const c=load({search:"?dev=1"});
   run(c,"tuneSet('seatRec',1);tuneSet('pRain',.5);devShowSet('ghost',true)");
   eq(run(c,"JSON.stringify(devChanged())"),JSON.stringify({tune:2,show:1,total:3}));
   run(c,"tuneResetGroup('일정')");eq(run(c,"devChanged().tune"),1);
   run(c,"tuneResetAll()");eq(run(c,"devChanged().tune"),0);});
-test("card_base_reads_tune",()=>{const c=load({search:"?debug=1"});
+test("card_base_reads_tune",()=>{const c=load({search:"?dev=1"});
   run(c,"tuneSet('homeBase',40);tuneSet('workBase',25)");eq(run(c,"CARD_BASE.home"),40);eq(run(c,"CARD_BASE.work"),25);});
 
 test("old_constant_names_gone",()=>{const src=SCRIPT;   // 상수 30개를 조정값으로 옮긴 뒤에는 옛 이름과 옛 식이 남지 않는다 (주석 포함)
   for(const n of ["SEAT_REC","END_REC","LEAN_K","REROLL_P","EVENT_P","DRUNK_R","T_RUN","T_DWELL","DEVOPT","DEV_DEF"])
     eq(new RegExp("\\b"+n+"\\b").test(src),false,n);
   for(const s of [".22+.015*","?128:104",".08*Math.max","46+3.2*L"])eq(src.includes(s),false,s);});
-test("getters_follow_tune",()=>{const c=load({search:"?debug=1"});
+test("getters_follow_tune",()=>{const c=load({search:"?dev=1"});
   run(c,"tuneSet('fatRest',20);tuneSet('bonusDay',30)");eq(run(c,"FAT.restDay"),20);eq(run(c,"DAY_BONUS.day"),30);});
 
-test("devAct_test_buttons",()=>{const c=load({search:"?debug=1"});   // 표시 탭의 시험 버튼과 키 1·2·3이 같은 동작을 쓴다
+test("devAct_test_buttons",()=>{const c=load({search:"?dev=1"});   // 표시 탭의 시험 버튼과 키 1·2·3이 같은 동작을 쓴다
   run(c,"devAct('sta')");eq(run(c,"G"),null);   // 통근 중이 아니면 아무것도 하지 않는다
   run(c,"startRun();G={stamina:50,nuis:10,collapse:0,meltUsed:false,melt:0,fx:[],pl:{x:0,y:0}};mode='play'");
   run(c,"devAct('sta')");eq(run(c,"G.stamina"),30);
@@ -77,6 +77,69 @@ test("devAct_test_buttons",()=>{const c=load({search:"?debug=1"});   // 표시 �
   run(c,"devAct('full')");eq(run(c,"G.stamina"),run(c,"maxSta()"));
   run(c,"G.stamina=10;devAct('sta')");eq(run(c,"G.stamina"),1);   // 체력은 1 밑으로 내려가지 않는다 (지금 시험 키와 같다)
   run(c,"mode='menu';G.stamina=50;devAct('sta')");eq(run(c,"G.stamina"),50);});
+
+
+/* ---------- 2단계: 개발용 주소 하나(?dev=1), 상황 바로 가기, 개발용 슬롯, 프리셋 6개 ---------- */
+test("dev_flag_single",()=>{   // 개발용 주소는 ?dev=1 하나. 예전 ?debug=1도 같은 개발용으로 열린다
+  eq(run(load({search:"?dev=1"}),"DEBUG"),true);eq(run(load({search:"?year=2027&dev=1"}),"DEBUG"),true);
+  eq(run(load({search:"?debug=1"}),"DEBUG"),true);
+  eq(run(load(),"DEBUG"),false);eq(run(load({search:"?dev=10"}),"DEBUG"),false);eq(run(load({search:"?xdev=1"}),"DEBUG"),false);});
+const SLOT1={points:321,skills:{obs:1},bestWeek:2,best:{han:2},runs:5,seenHelp:true,seenIntro:true,spent:40,char:"han",dex:{drunk:{met:1,ok:0}},
+  items:["bare","cross","shirt","sneaker","pack"],equip:{bag:"pack",cloth:"shirt",shoe:"sneaker",kit:["coffee"]},stock:["suit","hood","eco","boots"]};
+const realStore=()=>({"plan-line2-slot":"1","plan-line2-v1":JSON.stringify(SLOT1),"plan-line2-v1-run":JSON.stringify({week:3,day:2,leg:"am",sched:[1],char:"han",at:"platform"}),
+  "plan-line2-v1-s2":JSON.stringify(Object.assign({},SLOT1,{points:7,runs:1}))});
+const REAL_KEYS=["plan-line2-slot","plan-line2-v1","plan-line2-v1-run","plan-line2-v1-s2","plan-line2-v1-s2-run","plan-line2-v1-s3","plan-line2-v1-s3-run"];
+const snap=c=>JSON.stringify(REAL_KEYS.map(k=>run(c,"localStorage.getItem('"+k+"')")));
+test("scene_needs_dev",()=>{const c=load({store:realStore()});eq(run(c,"devStartScene({week:3})"),false);eq(run(c,"SLOT"),1);eq(run(c,"run"),null);});
+test("presets_all_start",()=>{   // 프리셋 6개가 모두 그 상황으로 시작된다 (19 8장 2단계 확인)
+  eq(run(load(),"DEV_PRESETS.length"),6);
+  const want=[
+    {w:1,d:3,leg:"pm",chk:"G.ps.some(p=>p.sp==='drunk'&&p.state==='standing')"},
+    {w:1,d:1,leg:"am",chk:"G.ps.some(p=>p.sp==='carrier')&&!!G.carrier&&G.ps.some(p=>p.sp==='call')"},
+    {w:1,d:2,leg:"am",chk:"isRain()&&eq('umbrella')"},
+    {w:2,d:2,leg:"pm",chk:"!!G.evSt&&G.route.includes(G.evSt)"},
+    {w:1,d:1,leg:"am",chk:"CH().k==='han'&&G.route.includes('사당')&&!!G.mod.packed&&eq('grip')"},
+    {w:6,d:4,leg:"pm",chk:"JSON.stringify(pressCount())===JSON.stringify({special:2,event:2,rival:2})&&SKILLS.every(s=>sk(s.k)===s.cost.length)"}];
+  for(let i=0;i<6;i++)for(let rep=0;rep<8;rep++){const c=load({search:"?dev=1",store:realStore()}),before=snap(c),lab="프리셋 "+(i+1)+" ";
+    eq(run(c,"devPresetApply(DEV_PRESETS["+i+"]);DEV.scene.door="+(rep%4)+";devStartScene(DEV.scene)"),true,lab+"시작");
+    eq(run(c,"mode"),"play",lab+"화면");eq(run(c,"SLOT"),0,lab+"슬롯");
+    eq(run(c,"run.week"),want[i].w,lab+"주차");eq(run(c,"run.day"),want[i].d,lab+"요일");eq(run(c,"G.legKey"),want[i].leg,lab+"출퇴근");
+    eq(run(c,"!!G.tut"),false,lab+"튜토리얼");eq(run(c,want[i].chk),true,lab+"상황");
+    eq(snap(c),before,lab+"슬롯 1~3 저장");}});
+test("scene_cells_apply",()=>{const c=load({search:"?dev=1",store:realStore()});
+  run(c,"devStartScene({char:'jung',week:4,day:4,leg:'pm',mod:'delay',press:{special:0,event:3,rival:1},sta:55,fat:45,pts:777,skills:{bal:2,zzz:9},items:'custom',equip:{bag:'bare',kit:['coffee','book']},sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'sit'},plan:['stamina','quiet','nope'],door:-1})");
+  eq(run(c,"mode"),"platform");eq(run(c,"CH().k"),"jung");eq(run(c,"run.mod===MODS[3]"),true,"지연");
+  eq(run(c,"JSON.stringify(pressCount())"),JSON.stringify({special:0,event:3,rival:1}));
+  eq(run(c,"run.fatigue"),45);eq(run(c,"run.stamina"),55);eq(run(c,"profile.points"),777);
+  eq(run(c,"JSON.stringify(profile.skills)"),JSON.stringify({bal:2}));eq(run(c,"JSON.stringify(profile.equip.kit)"),JSON.stringify(["coffee"]),"맨몸은 소지품 1칸");
+  eq(run(c,"JSON.stringify(run.picks)"),JSON.stringify(["stamina","quiet"]));
+  run(c,"startLeg(2)");
+  eq(run(c,"G.ps.filter(p=>p.sp).map(p=>p.sp+':'+p.state).join()"),"drunk:seated");eq(run(c,"G.carrier||null"),null);eq(run(c,"G.dp.length"),2);
+  eq(run(c,"run.dev1"),null);   // 특수 승객 고정은 그 통근 한 번만
+  eq(run(c,"pressLine().length>0&&pressList().length>0"),true);});
+test("scene_defaults_follow_profile",()=>{const c=load({search:"?dev=1",store:realStore()});   // 캐릭터·장착은 쓰던 슬롯 것, 스킬은 없음, 체력 가득
+  run(c,"profile.char='oh';devStartScene({})");
+  eq(run(c,"CH().k"),"oh");eq(run(c,"profile.equip.bag"),"pack");eq(run(c,"JSON.stringify(profile.skills)"),"{}");eq(run(c,"run.stamina"),run(c,"maxSta()"));
+  run(c,"devStartScene({skills:'profile'})");eq(run(c,"profile.skills.obs"),1,"개발용 슬롯에서 다시 시작해도 쓰던 슬롯의 스킬");eq(run(c,"profile.points"),0);});
+test("dev_slot_keeps_real_slots",()=>{const c=load({search:"?dev=1",store:realStore()}),before=snap(c);   // 슬롯 1~3의 기록이 바뀌지 않는다 (19 8장 2단계 확인)
+  run(c,"devStartScene({week:2,day:4,leg:'pm',door:0,pts:50})");
+  run(c,"G.pts=30;G.stamina=40;endLeg(false)");eq(run(c,"mode"),"result");eq(run(c,"profile.points>50"),true);eq(snap(c),before,"통근 정산 뒤");
+  run(c,"showWeekend();restDay()");eq(snap(c),before,"주말 뒤");
+  run(c,"finishRun('quit',null,0)");eq(run(c,"mode"),"over");eq(snap(c),before,"런 종료 뒤");
+  eq(run(c,"devAgainBtn().includes('같은 상황 다시')"),true);
+  run(c,"devStartScene(DEV.last)");eq(run(c,"run.week"),2);eq(run(c,"mode"),"play");
+  run(c,"showMenu()");eq(run(c,"SLOT"),1);eq(run(c,"profile.points"),321);eq(run(c,"profile.runs"),5);eq(run(c,"devAgainBtn()"),"");eq(snap(c),before,"타이틀로 돌아온 뒤");
+  eq(run(c,"[1,2,3].map(n=>slotInfo(n).used).join()"),"true,true,false","불러오기 목록에 개발용 슬롯은 없다");
+  eq(run(c,"loadRun().week"),3,"쓰던 슬롯의 런은 그대로");});
+test("scene_from_run_and_user_preset",()=>{const c=load({search:"?dev=1",store:realStore()});
+  run(c,"startRun();run.week=3;run.day=2;run.leg='pm';run.fatigue=12;run.stamina=64;devSceneFromRun()");
+  eq(run(c,"[DEV.scene.char,DEV.scene.week,DEV.scene.day,DEV.scene.leg,DEV.scene.sta,DEV.scene.fat,DEV.scene.equip.bag,DEV.scene.skills.obs].join()"),"han,3,2,pm,64,12,pack,1");
+  run(c,"tuneSet('seatRec',.5);devPresetSave(' 내 상황 ',true);tuneResetAll();DEV.scene=devSceneFix({});devPresetApply(DEV.presets[0])");
+  eq(run(c,"DEV.presets.length+':'+DEV.presets[0].n+':'+DEV.scene.week+':'+TUNE.seatRec"),"1:내 상황:3:0.5");
+  const d=load({search:"?dev=1",store:{"plan-line2-dev":run(c,"localStorage.getItem('plan-line2-dev')")}});   // 새로고침해도 칸과 프리셋이 남는다
+  eq(run(d,"DEV.presets[0].n+':'+DEV.presets[0].tune.seatRec+':'+DEV.scene.week+':'+DEV.scene.leg"),"내 상황:0.5:3:pm");
+  run(d,"devPresetDel('내 상황')");eq(run(d,"DEV.presets.length"),0);
+  eq(run(load({store:{"plan-line2-dev":run(c,"localStorage.getItem('plan-line2-dev')")}}),"DEV.presets.length+':'+DEV.scene.week"),"0:1","평소 주소에서는 읽지 않는다");});
 
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
