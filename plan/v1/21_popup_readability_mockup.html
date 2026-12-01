@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21 팝업 가독성 시안 | 계획대로, 2호선</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<style>
+/* 문서 틀 */
+:root{--g:#00A84D;--y:#F5C400;--bg:#f6f7f5;--cardd:#fff;--inkd:#1d2320;--subd:#5d6862;--lined:#dfe4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#141816;--cardd:#1c211e;--inkd:#e6ebe7;--subd:#9aa69f;--lined:#2e3632}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--inkd);font:16px/1.7 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 80px}
+header.doc{background:var(--cardd);border:1px solid var(--lined);border-left:10px solid var(--g);border-radius:10px;padding:20px 24px;margin-bottom:24px}
+header.doc .line{font-size:13px;color:var(--subd);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{border:1px solid var(--lined);border-radius:999px;padding:1px 10px}.pill.w{background:var(--y);border-color:var(--y);color:#1d2320;font-weight:700}
+h1{font-size:28px;margin:10px 0 4px;line-height:1.3}header.doc p{margin:0;color:var(--subd)}
+h2.s{font-size:20px;margin:40px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--g)}
+h3.s{font-size:16px;margin:22px 0 6px}
+ul.s{margin:6px 0;padding-left:22px}ul.s li{margin:2px 0}
+.cmp{display:grid;grid-template-columns:1fr;gap:16px}
+.fig{background:var(--cardd);border:1px solid var(--lined);border-radius:12px;padding:12px 14px}
+.fig>.cap{font-weight:800;margin:0 0 8px}.fig>.cap small{font-weight:600;color:var(--subd);margin-left:6px}
+.fig img{width:100%;display:block;border-radius:6px}
+.stage{background:#20262b;border-radius:10px;padding:26px 0;display:flex;justify-content:center;overflow-x:auto}
+nav.foot{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--lined);font-size:14px;flex-wrap:wrap}
+a{color:var(--g)}
+.q{background:var(--cardd);border:1px solid var(--lined);border-left:5px solid var(--y);border-radius:6px;padding:10px 14px}
+
+/* ===== 게임 팝업 (index.html과 같은 색·글꼴) ===== */
+.game{--line:#00A84D;--line-d:#007a38;--ink:#14181c;--paper:#F3F0E8;--card:#fffdf7;--warn:#F2B705;--bad:#E5484D;--mute:#7b8187;--fat:#6b5bd2;
+  --font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-family:var(--font);color:var(--ink);line-height:1.4}
+.sheet{background:var(--paper);border-radius:16px;width:760px;flex:none;padding:30px 36px 0;position:relative}
+.sheet:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--line);border-radius:16px 16px 0 0}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:3px 10px;font-size:12.5px;font-weight:700;margin-bottom:8px}
+.wallet{position:absolute;right:36px;top:30px;font-weight:800;font-size:16px}
+.sheet h2{font-size:26px;margin:0 0 14px;line-height:1.25}
+.btns{display:flex;gap:10px;align-items:center;margin:18px -36px 0;padding:14px 36px 18px;border-top:1px solid #e2ddd0}
+.btn{border:0;border-radius:10px;padding:13px 22px;font:800 16px var(--font);background:var(--ink);color:#fff;border-bottom:4px solid #000}
+.btn.go{background:var(--line);border-bottom-color:var(--line-d)}.btn.ghost{background:#e3dfd3;color:var(--ink);border-bottom-color:#c9c4b5}
+.hint{font-size:13px;color:#565b60;line-height:1.45}.hint b{color:var(--ink)}.hint.bad,.bad{color:var(--bad)}
+
+/* 상태 칸 (게이지) */
+.stat{display:grid;gap:8px;margin:0 0 14px}
+.tile{background:var(--card);border:2px solid #e2ddd0;border-radius:12px;padding:10px 14px}
+.tile .k{font-size:12px;font-weight:800;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline}
+.tile .k b{font-size:18px;color:var(--ink)}.tile .k b small{font-size:12px;color:var(--mute);font-weight:700}
+.gauge{position:relative;height:12px;background:#e3dfd3;border-radius:6px;overflow:hidden;margin:6px 0 5px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.gauge .lost{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,#bdb8ab 0 4px,#cfcabd 4px 8px)}
+.gauge .tick{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fff}
+.gl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);font-weight:700}
+.gl .on{color:var(--bad)}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+.c0{background:var(--line)}.c1{background:#d99a00}.c2{background:var(--bad)}.cp{background:#7d55c7}.cn{background:#e3dfd3;color:var(--ink)}
+
+/* 주간 일정 */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.wd{background:var(--card);border:2px solid #d8dcd8;border-radius:12px;padding:9px 6px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;min-height:138px}
+.wd .dd{font-size:17px;font-weight:900;line-height:1}.wd .dd small{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-top:3px}
+.wd .ty{font-size:14px;font-weight:800}.wd .pl{font-size:11.5px;color:var(--mute);margin-top:-3px}
+.wd .wx{font-size:24px;line-height:1}.wd .wx small{display:block;font-size:11px;color:var(--mute);font-weight:700;margin-top:2px}
+.wd .ev{font-size:11px;font-weight:700;color:#7d55c7;line-height:1.25}
+.wd.now{border-color:var(--line);box-shadow:0 0 0 2px var(--line) inset}.wd.now:after{content:"오늘";position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--line);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:0 8px}
+.wd.we{background:#f7f4ec}.wd.hol{background:#fff2f2}.wd.hol .dd{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:#565b60;margin:8px 2px 0}
+.legend span{white-space:nowrap}
+.press{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.press div{background:#f6f3ea;border-radius:8px;padding:3px 9px;font-size:12px;line-height:1.35}.press b{display:block;font-size:12.5px}
+
+/* 문 고르기 */
+.goal{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+.goal .gk{font-size:14px;font-weight:800;color:var(--mute)}.goal .gv{font-size:30px;font-weight:900}.goal .gv small{font-size:17px;font-weight:800;color:#565b60;margin-left:4px}
+.tutp{background:#fffdf3;border-left:6px solid #f0a0a0;border-radius:6px;padding:6px 14px;font:24px/1.15 "Nanum Pen Script",var(--font);color:#1f2a44;margin:0 0 12px}
+.tutp small{display:block;font:800 11px var(--font);color:#7b8187}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 8px}
+.dh b{font-size:17px}
+.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.door{border:3px solid var(--ink);border-radius:12px;background:var(--card);padding:12px 8px 12px;text-align:center;font-weight:800}
+.door .n{font-size:30px;line-height:1}.door .n small{font-size:14px;margin-left:2px}
+.meter{display:flex;gap:3px;justify-content:center;margin:9px 0 6px}.meter i{width:22px;height:8px;border-radius:3px;background:#e3dfd3}
+.door .sb{display:block;font-size:12px;font-weight:700;color:#565b60;margin-top:5px}
+</style></head><body><div class="wrap">
+
+<header class="doc"><div class="line"><span class="pill">21</span><span class="pill w">시안 · 검토 대기</span><span>2026-12-01 · 1차 플레이 의견 (스크린샷 2·3번)</span></div>
+<h1>주간 일정 · 탈 문 고르기 팝업 가독성 시안</h1>
+<p>"여기 UI 가독성이 부족해 가독성 확보 (시안 남겨서 검토 승인 받을 것)", "목표는 도착지만, 게임 관련 상황은 텍스트뿐 아니라 실제 게이지로, 텍스트는 간결하게, 팁·설명은 해당 UI 근처에". 아래는 게임과 같은 색·글꼴로 만든 시안이고, <b>아직 게임에는 넣지 않았다</b>. 승인되면 그대로 옮긴다.</p></header>
+
+<div class="q"><b>두 팝업에 같이 쓰는 원칙</b>
+<ul class="s">
+<li>문단 설명을 없앤다. 숫자는 <b>게이지</b>로(체력·피로는 HUD와 같은 막대), 상태는 <b>칩</b>(한산·만원·행사)으로.</li>
+<li>설명은 그것을 설명하는 칸 <b>바로 아래 한 줄</b>로 옮긴다: 체력 막대 아래 "서 있으면 줄고 앉으면 찬다", 문 카드 위 "혼잡도는 가끔 틀림", 보내기 버튼 옆 "넘기면 지각".</li>
+<li>글자 크기를 한 단계 올리고(본문 13→14px, 날짜 칸 12.5→14px), 회색 글씨를 줄인다.</li>
+<li>긴 규칙(예보 정확도, 공휴일 등)은 가이드에 이미 있으므로 팝업에서는 범례 한 줄로만.</li>
+</ul></div>
+
+<!-- ================= 1. 주간 일정 ================= -->
+<h2 class="s">1. 주간 일정</h2>
+<div class="cmp">
+<div class="fig"><p class="cap">지금 <small>스크린샷 2번</small></p><img src="img/21_now_week.jpg" alt="지금 주간 일정 팝업"></div>
+
+<div class="fig"><p class="cap">시안 A <small>1주차 (압박 없음)</small></p><div class="stage"><div class="game"><div class="sheet">
+ <div class="wallet">보유 0 P</div><span class="tag">1주차 · 11/30~12/6</span>
+ <h2>이번 주 일정</h2>
+ <div class="stat" style="grid-template-columns:1.1fr 1.4fr 1fr">
+  <div class="tile"><div class="k">이번 주</div><div style="font-weight:800;font-size:15px;margin-top:4px">평소와 같은 한 주</div><div class="hint">주차가 오르면 여기에 압박이 붙습니다</div></div>
+  <div class="tile"><div class="k">누적 피로 <b>0</b></div><div class="gauge"><i style="width:0%;background:var(--fat)"></i><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span></div>
+   <div class="gl"><span>0</span><span>20 뻐근</span><span>40 지침</span><span>60 녹초</span><span>80+</span></div></div>
+  <div class="tile"><div class="k">다음 월급날</div><div style="font-weight:800;font-size:15px;margin-top:4px">4주차 금요일</div><div class="hint">그날 퇴근길이 가장 붐빕니다</div></div>
+ </div>
+ <div class="week">
+  <div class="wd now"><div class="dd">월<small>11/30</small></div><div class="ty">출근</div><div class="wx">☀<small>맑음</small></div></div>
+  <div class="wd"><div class="dd">화<small>12/1</small></div><div class="ty">출근</div><div class="wx">☂<small>비</small></div></div>
+  <div class="wd"><div class="dd">수<small>12/2</small></div><div class="ty">출근</div><div class="wx">☂<small>비</small></div><span class="chip c0">한산</span></div>
+  <div class="wd"><div class="dd">목<small>12/3</small></div><div class="ty">출근</div><div class="wx">☀<small>맑음</small></div></div>
+  <div class="wd"><div class="dd">금<small>12/4</small></div><div class="ty">출근</div><div class="wx">☀<small>맑음</small></div><span class="chip cp">★ 행사</span><div class="ev">저녁 서울대입구<br>대학 축제</div></div>
+  <div class="wd we"><div class="dd">토<small>12/5</small></div><div class="ty">친구 모임</div><div class="pl">강남</div><div class="wx">☀<small>맑음</small></div></div>
+  <div class="wd we"><div class="dd">일<small>12/6</small></div><div class="ty">결혼식</div><div class="pl">시청</div><div class="wx">☂<small>비</small></div></div>
+ </div>
+ <div class="legend"><span>☀☂ 예보는 70%쯤 맞음</span><span><span class="chip c0">한산</span> 승객 적음</span><span><span class="chip c2">만원</span> 훨씬 붐빔</span><span><span class="chip cp">★ 행사</span> 퇴근길 그 역에서 많이 타고 내림</span></div>
+ <div class="btns"><button class="btn go">월요일 출근 준비</button><span class="hint">주말과 공휴일에는 약속에 나가거나 쉽니다</span></div>
+</div></div></div></div>
+
+<div class="fig"><p class="cap">시안 A <small>5주차 (압박이 쌓이고, 피로 지침 단계, 공휴일이 있는 주)</small></p><div class="stage"><div class="game"><div class="sheet">
+ <div class="wallet">보유 340 P</div><span class="tag">5주차 · 12/28~1/3</span>
+ <h2>이번 주 일정</h2>
+ <div class="stat" style="grid-template-columns:1.6fr 1.3fr .9fr">
+  <div class="tile"><div class="k">이번 주 압박 <b>4겹</b></div>
+   <div class="press"><div><b>개강 주간</b>특수 승객 +1</div><div><b>행사 주간 ×2</b>만원인 날 +1</div><div><b>월급날 주간</b>경쟁자 반응 빠름</div><div><b>승객 +8%</b>5주차부터 매주</div></div></div>
+  <div class="tile"><div class="k">누적 피로 <b>46 <small>최대 체력 -15</small></b></div><div class="gauge"><i style="width:57.5%;background:var(--fat)"></i><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span></div>
+   <div class="gl"><span>0</span><span>20 뻐근</span><span class="on">40 지침 ◀</span><span>60 녹초</span><span>80+</span></div><div class="hint bad"><b class="bad">지침</b>: 서 있을 때 체력 소모 +20%</div></div>
+  <div class="tile"><div class="k">다음 월급날</div><div style="font-weight:800;font-size:15px;margin-top:4px">8주차 금요일</div></div>
+ </div>
+ <div class="week">
+  <div class="wd now"><div class="dd">월<small>12/28</small></div><div class="ty">출근</div><div class="wx">☀<small>맑음</small></div><span class="chip c2">만원</span></div>
+  <div class="wd"><div class="dd">화<small>12/29</small></div><div class="ty">출근</div><div class="wx">☀<small>맑음</small></div></div>
+  <div class="wd"><div class="dd">수<small>12/30</small></div><div class="ty">출근</div><div class="wx">☂<small>비</small></div><span class="chip c2">만원</span></div>
+  <div class="wd"><div class="dd">목<small>12/31</small></div><div class="ty">출근</div><div class="wx">☀<small>맑음</small></div><span class="chip cp">★ 행사</span><div class="ev">저녁 종합운동장<br>콘서트</div></div>
+  <div class="wd hol"><div class="dd">금<small>1/1 신정</small></div><div class="ty">카페 약속</div><div class="pl">신촌</div><div class="wx">☀<small>맑음</small></div></div>
+  <div class="wd we"><div class="dd">토<small>1/2</small></div><div class="ty">휴무</div><div class="wx">☀<small>맑음</small></div></div>
+  <div class="wd we"><div class="dd">일<small>1/3</small></div><div class="ty">등산</div><div class="pl">사당</div><div class="wx">☂<small>비</small></div></div>
+ </div>
+ <div class="legend"><span>☀☂ 예보는 70%쯤 맞음</span><span><span class="chip c0">한산</span> 승객 적음</span><span><span class="chip c2">만원</span> 훨씬 붐빔</span><span><span class="chip cp">★ 행사</span> 퇴근길 그 역에서 많이 타고 내림</span><span>빨간 날 공휴일</span></div>
+ <div class="btns"><button class="btn go">월요일 출근 준비</button><span class="hint">주말과 공휴일에는 약속에 나가거나 쉽니다</span></div>
+</div></div></div></div>
+</div>
+<h3 class="s">바뀌는 점</h3>
+<ul class="s">
+<li>"이번 주는 이렇습니다" → <b>"이번 주 일정"</b>. 그 아래 문단(예보·한산·월급날·공휴일·행사 설명 4문장)을 없애고, 위 상태 칸 3개와 아래 범례 한 줄로 나눈다.</li>
+<li>누적 피로: 글 사이에 끼어 있던 작은 막대 → <b>단계 눈금(뻐근·지침·녹초)이 있는 게이지</b>. 단계에 들어가면 그 효과를 게이지 바로 아래 빨간 한 줄로.</li>
+<li>압박(2주차부터): 한 줄로 이어 쓰던 목록 → <b>압박마다 작은 칸(이름 + 효과 한 줄)</b>.</li>
+<li>날짜 칸: 높이를 키우고 날씨를 큰 아이콘 + 글자로. 한산·만원·행사는 색 칩. <b>행사 내용(역·이름)을 그 요일 칸 안에</b> 적어 아래 각주(★ 금요일 저녁 …)를 없앤다. 오늘은 "오늘" 꼬리표.</li>
+</ul>
+
+<!-- ================= 2. 탈 문 고르기 ================= -->
+<h2 class="s">2. 탈 문 고르기 (승강장)</h2>
+<div class="cmp">
+<div class="fig"><p class="cap">지금 <small>스크린샷 3번</small></p><img src="img/21_now_door.jpg" alt="지금 탈 문 고르기 팝업"></div>
+
+<div class="fig"><p class="cap">시안 A <small>1주차 월요일 출근 (튜토리얼)</small></p><div class="stage"><div class="game"><div class="sheet">
+ <div class="wallet">보유 0 P</div><span class="tag">1주차 월요일 출근 · 신림 → 강남 · 8정거장</span>
+ <div class="goal"><span class="gk">목표</span><span class="gv">강남<small>회사</small></span></div>
+ <div class="stat" style="grid-template-columns:1.3fr 1.3fr .8fr">
+  <div class="tile"><div class="k">체력 <b>100 <small>/ 100</small></b></div><div class="gauge"><i style="width:100%;background:var(--line)"></i></div><div class="hint">서 있으면 줄고, 앉으면 찹니다. 0이 되면 실패</div></div>
+  <div class="tile"><div class="k">누적 피로 <b>0</b></div><div class="gauge"><i style="width:0%;background:var(--fat)"></i><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span></div><div class="gl"><span>0</span><span>20 뻐근</span><span>40 지침</span><span>60 녹초</span><span>80+</span></div></div>
+  <div class="tile"><div class="k">오늘</div><div style="font-size:22px;line-height:1.2;margin-top:3px">☀ <b style="font-size:15px">평소</b></div><div class="hint">평소와 같은 날</div></div>
+ </div>
+ <div class="tutp"><small>튜토리얼 1/12</small>덜 붐비는 문 앞에 서자. 첫 출근이라 오늘은 한산하다.</div>
+ <div class="dh"><b>어느 문 앞에 설까요?</b><span class="hint">ⓘ 안내판 혼잡도는 대체로 맞지만 가끔 틀립니다</span></div>
+ <div class="doors">
+  <div class="door"><div class="n">1<small>번 문</small></div><div class="meter"><i style="background:var(--line)"></i><i></i><i></i></div><span class="chip c0">여유</span></div>
+  <div class="door"><div class="n">2<small>번 문</small></div><div class="meter"><i style="background:var(--bad)"></i><i style="background:var(--bad)"></i><i style="background:var(--bad)"></i></div><span class="chip c2">혼잡</span></div>
+  <div class="door"><div class="n">3<small>번 문</small></div><div class="meter"><i style="background:#d99a00"></i><i style="background:#d99a00"></i><i></i></div><span class="chip c1">보통</span></div>
+  <div class="door"><div class="n">4<small>번 문</small></div><div class="meter"><i style="background:#d99a00"></i><i style="background:#d99a00"></i><i></i></div><span class="chip c1">보통</span></div>
+ </div>
+ <div class="btns"><button class="btn ghost">열차 한 대 보내기</button><span class="hint">여유 <b>1대</b> 남음 · 넘기면 지각 (포인트 -30%, 팀장 호출)</span></div>
+</div></div></div></div>
+
+<div class="fig"><p class="cap">시안 A <small>5주차 금요일 퇴근 · 비 · 피로 지침 · 단골 칸 스킬 · 이미 지각</small></p><div class="stage"><div class="game"><div class="sheet">
+ <div class="wallet">보유 340 P</div><span class="tag">5주차 금요일 퇴근 · 강남 → 신림 · 8정거장</span>
+ <div class="goal"><span class="gk">목표</span><span class="gv">신림<small>집</small></span></div>
+ <div class="stat" style="grid-template-columns:1.3fr 1.3fr .8fr">
+  <div class="tile"><div class="k">체력 <b>72 <small>/ 85</small></b></div><div class="gauge"><i style="width:72%;background:var(--line)"></i><span class="lost" style="width:15%"></span></div><div class="hint">줄무늬는 피로로 줄어든 최대 체력 (-15)</div></div>
+  <div class="tile"><div class="k">누적 피로 <b>46</b></div><div class="gauge"><i style="width:57.5%;background:var(--fat)"></i><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span></div><div class="hint bad"><b class="bad">지침</b>: 서 있을 때 체력 소모 +20%</div></div>
+  <div class="tile"><div class="k">오늘</div><div style="font-size:22px;line-height:1.2;margin-top:3px">☂ <b style="font-size:15px">비</b></div><div class="hint">부딪히면 민폐 조금 더</div></div>
+ </div>
+ <div class="dh"><b>어느 문 앞에 설까요?</b><span class="hint">ⓘ 단골 칸: 안내판이 정확합니다 · 곧 빌 자리 = 2정거장 안에 비는 자리</span></div>
+ <div class="doors">
+  <div class="door"><div class="n">1<small>번 문</small></div><div class="meter"><i style="background:#d99a00"></i><i style="background:#d99a00"></i><i></i></div><span class="chip c1">보통</span><span class="sb">곧 빌 자리 2</span></div>
+  <div class="door"><div class="n">2<small>번 문</small></div><div class="meter"><i style="background:var(--bad)"></i><i style="background:var(--bad)"></i><i style="background:var(--bad)"></i></div><span class="chip c2">혼잡</span><span class="sb">곧 빌 자리 0</span></div>
+  <div class="door"><div class="n">3<small>번 문</small></div><div class="meter"><i style="background:var(--line)"></i><i></i><i></i></div><span class="chip c0">여유</span><span class="sb">곧 빌 자리 1</span></div>
+  <div class="door"><div class="n">4<small>번 문</small></div><div class="meter"><i style="background:var(--bad)"></i><i style="background:var(--bad)"></i><i style="background:var(--bad)"></i></div><span class="chip c2">혼잡</span><span class="sb">곧 빌 자리 2</span></div>
+ </div>
+ <div class="btns"><button class="btn ghost">열차 한 대 보내기</button><span class="hint bad"><b class="bad">이미 늦었습니다.</b> 이번 퇴근은 포인트 -30%</span><span class="hint" style="margin-left:auto">다음 열차: <span class="chip c0">여유</span></span></div>
+</div></div></div></div>
+</div>
+<h3 class="s">바뀌는 점</h3>
+<ul class="s">
+<li>제목: "목표: 강남역(회사)까지 8정거장" → <b>"목표 강남 (회사)"</b>, 도착지만. 정거장 수는 위 꼬리표로.</li>
+<li>설명 3줄 문단을 없앤다. "체력을 지키면 성공 / 서 있으면 줄고 앉으면 회복" → 체력 게이지 아래 한 줄. 날씨·그날 → "오늘" 칸. 누적 피로·단계 효과 → 피로 게이지와 그 아래 한 줄. "어느 문 앞에 설까요?"는 문 카드 바로 위 제목으로.</li>
+<li>"안내판 혼잡도는 대체로 맞지만 항상 정확하진 않습니다" → 문 카드 제목 오른쪽 ⓘ 한 줄. 단골 칸 스킬이면 같은 자리에 "안내판이 정확합니다".</li>
+<li>문 카드: 글자 칩만 있던 혼잡도에 <b>3칸 막대</b>를 더해 한눈에 비교. 단골 칸 2단계의 "곧 빌 자리"는 카드 안 맨 아래.</li>
+<li>열차 보내기: 버튼 글자는 짧게("열차 한 대 보내기"), 남은 여유와 지각 규칙은 <b>버튼 바로 옆</b> 한 줄. 이미 지각이면 그 줄이 빨간 글씨로 바뀐다. 알람 스킬의 "다음 열차" 안내도 같은 줄 오른쪽.</li>
+<li>튜토리얼 손글씨 메모는 남기되 한 문장으로 줄인다.</li>
+</ul>
+
+<h2 class="s">검토 요청</h2>
+<ul class="s">
+<li>시안 A 방향(문단 → 게이지·칩·칸 옆 한 줄)으로 둘 다 바꿔도 되는지.</li>
+<li>주간 일정의 "다음 월급날" 칸이 필요한지 (없애면 압박·피로 칸이 넓어짐).</li>
+<li>문 카드의 3칸 막대: 칩만으로 충분하면 빼도 된다.</li>
+</ul>
+
+<nav class="foot"><a href="20_hands_v1.html">← 20 손 두 개 규칙</a><a href="index.html">목록</a><span></span></nav>
+</div></body></html>
