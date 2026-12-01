@@ -54,7 +54,7 @@ nav.foot{display:flex;justify-content:space-between;gap:12px;margin-top:48px;pad
 <a href="16_difficulty_fatigue_v1.html"><span class="num">16</span><span><b>난이도와 누적 피로</b><span class="d">주차마다 얹히는 압박, 서서 간 만큼 쌓이는 피로</span></span><span class="tag part">일부 구현</span></a>
 <a href="17_card_choice_v1.html"><span class="num">17</span><span><b>회사·집 선택지</b><span class="d">체력 말고 다른 것을 주고받는 로그라이크식 카드 31종 초안</span></span><span class="tag part">일부 구현</span></a>
 <a href="18_tutorial_v1.html"><span class="num">18</span><span><b>튜토리얼</b><span class="d">1일차 출근에 조작을 하나씩 해 보는 12단계, 조작할 때까지 멈춤</span></span><span class="tag ok">구현됨</span></a>
-<a href="19_dev_tool_v1.html"><span class="num">19</span><span><b>개발용 설정 툴</b><span class="d">통근 중에도 수치를 바꿔 보고, 확인하고 싶은 상황으로 바로 가는 게임 안 패널 (<code>?debug=1</code>)</span></span><span class="tag">보류</span></a>
+<a href="19_dev_tool_v1.html"><span class="num">19</span><span><b>개발용 설정 툴</b><span class="d">통근 중에도 수치를 바꿔 보고, 확인하고 싶은 상황으로 바로 가는 게임 안 패널 (<code>?debug=1</code>)</span></span><span class="tag part">일부 구현</span></a>
 <a href="99_misc_ideas_v1.html"><span class="num">99</span><span><b>기타 아이디어</b><span class="d">V1에 넣지 않는 아이디어 모음: 동행과 매너, 단골 승객, 막차, 계절, 앉아서 할 거리</span></span><span class="tag">V1 제외</span></a></div>
 <p class="note">각 기획서 머리에 <b>구현 현황 표</b>가 있고, 장과 표의 행마다 상태 배지가 붙어 있습니다 (코드와 대조).</p>
 <div class="tw"><table>
@@ -89,7 +89,7 @@ nav.foot{display:flex;justify-content:space-between;gap:12px;margin-top:48px;pad
 <tr><td>8</td><td>16 난이도와 누적 피로</td><td><span class="st part">일부 구현</span></td><td>누적 피로(서서 간 정거장 3마다 최대 체력 -1, 하한 60, 주말 휴무 -15, 체력 막대에 회색 줄무늬, 2026-11-30 누적 피로 게이지), 주차별 압박(2주차 특수 승객, 3주차 행사 주간, 4주차 경쟁자, 5주차부터 하나씩 더 + 혼잡 8%씩)과 주간 일정 예고. F안·K3안 적용(2026-11-30): 스킬 전부 한계획 6.8·오신입 6.1·유감각 7.2·정부장 5.5주. 남은 것: 스킬 없음(1.5~2.0주) 직접 플레이 확인</td></tr>
 <tr><td>8</td><td>17 회사·집 선택지 (1차)</td><td><span class="st part">일부 구현</span></td><td>기준 회복 통일(회사 20, 집 45. 2026-11-30 F안), 축이 다른 3장 + 그냥 쉬기, 다시 뽑기(편도마다 1번, 20P), 1차 카드 16종(회사 7, 집 9). 남은 것: 이어지는 카드, 등급</td></tr>
 <tr><td>9</td><td>18 튜토리얼</td><td><span class="st ok">구현됨</span></td><td>1일차 출근 12단계: 둘러보기, 이동, 손잡이, 승객 살펴보기, 찜(F), 자리 앞, 길 터 주기(A/D), 앉기, 양보, 다시 앉기, 계획표(Tab). 조작할 때까지 멈춤. 슬롯마다 첫 출근</td></tr>
-<tr><td>10</td><td>19 개발용 설정 툴</td><td><span class="st wait">보류</span></td><td>2026-11-30 기획. 게임 안 패널(` 키)의 수치·상황·표시 탭. 미결 4건 모두 2026-11-30 결정(<code>?debug=1</code>일 때만 적용, 개발용 슬롯, 슬롯 1~3 기록은 평소대로, 1차 수치 25개). 구현은 1단계(패널 틀과 수치 탭)부터</td></tr>
+<tr><td>10</td><td>19 개발용 설정 툴</td><td><span class="st part">일부 구현</span></td><td>2026-12-01 1단계 구현: <code>?debug=1</code>에서 ` 키로 여는 패널(통근 중 멈춤), 수치 탭(조정값 30개, 묶음별·전체 되돌리기, 바뀐 값 ● 표시와 구석의 "개발용 값 N개"), 표시 탭(손잡이 영역, 투명 처리, 시험 버튼), 상황 탭(달력). 개발용 값은 <code>?debug=1</code>일 때만 적용. 타이틀 화면의 개발용 상자는 없앰. 2단계(상황 바로 가기, 개발용 슬롯, 프리셋)와 3단계(표시 확장, 내보내기, 시뮬레이터 <code>--tune=</code>)는 남음</td></tr>
 <tr><td>-</td><td>99 기타 아이디어 (계절, 동행과 매너, 매너 점수, 단골 승객, 막차, 출발 시각 고르기)</td><td><span class="st cut">V1 제외</span></td><td>2026-11-25 결정: V1 다음 단계의 기획·구현 때 참고할 아이디어로 남긴다. 다른 문서가 99에 걸어 둔 연동(04 데이트 동행, 12 데이트 전용 계획·설욕 보너스, 07 동행자 만족도, 10 매너 점수·계절 옷 벌칙)도 V1에서는 넣지 않는다</td></tr>
 </table></div>
 
@@ -271,6 +271,7 @@ nav.foot{display:flex;justify-content:space-between;gap:12px;margin-top:48px;pad
 <tr><td>2026-11-30</td><td>19 미결 결정: 슬롯 1~3에서 수치를 바꾼 채 한 런은 평소대로 기록한다. 남은 미결은 1차 수치 목록 1건</td></tr>
 <tr><td>2026-11-30</td><td>19 개발용 설정 툴 기획 확정: 1차 수치 25개 그대로. 미결 없음. 결정 대기 표에서 뺌</td></tr>
 <tr><td>2026-11-30</td><td>16 혼잡 상향 뒤 난이도 다시 잼(20런): 스킬 전부 한계획 5.9·오신입 5.3·유감각 6.6·정부장 5.1주, 스킬 없음 1.8~2.4주. 혼잡 상향(92e0cee) 자체의 영향은 없음(직전 커밋과 ±0.1주). 보정 3안 제안, 결정 대기. 16 5장에 기록</td></tr>
+<tr><td>2026-12-01</td><td>19 개발용 설정 툴 1단계 구현 반영: 19의 3장 구현됨, 4·5·6·7장 일부 구현, 8장 1단계 완료. 목록과 구현 현황 표를 일부 구현으로. 구현하며 정한 것(조정값 30개, 주행·정차 시간은 다음 역, 집 기준 회복 범위 20~60)을 4-2 표 아래와 결정 기록에 적음</td></tr>
 </table></div>
 <h2>제안 도입 순서 (초안)</h2>
 <p class="note">처음 제안한 순서입니다. 실제 진행 순서는 위 "구현 현황" 표를 따릅니다.</p>
