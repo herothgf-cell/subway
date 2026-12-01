@@ -26,17 +26,22 @@ p{margin:0}.sub{color:var(--tx2);max-width:720px}
 .card h2 b{background:var(--hl);color:#14181c;border-radius:6px;padding:0 8px;font-size:17px}
 .card h2 span{font:700 13px var(--sans);color:#c3cbda;border:1px solid #4a556b;border-radius:999px;padding:1px 9px}
 .card p{font-size:14.5px;color:#e3e7ee}.card p.warn{color:#aab3c2}
+.card.wide{grid-column:span 2}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--paper)}
+.exprs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:1px dashed #d9d2bd}
+.tile{position:relative}.card .tile canvas{aspect-ratio:360/253}
+.tile span{position:absolute;left:6px;bottom:6px;font:700 12.5px var(--sans);background:var(--sign);color:#fff;border-radius:6px;padding:1px 8px}
 .card.ref figcaption{border-top-color:#4a556b}.card.ref h2 b{background:#4a556b;color:#fff}
 #err{background:var(--red);color:#fff;border-radius:8px;padding:12px 14px;font-weight:700}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card.wide{grid-column:auto}}
 </style>
 </head>
 <body>
 
 <div class="band"><div class="in">
   <h1>캐릭터 그림체 후보</h1>
-  <p class="sub">같은 두 사람(주인공 J, 가디건 입은 승객)을 일곱 가지 그림체로 그렸습니다. A와 B는 보내 주신 참고 그림의 얼굴 표현을 따랐고, 등신은 지금 게임과 같습니다. 캐릭터 모양만 보시고 마음에 드는 쪽을 알려 주세요. 표정과 옷 종류는 고른 그림체 위에 얹습니다.</p>
+  <p class="sub">같은 두 사람(주인공 J, 가디건 입은 승객)을 일곱 가지 그림체로 그렸습니다. A와 B는 보내 주신 참고 그림의 얼굴 표현을 따랐고 표정 6가지를 같이 넣었습니다. 등신은 지금 게임과 같습니다. 캐릭터 모양만 보시고 마음에 드는 쪽을 알려 주세요. 표정과 옷 종류는 고른 그림체 위에 얹습니다.</p>
   <div id="err" hidden></div>
   <div class="grid" id="grid"></div>
 </div></div>
@@ -56,27 +61,38 @@ const LOOK={
   J:{skin:"#f3d0b4",hair:"#1d1b1a",top:"#a9c8e8",bottom:"#26304a",shoe:"#5a3d2b",lanyard:"#00A84D"},
   P:{skin:"#f6d6bd",hair:"#6a4630",top:"#f0b429",inner:"#fffdf5",bottom:"#5b7db1",shoe:"#fffdf5",long:1},
 };
-const kitSpec=(who,o)=>{const L=LOOK[who];return who==="J"
+const kitSpec=(who,o)=>{const L=Object.assign({},LOOK[who],o.skin?{skin:o.skin[who]}:{});return who==="J"
   ?{body:Object.assign({skin:L.skin},o.body),head:{face:{}},hair:{style:o.hairJ,color:L.hair},top:{type:"shirt",color:L.top,lanyard:L.lanyard},bottom:{type:"slacks",color:L.bottom},shoes:{type:"loafer",color:L.shoe},hands:{}}
   :{body:Object.assign({skin:L.skin},o.body,{wx:(o.body.wx||1)*.94}),head:{face:{}},hair:{style:o.hairP,color:L.hair},top:{type:"cardigan",color:L.top,inner:L.inner},bottom:{type:"jeans",color:L.bottom,roll:1,belt:false},shoes:{type:"sneaker",color:L.shoe},hands:{}};};
 
 /* ---------- 얼굴 그리기 (그림체마다 다르게) ---------- */
+const CELL={"기본":{mouth:"smile"},"기쁨":{mouth:"open",brow:-9},"시큰둥":{lid:.46,mouth:"flat",brow:9,py:12},"눈웃음":{eye:"up",mouth:"open",brow:-5},"놀람":{big:1.07,pupil:.62,mouth:"o",brow:-17},"짜증":{lid:.36,tilt:13,mouth:"frown",brow:7,browTilt:13}};
 const FACE={
-  // 동글 눈: 얼굴의 3분의 1을 차지하는 크고 둥근 흰자에 또렷한 눈동자, 둥근 볼터치. soft 면 선 대신 부드러운 번짐(3D 느낌)
-  round:(x,who,soft)=>{x.lineCap="round";x.lineJoin="round";const ir=who==="P"?"#8a5a34":"#5b4232",k=1.72;
-    for(const s of[-1,1]){const bx=X(s*45),by=Y(-37);
-      if(soft){const g=x.createRadialGradient(bx,by,2,bx,by,42);g.addColorStop(0,"rgba(236,92,80,.62)");g.addColorStop(1,"rgba(236,92,80,0)");x.fillStyle=g;x.beginPath();x.arc(bx,by,42,0,TAU);x.fill();}
-      else{x.fillStyle="rgba(240,124,124,.55)";x.beginPath();x.ellipse(bx,by,30,18,0,0,TAU);x.fill();}
-      x.save();x.translate(X(s*27.5),Y(-12));x.scale(k,k);
-      x.fillStyle="#fff";x.beginPath();x.ellipse(0,0,37,41,0,0,TAU);x.fill();x.strokeStyle=soft?"#7a5646":INK;x.lineWidth=soft?2:4.2;x.stroke();
-      if(soft){const g=x.createRadialGradient(0,8,3,0,0,23);g.addColorStop(0,who==="P"?"#c98a50":"#8a6a52");g.addColorStop(1,ir);x.fillStyle=g;}else x.fillStyle=ir;
-      x.beginPath();x.arc(-s*2,1,21,0,TAU);x.fill();if(!soft){x.strokeStyle=INK;x.lineWidth=2.4;x.stroke();}
-      x.fillStyle="#17120f";x.beginPath();x.arc(-s*2,1,10.5,0,TAU);x.fill();
-      x.fillStyle="#fff";x.beginPath();x.arc(-s*2-8,-8,soft?7.5:6.5,0,TAU);x.fill();if(soft){x.beginPath();x.arc(-s*2+8,11,3.2,0,TAU);x.fill();}
-      x.strokeStyle=INK;x.lineWidth=3;if(who==="P")for(const a of[-.62,-.3]){x.beginPath();x.moveTo(s*Math.cos(a)*37,Math.sin(a)*41);x.lineTo(s*Math.cos(a)*46,Math.sin(a)*41-6);x.stroke();}
-      x.lineWidth=who==="P"?3.4:4.6;x.beginPath();x.moveTo(-s*16,-50);x.quadraticCurveTo(s*2,-56,s*20,-49);x.stroke();x.restore();}
-    x.strokeStyle=soft?"#7a4a3e":INK;x.lineWidth=6;x.beginPath();x.moveTo(X(-10),Y(-42));x.quadraticCurveTo(X(0),Y(-48.5),X(10),Y(-42));x.stroke();
-    for(const s of[-1,1]){x.beginPath();x.moveTo(X(s*10)-s*3,Y(-42)-5);x.lineTo(X(s*10)+s*4,Y(-42)+3);x.stroke();}},
+  // 세포 얼굴: 가운데로 붙은 큰 흰자, 점 눈동자, 진한 동그란 볼, 굵은 선, 큰 입. 눈꺼풀이 흰자를 덮어 표정을 만든다
+  // soft 면 선 대신 번짐과 색 눈동자(3D 느낌). part 가 "brow" 면 눈썹만 그린다(머리카락 위에 얹는 층)
+  cell:(x,who,o)=>{const e=CELL[o.expr]||CELL["기본"],soft=o.soft,line=soft?"#5a3a30":"#17161a",ir=who==="P"?"#8a5a34":"#4a3a30";x.lineCap="round";x.lineJoin="round";
+    for(const s of[-1,1]){const k=e.big||1,cx=X(s*23),cy=Y(-5),rx=84*k,ry=92*k;
+      if(o.part==="brow"){const yb=cy-ry-22+(e.brow||0)*1.4,bt=(e.browTilt||0)*1.5;x.strokeStyle="#1c1714";x.lineWidth=who==="P"?13:18;x.beginPath();x.moveTo(cx-s*36,yb+bt);x.quadraticCurveTo(cx,yb-(bt?0:11),cx+s*38,yb-bt*.6);x.stroke();continue;}
+      const bx=X(s*46),by=Y(-38);
+      if(soft){const g=x.createRadialGradient(bx,by,3,bx,by,46);g.addColorStop(0,"rgba(238,78,64,.82)");g.addColorStop(.55,"rgba(238,78,64,.5)");g.addColorStop(1,"rgba(238,78,64,0)");x.fillStyle=g;x.beginPath();x.arc(bx,by,46,0,TAU);x.fill();}
+      else{x.fillStyle="#f28a72";x.beginPath();x.arc(bx,by,31,0,TAU);x.fill();}
+      if(e.eye){x.strokeStyle=line;x.lineWidth=16;x.beginPath();if(e.eye==="up")x.arc(cx,cy+34,62,Math.PI*1.14,Math.PI*1.86);else x.arc(cx,cy-30,62,Math.PI*.14,Math.PI*.86);x.stroke();continue;}
+      x.save();x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);x.fillStyle="#fff";x.fill();x.clip();
+      const px=cx-s*13,py=cy+8+(e.py||0)*1.4,pr=(soft?45:22)*(e.pupil||1);
+      if(soft){const g=x.createRadialGradient(px,py+14,4,px,py,pr);g.addColorStop(0,who==="P"?"#d09a5c":"#9a7a62");g.addColorStop(1,ir);x.fillStyle=g;x.beginPath();x.arc(px,py,pr,0,TAU);x.fill();
+        x.fillStyle="#17120f";x.beginPath();x.arc(px,py,pr*.48,0,TAU);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(px-pr*.36,py-pr*.4,pr*.3,0,TAU);x.fill();x.beginPath();x.arc(px+pr*.38,py+pr*.42,pr*.13,0,TAU);x.fill();}
+      else{x.fillStyle="#17120f";x.beginPath();x.arc(px,py,pr,0,TAU);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(px-pr*.3,py-pr*.34,pr*.3,0,TAU);x.fill();}
+      if(e.lid){const yl=cy-ry+2*ry*e.lid,t=(e.tilt||0)*1.5,xi=cx-s*(rx+10),xo=cx+s*(rx+10);x.fillStyle=o.lidColor;x.beginPath();x.moveTo(xi,cy-ry-10);x.lineTo(xo,cy-ry-10);x.lineTo(xo,yl-t);x.lineTo(xi,yl+t);x.closePath();x.fill();
+        x.strokeStyle=line;x.lineWidth=15;x.beginPath();x.moveTo(xi,yl+t);x.lineTo(xo,yl-t);x.stroke();}
+      x.restore();x.strokeStyle=line;x.lineWidth=soft?5:15;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);x.stroke();
+      if(soft&&!e.lid){x.lineWidth=13;x.beginPath();x.ellipse(cx,cy,rx,ry,0,Math.PI*1.1,Math.PI*1.9);x.stroke();}
+      if(who==="P"){x.lineWidth=10;for(const a of[-.72,-.4]){x.beginPath();x.moveTo(cx+s*Math.cos(a)*rx,cy+Math.sin(a)*ry);x.lineTo(cx+s*Math.cos(a)*(rx+22),cy+Math.sin(a)*ry-12);x.stroke();}}}
+    if(o.part==="brow")return;
+    const mx=X(0),my=Y(-40),m=e.mouth;x.strokeStyle=line;x.lineWidth=13;x.beginPath();
+    const D=()=>{x.beginPath();x.moveTo(mx-50,my-12);x.lineTo(mx+50,my-12);x.bezierCurveTo(mx+48,my+56,mx-48,my+56,mx-50,my-12);x.closePath();};
+    if(m==="open"){D();x.fillStyle="#7a2a2a";x.fill();x.save();x.clip();x.fillStyle="#f58f86";x.beginPath();x.ellipse(mx,my+42,30,17,0,0,TAU);x.fill();x.restore();D();x.stroke();}
+    else if(m==="o"){x.ellipse(mx,my+14,17,22,0,0,TAU);x.fillStyle="#7a2a2a";x.fill();x.stroke();}
+    else{if(m==="flat"){x.moveTo(mx-28,my+10);x.lineTo(mx+28,my+10);}else if(m==="frown"){x.moveTo(mx-34,my+24);x.quadraticCurveTo(mx,my-10,mx+34,my+24);}else{x.moveTo(mx-40,my-2);x.quadraticCurveTo(mx,my+34,mx+40,my-2);}x.stroke();}},
   // 웹툰: 가는 눈매, 작은 눈동자, 코와 입은 짧은 선
   toon:(x,who)=>{x.lineCap="round";x.lineJoin="round";
     for(const s of[-1,1]){const cx=X(s*23.5),cy=Y(-5);
@@ -112,12 +128,17 @@ function proportion(c,o){const kt=o.kt||1,kl=o.kl||1,ka=o.ka||1,hs=o.headScale||
   for(const L of c.legs)L.th.scale.y=kl;for(const m of c.parts.shoes)keep(m,-.47,kl);
   const rootY=kl*.87-.01,total=rootY+kt*.528+(.14+.13)*hd*hs[1];c.root.scale.setScalar(HEIGHT/total);c.root.position.y=rootY*HEIGHT/total;
   c.hang(1);c.hang(-1);return c;}
-function kitFig(who,o){const c=K.create(kitSpec(who,o));proportion(c,o);
-  c.faceMat.map=K.ctex(496,384,x=>FACE[o.face](x,who,o.soft));c.faceMat.needsUpdate=true;
+function kitFig(who,o){const c=K.create(kitSpec(who,o));proportion(c,o);const root=c.root;
+  if(o.face==="cell"){const sk=c.b.skin,lid=o.clay?K.mix(sk,"#ffffff",.3):K.mix(sk,"#ffffff",.1);c.parts.head[4].visible=false;
+    const bm=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false}),brow=new T.Mesh(K.faceGeo(),bm);brow.renderOrder=6;brow.position.set(0,c.hy,0);c.neck.add(brow);
+    root.userData.setExpr=en=>{const op={expr:en,soft:o.soft,lidColor:lid};c.faceMat.map=K.ctex(496,384,x=>FACE.cell(x,who,op));c.faceMat.needsUpdate=true;bm.map=K.ctex(496,384,x=>FACE.cell(x,who,Object.assign({part:"brow"},op)));bm.needsUpdate=true;};
+    root.userData.setExpr(who==="P"?"기쁨":"기본");}
+  else{c.faceMat.map=K.ctex(496,384,x=>FACE[o.face](x,who));c.faceMat.needsUpdate=true;}
   if(o.flatHair)for(const m of c.parts.hair)if(m.isMesh)m.material=K.toon(LOOK[who].hair,"hair");
-  if(o.clay)c.root.traverse(m=>{if(!m.isMesh)return;if(m.material.side===T.BackSide){m.visible=false;return;}if(m.material===c.faceMat)return;
+  if(o.thick)root.traverse(m=>{if(m.isMesh&&m.material.side===T.BackSide&&m.material.customProgramCacheKey){m.material=K.outline(+(parseFloat(m.material.customProgramCacheKey().slice(2))*o.thick).toFixed(4));m.material.color.set("#17161a");}});
+  if(o.clay)root.traverse(m=>{if(!m.isMesh||m.material.depthTest===false)return;if(m.material.side===T.BackSide){m.visible=false;return;}if(m.material===c.faceMat)return;
     const mp=m.material.map||null,cl=mp?new T.Color(0xffffff):m.material.color;m.material=new T.MeshLambertMaterial({color:cl,map:mp,emissive:cl,emissiveMap:mp,emissiveIntensity:.24});});
-  return c.root;}
+  return root;}
 function kitRef(who){const c=K.create(kitSpec(who,{body:{},hairJ:"neat",hairP:"long"}));c.root.scale.setScalar(HEIGHT/1.795);c.root.position.y=.86*HEIGHT/1.795;return c.root;}
 
 /* ---------- 젤리빈: 통짜 몸, 점 눈 ---------- */
@@ -154,10 +175,10 @@ function polyFig(who){const L=LOOK[who],g=new T.Group(),M=c=>new T.MeshLambertMa
 
 /* ---------- 카드 ---------- */
 const STYLES=[
-  {id:"A",heads:4.5,name:"동글 눈 카툰",ratio:"4.5등신",good:"크고 둥근 흰자 눈, 둥근 볼터치, 펜 선. 보내 주신 웹툰 쪽 얼굴 표현을 따랐습니다.",warn:"등신은 지금 게임과 같습니다.",
-    make:w=>kitFig(w,{body:{head:1.5},face:"round",hairJ:"neat",hairP:"long"})},
-  {id:"B",heads:4.5,name:"동글 눈 3D",ratio:"4.5등신",good:"같은 얼굴을 선 없이 부드러운 명암으로. 보내 주신 무비 쪽 느낌입니다.",warn:"지금 UI의 펜 선 느낌과는 결이 조금 다릅니다.",
-    make:w=>kitFig(w,{body:{head:1.5},face:"round",soft:1,clay:1,flatHair:1,hairJ:"neat",hairP:"long"})},
+  {id:"A",heads:4.5,wide:1,name:"세포 얼굴 카툰",ratio:"4.5등신",good:"가운데로 붙은 큰 흰자 눈, 점 눈동자, 진한 동그란 볼, 굵은 선, 큰 입. 보내 주신 웹툰 쪽 얼굴 표현입니다.",warn:"등신은 지금 게임과 같습니다. 눈꺼풀과 눈동자 위치, 입 모양으로 표정을 만듭니다.",
+    make:w=>kitFig(w,{body:{head:1.5},headScale:[1.13,.99,1.06],skin:{J:"#f4c39c",P:"#f8d0ae"},face:"cell",thick:1.45,flatHair:1,hairJ:"neat",hairP:"long"})},
+  {id:"B",heads:4.5,wide:1,name:"세포 얼굴 3D",ratio:"4.5등신",good:"같은 얼굴을 선 없이 부드러운 명암과 색 눈동자로. 보내 주신 무비 쪽 느낌입니다.",warn:"지금 UI의 펜 선 느낌과는 결이 조금 다릅니다.",
+    make:w=>kitFig(w,{body:{head:1.5},headScale:[1.13,.99,1.06],skin:{J:"#f4c39c",P:"#f8d0ae"},face:"cell",soft:1,clay:1,flatHair:1,hairJ:"neat",hairP:"long"})},
   {id:"C",heads:6.5,name:"긴 다리 일러스트",ratio:"6.5등신",good:"작은 얼굴과 긴 다리. 어른스럽고 현실적인 통근길 분위기.",warn:"얼굴이 작아서 표정은 가까운 사람만 또렷합니다.",
     make:w=>kitFig(w,{body:{head:1,wx:.93},headScale:[.95,1.06,1],kl:1.14,face:"toon",hairJ:"dandy",hairP:"long"})},
   {id:"D",heads:2.4,name:"꼬마 캐릭터",ratio:"2.5등신",good:"머리가 커서 표정이 가장 잘 보이고 귀엽습니다.",warn:"머리가 좌석 한 칸보다 넓어 좌석 간격을 넓혀야 합니다.",
@@ -171,15 +192,22 @@ const STYLES=[
 const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);
 const cam=new T.OrthographicCamera(-.93,.93,1.86,-.1,.1,30);cam.position.set(0,0,10);
 const grid=document.getElementById("grid");
-for(const st of STYLES){const fig=document.createElement("figure");fig.className="card"+(st.ref?" ref":"");const cv=document.createElement("canvas");cv.width=720;cv.height=760;
-  const cap=document.createElement("figcaption");cap.innerHTML="<h2><b>"+st.id+"</b>"+st.name+"<span>"+st.ratio+"</span></h2><p>"+st.good+"</p>"+(st.warn?'<p class="warn">'+st.warn+"</p>":"");const fv=document.createElement("canvas");fv.className="face";fv.width=720;fv.height=300;fig.append(cv,fv,cap);grid.append(fig);const figs=[];
+const TILES=[["J","기본"],["P","기쁨"],["J","시큰둥"],["P","눈웃음"],["J","놀람"],["P","짜증"]];
+for(const st of STYLES){const fig=document.createElement("figure");fig.className="card"+(st.ref?" ref":"")+(st.wide?" wide":"");const cv=document.createElement("canvas");cv.width=720;cv.height=760;
+  const cap=document.createElement("figcaption");cap.innerHTML="<h2><b>"+st.id+"</b>"+st.name+"<span>"+st.ratio+"</span></h2><p>"+st.good+"</p>"+(st.warn?'<p class="warn">'+st.warn+"</p>":"");
+  const fv=document.createElement("canvas");fv.className="face";fv.width=720;fv.height=300;const tiles=[];
+  if(st.wide){const duo=document.createElement("div");duo.className="duo";const ex=document.createElement("div");ex.className="exprs";
+    for(const [w,en] of TILES){const t=document.createElement("div");t.className="tile";const tc=document.createElement("canvas");tc.width=360;tc.height=253;const sp=document.createElement("span");sp.textContent=en;t.append(tc,sp);ex.append(t);tiles.push([w,en,tc]);}
+    duo.append(cv,ex);fig.append(duo,cap);}else fig.append(cv,fv,cap);
+  grid.append(fig);const figs=[];
   const sc=new T.Scene();sc.background=new T.Color("#FFFDF4");sc.add(new T.AmbientLight(0xffffff,.7));const dl=new T.DirectionalLight(0xffffff,.4);dl.position.set(1,3,1.5);sc.add(dl);
   const gp=st.gap||.41;[["J",-gp,.32],["P",gp+.02,-.26]].forEach(([w,x,ry])=>{const g=new T.Group();g.add(st.make(w));g.position.x=x;g.rotation.y=ry;sc.add(g);figs.push(g);
     const sh=new T.Mesh(new T.CircleGeometry(.3,24),new T.MeshBasicMaterial({color:"#1f2a44",transparent:true,opacity:.12}));sh.rotation.x=-Math.PI/2;sh.scale.y=.5;sh.position.set(x,.003,.04);sc.add(sh);});
   R.setSize(cv.width,cv.height,false);R.render(sc,cam);cv.getContext("2d").drawImage(R.domElement,0,0);
   // 얼굴만 크게 한 번 더
-  R.setSize(360,300,false);figs.forEach((g,i)=>{const hh=HEIGHT/st.heads,top=new T.Box3().setFromObject(g).max.y,fh=hh*1.5,fw=fh*1.2,c2=new T.OrthographicCamera(-fw/2,fw/2,fh/2,-fh/2,.1,30);
-    c2.position.set(g.position.x,Math.min(top,HEIGHT*1.03)-hh*.52,10);R.render(sc,c2);fv.getContext("2d").drawImage(R.domElement,i*360,0);});}
+  const hh=HEIGHT/st.heads,close=(g,w,h)=>{const top=new T.Box3().setFromObject(g).max.y,fh=hh*1.5,fw=fh*w/h,c2=new T.OrthographicCamera(-fw/2,fw/2,fh/2,-fh/2,.1,30);c2.position.set(g.position.x,Math.min(top,HEIGHT*1.03)-hh*.52,10);R.setSize(w,h,false);R.render(sc,c2);};
+  if(st.wide){figs.forEach(g=>{g.rotation.y*=.45;});for(const [w,en,tc] of tiles){const g=figs[w==="J"?0:1],other=figs[w==="J"?1:0];other.visible=false;g.children[0].userData.setExpr(en);close(g,360,253);tc.getContext("2d").drawImage(R.domElement,0,0);other.visible=true;}}
+  else figs.forEach((g,i)=>{close(g,360,300);fv.getContext("2d").drawImage(R.domElement,i*360,0);});}
 document.documentElement.dataset.ready="1";
 }catch(e){fail("그리는 중 오류가 났습니다: "+e.message);console.error(e);}
 })();
