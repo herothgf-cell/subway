@@ -118,7 +118,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(p.contend&&p.ct!=null&&p.ct<.35){lean=1-p.ct/.35;x+=Math.sign(p.contend.fx-p.x)*lean*5;}               // 빈자리 쪽으로 몸을 기울인다
     const dx=X(x)-camX,dz=Z(y)-camZ,along=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);
     u.hold.visible=dx*dx+dz*dz>.2;                                                                               // 카메라 코앞이면 숨김
-    const blk=along<R.pd+.25&&lat<.6?1:dx*dx+dz*dz<.9?.8:0;u.gh+=(blk-u.gh)*Math.min(1,dt*9);ghost(u,typeof DEVOPT!=="undefined"&&DEVOPT.ghost?u.gh:0);   // 2026-12-01: 기본은 투명하게 하지 않는다 (개발용 설정)         // 카메라와 나 사이를 가리면 반투명
+    const blk=along<R.pd+.25&&lat<.6?1:dx*dx+dz*dz<.9?.8:0;u.gh+=(blk-u.gh)*Math.min(1,dt*9);ghost(u,typeof DEV!=="undefined"&&DEV.show.ghost?u.gh:0);   // 2026-12-01: 기본은 투명하게 하지 않는다 (개발용 설정)         // 카메라와 나 사이를 가리면 반투명
     u.hold.position.set(X(x),0,Z(y));
     let ry=Math.PI/2-(p.face||0);if(p.state==="leaving"&&p.step===-1)ry=p.exitSeat&&p.exitSeat.side==="top"?0:Math.PI;
     {if(u.ry==null)u.ry=ry;let dr=ry-u.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;u.ry+=dr*Math.min(1,dt*7);u.hold.rotation.y=u.ry;}   // 몸을 돌릴 때 부드럽게 (문 쪽으로 돌아서는 낌새가 보이게)
@@ -203,7 +203,7 @@ function syncMe(g,dt,time){
     if(!me.mats.includes(o.material))me.mats.push(o.material);
     if(!o.userData.edge){const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,40),EDGE_MAT);e.visible=false;e.renderOrder=3;o.add(e);o.userData.edge=e;}
     me.edges.push(o.userData.edge);});}
-  {const pz=Z(P.y),fz=Math.sin(P.gaze),front=typeof DEVOPT!=="undefined"&&DEVOPT.ghost&&Math.abs(pz)>HW-1.3&&fz*pz>0&&Math.abs(fz)>.45;
+  {const pz=Z(P.y),fz=Math.sin(P.gaze),front=typeof DEV!=="undefined"&&DEV.show.ghost&&Math.abs(pz)>HW-1.3&&fz*pz>0&&Math.abs(fz)>.45;
     if(me.front!==front){me.front=front;for(const m of me.mats){m.colorWrite=true;m.transparent=front;m.opacity=front?.45:1;m.depthWrite=!front;m.needsUpdate=true;}for(const o of me.outl)o.visible=!front;for(const e of me.edges)e.visible=front;}}   // 좌석 쪽을 볼 때는 몸 전체를 반투명하게 채우고 윤곽선을 그린다 (2026-11-26: 선만 그리고 팔만 채우던 것이 어색함)
   const want=Math.PI/2-(P.turn?P.face:P.gaze);let d=want-me.hold.rotation.y;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.hold.rotation.y+=d*Math.min(1,dt*12);
   C.setSit(p3,false);p3.root.position.set(0,.86*(p3.o.h||1),0);
@@ -245,7 +245,7 @@ function proj(x,y,z){const v=R.v.set(x,y,z).project(R.cam);return v.z>1||v.z<-1?
 function overlay(g,time){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.textBaseline="middle";
   const P=g.pl;
-  if(typeof DEBUG!=="undefined"&&DEBUG&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
+  if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
     ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),24,H-96);}
   if(g.tut&&g.tut.hl&&g.tut.hl.seat){const s=g.tut.hl.seat,q=proj(X(s.x),1.85+Math.sin(time*5)*.03,Z(s.y)),lb=g.tut.hlF?"과잠 대학생 · F":"과잠 대학생";   // 튜토리얼: 대학생 자리 (앉을 때까지)
     if(q){ctx.font="800 14px "+FONT;ctx.textAlign="center";const w=ctx.measureText(lb).width+18;ctx.fillStyle="#00a84d";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-34,w,24,12);ctx.fill();
@@ -324,7 +324,7 @@ window.draw3D=function(time){
   for(const [id,u] of[...R.units])if(!alive.has(id))release(id,u);
   syncMe(g,dt,time);
   for(const o of R.rings)if(o.moved&&o.held!==R.frame&&o!==R.me.ring)restStrap(o);   // 아무도 쥐지 않은 고리는 제자리로
-  R.zoneG.visible=(typeof DEBUG!=="undefined"&&DEBUG)||!!(g.tut&&g.tut.zones)||!!g.zoneShow;   // 손잡이 키를 누르는 동안과 흔들림 예고 때는 본 게임에서도 보인다
+  R.zoneG.visible=(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones)||!!(g.tut&&g.tut.zones)||!!g.zoneShow;   // 손잡이 키를 누르는 동안과 흔들림 예고 때는 본 게임에서도 보인다
   {const fovT=P.phone?54:74;if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   R.renderer.render(R.scene,R.cam);
