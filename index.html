@@ -30,11 +30,13 @@ button{font-family:inherit;cursor:pointer}
 #led{font-size:13px;color:#ffb22e;background:#1a1410;border-radius:5px;padding:4px 10px;height:24px;overflow:hidden;white-space:nowrap;letter-spacing:.02em}
 #routewin{overflow:hidden;margin-top:8px;position:relative}   /* 2026-12-01: 역이 많으면 줄이지 않고 지금 역이 보이게 옆으로 민다 */
 #route{display:flex;align-items:flex-start;position:relative;transition:transform .5s}
-#route:before{content:"";position:absolute;left:8px;right:8px;top:6px;height:5px;background:var(--line);border-radius:3px}
-.stop{flex:1 0 64px;text-align:center;font-size:11.5px;color:var(--mute);position:relative;padding-top:18px;white-space:nowrap;letter-spacing:-.02em}
-.stop:first-child{text-align:left;flex:.5}.stop:last-child{text-align:right;flex:.5}
+#route:before{content:"";position:absolute;left:var(--half,32px);right:var(--half,32px);top:6px;height:5px;background:var(--line);border-radius:3px}
+/* 2026-12-01 (1차 플레이 의견): 역 칸 폭을 모두 같게 하고 칸 단위로만 민다. 창 끝에서 역 이름이 반쯤 잘리지 않고, 가려진 역 수는 양 끝 표지(‹2, 3›)로 */
+.stop{flex:none;width:64px;text-align:center;font-size:11.5px;color:var(--mute);position:relative;padding-top:18px;white-space:nowrap;letter-spacing:-.02em}
 .stop i{position:absolute;top:1px;left:50%;margin-left:-8px;width:15px;height:15px;border-radius:50%;background:#fff;border:3.5px solid var(--line)}
-.stop:first-child i{left:0;margin-left:0}.stop:last-child i{left:auto;right:0}
+#routewin .rtm{position:absolute;top:0;bottom:0;width:20px;z-index:2;background:var(--card);display:none}   /* 역이 창보다 많을 때만: 양 끝 20px에 가려진 역 수 */
+#routewin .rtm b{display:block;height:17px;line-height:17px;border-radius:9px;background:var(--ink);color:#fff;font:800 10px var(--font);text-align:center;letter-spacing:-.04em}
+#routewin .rtm.l{left:0}#routewin .rtm.r{right:0}
 /* 환승역 (2026-11-30): 실제 노선도처럼 흰 원에 검은 테두리, 역 이름 아래에 갈아탈 노선 표지 */
 .stop.xf i{width:17px;height:17px;top:0;margin-left:-8.5px;background:#fff;border:3.5px solid #1d2320;box-shadow:0 0 0 2px #fff}
 .stop.past.xf i{background:#e9ecea;border-color:#8b9290}
@@ -146,15 +148,16 @@ h2{font-size:25px;margin:4px 0 12px;letter-spacing:-.02em}
 /* 스크린샷 편집기 (2026-12-01): F2로 지금 화면을 찍어 표시하고 메모를 붙여 저장·복사 (오류 제보용) */
 #shot{position:absolute;inset:0;z-index:50;display:none;background:rgba(10,12,14,.86);color:#fff;font-family:var(--font)}
 #shot.on{display:flex;flex-direction:column;align-items:center;padding:10px 20px 8px;gap:6px}
-#shot .stb{display:flex;align-items:center;gap:6px;width:1040px;flex-wrap:wrap;flex:none}
+#shot .stb{display:flex;align-items:center;gap:6px;width:1140px;flex-wrap:wrap;flex:none}
 #shot .stb b{font-size:16px;margin-right:8px}
 #shot button{font:800 13px var(--font);border:0;border-radius:8px;padding:7px 11px;background:#2a3038;color:#fff;cursor:pointer}
 #shot button.on{background:#fff;color:#14181c}#shot button.go{background:var(--line)}#shot button:disabled{opacity:.4}
 #shot .sp{flex:1}
 #shot .col{width:24px;height:24px;border-radius:50%;padding:0;border:3px solid transparent}#shot .col.on{border-color:#fff}
-#shot canvas{position:static;inset:auto;flex:none;width:1040px;height:585px;background:#000;border-radius:8px;cursor:crosshair;box-shadow:0 6px 24px rgba(0,0,0,.5)}
-#shot .memo{width:1040px;display:flex;gap:8px;align-items:center}
-#shot .memo input{flex:1;font:600 14px var(--font);padding:8px 10px;border-radius:8px;border:0}
+#shot canvas{position:static;inset:auto;flex:none;width:960px;height:540px;background:#000;border-radius:8px;cursor:crosshair;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#shot .memo{width:960px;display:flex;gap:8px;align-items:stretch}
+#shot .memo textarea{flex:1;font:600 14px/1.45 var(--font);padding:7px 10px;border-radius:8px;border:0;resize:none;height:76px}   /* 2026-12-01: 여러 줄 메모 (Enter로 줄바꿈) */
+#shot .memo .mh{flex:none;width:170px;font-size:12px;line-height:1.45;color:#cfd4d8;align-self:center}
 #shot .tin{position:absolute;font:800 20px var(--font);padding:2px 6px;border:2px solid #fff;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;min-width:160px;display:none}
 #shot .msg{font-size:12.5px;color:#cfd4d8;min-height:16px}
 /* 런이 끝난 화면 (2026-12-01): 단계 표시, 탈락 원인, 추천 스킬 카드 */
@@ -289,7 +292,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
     <div id="meltfx"></div><div id="phonefx"><i></i><b>휴대폰 보는 척 · 시야가 좁아집니다</b></div>
     <div id="top">
       <div class="plate" id="dayplate"><div id="roundel">2</div><div><b id="daytxt">월요일 출근</b><small id="weektxt">1주차</small></div></div>
-      <div class="plate" id="routeplate"><div id="led"></div><div id="routewin"><div id="route"></div></div></div>
+      <div class="plate" id="routeplate"><div id="led"></div><div id="routewin"><div id="route"></div><span class="rtm l" id="rtL"><b></b></span><span class="rtm r" id="rtR"><b></b></span></div></div>
       <div class="plate" id="meters">
         <div class="meter"><span>체력</span><div class="bar" style="position:relative"><div id="sbar"></div><i id="sfat"></i></div><em id="sval">100</em></div>
         <div class="meter" id="fmeter"><span id="fname">피로</span><div class="bar" style="position:relative"><div id="fbar"></div><i id="fpend"></i><b class="ftk" style="left:25%"></b><b class="ftk" style="left:50%"></b><b class="ftk" style="left:75%"></b></div><em id="fval">0</em></div>
@@ -307,12 +310,12 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
   <div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
   <div id="intro"></div>
   <div id="shot"><div class="stb"><b>스크린샷</b>
-    <button data-t="pen" class="on">펜</button><button data-t="arrow">화살표</button><button data-t="rect">네모</button><button data-t="text">글자</button>
+    <button data-t="pen" class="on">펜</button><button data-t="arrow">화살표</button><button data-t="rect">네모</button><button data-t="text">글자</button><button data-t="num" title="누를 때마다 1, 2, 3… 번호를 붙이고 메모에 그 번호 줄을 만든다">번호 ①</button>
     <button class="col on" data-c="#ff3b30" style="background:#ff3b30"></button><button class="col" data-c="#ffd60a" style="background:#ffd60a"></button><button class="col" data-c="#0a84ff" style="background:#0a84ff"></button><button class="col" data-c="#ffffff" style="background:#ffffff"></button>
     <button id="shUndo">되돌리기</button><button id="shClear">모두 지우기</button><span class="sp"></span>
     <button class="go" id="shCopy">클립보드에 복사</button><button class="go" id="shSave">PNG 저장</button><button id="shClose">닫기 (Esc)</button></div>
    <canvas id="shCv" width="1280" height="720"></canvas><input class="tin" id="shTin" placeholder="글자 입력 후 Enter">
-   <div class="memo"><input id="shMemo" maxlength="140" placeholder="무엇이 이상한지 한 줄로 적어 주세요 (사진 아래에 함께 찍힙니다)"></div><div class="msg" id="shMsg">찍은 화면 위에 표시하고, 클립보드에 복사해 대화창에 붙여 넣거나 PNG로 저장하세요.</div></div>
+   <div class="memo"><textarea id="shMemo" maxlength="800" rows="3" placeholder="무엇이 이상한지 적어 주세요. Enter로 줄을 바꿉니다 (사진 아래에 함께 찍힙니다)"></textarea><div class="mh">번호 ①로 화면에 번호를 찍으면 메모에 그 번호 줄이 생깁니다.</div></div><div class="msg" id="shMsg">찍은 화면 위에 표시하고, 클립보드에 복사해 대화창에 붙여 넣거나 PNG로 저장하세요.</div></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="game3d.js"></script>
@@ -1484,7 +1487,8 @@ function endLeg(fail){
   g.late=!fail&&run.trains>slackN();
   if(g.late){const cut=total-Math.round(total*.7);rows.push(["지각 (포인트 -30%)","-"+cut]);total-=cut;}
   if(run.sched){const day=run.sched[run.day];if(g.planFail>0||g.late)day.res="x";else if(day.res!=="x")day.res="ok";}   // 주간 일정의 체크 / 줄 긋기
-  run.points+=total;profile.points+=total;saveProfile();run.legs++;   // 15: 번 포인트는 곧바로 지갑(보유 포인트)으로. run.points는 이번 주 통계run.seats+=g.seatStops;run.plans+=g.planHits;run.yields+=g.yields;
+  run.points+=total;profile.points+=total;saveProfile();run.legs++;   // 15: 번 포인트는 곧바로 지갑(보유 포인트)으로. run.points는 이번 주 통계
+  run.seats+=g.seatStops;run.plans+=g.planHits;run.yields+=g.yields;   // 2026-12-01: 이 줄이 위 주석에 붙어 꺼져 있었다 (주간 결과의 착석·계획·양보 횟수가 늘 0)
   lastDiary=makeDiary(fail);   // 출근 일기
   if(fail){finishRun(fail,rows,total);return;}
   const am=run.leg==="am",we=run.leg==="we";
@@ -2488,11 +2492,21 @@ function buildRoute(){
   const tl=n=>{const tr=(ST[n]&&ST[n].tr)||[];return tr.length?`<span class="tl">${tr.map(t=>{const c=LINE_C[t]||["#7b8187",t.replace(/선$/,"")];return `<b style="background:${c[0]}" title="${t}">${c[1]}</b>`;}).join("")}</span>`:"";};   // 갈아탈 노선 표지
   $("route").innerHTML=g.route.map((n,i)=>{const xf=((ST[n]&&ST[n].tr)||[]).length>0;
     return `<div class="stop ${i<g.st?"past":i===g.st?"now":""} ${i===g.N?"goal":""} ${xf?"xf":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+goal+"</em>":""}${xf&&lab(i)?tl(n):""}</div>`;}).join("");
-  {const win=$("routewin"),r=$("route");if(win)r.style.width=Math.max(win.clientWidth,(g.N+1)*64)+"px";const cur=r.children[Math.min(g.st,r.children.length-1)];   // 지금 역이 가운데 오도록 민다 (끝에서는 멈춤)
-    if(win&&cur){const max=Math.max(0,r.scrollWidth-win.clientWidth),x=clamp(cur.offsetLeft+cur.offsetWidth/2-win.clientWidth/2,0,max);r.style.transform="translateX("+(-x)+"px)";}}
+  routeFocus();
   $("daytxt").textContent=DAYS[run.day]+" "+legName();
   $("weektxt").textContent=g.st>=g.N?"도착":g.route[g.N]+"("+goal+")까지 "+(g.N-g.st)+"정거장";
 }
+function routeFocus(){   // 2026-12-01 (1차 플레이 의견): 창에 들어가는 만큼의 역을 같은 폭 칸으로 보이고, 지금 역에 맞춰 칸 단위로 민다
+  const g=G,win=$("routewin"),r=$("route");if(!g||!win||!r)return;
+  const n=g.N+1,ww=win.clientWidth||560,MIN=60,over=n*MIN>ww,gut=over?20:0,aw=ww-2*gut,k=clamp(Math.floor(aw/MIN),3,n),sw=aw/k;   // 칸은 60px 이상 (가장 긴 역 이름 "서울대입구"가 들어가는 폭). 넘치면 양 끝 20px은 표지 자리
+  r.style.width=n*sw+"px";r.style.setProperty("--half",sw/2+"px");for(let i=0;i<r.children.length;i++)r.children[i].style.width=sw+"px";
+  const s=clamp(g.st-Math.floor((k-1)/3),0,n-k);   // 지금 역은 왼쪽에서 1/3쯤: 지나온 역 하나둘과 앞으로 갈 역을 더 많이
+  r.style.transform="translateX("+(gut-s*sw)+"px)";
+  const L=$("rtL"),R=$("rtR"),rest=n-k-s;L.style.display=over?"block":"none";R.style.display=over?"block":"none";
+  L.firstChild.textContent=s>0?"‹"+s:"";L.firstChild.style.visibility=s>0?"":"hidden";R.firstChild.textContent=rest>0?rest+"›":"";R.firstChild.style.visibility=rest>0?"":"hidden";
+  L.title=s>0?"지나온 역 "+s+"개 더":"";R.title=rest>0?"앞으로 "+rest+"개 역 더 (목적지 "+g.route[g.N]+")":"";
+}
+addEventListener("resize",()=>{if(G)routeFocus();});
 let lastBan=null;
 function banner(m){if(m===lastBan)return;lastBan=m;const b=$("banner");b.style.display=m?"block":"none";if(m)b.textContent=m;}
 let lastPr=null;
@@ -2809,7 +2823,8 @@ function restDay(){const o=run.sched[run.day];o.res="ok";run.fatigue=Math.max(0,
 function restWeekend(){run.fatigue=Math.max(0,(run.fatigue||0)-2*FAT.restDay);run.stamina=maxSta();startWeek();}   // 시뮬레이션: 주말을 모두 쉰다
 function startWeek(){   // 새 주 월요일
   run.week++;run.day=0;run.leg="am";run.combo=0;run.appt=null;run.sched=null;
-  run.needCard=false;run.workouts=0;run.sick=false;run.homeLess=0;run.halfUsed=false;   // 회식 숙취(hangover)는 지우지 않는다: 금요일 회식은 월요일 출근에 붙는다run.halfFri=false;run.dayFx={};run.hist={work:[],home:[]};
+  run.needCard=false;run.workouts=0;run.sick=false;run.homeLess=0;run.halfUsed=false;   // 회식 숙취(hangover)는 지우지 않는다: 금요일 회식은 월요일 출근에 붙는다
+  run.halfFri=false;run.dayFx={};run.hist={work:[],home:[]};   // 2026-12-01: 이 줄이 위 주석에 붙어 꺼져 있었다 (금요일 반차 가능이 다음 주까지 남았다)
   run.stamina=Math.min(maxSta(),run.stamina);
 }
 function showShop(after){   // 스킬 화면: 세 계열이 세 노선, 단계가 역. 4·7단계에 계열 보너스(환승역)
@@ -2975,25 +2990,40 @@ function shotMarks(x,list){x.lineCap=x.lineJoin="round";
     if(m.t==="pen"){x.beginPath();m.p.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();}
     else if(m.t==="rect"){x.strokeRect(Math.min(m.a.x,m.b.x),Math.min(m.a.y,m.b.y),Math.abs(m.b.x-m.a.x),Math.abs(m.b.y-m.a.y));}
     else if(m.t==="arrow")shotArrow(x,m.a,m.b,m.w);
+    else if(m.t==="num"){const r=19;x.beginPath();x.arc(m.a.x,m.a.y,r,0,Math.PI*2);x.fill();x.lineWidth=4;x.strokeStyle=m.c==="#ffffff"?"#14181c":"#ffffff";x.stroke();   // 번호 표시 (2026-12-01)
+      x.fillStyle=m.c==="#ffffff"||m.c==="#ffd60a"?"#14181c":"#ffffff";x.font="900 22px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(String(m.n),m.a.x,m.a.y+1);x.textAlign="left";}
     else if(m.t==="text"){x.font="800 26px "+FONT;x.textBaseline="top";x.lineWidth=6;x.strokeStyle=m.c==="#ffffff"?"#14181c":"#ffffff";x.strokeText(m.s,m.a.x,m.a.y);x.fillText(m.s,m.a.x,m.a.y);}}}
 function shotDraw(){const c=$("shCv"),x=c.getContext("2d");x.clearRect(0,0,W,H);if(SHOT.base)x.drawImage(SHOT.base,0,0);shotMarks(x,SHOT.cur?SHOT.marks.concat([SHOT.cur]):SHOT.marks);$("shUndo").disabled=!SHOT.marks.length;$("shClear").disabled=!SHOT.marks.length;}
-function shotFinal(){   // 표시를 입힌 화면 + 아래 띠(메모, 상황 정보)
-  const memo=$("shMemo").value.trim(),fh=memo?84:52,c=document.createElement("canvas");c.width=W;c.height=H+fh;const x=c.getContext("2d");
+function shotWrap(x,t,w){   // 줄바꿈은 그대로 두고, 폭을 넘는 줄은 띄어쓰기에서(없으면 글자 단위로) 나눈다
+  const out=[];for(const para of t.split("\n")){if(!para.trim()){out.push("");continue;}let line="";
+    for(const tok of para.split(/(\s+)/)){if(!tok)continue;const tryL=line+tok;if(x.measureText(tryL).width<=w||!line.trim()){line=tryL;}else{out.push(line.trimEnd());line=tok.trimStart();}
+      while(x.measureText(line).width>w){let i=line.length;while(i>1&&x.measureText(line.slice(0,i)).width>w)i--;out.push(line.slice(0,i));line=line.slice(i);}}
+    out.push(line.trimEnd());}
+  return out;}
+function shotFinal(){   // 표시를 입힌 화면 + 아래 띠(메모 여러 줄, 상황 정보). 2026-12-01: 긴 메모가 오른쪽에서 잘리던 것을 줄바꿈
+  const memo=$("shMemo").value.replace(/\r/g,"").replace(/\s+$/,"").replace(/^\s*\n/,""),mx=document.createElement("canvas").getContext("2d");mx.font="800 22px "+FONT;
+  const lines=memo?shotWrap(mx,"메모: "+memo,W-36):[],lh=31,fh=(lines.length?18+lines.length*lh:12)+40,c=document.createElement("canvas");c.width=W;c.height=H+fh;const x=c.getContext("2d");
   x.drawImage(SHOT.base,0,0);shotMarks(x,SHOT.marks);x.fillStyle="#14181c";x.fillRect(0,H,W,fh);x.textBaseline="middle";x.textAlign="left";
-  if(memo){x.fillStyle="#fff";x.font="800 22px "+FONT;x.fillText("메모: "+memo,18,H+28);}
+  x.fillStyle="#fff";x.font="800 22px "+FONT;lines.forEach((l,i)=>x.fillText(l,18,H+28+i*lh));
   x.fillStyle="#aab1b8";x.font="600 15px "+FONT;x.fillText(SHOT.info||"",18,H+fh-22);return c;}
+function shotNumNext(){return SHOT.marks.filter(m=>m.t==="num").length+1;}
+function shotMemoNum(n,add){   // 번호를 찍으면 메모 끝에 "n. " 줄을 만든다. 되돌리면 아직 비어 있는 그 줄만 지운다
+  const t=$("shMemo"),re=new RegExp("(^|\n)"+n+"\\.\\s*$");
+  if(add){if(new RegExp("(^|\n)"+n+"\\.").test(t.value))return;t.value=t.value.replace(/\s+$/,"")+(t.value.trim()?"\n":"")+n+". ";t.focus();t.selectionStart=t.selectionEnd=t.value.length;}
+  else t.value=t.value.replace(re,"");}
 function shotName(){const d=new Date(),z=n=>String(n).padStart(2,"0");return "subway-"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+".png";}
 function shotPt(e){const c=$("shCv"),r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 (function(){
   const c=$("shCv"),tin=$("shTin");
   document.querySelectorAll("#shot [data-t]").forEach(b=>b.onclick=()=>{SHOT.tool=b.dataset.t;document.querySelectorAll("#shot [data-t]").forEach(o=>o.classList.toggle("on",o===b));});
   document.querySelectorAll("#shot [data-c]").forEach(b=>b.onclick=()=>{SHOT.color=b.dataset.c;document.querySelectorAll("#shot [data-c]").forEach(o=>o.classList.toggle("on",o===b));});
-  $("shUndo").onclick=()=>{SHOT.marks.pop();shotDraw();};$("shClear").onclick=()=>{SHOT.marks=[];shotDraw();};$("shClose").onclick=shotClose;
+  $("shUndo").onclick=()=>{const m=SHOT.marks.pop();if(m&&m.t==="num")shotMemoNum(m.n,false);shotDraw();};$("shClear").onclick=()=>{SHOT.marks=[];shotDraw();};$("shClose").onclick=shotClose;
   $("shSave").onclick=()=>{const a=document.createElement("a");a.download=shotName();a.href=shotFinal().toDataURL("image/png");a.click();$("shMsg").textContent="저장했습니다: "+a.download+" (브라우저의 다운로드 폴더)";};
   $("shCopy").onclick=()=>{shotFinal().toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);$("shMsg").textContent="클립보드에 복사했습니다. 대화창에 Ctrl+V로 붙여 넣으세요.";}
     catch(e){$("shMsg").textContent="이 브라우저에서는 복사가 막혀 있습니다. PNG 저장을 쓰세요.";}},"image/png");};
   c.addEventListener("mousedown",e=>{if(e.button!==0)return;const p=shotPt(e);
     if(SHOT.tool==="text"){const r=c.getBoundingClientRect(),fr=$("shot").getBoundingClientRect(),k=fr.width/W;tin.style.left=(e.clientX-fr.left)/k+"px";tin.style.top=(e.clientY-fr.top)/k-14+"px";tin.style.display="block";tin.value="";tin.dataset.x=p.x;tin.dataset.y=p.y;setTimeout(()=>tin.focus(),0);return;}
+    if(SHOT.tool==="num"){e.preventDefault();const n=shotNumNext();SHOT.marks.push({t:"num",c:SHOT.color,w:5,n,a:p});shotDraw();shotMemoNum(n,true);return;}
     SHOT.cur=SHOT.tool==="pen"?{t:"pen",c:SHOT.color,w:5,p:[p]}:{t:SHOT.tool,c:SHOT.color,w:5,a:p,b:p};shotDraw();});
   c.addEventListener("mousemove",e=>{if(!SHOT.cur)return;const p=shotPt(e);if(SHOT.cur.t==="pen")SHOT.cur.p.push(p);else SHOT.cur.b=p;shotDraw();});
   addEventListener("mouseup",()=>{if(!SHOT.cur)return;const m=SHOT.cur;SHOT.cur=null;if(m.t==="pen"?m.p.length>1:Math.hypot(m.b.x-m.a.x,m.b.y-m.a.y)>4)SHOT.marks.push(m);shotDraw();});
@@ -3165,13 +3195,16 @@ addEventListener("resize",fit);fit();
 
 /* ========== 루프 ========== */
 let last=performance.now();
+let loopErr=0;
 function loop(now){
+  requestAnimationFrame(loop);   // 2026-12-01: 다음 프레임을 먼저 건다. 그리기에서 오류가 나도 게임이 통째로 멈추지 않게 (어르신 표지 오류로 화면이 멈췄던 일)
   const dt=Math.min(.05,(now-last)/1000);last=now;
+  try{
   if(mode==="play"&&!paused&&G){
     if(G.ff&&(!G.pl.seat||G.yieldEv||G.st>=G.N)){G.ff=false;if(G.yieldEv)toast("건너뛰기를 멈췄습니다. 앞에 양보할 분이 있습니다.");}
     for(let i=0,n=G.ff?6:1;i<n&&mode==="play"&&G;i++)update(dt);}   // 앉은 채 도착 건너뛰기: 6배로 감는다 (앉으면 원래 3배)
   draw(now/1000);hud();
-  requestAnimationFrame(loop);
+  }catch(e){if(loopErr++<3)console.error(e);if(DEBUG&&loopErr===1)toast("[개발] 오류: "+e.message,"bad");}   // 같은 오류가 매 프레임 쌓이지 않게 처음 몇 번만 남긴다
 }
 if(profile.seenIntro==null&&profile.runs>0){profile.seenIntro=true;profile.seenHelp=true;saveProfile();}   // 인트로가 생기기 전부터 하던 사람: 짧은 인트로, 튜토리얼 없음
 introPlay(!profile.seenIntro);requestAnimationFrame(loop);
