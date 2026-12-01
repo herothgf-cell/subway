@@ -1,4 +1,4 @@
-// 개발용 설정 툴 (추가 기획서 19, 1단계): ?debug=1로 열었을 때 ` 키로 여는 게임 안 패널.
+// 개발용 설정 툴 (추가 기획서 19, 1·2단계): ?dev=1로 열었을 때 ` 키로 여는 게임 안 패널. (예전 주소 ?debug=1은 ?dev=1로 고쳐서 연다)
 // 조정값(TUNE)과 개발용 저장(DEV)은 index.html의 게임 스크립트에 있고, 이 파일은 패널 화면만 맡는다. 시뮬레이터는 이 파일을 읽지 않는다.
 "use strict";
 (function(){
@@ -39,6 +39,19 @@ st.textContent=`
 #devpanel .dvbtns{display:flex;flex-wrap:wrap;gap:6px}
 #devpanel .dvrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:700}
 #devpanel select,#devpanel .dvrow input{font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:1px 4px;background:#fff;user-select:text}
+#devpanel .dvpre{display:flex;align-items:stretch;gap:4px;margin:0 0 5px}
+#devpanel .dvpre .dvpb{flex:1;text-align:left;padding:4px 9px;line-height:1.3}
+#devpanel .dvpre .dvpb small{display:block;font-weight:600;font-size:11px;color:#7b8187}
+#devpanel .dvgo{background:#00A84D;color:#fff;font-size:13.5px;padding:6px 12px}
+#devpanel .dvf{display:flex;align-items:center;gap:6px;padding:4px 8px;border-top:1px solid #e3e0d6;font-weight:700;font-size:12.5px}
+#devpanel .dvf:first-child{border-top:0}
+#devpanel .dvf>span{flex:none;width:76px}
+#devpanel .dvf>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+#devpanel .dvf input[type=text]{width:58px;font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:1px 5px;user-select:text}
+#devpanel .dvf label{font-weight:600;white-space:nowrap;cursor:pointer}
+#devpanel .dvf small{font-weight:600;font-size:11px;color:#7b8187}
+#devpanel .dvsv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px}
+#devpanel .dvsv input[type=text]{flex:1;min-width:90px;font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:2px 6px;user-select:text}
 #devchip{position:absolute;right:6px;top:2px;z-index:41;font:800 11px var(--font);color:#fff;background:rgba(20,24,28,.82);border:0;border-radius:999px;padding:2px 9px;cursor:pointer}   /* 2026-12-01: 패널을 여는 버튼을 늘 보이게 (백틱 키를 몰라도) */
 #devbadge{position:absolute;left:112px;bottom:64px;z-index:40;display:none;pointer-events:none;background:rgba(229,72,77,.92);color:#fff;font:800 12px var(--font);padding:3px 10px;border-radius:999px}
 `;
@@ -63,24 +76,30 @@ function render(){
 }
 function refresh(){   // 탭 머리의 개수와 구석 표시를 다시 그린다 (값이 바뀔 때마다)
   const t=panel.querySelector(".dvtabs");if(t)t.innerHTML=headHtml();
-  const n=devChanged().total;badge.textContent=n?`개발용 값 ${n}개`:"";badge.style.display=n?"block":"none";
+  badgeDraw();
+}
+let badgeTxt=null;
+function badgeDraw(){   // 구석 표시: 바뀐 값 개수와, 개발용 슬롯에서 하는 중인지 (슬롯 1~3의 런과 헷갈리지 않게)
+  const n=devChanged().total,t=[SLOT===0?"개발용 슬롯":"",n?`개발용 값 ${n}개`:""].filter(Boolean).join(" · ");
+  if(t===badgeTxt)return;badgeTxt=t;badge.textContent=t;badge.style.display=t?"block":"none";
 }
 function open(){
   if(isOpen)return;isOpen=true;
   if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;}   // 잠금 해제보다 먼저 멈춰야 일시정지 화면이 뜨지 않는다
   for(const k in keys)keys[k]=false;   // 누르고 있던 이동·손잡이 키가 닫은 뒤에 남지 않게
   if(document.pointerLockElement)document.exitPointerLock();
-  wasPlay=mode==="play"&&!!G;render();panel.classList.add("on");refresh();
+  wasPlay=mode==="play"&&!!G;render();panel.classList.add("on");refresh();chip.style.display="none";   // 열린 동안에는 탭을 가리지 않게
 }
 function close(){
   if(!isOpen)return;isOpen=false;
   if(document.activeElement&&panel.contains(document.activeElement))document.activeElement.blur();
-  panel.classList.remove("on");panel.innerHTML="";
+  panel.classList.remove("on");panel.innerHTML="";chip.style.display="";
   if(pausedByPanel){pausedByPanel=false;if(mode==="play"&&paused){paused=false;annPause(false);}}   // 열기 전부터 떠 있던 일시정지 화면은 그대로 둔다
 }
 const toggle=()=>isOpen?close():open();
 let wasPlay=false;
 function tick(){   // 매 프레임: 패널이 열린 채 통근이 시작되거나 이어지면(문 고르기, 계속하기 등) 바로 멈춘다. 패널이 열린 동안 게임은 진행되지 않는다
+  badgeDraw();
   if(!isOpen)return;
   if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;for(const k in keys)keys[k]=false;if(document.pointerLockElement)document.exitPointerLock();}
   const play=mode==="play"&&!!G;if(play!==wasPlay&&DEV.ui.tab==="show")render();   // 시험 버튼을 켜고 끈다
@@ -134,20 +153,75 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
   el.onclick=e=>{const b=e.target.closest("button[data-a]");if(b)devAct(b.dataset.a);};
 };
 
-/* ---------- 상황 탭: 1단계는 달력만 (지금까지 타이틀 화면에 있던 개발용 달력) ---------- */
+/* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sel=(f,opts,cur)=>`<select data-f="${f}">${opts.map(([v,n])=>`<option value="${v}"${String(v)===String(cur)?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
+const SP_OPT=[["auto","확률대로"],["force","반드시"],["off","안 나옴"]],SP_DRUNK=[["auto","확률대로 (퇴근길)"],["force","반드시"],["sit","반드시 (앉아서)"],["stand","반드시 (서서)"],["off","안 나옴"]];
 tabs.scene=el=>{
-  const ys=[];for(let y=2025;y<=2030;y++)ys.push(y);if(!ys.includes(CAL_YEAR))ys.push(CAL_YEAR);
-  el.innerHTML=`<h4>달력</h4>
-   <div class="dvrow"><label>연도 <select class="dvY">${ys.map(y=>`<option${y===CAL_YEAR?" selected":""}>${y}</option>`).join("")}</select></label>
+  if(!DEV.scene.press){DEV.scene.press=devPressFor(DEV.scene.week);devSave();}   // 압박 칸은 늘 숫자로 보인다. 5주차부터의 무작위 겹은 칸을 채울 때 뽑는다
+  const sc=DEV.scene,real=devRealProfile(),cur=CHARS.find(c=>c.k===real.char)||CHARS[0];
+  const skMode=typeof sc.skills==="object"?"custom":sc.skills,plMode=Array.isArray(sc.plan)?"custom":sc.plan,custom=sc.items==="custom",e=sc.equip||real.equip;
+  const row=(n,h)=>`<div class="dvf"><span>${n}</span><div>${h}</div></div>`,num=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push([i,i]);return o;};
+  const slotSel=(slot,v)=>sel("eq."+slot,ITEMS.filter(i=>i.slot===slot).map(i=>[i.k,i.n]),v);
+  const pres=DEV_PRESETS.map((p,i)=>`<div class="dvpre"><button class="dvpb" data-pre="b${i}">${esc(p.n)}<small>${esc(p.d)}</small></button></div>`).join("")
+    +DEV.presets.map((p,i)=>`<div class="dvpre"><button class="dvpb" data-pre="u${i}">${esc(p.n)}<small>내가 저장${p.tune?" · 수치 "+Object.keys(p.tune).length+"개 포함":""}</small></button><button data-del="${i}" title="이 프리셋 지우기">×</button></div>`).join("");
+  const top=el.scrollTop;
+  el.innerHTML=`<h4>프리셋</h4><p class="dvnote">누르면 아래 칸을 채웁니다. 시작은 [이 상황으로 시작].</p>${pres}
+   <div class="dvsv"><input type="text" class="dvpn" placeholder="지금 칸을 저장할 이름" maxlength="24"><label><input type="checkbox" class="dvpt"> 수치도 함께</label><button class="dvps">저장</button></div>
+   <h4>상황</h4>
+   <div class="dvbtns"><button class="dvgo">이 상황으로 시작</button><button class="dvfrom"${run?"":" disabled"}>지금 상황 가져오기</button></div>
+   <p class="dvnote">개발용 슬롯에서 새 런으로 시작합니다. 슬롯 1~3의 기록과 저장은 바뀌지 않습니다${SLOT!==0&&run?". 지금 하던 통근은 마지막 저장 지점(승강장)에서 다시 불러올 수 있습니다":""}.</p>
+   <section class="dvg">
+   ${row("캐릭터",sel("char",[["","지금 캐릭터 ("+cur.n+")"]].concat(CHARS.map(c=>[c.k,c.n+" · "+c.home+"↔"+c.work])),sc.char||""))}
+   ${row("주차·요일",sel("week",num(1,12).map(([v])=>[v,v+"주차"]),sc.week)+sel("day",DAYS.slice(0,5).map((d,i)=>[i,d]),sc.day)+sel("leg",[["am","출근"],["pm","퇴근"]],sc.leg))}
+   ${row("그날",sel("mod",Object.entries(DEV_MODS),sc.mod))}
+   ${row("압박",Object.keys(PRESS).map(k=>`<label>${PRESS[k].n.replace(" 주간","")} ${sel("press."+k,num(0,3),sc.press[k])}</label>`).join("")+`<button class="dvpress" title="이 주차까지의 압박으로 다시 채운다 (5주차부터는 다시 뽑는다)">주차대로</button>`)}
+   ${row("체력",`<input type="text" data-f="sta" value="${sc.sta==="full"?"":sc.sta}" placeholder="가득" inputmode="numeric"><small>비우면 가득</small>`)}
+   ${row("누적 피로",`<input type="text" data-f="fat" value="${sc.fat}" inputmode="numeric"><small>${FAT_STAGE[fatStage(sc.fat)]}</small>`)}
+   ${row("포인트",`<input type="text" data-f="pts" value="${sc.pts}" inputmode="numeric">`)}
+   ${row("스킬",sel("skmode",[["none","없음"],["all","전부"],["profile","지금 프로필"],["custom","직접"]],skMode)+(skMode==="custom"?SKILLS.map(s=>`<label>${esc(s.n)} ${sel("sk."+s.k,num(0,s.cost.length),sc.skills[s.k]||0)}</label>`).join(""):""))}
+   ${row("아이템",sel("itmode",[["profile","지금 장착"],["custom","직접"]],sc.items)+(custom?slotSel("bag",e.bag)+slotSel("cloth",e.cloth)+slotSel("shoe",e.shoe)
+     +`<small>소지품 ${e.kit.length}/${IT(e.bag).cap}칸</small>`+ITEMS.filter(i=>i.slot==="kit").map(i=>`<label><input type="checkbox" data-kit="${i.k}"${e.kit.includes(i.k)?" checked":e.kit.length>=IT(e.bag).cap?" disabled":""}> ${i.n}</label>`).join(""):`<small>${[e.bag,e.cloth,e.shoe].concat(e.kit).map(k=>IT(k)?IT(k).n:k).join(", ")}</small>`))}
+   ${row("특수 승객",DEV_SP.map(k=>`<label>${SP_INFO[k].n} ${sel("sp."+k,k==="drunk"?SP_DRUNK:SP_OPT,sc.sp[k])}</label>`).join(""))}
+   ${row("계획표",sel("plmode",[["none","비움"],["auto","자동 3개"],["custom","직접 3개"]],plMode)+(plMode==="custom"?[0,1,2].map(i=>sel("pl."+i,[["","(없음)"]].concat(DPLANS.map(d=>[d.k,"★".repeat(d.star)+" "+d.n])),sc.plan[i]||"")).join("")+`<small>그 통근에서 쓸 수 없는 계획은 빠집니다</small>`:""))}
+   ${row("탈 문",sel("door",[[-1,"승강장에서 고르기"]].concat([0,1,2,3].map(i=>[i,(i+1)+"번 문 (바로 탑승)"])),sc.door))}
+   </section>
+   <h4>달력</h4>
+   <div class="dvrow"><label>연도 <select class="dvY">${(()=>{const ys=[];for(let y=2025;y<=2030;y++)ys.push(y);if(!ys.includes(CAL_YEAR))ys.push(CAL_YEAR);return ys;})().map(y=>`<option${y===CAL_YEAR?" selected":""}>${y}</option>`).join("")}</select></label>
    <label>1주차 시작 <input class="dvS" value="${CAL_START||""}" placeholder="오늘" maxlength="5" size="6"></label><button class="dvT">오늘로</button></div>
-   <p class="dvnote dvN"></p>
-   <p class="dvnote">나머지 상황 칸(캐릭터, 주차, 출퇴근, 특수 승객, 스킬, 아이템)과 프리셋은 2단계에서 넣습니다.</p>`;
+   <p class="dvnote dvN"></p>`;
+  el.scrollTop=top;
+  const again=()=>{DEV.scene=devSceneFix(DEV.scene);devSave();tabs.scene(el);refresh();};
+  el.onchange=ev=>{const t=ev.target,f=t.dataset.f,v=t.value,s=DEV.scene;
+    if(t.dataset.kit){const k=t.dataset.kit,kit=s.equip.kit;if(t.checked)kit.push(k);else kit.splice(kit.indexOf(k),1);again();return;}
+    if(!f)return;
+    if(f==="char")s.char=v||null;
+    else if(f==="week"){s.week=+v;s.press=devPressFor(s.week);}
+    else if(f==="day"||f==="door")s[f]=+v;
+    else if(f==="leg"){s.leg=v;if(v==="am"&&s.mod==="event")s.mod="normal";}
+    else if(f==="mod"||f==="sta"||f==="fat"||f==="pts")s[f]=v;
+    else if(f.startsWith("press."))s.press[f.slice(6)]=+v;
+    else if(f==="skmode")s.skills=v==="custom"?Object.assign({},real.skills):v;
+    else if(f.startsWith("sk."))s.skills[f.slice(3)]=+v;
+    else if(f==="itmode"){s.items=v;if(v==="custom")s.equip={bag:real.equip.bag,cloth:real.equip.cloth,shoe:real.equip.shoe,kit:real.equip.kit.slice()};}
+    else if(f.startsWith("eq."))s.equip[f.slice(3)]=v;
+    else if(f.startsWith("sp."))s.sp[f.slice(3)]=v;
+    else if(f==="plmode")s.plan=v==="custom"?[]:v;
+    else if(f.startsWith("pl.")){const a=[0,1,2].map(i=>{const q=el.querySelector(`[data-f="pl.${i}"]`);return q?q.value:"";});s.plan=a.filter(Boolean);}
+    again();};
+  el.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;
+    if(b.dataset.pre){const u=b.dataset.pre[0]==="u",p=(u?DEV.presets:DEV_PRESETS)[+b.dataset.pre.slice(1)];if(!p)return;devPresetApply(p);toast("[개발] 프리셋 ‘"+p.n+"’을 칸에 채웠습니다."+(p.tune?" 수치도 바꿨습니다.":""));again();}
+    else if(b.dataset.del!=null){const p=DEV.presets[+b.dataset.del];if(p){devPresetDel(p.n);again();}}
+    else if(b.classList.contains("dvps")){const n=el.querySelector(".dvpn").value;if(devPresetSave(n,el.querySelector(".dvpt").checked)){toast("[개발] 프리셋 ‘"+n.trim()+"’을 저장했습니다.");again();}else toast("프리셋 이름을 적어 주세요.");}
+    else if(b.classList.contains("dvpress")){DEV.scene.press=devPressFor(DEV.scene.week);again();}
+    else if(b.classList.contains("dvfrom")){if(devSceneFromRun()){toast("[개발] 지금 상황을 칸에 채웠습니다.");again();}}
+    else if(b.classList.contains("dvgo")){const s=DEV.scene;close();devStartScene(s);badgeDraw();}};
   const note=()=>{el.querySelector(".dvN").textContent=`1주차 ${ymd(calStart()).slice(5)} (월)부터${LUNAR[CAL_YEAR]?"":" · 음력 공휴일 표 없음"} · 새 런부터 적용. 주소에 남아 새로고침해도 유지됩니다`;};
   const sync=()=>{try{const u=new URL(location.href);u.searchParams.set("year",CAL_YEAR);if(CAL_START)u.searchParams.set("start",CAL_START);else u.searchParams.delete("start");history.replaceState(null,"",u);}catch(e){}note();};
   note();
-  el.querySelector(".dvY").onchange=e=>{CAL_YEAR=+e.target.value;sync();};
-  el.querySelector(".dvS").onchange=e=>{const v=e.target.value.trim();if(!v)CAL_START=null;else if(/^\d{1,2}-\d{1,2}$/.test(v))CAL_START=v;else{e.target.value=CAL_START||"";toast("시작 날짜는 05-04처럼 월-일로 적습니다.");return;}sync();};
-  el.querySelector(".dvT").onclick=()=>{CAL_START=null;el.querySelector(".dvS").value="";sync();};
+  el.querySelector(".dvY").onchange=e=>{e.stopPropagation();CAL_YEAR=+e.target.value;sync();};
+  el.querySelector(".dvS").onchange=e=>{e.stopPropagation();const v=e.target.value.trim();if(!v)CAL_START=null;else if(/^\d{1,2}-\d{1,2}$/.test(v))CAL_START=v;else{e.target.value=CAL_START||"";toast("시작 날짜는 05-04처럼 월-일로 적습니다.");return;}sync();};
+  el.querySelector(".dvT").onclick=e=>{e.stopPropagation();CAL_START=null;el.querySelector(".dvS").value="";sync();};
 };
 
 window.devPanel={open,close,toggle,isOpen:()=>isOpen,refresh,render,tick,tabs};
