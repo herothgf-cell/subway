@@ -228,19 +228,25 @@ function syncMe(g,dt,time){
   // 잡는 손 (2026-12-01 플레이 의견: 가방을 든 손으로 손잡이를 잡음). 모델의 +x 팔(arms[1])이 왼팔, -x 팔(arms[-1])이 오른팔이다.
   // 가방(크로스백·에코백·서류 가방)은 모두 왼쪽(+x)에 있으므로 가방을 챙긴 날은 오른손으로 잡는다. 가방이 없으면 왼손(카메라가 오른쪽 어깨 너머라 시야를 덜 가린다).
   // 오른손에 휴대폰을 들었으면 왼손으로 잡고, 서류 가방은 발치에 내려 둔다. 기둥은 몸의 왼쪽에 있으면 왼손, 오른쪽이면 오른손
+  // 손 두 개 규칙 (20, 2026-12-01 결정): 손을 바꿔 잡지 않는다. 손잡이는 잡은 손 그대로(me.hoHa), 휴대폰·커피는 꺼낼 때 빈 손에 쥐고 넣을 때까지 그 손(me.phHa).
+  // 차림마다 먼저 쓰는 손: 가방이 왼쪽에 있으면(크로스백·에코백) 손잡이는 오른손·휴대폰은 왼손, 가방이 없거나 백팩이면 손잡이는 왼손·휴대폰은 오른손.
+  // 서류 가방은 왼손을 늘 차지하고 내려놓지 않는다: 손잡이도 휴대폰도 오른손뿐이라 둘 중 하나만 된다 (어느 쪽을 끌지는 index.html handRule)
   let ha=1,brief=me.bagK==="brief",sideBag=["cross","eco","brief"].includes(me.bagK);
+  if(!on)me.hoHa=0;
+  if(!(P.phone||P.sip>0))me.phHa=0;else if(!me.phHa)me.phHa=brief?-1:me.hoHa?-me.hoHa:sideBag?1:-1;
+  const pa=me.phHa||0,first=brief?-1:pa?-pa:0;   // first: 꼭 써야 하는 손 (없으면 0)
   {if(!R.gripV){const rg=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),basic("#f08a24"));rg.visible=false;R.scene.add(rg);R.gripV={rg};}
     let T=V(.2,.84,.08),ring=null,world=null,pole=false;
     if(on&&P.brace){const wx=X(P.x),wz=Z(visY(P.x,P.y));
       if(nearPole(P.x,P.y)){let q=null,bd=1e9;for(const o of R.poles){const d=(o.position.x-wx)**2+(o.position.z-wz)**2;if(d<bd){bd=d;q=o;}}
         if(q){world=V(q.position.x,1.32,q.position.z);pole=true;}}
-      else{ha=sideBag?-1:1;if(ha<0&&P.phone)ha=1;   // 잡는 쪽 어깨 앞에서 가장 가까운 고리 (다른 승객이 쥔 고리는 건너뛴다)
+      else{ha=me.hoHa||first||(sideBag?-1:1);   // 잡는 쪽 어깨 앞에서 가장 가까운 고리 (다른 승객이 쥔 고리는 건너뛴다)
         const th=me.hold.rotation.y,hx=wx+ha*Math.cos(th)*.17,hz=wz-ha*Math.sin(th)*.17;let bd=.6*.6;
         for(const o of R.rings){if(o.held===R.frame)continue;const d=(o.home.x-hx)**2+(o.home.z-hz)**2;if(d<bd){bd=d;ring=o;}}
         if(ring)world=V(ring.home.x,ring.home.y-RR-.02,ring.home.z);}}   // 고리 아래쪽 테두리가 손바닥을 지나가게 쥔다
-    if(pole){me.hold.updateMatrixWorld(true);const lx=p3.torso.worldToLocal(world.clone()).x;ha=me.poleHa&&lx*me.poleHa>-.08?me.poleHa:lx<0?-1:1;me.poleHa=ha;}   // 기둥이 몸 가운데 가까이 있을 때 손이 번갈아 바뀌지 않게 잡던 손을 지킨다
-    else{me.poleHa=0;if(!ring){ha=sideBag?-1:1;}}
-    if(ha<0&&P.phone)ha=1;   // 휴대폰을 든 오른손은 쓰지 않는다
+    if(pole){me.hold.updateMatrixWorld(true);const lx=p3.torso.worldToLocal(world.clone()).x;ha=me.hoHa||first||(lx<0?-1:1);}   // 기둥: 가까운 쪽 손(다른 것을 쥔 손은 빼고). 한번 잡으면 놓을 때까지 그 손
+    else if(!ring)ha=me.hoHa||first||(sideBag?-1:1);
+    if(on)me.hoHa=ha;
     // 2026-12-01: 몸은 옮기지 않는다(전에는 고리 옆으로 0.22m까지 미끄러지듯 비켜 섰다). 몸을 잡는 손 반대쪽으로 조금 기울이고,
     // 손은 잡는 쪽 어깨 앞 위(0.17m 바깥, 0.2m 앞)로 뻗어 고리를 통로 쪽으로 당겨 잡는다. 큰 머리를 팔이 뚫지 않는다
     if(ring)p3.torso.rotation.z=ha*.08;
@@ -256,18 +262,20 @@ function syncMe(g,dt,time){
     for(const o of R.rings){if(o===ring&&hand)pullStrap(o,hand);else if(o.moved&&o.held!==R.frame)restStrap(o);}   // 승객이 이번 화면에 쥔 고리는 그대로 둔다
     R.me.ring=ring&&hand?ring:null;
     const gv=R.gripV;gv.rg.visible=!!(on&&P.grip&&hand);if(gv.rg.visible){gv.rg.position.set(hand.x,hand.y+.03,hand.z);gv.rg.rotation.set(0,me.hold.rotation.y,0);}
-    if(me.bag&&me.bagK==="brief")me.bag.position.set(.3,on&&ha>0?-.72:-.62,on&&ha>0?.12:0);}   // 서류 가방: 오른손이 손잡이를 잡으면 발치에 내려 둔다
-  // 휴대폰 보는 척 (07): 왼손에 휴대폰을 들고 고개를 숙인다
+    {const h={L:brief?"brief":null,R:null},nm=a=>a>0?"L":"R";if(on)h[nm(ha)]=P.grip?"grip":pole?"pole":"ring";if(pa&&!(on&&pa===ha))h[nm(pa)]=P.sip>0?"cup":"phone";P.hands=h;}}   // HUD 손 아이콘 (20). 서류 가방은 늘 왼손에 든 채 (전에는 발치에 내려놓았다)
+  // 휴대폰 보는 척 (07): 빈 손에 휴대폰을 들고 고개를 숙인다
   if(P.phone&&!me.phone){const ph=new THREE.Group();ph.add(C.box(.09,.17,.018,"#15181c"));const sc=new THREE.Mesh(new THREE.PlaneGeometry(.07,.14),basic("#8fd0ff"));sc.position.z=-.011;sc.rotation.y=Math.PI;ph.add(sc);
     ph.position.set(-.07,.2,.37);ph.rotation.set(-.95,0,.12);p3.torso.add(ph);me.phone=ph;}
-  if(me.phone)me.phone.visible=!!P.phone;
-  if(P.phone){C.reach(p3.arms[-1],V(-.07,.14,.36));p3.neck.rotation.set(.5,look*.5,0);}
+  if(me.phone){me.phone.visible=!!P.phone;if(P.phone){me.phone.position.x=pa>0?.07:-.07;me.phone.rotation.z=pa>0?-.12:.12;}}
+  if(P.phone){if(!(on&&pa===ha))C.reach(p3.arms[pa||-1],V(pa>0?.07:-.07,.14,.36));p3.neck.rotation.set(.5,look*.5,0);}
+  if(P.sip>0&&!me.cup){const c=new THREE.Mesh(new THREE.CylinderGeometry(.036,.03,.13,12),basic("#e8e2d4"));const lid=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.02,12),basic("#3a2a20"));lid.position.y=.07;c.add(lid);p3.torso.add(c);me.cup=c;}   // 커피 한 모금 (20): 마시는 동안 그 손을 쓴다
+  if(me.cup){me.cup.visible=P.sip>0;if(P.sip>0){const sx=pa>0?.06:-.06;me.cup.position.set(sx,.4,.25);me.cup.rotation.set(-.5,0,0);if(!(on&&pa===ha))C.reach(p3.arms[pa||-1],V(sx,.36,.24));p3.neck.rotation.set(-.12,look*.5,0);}}
   if(g.squeeze>0&&!on&&!P.turn){me.sq=Math.min(1,(me.sq||0)+dt*6);}else me.sq=Math.max(0,(me.sq||0)-dt*4);   // 잠시만요로 비집는 동안: 어깨를 틀고 한 손을 앞으로 (2026-12-01)
-  if(me.sq){p3.torso.rotation.y=.5*me.sq;if(!P.phone&&!on)C.reach(p3.arms[-1],V(-.1-.02*me.sq,.24*me.sq,.2+.18*me.sq));}                                                                 // 손잡이를 잡는다
+  if(me.sq){p3.torso.rotation.y=.5*me.sq;if(!pa&&!on)C.reach(p3.arms[-1],V(-.1-.02*me.sq,.24*me.sq,.2+.18*me.sq));}                                                                 // 손잡이를 잡는다
   if(P.turn){   // 길 터 주기 (2026-11-30 개편): 몸을 옆으로 돌려 납작하게 서고, 팔은 가슴 쪽으로 당겨 붙이고, 고개만 내리는 사람(좌석) 쪽으로 돌린다. 두 팔을 앞으로 뻗던 자세는 어색했다
     const sz=P.turn.s.side==="top"?-1:1,th=me.hold.rotation.y;let ph=(sz>0?0:Math.PI)-th;while(ph>Math.PI)ph-=Math.PI*2;while(ph<-Math.PI)ph+=Math.PI*2;
-    if(!(on&&ha>0))C.reach(p3.arms[1],V(.09,.17,.19));if(!on)p3.torso.rotation.x=-.06;   // 손잡이를 잡고 있으면 그 팔은 그대로 둔다
-    if(!(on&&ha<0)&&!P.phone)C.reach(p3.arms[-1],V(-.07,.11,.21));p3.neck.rotation.set(.12,clamp(ph,-.75,.75),0);}
+    if(!(on&&ha>0)&&pa<=0&&!brief)C.reach(p3.arms[1],V(.09,.17,.19));if(!on)p3.torso.rotation.x=-.06;   // 손잡이를 잡거나 휴대폰·서류 가방을 든 팔은 그대로 둔다
+    if(!(on&&ha<0)&&pa>=0)C.reach(p3.arms[-1],V(-.07,.11,.21));p3.neck.rotation.set(.12,clamp(ph,-.75,.75),0);}
   const sp=Math.hypot(P.x-me.lx,P.y-me.ly)*S/Math.max(dt,.001),k=Math.min(1,sp/1.2);me.lx=P.x;me.ly=P.y;me.walk+=dt*11*k;legs(p3,me.walk,k);
 }
 /* ---------- 덧그림 (말풍선, 표시) ---------- */
@@ -276,7 +284,7 @@ function overlay(g,time){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.textBaseline="middle";
   const P=g.pl;
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
-    ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),116,H-96);}   // 왼쪽 아래 스킬 칸을 피해서
+    ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),234,H-96);}   // 왼쪽 아래 손 아이콘과 스킬 칸을 피해서
   if(g.tut&&g.tut.hl&&g.tut.hl.seat){const s=g.tut.hl.seat,q=proj(X(s.x),1.85+Math.sin(time*5)*.03,Z(s.y)),lb=g.tut.hlF?"과잠 대학생 · F":"과잠 대학생";   // 튜토리얼: 대학생 자리 (앉을 때까지)
     if(q){ctx.font="800 14px "+FONT;ctx.textAlign="center";const w=ctx.measureText(lb).width+18;ctx.fillStyle="#00a84d";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-34,w,24,12);ctx.fill();
       ctx.beginPath();ctx.moveTo(q[0]-7,q[1]-11);ctx.lineTo(q[0]+7,q[1]-11);ctx.lineTo(q[0],q[1]-3);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(lb,q[0],q[1]-21);}}
@@ -309,7 +317,8 @@ function overlay(g,time){
   if(can){const q=proj(X(can.x),.62,Z(can.y));if(q){ctx.fillStyle="#00A84D";ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],19,0,TAU);ctx.fill();ctx.stroke();
       ctx.fillStyle="#fff";ctx.font="800 20px "+FONT;ctx.textAlign="center";ctx.fillText("E",q[0],q[1]+1);}}
   // 앉아 있을 때 내 앞에 온 어르신 표시 (개선점: 앉았을 때 어르신이 잘 안 보임)
-  if(P.seat&&g.yieldEv&&g.yieldEv.active&&g.yieldEv.p&&g.yieldEv.p.state!=="gone"){   // 어르신이 내 앞에 와서 선 뒤에만 (2026-12-01)const e=g.yieldEv.p,q=proj(X(e.x),2.08,Z(e.y)),bob=Math.sin(time*5)*3;
+  if(P.seat&&g.yieldEv&&g.yieldEv.active&&g.yieldEv.p&&g.yieldEv.p.state!=="gone"){   // 어르신이 내 앞에 와서 선 뒤에만 (2026-12-01)
+    const e=g.yieldEv.p,q=proj(X(e.x),2.08,Z(e.y)),bob=Math.sin(time*5)*3;
     const tag=(x,y,t)=>{ctx.font="800 15px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+22;ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;
       ctx.beginPath();ctx.roundRect(x-w/2,y-15,w,28,14);ctx.fill();ctx.stroke();ctx.fillStyle="#1f2a44";ctx.fillText(t,x,y);};
     if(q&&q[0]>40&&q[0]<W-40&&q[1]>40){tag(q[0],q[1]-18+bob,"어르신 ▼");}
