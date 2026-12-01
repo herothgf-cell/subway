@@ -31,7 +31,7 @@ function makeContext(seed){
 }
 
 const PLAN=flags.includes("--plans");
-const CARD=(flags.find(f=>f.startsWith("--cards="))||"--cards=base").split("=")[1];   // base(기준 선택만) | rest(회복 우선) | quiet(한산한 쪽) | random
+const CARD=(flags.find(f=>f.startsWith("--cards="))||"--cards=base").split("=")[1];   // base(기준 선택만) | rest(회복 우선) | smart(17 이전 규칙) | smart2(체력 - 피로×2가 가장 좋은 카드, 회사 카드 개편 뒤) | quiet(한산한 쪽) | random
 const BOTS={
   "숙련":{asksRoom:true,stare:.8,avoidDoor:true,patience:2.5,react:.25,scan:.3,brace:.9,braceDepart:.8,archRead:true,readsBoard:true,yields:true,planPolicy:PLAN?"smart":null,planLikes:["scan","sitarrive","stamina","giveway","firm","asplanned","early","yield","quiet","eye","nofake","end"]},
   "보통":{asksRoom:true,stare:1.4,avoidDoor:true,patience:1.5,react:.5,scan:.4,brace:.6,braceDepart:.3,archRead:false,readsBoard:true,yields:true,planPolicy:PLAN?"smart":null,planLikes:["scan","sitarrive","stamina","early","giveway","yield","quiet","firm","asplanned"]},
@@ -88,8 +88,10 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
     r["멘붕/편도"]=(avg(legs.map(l=>l.meltdowns))).toFixed(2);
     r["평균 콤보(편도 종료 시)"]=f1(avg(legs.map(l=>l.combo)));
   }
+  r["탈락한 편도"]=legs.filter(l=>l.fail).map(l=>({week:l.week,day:l.day,leg:l.leg,mod:l.mod,start:Math.round(l.start),max:l.max,fat:Math.round(l.fat),seatStops:l.seatStops,bumps:l.bumps}));   // 어떤 날에 탈락하는지 (2026-12-01)
+  r["날 종류별 편도(전체/탈락)"]=(()=>{const m={};for(const l of legs){const o=m[l.mod]||(m[l.mod]=[0,0]);o[0]++;if(l.fail)o[1]++;}return Object.keys(m).map(k=>k+" "+m[k][0]+"/"+m[k][1]).join(", ");})();
   out.bots[name]=r;
-  console.log("\n["+name+"]");for(const k in r)console.log("  "+k+": "+r[k]);
+  console.log("\n["+name+"]");for(const k in r)if(typeof r[k]!=="object")console.log("  "+k+": "+r[k]);
 }
 console.log(`\n소요 ${((Date.now()-t0)/1000).toFixed(1)}초`);
 if(jsonOut)fs.writeFileSync(jsonOut,JSON.stringify(out,null,1));
