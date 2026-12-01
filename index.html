@@ -376,7 +376,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 #prompt{background:var(--sign);color:#fff;border:0;border-bottom:4px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .toast{background:var(--sign)}
 /* 튜토리얼: J의 메모라 종이 + 테이프 */
-#tutmemo{font-family:var(--hand);font-size:23px;line-height:1.25;border-left:0;transform:rotate(-1deg)}
+#tutmemo{border-left:0;transform:rotate(-1deg)}   /* 문장은 원래 손글씨(Nanum Pen Script) 그대로. Gaegu는 제목·도장만 */
 #tutmemo:before,#tutcard:before{content:"";position:absolute;left:28px;top:-9px;width:64px;height:17px;background:rgba(255,227,77,.8)}
 #tutcard{border:0;border-radius:4px;box-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.3)}
 #tutcard .tp,#tutmemo small{color:#4b5563}
@@ -413,7 +413,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .sheet.cc .dmeter i{background:var(--track)}
 .sheet.cc .door .seats{color:var(--signSub)}
 /* 튜토리얼 메모: 종이에 테이프 */
-.sheet.cc .tutp{position:relative;background:#FFFDF4;border-left:0;border-radius:3px;padding:12px 16px 10px;margin:10px 0 12px;font:700 21px/1.3 var(--hand);box-shadow:0 3px 0 rgba(0,0,0,.14),0 0 0 1px #ebe5d3;transform:rotate(-.5deg)}
+.sheet.cc .tutp{position:relative;background:#FFFDF4;border-left:0;border-radius:3px;padding:12px 16px 10px;margin:10px 0 12px;font:26px/1.15 "Nanum Pen Script",var(--font);box-shadow:0 3px 0 rgba(0,0,0,.14),0 0 0 1px #ebe5d3;transform:rotate(-.5deg)}
 .sheet.cc .tutp:before{content:"";position:absolute;left:24px;top:-8px;width:60px;height:16px;background:rgba(255,227,77,.85)}
 .sheet.cc .tutp small{color:#4b5563}
 /* 주간 달력: J가 적은 플래너 한 장 */
@@ -459,6 +459,53 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .sheet.cc .diary{border-left:0;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.14),0 0 0 1px #ebe5d3}
 /* 회사·집 카드: 머리 띠만 C. 카드 고르기 자체는 그대로 */
 .sheet.cc>h2{margin-top:4px}
+/* 회사·집 카드 (22 C 3단계 다시 잡기): 카드를 가로로 늘어놓고, 숫자는 카드 아래 남색 띠에 게이지로. 규칙 문단은 ? 안내 팝업으로 */
+.sheet.cardsheet{width:900px}
+.sheet.cc .cstat{margin:0 0 12px}
+.sheet.cc .cev{background:#FFF4D6;border-left:6px solid #d99a00;border-radius:8px;padding:9px 14px;font-size:14.5px;font-weight:800;color:#5a4300;margin:0 0 12px}
+.sheet.cc .ccards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:12px}
+.sheet.cc .ccard{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#FFFDF4;border:0;border-radius:10px;padding:0;overflow:hidden;font:inherit;color:#1F2A44;box-shadow:0 0 0 2px #E6E1D3,0 4px 0 rgba(0,0,0,.12);border-top:8px solid var(--ax);min-height:236px;transition:transform .12s}
+.sheet.cc .ccard:hover:not(:disabled),.sheet.cc .ccard:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 3px var(--hl),0 8px 0 rgba(0,0,0,.14);outline:0}
+.sheet.cc .ccard:disabled{opacity:.5;cursor:default}
+.sheet.cc .ccard .cax{align-self:flex-start;margin:12px 14px 0;font-size:12px;font-weight:900;color:#fff;background:var(--ax);border-radius:999px;padding:1px 9px}
+.sheet.cc .ccard .cn{margin:8px 14px 4px;font:700 25px/1.15 var(--hand);color:#1F2A44}
+.sheet.cc .ccard .cg{margin:0 14px;font-size:13.5px;font-weight:700;line-height:1.4;color:#007a38}
+.sheet.cc .ccard .cbad{margin:4px 14px 0;font-size:13px;font-weight:700;line-height:1.4;color:#c4363b}
+.sheet.cc .ccard .cft{margin-top:auto;background:var(--sign);padding:10px 12px;display:grid;gap:6px}
+.sheet.cc .ccard .cr{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;font-size:12.5px;font-weight:700;color:var(--signSub)}
+.sheet.cc .ccard .cr em{font-style:normal}
+.sheet.cc .ccard .mg{display:block;height:8px;background:var(--track);border-radius:4px;overflow:hidden}.sheet.cc .ccard .mg i{display:block;height:100%}
+.sheet.cc .ccard .cr b{font-size:13.5px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet.cc .ccard .cr b.dn{color:#FF9EA2}.sheet.cc .ccard .cr b.up{color:#6BEBA4}
+/* 스킬 화면 (22 C 다시 잡기): 계열마다 남색 노선도 판 */
+.sheet.skillsheet{width:880px}
+.sheet.skillsheet .tabs{margin:0 0 4px}
+.sheet.skillsheet .sub{margin:0 0 4px}
+.sheet.cc .sline{border:0;background:var(--sign);border-radius:12px;padding:14px 16px 14px;margin:12px 0;color:#fff;border-top:6px solid var(--lc)}
+.sheet.cc .sline .lh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.sheet.cc .sline .ln{display:inline-grid;place-items:center;min-width:52px;height:30px;border-radius:999px;background:var(--lc);color:#fff;font-size:16px;font-weight:900;padding:0 12px}
+.sheet.cc .sline .ld{font-size:14px;font-weight:700;color:var(--signSub);opacity:1}
+.sheet.cc .sline .lv{margin-left:auto;font-size:20px;font-weight:900}.sheet.cc .sline .lv small{font-size:13px;color:var(--signSub);margin-left:2px}
+.sheet.cc .sline .stops{position:relative;display:flex;justify-content:space-between;align-items:center;margin:0 8px 18px;height:22px}
+.sheet.cc .sline .stops:before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--track);border-radius:3px}
+.sheet.cc .sline .stops .tr{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;width:var(--lp);background:var(--lc);border-radius:3px}
+.sheet.cc .sline .stops i{position:relative;width:16px;height:16px;margin:0;border-radius:50%;border:3px solid var(--track);background:var(--sign);box-shadow:none}
+.sheet.cc .sline .stops i.on{border-color:var(--lc);background:var(--lc)}
+.sheet.cc .sline .stops i.now{background:var(--hl);border-color:#fff;transform:scale(1.3)}
+.sheet.cc .sline .stops i.x{width:22px;height:22px;border:4px solid #14181c;background:#fff;box-shadow:0 0 0 2px #fff}
+.sheet.cc .sline .stops i.x.on{background:var(--lc)}
+.sheet.cc .sline .stops i u{position:absolute;top:24px;left:50%;transform:translateX(-50%);text-decoration:none;font-size:11px;font-weight:900;color:var(--signSub)}
+.sheet.cc .sline .lbs{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0 0 12px}
+.sheet.cc .sline .lb{opacity:1;font-size:13px;font-weight:600;color:var(--signSub);margin:0;line-height:1.4}
+.sheet.cc .sline .lb b{display:inline-block;font-size:11.5px;font-weight:900;color:#14181c;background:#fff;border-radius:4px;padding:0 6px;margin-right:6px}
+.sheet.cc .sline .lb.got{color:#fff;font-weight:800}.sheet.cc .sline .lb.got b{background:var(--lc);color:#fff}
+.sheet.cc .sline .skg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sheet.cc .sline .skill{flex-direction:column;align-items:stretch;gap:6px;background:var(--sign2);border-radius:10px;padding:10px 12px;margin:0;color:#fff}
+.sheet.cc .sline .skill .nm{width:auto;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px}
+.sheet.cc .sline .skill .pips{color:var(--lc);font-size:12px;display:inline}
+.sheet.cc .sline .skill .ds{color:var(--signSub);font-size:13px;flex:1}
+.sheet.cc .sline .skill .btn{align-self:stretch;min-width:0}
+.sheet.cc .sline .skill .btn:disabled{background:#3A4458;color:#AEB6C5;border-bottom-color:#2a3242;opacity:1}
 </style>
 </head>
 <body>
@@ -1126,14 +1173,16 @@ function showCard(){
   const evTxt={boss:"지각해서 팀장에게 불려 갔습니다. 오늘 회사 카드마다 체력 -6이 더 붙습니다.",deadline:"프로젝트 마감. 오늘은 야근을 피할 수 없습니다. 대신 내일(금요일)은 반차를 낼 수 있습니다.",sick:"몸살 기운이 있습니다. 일찍 자지 않으면 내일 최대 체력이 10 줄어듭니다."}[run.cardEv];
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[work?run.day:run.day-1]} · ${work?"회사에서":"집에서"}</span>
    <h2>${work?"퇴근은 어떻게 할까요?":"오늘 밤은 어떻게 보낼까요?"}</h2>
-   <p class="sub">도착 체력 <b>${Math.round(arr)}</b>${hang?" · 회식 숙취: 다음 출근을 시작할 때 체력 -"+hang:""}. 카드 한 장을 고르거나 그냥 쉽니다. 카드에 따라 ${work?"퇴근길":"내일 출근길"}이 달라집니다.${evTxt?"<br><b>"+evTxt+"</b>":""}</p>
-   <div class="plans">${run.cardOpts.map(k=>{const c=deck.find(x=>x.k===k),gn=cardGain(c,work),after=Math.round(clamp(arr+gn.sta,1,maxSta())),ax=AXIS[c.ax||"rest"];
-     return `<button class="pl${c.base?" base":""}" data-k="${k}"${gn.pts<0&&profile.points<-gn.pts?" disabled":""} style="border-left:6px solid ${ax[1]}"><span class="pn"><b>${ax[0]?`<small style="color:${ax[1]}">${ax[0]}</small> `:""}${c.n}</b><span style="color:var(--line-d)">${c.d}</span>${c.bad?`<br><span style="color:var(--bad)">${c.bad}</span>`:""}${gn.fat?`<br><span style="color:var(--fat)">누적 피로${fatBar(run.fatigue||0,Math.max(0,(run.fatigue||0)+gn.fat))}${run.fatigue||0} → ${Math.max(0,(run.fatigue||0)+gn.fat)}</span>`:""}</span><span class="st" style="width:auto;font-weight:800;color:${gn.sta<0?"var(--bad)":gn.sta>CARD_BASE[work?"work":"home"]?"var(--line-d)":gn.sta<CARD_BASE[work?"work":"home"]?"#b25e00":"var(--mute)"}">체력 ${gn.sta>=0?"+":""}${gn.sta} → ${after}</span><span class="pp">${gn.pts?(gn.pts>0?"+":"")+gn.pts+"P":""}</span></button>`;}).join("")}</div>
-   <p class="sub">${work?"회사에서는 체력이 차지 않습니다. 일한 만큼 체력이 줄고 피로가 쌓이며, 얼마나 줄고 쌓이는지는 카드마다 다릅니다 (반차·점심 낮잠·사내 카페는 체력이 차고, 점심 낮잠·계단은 피로가 풀리고, 금요일 칼퇴는 덜 지칩니다)":"그냥 쉬면 체력 +"+CARD_BASE.home+". 카드에 따라 더 차거나 덜 차고, 오히려 줄기도 합니다"} · ${fatTxt()}</p>
+   <div class="cstat ptile"><div class="pth">도착 체력 <button class="ti" data-tip="card">?</button>${hang?`<span class="chip c2">회식 숙취: 다음 출근 체력 -${hang}</span>`:""}<span class="pv">${Math.round(arr)} <small>/ ${maxSta()}</small></span></div>
+    <div class="pgauge"><i class="gcur" style="width:${clamp(arr/maxStaRaw()*100,0,100)}%"></i><i class="groom"></i>${fatLoss()?`<i class="glock" style="width:${fatLoss()/maxStaRaw()*100}%"></i>`:""}</div></div>
+   ${evTxt?`<div class="cev">${evTxt}</div>`:""}
+   <div class="ccards">${run.cardOpts.map(k=>{const c=deck.find(x=>x.k===k),gn=cardGain(c,work),after=Math.round(clamp(arr+gn.sta,1,maxSta())),ax=AXIS[c.ax||"rest"],f0=run.fatigue||0,f1=Math.max(0,f0+(gn.fat||0)),raw=maxStaRaw();
+     return `<button class="ccard${c.base?" base":""}" data-k="${k}"${gn.pts<0&&profile.points<-gn.pts?" disabled":""} style="--ax:${ax[1]}"><span class="cax">${ax[0]||"쉬기"}</span><b class="cn">${c.n}</b><span class="cg">${c.d}</span>${c.bad?`<span class="cbad">${c.bad}</span>`:""}
+      <span class="cft"><span class="cr"><em>체력</em><i class="mg"><i style="width:${clamp(after/raw*100,0,100)}%;background:${after<25?"var(--bad)":after<50?"#d99a00":"#2fd47a"}"></i></i><b class="${gn.sta<0?"dn":gn.sta>0?"up":""}">${gn.sta>=0?"+":""}${gn.sta} → ${after}</b></span>${gn.fat?`<span class="cr"><em>피로</em><i class="mg"><i style="width:${fatPct(f1)}%;background:var(--sfat)"></i></i><b class="${gn.fat>0?"dn":"up"}">${gn.fat>0?"+":""}${gn.fat} → ${f1}</b></span>`:""}${gn.pts?`<span class="cr"><em>포인트</em><i></i><b class="${gn.pts<0?"dn":"up"}">${gn.pts>0?"+":""}${gn.pts} P</b></span>`:""}</span></button>`;}).join("")}</div>
    <div class="btns">${run.cardEv!=="deadline"?`<button class="btn ghost" id="brr" ${run.rerollKey===run.week+"-"+run.day+"-"+run.leg||profile.points<TUNE.rerollP?"disabled":""}>다시 뽑기 (${TUNE.rerollP}P, 하루 1회)</button>`:""}${work?"":`<button class="btn" id="bit">상점 들르기</button>`}</div>`);
-  $("sheet").classList.add("cc");   // 22 UI 컨셉 C 3단계
+  $("sheet").classList.add("cc","cardsheet");   // 22 UI 컨셉 C 3단계
   if($("brr"))$("brr").onclick=cardReroll;
-  document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>chooseCard(b.dataset.k));
+  document.querySelectorAll(".ccard").forEach(b=>b.onclick=()=>chooseCard(b.dataset.k));
   if(!work)$("bit").onclick=()=>showItemShop(showCard);   // 15: 평일 퇴근 뒤 집에서 상점. 카드는 그대로 남는다
 }
 function chooseCard(k){
@@ -2828,6 +2877,10 @@ const TIPS={
     ${TIP_ROW(!!d.pay,'<span class="chip cdk">월급날</span>',"<b>4주마다 금요일</b>","퇴근 승객 +25%. 완주하면 상점 진열 6개")}
     ${TIP_ROW(false,"빨간 날","<b>주말·공휴일</b>","약속에 나가거나 쉼 (쉬면 피로 -"+TUNE.fatRest+")")}</table>`;},
  today(){return TIPS.day(true);},
+ card(){const work=run.leg==="pm",row=(k,d)=>TIP_ROW(false,`<span class="chip" style="background:${AXIS[k][1]}">${AXIS[k][0]||"쉬기"}</span>`,d);   // 22 C 3단계: 회사·집 카드 화면 아래 문단을 ? 안내 팝업으로
+   return `<h3>${work?"회사 카드":"집 카드"}</h3><p>카드 한 장을 고르거나 그냥 쉽니다. 고른 카드는 ${work?"퇴근길":"내일 출근길"}에 영향을 줍니다.</p><table>
+    ${row("info","다음 통근에서 미리 알 수 있는 것 (안내판, 예보)")}${row("plan","계획표 후보와 콤보")}${row("pts","포인트를 벌거나 씀")}${row("cond","다음 통근의 조건 (붐빔, 피로, 포인트 배율)")}${row("rest",work?"하루 일한 만큼만 지침":"기준 회복만 받음")}</table>
+    <div class="ft">${work?"<b>회사</b> 체력이 차지 않습니다. 일한 만큼 줄고 피로가 쌓이며, 얼마나인지는 카드마다 다릅니다. 반차·점심 낮잠·사내 카페는 체력이 차고, 점심 낮잠·계단은 피로가 풀립니다":"<b>집</b> 그냥 쉬면 체력 +"+CARD_BASE.home+". 카드에 따라 더 차거나 덜 차고, 오히려 줄기도 합니다"}<br><b>피로</b> 지금 ${run.fatigue||0}${fatLoss()?" (최대 체력 -"+fatLoss()+")":""}</div>`;},
  sta(){const lost=fatLoss(),fs=fatStage(run.fatigue||0);
    return `<h3>체력</h3><p>도착할 때까지 0이 되지 않으면 성공입니다.</p><table>
     ${TIP_ROW(false,'<span class="chip c0">초록</span>',"지금 체력. 서 있으면 줄고 앉으면 찹니다")}
@@ -3122,17 +3175,20 @@ function startWeek(){   // 새 주 월요일
 }
 function showShop(after){   // 스킬 화면: 세 계열이 세 노선, 단계가 역. 4·7단계에 계열 보너스(환승역)
   mode="shop";
+  // 22 UI 컨셉 C (2026-12-01 다시 잡기): 계열마다 남색 노선도 판 하나. 단계는 역, 4·7단계는 환승역(흰 원·검은 테두리)과 보너스, 그 아래 스킬 칸
   const lineHTML=l=>{const L=LINES[l],lv=lineLv(l),list=SKILLS.filter(s=>s.line===l),max=list.reduce((a,s)=>a+s.cost.length,0);
-    const stops=Array.from({length:max},(_,i)=>`<i class="${i<lv?"on":""}${i===3||i===6?" x":""}"></i>`).join("");
-    const bon=(n,t)=>`<div class="lb${lv>=n?" got":""}"><b>${n}단계</b> ${t}${lv>=n?" ✔":""}</div>`;
-    return `<div class="sline" style="--lc:${L.c}"><div class="lh"><span class="ln">${L.n}</span><span class="ld">${L.d} · ${lv}/${max}단계</span><span class="stops">${stops}</span></div>${bon(4,L.b4)}${bon(7,L.b7)}
-    ${list.map(s=>{const lv=sk(s.k),max=s.cost.length,c=s.cost[lv];
+    const stops=Array.from({length:max},(_,i)=>`<i class="${i<lv?"on":""}${i===lv-1?" now":""}${i===3||i===6?" x":""}">${i===3||i===6?`<u>${i+1}</u>`:""}</i>`).join("");
+    const bon=(n,t)=>`<div class="lb${lv>=n?" got":""}"><b>${n}단계 환승</b>${t}${lv>=n?" ✔":""}</div>`;
+    return `<div class="sline" style="--lc:${L.c};--lp:${max>1&&lv>0?(Math.min(lv,max)-1)/(max-1)*100:0}%"><div class="lh"><span class="ln">${L.n}</span><span class="ld">${L.d}</span><span class="lv">${lv}<small>/${max}단계</small></span></div>
+    <div class="stops"><span class="tr"></span>${stops}</div><div class="lbs">${bon(4,L.b4)}${bon(7,L.b7)}</div>
+    <div class="skg">${list.map(s=>{const lv=sk(s.k),max=s.cost.length,c=s.cost[lv];
       return `<div class="skill"><div class="nm">${s.n}<span class="pips">${"●".repeat(lv)}${"○".repeat(max-lv)}</span></div><div class="ds">${lv<max?s.d[lv]:"최대 단계 · "+s.d[max-1]}</div>
-      <button class="btn go" data-k="${s.k}" ${lv>=max||c>profile.points?"disabled":""}>${lv>=max?"완료":c+" P"}</button></div>`;}).join("")}</div>`;};
+      <button class="btn go" data-k="${s.k}" ${lv>=max||c>profile.points?"disabled":""}>${lv>=max?"완료":c+" P"}</button></div>`;}).join("")}</div></div>`;};
   const back=Math.floor((profile.spent||0)*.9);
-  sheet(`<div class="wallet">보유 ${profile.points} P</div><div class="tabs"><button class="tab on">패시브 스킬</button><button class="tab" id="tabItem">상점 · 아이템</button></div><h2>패시브 스킬</h2><p class="sub">포인트는 한 주가 끝날 때 정산됩니다. 찍은 스킬은 다음 주부터 계속 적용됩니다. 한 계열에 4단계, 7단계를 찍으면 계열 보너스가 붙습니다.</p>
+  sheet(`<span class="tag">스킬 노선도</span><div class="wallet">보유 ${profile.points} P</div><div class="tabs"><button class="tab on">패시브 스킬</button><button class="tab" id="tabItem">상점 · 아이템</button></div><p class="sub">찍은 스킬은 계속 적용됩니다. 한 계열의 4·7단계는 환승역: 계열 보너스가 붙습니다.</p>
   ${["eye","body","plan"].map(lineHTML).join("")}
   <div class="btns">${typeof after==="function"?`<button class="btn go" id="b1">${after===showCard?"집으로 돌아가기":run?"주말로 돌아가기":"돌아가기"}</button>`:'<button class="btn go" id="b1">월요일 출근하기</button>'}<button class="btn ghost" id="b3" ${profile.spent?"":"disabled"}>전체 초기화 (${back} P 환급)</button>${typeof after==="function"?"":'<button class="btn ghost" id="b2">처음으로</button>'}</div>`);
+  $("sheet").classList.add("cc","skillsheet");   // 22 UI 컨셉 C
   document.querySelectorAll(".skill .btn").forEach(b=>b.onclick=()=>{const s=SKILLS.find(x=>x.k===b.dataset.k),lv=sk(s.k),c=s.cost[lv];
     if(c==null||c>profile.points)return;profile.points-=c;profile.spent=(profile.spent||0)+c;profile.skills[s.k]=lv+1;saveProfile();sfx("good");showShop(after);});
   $("b3").onclick=()=>{if(!profile.spent)return;if($("b3").dataset.sure!=="1"){$("b3").dataset.sure="1";$("b3").textContent="한 번 더 누르면 초기화 ("+back+" P 환급)";return;}
