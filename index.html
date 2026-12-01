@@ -510,6 +510,62 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .sheet.cc .ccard .cic svg{width:24px;height:24px;fill:none;stroke:var(--ax);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sheet.cc .ccard .cn{padding-right:40px}
 .sheet.cc .ccard .cr b.nc{color:#8D97AA;font-weight:700}
+/* ===== 22 UI 컨셉 C 4단계: 타이틀·슬롯·사원증·일시정지·런 끝 (2026-12-02) =====
+   타이틀 역명판과 슬롯·일시정지·탈락 안내는 남색 판, J의 한마디와 이번 주 정산은 플래너 종이 */
+#intro .sign{background:var(--sign);border:0;border-radius:16px;padding:26px 44px 0;gap:8px;min-width:50%;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.28),0 26px 60px rgba(0,0,0,.35)}
+#intro .sign .nm{color:#fff;font-size:54px;letter-spacing:-.03em;white-space:nowrap}
+#intro .sign .nm:before{content:"2";display:inline-grid;place-items:center;vertical-align:middle;width:58px;height:58px;margin:-10px 16px 0 0;border-radius:50%;background:var(--line);color:#fff;font-size:32px;font-weight:900;letter-spacing:0}
+#intro .sign .who{color:var(--signSub);font-size:15px}
+#intro .sign .menu{margin:16px 0 22px;gap:12px}
+#intro .sign button{border-radius:12px;padding:13px 34px;font-size:18px;min-width:170px;background:var(--sign2);box-shadow:inset 0 0 0 2px #4A5570}
+#intro .sign button.go{background:var(--line);box-shadow:0 4px 0 #007a38}
+#intro .sign button:hover:not(:disabled),#intro .sign button:focus-visible{filter:none;outline:0;box-shadow:0 0 0 3px var(--hl)}
+#intro .sign .dir{align-self:stretch;margin:0 -44px;display:flex;justify-content:space-between;background:var(--line);color:#fff;font-weight:900;font-size:15px;padding:8px 26px}
+#intro .tmemo{position:absolute;left:calc(75% - 30px);top:66%;z-index:3;background:#FFFDF4;border-radius:3px;padding:14px 22px 12px;font:30px/1.15 "Nanum Pen Script",var(--font);color:#1F2A44;transform:rotate(4deg);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#intro .tmemo:before{content:"";position:absolute;left:50%;top:-9px;width:64px;height:17px;margin-left:-32px;background:rgba(255,227,77,.85)}
+#intro .tmemo mark{background:linear-gradient(transparent 55%,var(--hl) 55% 92%,transparent 92%);color:inherit;padding:0 3px}
+/* 슬롯: 남색 판, 번호 원 */
+.sheet.cc .slots{gap:10px}
+.sheet.cc .slot{display:grid;grid-template-columns:46px 1fr;column-gap:16px;row-gap:2px;align-items:center;background:var(--sign);border:3px solid transparent;color:#fff;padding:12px 18px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.sheet.cc .slot .sn{grid-row:1/3;width:46px;height:46px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:21px}
+.sheet.cc .slot b{color:#fff;font-size:17px}.sheet.cc .slot span{color:var(--signSub);font-size:14px}
+.sheet.cc .slot:hover:not(:disabled),.sheet.cc .slot:focus-visible{border-color:var(--hl);outline:0}
+.sheet.cc .slot.empty{background:transparent;border:3px dashed #CFC9B8;box-shadow:none}.sheet.cc .slot.empty .sn{background:#DCD6C6}.sheet.cc .slot.empty b{color:#4b5563}.sheet.cc .slot.empty span{color:#8b9096}
+.sheet.cc .slot.empty:hover:not(:disabled){border-color:var(--line)}
+.sheet.cc .slot.warn{border-color:var(--bad)}.sheet.cc .slot.warn span{color:#FF9EA2;font-weight:800}
+/* 사원증: 위는 남색 목걸이 띠, 고른 사람은 형광펜 테두리 */
+.sheet.charsheet{width:820px}
+.sheet.cc .idc{position:relative;background:#fff;border:0;border-top:30px solid var(--sign);border-radius:14px;box-shadow:0 0 0 2px #E6E1D3,0 4px 0 rgba(0,0,0,.1);padding:14px 14px 12px}
+.sheet.cc .idc:before{content:"";position:absolute;left:50%;top:-21px;width:46px;height:10px;margin-left:-23px;border-radius:6px;background:var(--paper)}
+.sheet.cc .idc.on{box-shadow:0 0 0 4px var(--hl),0 4px 0 rgba(0,0,0,.12);border-top-color:var(--line)}
+.sheet.cc .idc.on:after{content:"출근";position:absolute;right:12px;top:-26px;font-size:12px;font-weight:900;color:#14181c;background:var(--hl);border-radius:999px;padding:1px 9px}
+.sheet.cc .idc:hover:not(:disabled){box-shadow:0 0 0 3px var(--line),0 4px 0 rgba(0,0,0,.1)}.sheet.cc .idc.on:hover{box-shadow:0 0 0 4px var(--hl)}
+.sheet.cc .idc.locked{background:#F4F2EC;border-top-color:#9aa0a6}
+.sheet.cc .idc .tr{background:#F4F1E6;border-radius:8px;padding:7px 9px}
+/* 일시정지: 키 안내를 남색 판 칩으로 */
+.sheet.pausesheet{width:680px}
+.sheet.cc .pkeys{display:flex;flex-wrap:wrap;gap:8px 16px;background:var(--sign);border-radius:12px;padding:14px 16px;margin:4px 0 6px;color:#fff;font-size:14px;font-weight:700}
+.sheet.cc .pkeys span{display:inline-flex;align-items:center;gap:7px}
+.sheet.cc .pkeys kbd{font:800 12.5px var(--font);background:var(--sign2);border:1px solid #4A5570;border-radius:6px;padding:3px 8px;color:#fff}
+/* 런 끝: 머리 띠 안에 단계, 남색 안내판 + 정산 종이, 추천 스킬은 노선 판 타일 */
+.sheet.oversheet{width:880px}
+.sheet.cc>.tag .flow{margin:0 0 0 auto;font-size:12.5px;gap:6px}
+.sheet.cc>.tag .flow b{background:var(--sign2);color:#8D97AA;padding:3px 10px}.sheet.cc>.tag .flow b.done{background:transparent;color:#6BEBA4;box-shadow:inset 0 0 0 2px #2f7a52}.sheet.cc>.tag .flow b.on{background:var(--hl);color:#14181c}.sheet.cc>.tag .flow i{color:#8D97AA}
+.sheet.cc .ovg{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:stretch;margin-bottom:14px}
+.sheet.cc .overhd{background:var(--sign);border-radius:12px;border-left:10px solid var(--line);padding:16px 20px;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.sheet.cc .overhd.bad{border-left-color:var(--bad)}
+.sheet.cc .overhd .ovk{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:1px 10px;background:var(--line)}.sheet.cc .overhd.bad .ovk{background:var(--bad)}
+.sheet.cc .overhd h2{margin:6px 0 6px;font-size:34px;color:#fff}.sheet.cc .overhd.bad h2{color:#FF9EA2}
+.sheet.cc .overhd .sub{color:var(--signSub);margin:0 0 10px;font-size:14.5px}
+.sheet.cc .overhd .otip{margin:0;background:var(--sign2);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.5;font-weight:600;color:#fff}
+.sheet.cc .overhd .otip b{display:inline-block;background:var(--hl);color:#14181c;font-size:12px;font-weight:900;border-radius:4px;padding:0 7px;margin-right:8px}
+.sheet.cc .ovp .rows div{display:flex;justify-content:space-between;gap:10px}
+.sheet.cc .recbox{background:var(--sign);border:0;border-top:6px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 4px}
+.sheet.cc .recbox .rh b{color:#fff}.sheet.cc .recbox .rh span{color:var(--signSub)}
+.sheet.cc .rec{background:var(--sign2);border-top:5px solid var(--lc);box-shadow:none;color:#fff}
+.sheet.cc .rec b small{color:var(--signSub)}.sheet.cc .rec p{color:var(--signSub);font-size:13.5px}
+.sheet.cc .rec .btn:disabled{background:#3A4458;color:#AEB6C5;border-bottom-color:#2a3242;opacity:1}
+.sheet.cc #recs>.sub{color:var(--signSub)}
 </style>
 </head>
 <body>
@@ -1801,13 +1857,14 @@ function finishRun(why,rows,total){
   // 위에 "정산 → 스킬 → 다시 출근" 단계를 보이고, 화면 가운데에 탈락 원인에 맞춘 추천 스킬 3개를 두어 그 자리에서 바로 찍게 한다.
   // 찍을 수 있는 스킬이 있는데 아직 안 찍었으면 큰 버튼은 "모든 스킬 보기", 하나라도 찍으면 "다시 출근하기"가 된다
   const why2=why;
-  sheet(`<div class="flow"><b class="done">① 정산</b><i>→</i><b class="on">② 스킬 찍기</b><i>→</i><b>③ 다시 출근</b></div>
-   <div class="overhd ${why==="quit"?"":"bad"}"><span class="tag">${run.week}주차 ${DAYS[run.day]||""} · ${run.legs}회 이동</span><h2>${msg[0]}</h2><p class="sub">${msg[1]}${OVER_TIP[why]?"<br><b>"+OVER_TIP[why]+"</b>":""}</p></div>
+  // 22 UI 컨셉 C 4단계 (2026-12-02): 머리 띠에 주차와 단계, 왼쪽은 남색 안내판(무슨 일이 있었나 + 다음엔), 오른쪽은 J의 정산 종이, 아래는 추천 스킬 노선 판
+  sheet(`<span class="tag">${run.week}주차 ${DAYS[run.day]||""} · ${run.legs}회 이동<span class="flow"><b class="done">① 정산</b><i>→</i><b class="on">② 스킬 찍기</b><i>→</i><b>③ 다시 출근</b></span></span>
+   <div class="ovg"><div class="overhd ${why==="quit"?"":"bad"}"><span class="ovk">${why==="quit"?"이번 주 끝":"탈락"}</span><h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${OVER_TIP[why]?`<p class="otip"><b>다음엔</b>${OVER_TIP[why]}</p>`:""}</div>
+   <div class="arrp ovp"><h4>이번 주 정산</h4><div class="rows"><div><span>앉아서 지난 역 · 계획대로 · 양보</span><span>${run.seats} · ${run.plans} · ${run.yields}</span></div><div><span>계획표로 번 포인트</span><span>${wl.planPts} P</span></div><div><span>버틴 날 보너스 (${dd}일${run.fullWeeks?" · 개근 "+run.fullWeeks+"주 ×"+mul.toFixed(1):""})</span><span>+${bonus} P</span></div><div class="sum"><span>보유 포인트</span><span id="ovpts">${profile.points} P</span></div></div></div></div>
    <div class="recbox"><div class="rh"><b>② 스킬 찍기</b><span>찍은 스킬은 다음 런부터 계속 적용됩니다</span></div><div id="recs"></div></div>
-   <div class="rows"><div><span>앉아서 지난 역 · 계획대로 착석 · 자리 양보</span><span>${run.seats} · ${run.plans} · ${run.yields}</span></div><div><span>이번 주 계획표로 번 포인트</span><span>${wl.planPts} P</span></div><div><span>버틴 날 보너스 (${dd}일${run.fullWeeks?" · 개근 "+run.fullWeeks+"주 ×"+mul.toFixed(1):""})</span><span>+${bonus} P</span></div><div><span>보유 포인트</span><span id="ovpts">${profile.points} P</span></div></div>
    ${rows&&lastDiary?diaryHTML(lastDiary):""}
    <div class="btns"><button class="btn go" id="b1"></button><button class="btn ghost" id="b3"></button><button class="btn ghost" id="b2">처음으로</button>${devAgainBtn()}</div>`);
-  devAgainBind();
+  devAgainBind();$("sheet").classList.add("cc","oversheet");
   let bought=0;
   const draw=()=>{const list=overRecs(why2);
     $("recs").innerHTML=list.length?list.map(r=>{const L=LINES[r.s.line],short=r.c-profile.points;
@@ -2932,7 +2989,9 @@ function showMenu(){   // 타이틀 화면 (01): 스크린도어 너머로 열�
   const el=$("intro");el.classList.add("on");
   el.innerHTML=`<div class="cut t0"><div class="led"><span>${led}</span></div><div class="psd"><i></i><i></i><i></i><i></i><i></i></div><div class="train"></div>
    <div class="sign"><div class="nm">계획대로<span>,</span> 지하철</div><div class="who">파워 J 직장인의 출퇴근 자리 사수기</div>
-   <div class="menu"><button class="go" id="m1">출근하기</button><button id="m2"${sv?"":" disabled"}>불러오기</button></div></div>
+   <div class="menu"><button class="go" id="m1">출근하기</button><button id="m2"${sv?"":" disabled"}>불러오기</button></div>
+   <div class="dir"><span>◀ 집</span><span>회사 ▶</span></div></div>
+   <div class="tmemo">오늘도 계획대로.${bw?`<br><mark>최장 개근 ${bw}주</mark>`:""}</div>
    <div class="queue">${inPeople(12,true)}</div></div>`;
   $("m1").onclick=()=>showSlots("new");if(sv)$("m2").onclick=()=>showSlots("load");
 }   // 개발용 달력과 설정은 개발용 패널(?dev=1에서 ` 키, dev.js)로 옮겼다 (19)
@@ -2958,10 +3017,11 @@ function useSlot(n,fresh){   // 슬롯 바꾸기. fresh면 그 슬롯을 비우�
 function showSlots(kind){   // 출근하기(new): 새로 시작할 슬롯. 불러오기(load): 이어 할 슬롯
   const infos=[1,2,3].map(slotInfo);let armed=null;
   const line=i=>!i.used?"빈 슬롯":`${i.c.n} · ${i.r?`${i.r.week}주차 ${DAYS[i.r.day]||""} 진행 중`:"진행 중인 주 없음"} · 최장 개근 ${i.best}주 · 보유 ${(i.p&&i.p.points)||0} P`;
-  const draw=()=>{sheet(`<h2>${kind==="new"?"어느 슬롯에 새로 시작할까요?":"어느 슬롯을 불러올까요?"}</h2>
+  const draw=()=>{sheet(`<span class="tag">${kind==="new"?"새로 시작":"불러오기"}</span><h2>${kind==="new"?"어느 슬롯에 새로 시작할까요?":"어느 슬롯을 불러올까요?"}</h2>
    <p class="sub">${kind==="new"?"슬롯마다 포인트·스킬·아이템·해금과 진행 상황이 따로 저장됩니다. 쓰던 슬롯을 고르면 덮어씁니다.":"통근 직전과 주말 화면에서 저장된 지점부터 이어 합니다."}</p>
-   <div class="slots">${infos.map(i=>`<button class="slot${i.used?"":" empty"}${armed===i.n?" warn":""}" data-n="${i.n}" ${kind==="load"&&!i.used?"disabled":""}><b>슬롯 ${i.n}</b><span>${armed===i.n?"한 번 더 누르면 이 슬롯의 진행과 포인트·스킬·아이템이 지워집니다":line(i)}</span></button>`).join("")}</div>
+   <div class="slots">${infos.map(i=>`<button class="slot${i.used?"":" empty"}${armed===i.n?" warn":""}" data-n="${i.n}" ${kind==="load"&&!i.used?"disabled":""}><i class="sn">${i.n}</i><b>슬롯 ${i.n}</b><span>${armed===i.n?"한 번 더 누르면 이 슬롯의 진행과 포인트·스킬·아이템이 지워집니다":line(i)}</span></button>`).join("")}</div>
    <div class="btns"><button class="btn ghost" id="b2">처음으로</button></div>`);
+   $("sheet").classList.add("cc","slotsheet");   // 22 UI 컨셉 C 4단계
    document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{const n=+b.dataset.n,i=infos[n-1];
      if(kind==="load"){useSlot(n,false);if(loadRun())resumeRun();else showChars();return;}
      if(i.used&&armed!==n){armed=n;sfx("tick");draw();return;}   // 덮어쓰기는 두 번 눌러 확인
@@ -3014,7 +3074,7 @@ function loopMap(c,size){   // 원형 노선도: 집·회사 핀과 출퇴근 �
 }
 function showChars(){   // 사원증 카드: 앞면 이름·직함, 뒷면 능력치와 출퇴근 노선
   mode="menu";
-  sheet(`<div class="wallet">보유 ${profile.points} P</div><h2>누구의 출근길인가요?</h2><p class="sub">포인트와 스킬, 아이템은 모두 함께 씁니다. 최고 기록은 캐릭터마다 따로 남습니다.</p>
+  sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">출근할 사람</span><h2>누구의 출근길인가요?</h2><p class="sub">포인트와 스킬, 아이템은 모두 함께 씁니다. 최고 기록은 캐릭터마다 따로 남습니다.</p>
   <div class="ids">${CHARS.map(c=>{const open=charOpen(c),on=c.k===CH().k,n=routeBetween(c.home,c.work).length-1;
     return `<button class="idc${on?" on":""}${open?"":" locked"}" data-k="${c.k}" ${open?"":"disabled"}>
      <div class="idh">${(()=>{const img=window.charPortrait?window.charPortrait(c.k,c.look,!open):"";return img?`<span class="ph pimg"><img src="${img}" alt="${open?c.n:"잠김"}"></span>`:`<span class="ph" style="background:${open?(c.look.pin||c.look.shirt):"#9aa0a6"}">${open?c.n[0]:"?"}</span>`;})()}<span><b>${c.n}</b><br>${c.age}세 · ${c.job}<br><span class="df">${"★".repeat(c.diff)}</span></span></div>
@@ -3023,6 +3083,7 @@ function showChars(){   // 사원증 카드: 앞면 이름·직함, 뒷면 능�
      <div class="tr"><b>${c.trait}</b> ${c.td}</div><div class="bw">최고 기록: ${profile.best[c.k]?profile.best[c.k]+"주 개근":"없음"}</div>`
      :`<div class="lk">잠김 · ${c.lock.d}</div>`}</button>`;}).join("")}</div>
   <div class="btns"><button class="btn go" id="b1">이 사람으로 출근하기</button><button class="btn ghost" id="b2">처음으로</button></div>`);
+  $("sheet").classList.add("cc","charsheet");   // 22 UI 컨셉 C 4단계: 사원증 카드
   document.querySelectorAll(".idc").forEach(b=>b.onclick=()=>{profile.char=b.dataset.k;saveProfile();sfx("tick");showChars();});
   $("b1").onclick=startRun;$("b2").onclick=showMenu;
 }
@@ -3235,8 +3296,10 @@ function showItemShop(after){   // 상점: 진열 4개 (런이 끝날 때마다 
 }
 function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
-  if(v){sheet(`<h2>일시정지</h2><p class="sub">WASD 이동 · 마우스 시선 · F 보고 있는 자리 찜 · E 앉기/일어서기/양보 · 우클릭/Shift 손잡이${sk("excuse")?" · Q 잠시만요":""}${eq("pack")?" · T 가방 앞으로":""}${eq("coffee")?" · C 커피":""}</p>
+  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보"],["우클릭 / Shift","손잡이"],["R","휴대폰 보기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
+    sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="btns"><button class="btn go" id="b1">계속하기</button><button class="btn ghost" id="bg">가이드</button><button class="btn ghost" id="bshot">화면 찍기 (F2)</button>${G&&G.tut&&!G.tut.skip?`<button class="btn ghost" id="bt">튜토리얼 건너뛰기</button>`:""}<button class="btn ghost" id="b2">이번 주 포기</button></div>`);
+    $("sheet").classList.add("cc","pausesheet");   // 22 UI 컨셉 C 4단계
     $("b1").onclick=()=>setPause(false);if($("bt"))$("bt").onclick=()=>{G.tut.skip=true;G.tut.hold=false;setPause(false);};$("bg").onclick=()=>showGuide(()=>setPause(true));$("bshot").onclick=()=>{$("ov").classList.remove("on");SHOT.resume=false;shotTake().then(()=>{SHOT.resume=true;});};$("b2").onclick=()=>{paused=false;finishRun("quit");};}
   else $("ov").classList.remove("on");
 }
