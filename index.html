@@ -433,6 +433,32 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .ptip .x{top:11px;right:12px;background:var(--sign2);color:#fff}
 .ptip td{border-top-color:#e4dfd2}
 .ptip p,.ptip .ft{color:#2f3640}
+/* ===== 22 UI 컨셉 C 3단계: 도착 정산·회사/집 카드 (2026-12-01) ===== */
+.sheet.arrsheet{width:820px}
+.sheet.cc .arr{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sheet.cc .splate{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.14);display:flex;align-items:baseline;gap:12px;padding:14px 18px 12px;border-bottom:12px solid var(--line);margin-bottom:12px}
+.sheet.cc .splate b{font-size:48px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#14181c}
+.sheet.cc .splate small{font-size:15px;font-weight:800;color:#2f3640}
+.sheet.cc .arrs{display:grid;gap:9px;padding:14px 16px}
+.sheet.cc .arrs .ah{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;color:#fff;margin-bottom:2px}
+.sheet.cc .arrs .ar{display:grid;grid-template-columns:84px 1fr 48px;gap:10px;align-items:center;font-size:13.5px;font-weight:700;color:var(--signSub)}
+.sheet.cc .arrs .ar b{text-align:right;color:#fff;font-size:16px;font-variant-numeric:tabular-nums}.sheet.cc .arrs .ar b small{font-size:12px;color:var(--signSub)}
+.sheet.cc .arrs .pgauge,.sheet.cc .arrs .fgw{margin:0}
+.sheet.cc .arrs .fgw{position:relative}
+.sheet.cc .arrs .am{font-size:13.5px;font-weight:600;color:var(--signSub)}.sheet.cc .arrs .am b{color:#fff}
+.sheet.cc .arrp{position:relative;background:#FFFDF4 repeating-linear-gradient(transparent 0 35px,#DCE6F0 35px 36px) 0 56px;border-radius:4px;padding:16px 20px 18px;box-shadow:0 3px 0 rgba(0,0,0,.14),0 0 0 1px #ebe5d3;min-height:100%}
+.sheet.cc .arrp:before{content:"";position:absolute;left:50%;top:-9px;width:80px;height:17px;margin-left:-40px;background:rgba(0,168,77,.5)}
+.sheet.cc .arrp h4{margin:0 0 6px;font:700 28px/1.3 var(--hand);color:#1F2A44}
+.sheet.cc .arrp .rows{background:none;padding:0;font-size:14.5px}
+.sheet.cc .arrp .rows div{border-bottom:0;padding:0;line-height:36px}
+.sheet.cc .arrp .rows div:last-child{font-size:14.5px;font-weight:600}
+.sheet.cc .arrp .rows .sum{font-weight:900!important;font-size:18px!important}
+.sheet.cc .arrp .rows .sum span:first-child{background:linear-gradient(transparent 52%,var(--hl) 52% 90%,transparent 90%);padding:0 4px}
+.sheet.cc .pstamp{position:absolute;right:14px;bottom:14px;width:104px;height:104px;border:4px solid var(--bad);border-radius:50%;color:var(--bad);display:grid;place-items:center;align-content:center;text-align:center;font:700 21px/1 var(--hand);white-space:nowrap;transform:rotate(-12deg);background:rgba(255,253,244,.85);pointer-events:none}
+.sheet.cc .pstamp small{display:block;font-size:16px;margin-top:3px}
+.sheet.cc .diary{border-left:0;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.14),0 0 0 1px #ebe5d3}
+/* 회사·집 카드: 머리 띠만 C. 카드 고르기 자체는 그대로 */
+.sheet.cc>h2{margin-top:4px}
 </style>
 </head>
 <body>
@@ -1105,6 +1131,7 @@ function showCard(){
      return `<button class="pl${c.base?" base":""}" data-k="${k}"${gn.pts<0&&profile.points<-gn.pts?" disabled":""} style="border-left:6px solid ${ax[1]}"><span class="pn"><b>${ax[0]?`<small style="color:${ax[1]}">${ax[0]}</small> `:""}${c.n}</b><span style="color:var(--line-d)">${c.d}</span>${c.bad?`<br><span style="color:var(--bad)">${c.bad}</span>`:""}${gn.fat?`<br><span style="color:var(--fat)">누적 피로${fatBar(run.fatigue||0,Math.max(0,(run.fatigue||0)+gn.fat))}${run.fatigue||0} → ${Math.max(0,(run.fatigue||0)+gn.fat)}</span>`:""}</span><span class="st" style="width:auto;font-weight:800;color:${gn.sta<0?"var(--bad)":gn.sta>CARD_BASE[work?"work":"home"]?"var(--line-d)":gn.sta<CARD_BASE[work?"work":"home"]?"#b25e00":"var(--mute)"}">체력 ${gn.sta>=0?"+":""}${gn.sta} → ${after}</span><span class="pp">${gn.pts?(gn.pts>0?"+":"")+gn.pts+"P":""}</span></button>`;}).join("")}</div>
    <p class="sub">${work?"회사에서는 체력이 차지 않습니다. 일한 만큼 체력이 줄고 피로가 쌓이며, 얼마나 줄고 쌓이는지는 카드마다 다릅니다 (반차·점심 낮잠·사내 카페는 체력이 차고, 점심 낮잠·계단은 피로가 풀리고, 금요일 칼퇴는 덜 지칩니다)":"그냥 쉬면 체력 +"+CARD_BASE.home+". 카드에 따라 더 차거나 덜 차고, 오히려 줄기도 합니다"} · ${fatTxt()}</p>
    <div class="btns">${run.cardEv!=="deadline"?`<button class="btn ghost" id="brr" ${run.rerollKey===run.week+"-"+run.day+"-"+run.leg||profile.points<TUNE.rerollP?"disabled":""}>다시 뽑기 (${TUNE.rerollP}P, 하루 1회)</button>`:""}${work?"":`<button class="btn" id="bit">상점 들르기</button>`}</div>`);
+  $("sheet").classList.add("cc");   // 22 UI 컨셉 C 3단계
   if($("brr"))$("brr").onclick=cardReroll;
   document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>chooseCard(b.dataset.k));
   if(!work)$("bit").onclick=()=>showItemShop(showCard);   // 15: 평일 퇴근 뒤 집에서 상점. 카드는 그대로 남는다
@@ -1662,12 +1689,26 @@ function endLeg(fail){
   }
   rows.push(["이번 편도 합계","+"+total+" P"]);
   const title=g.seatStops>=g.N-1?"완벽한 통근":g.seatStops>0?"앉아서 왔다":"서서 버텼다";
-  sheet(`<span class="tag">${we?run.sched&&APP(run.sched[run.day].offer.k).n:am?"출근":"퇴근"} 완료 · ${g.route[g.N]}역</span><h2>${title}</h2>
-   <p class="sub">${g.seatStops}개 역을 앉아서 지났습니다. 충돌 ${g.bumps}회. 도착 체력 ${Math.round(g.stamina)}.${g.fatGain!=null?`<br>서서 간 만큼 피로 +${g.fatGain} → ${fatTxt(run.fatigue-g.fatGain)}.${fatLoss()>g.fatLoss0?" <b>최대 체력이 "+maxSta()+"(으)로 줄었습니다.</b>":""}`:""}${lastLeg?" 이번 주를 마감했습니다. 주말에도 상점을 쓸 수 있습니다.":""}${g.late?" <b>지각했습니다.</b>":""}</p>
-   <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}</div>
+  // 22 UI 컨셉 C 3단계 (2026-12-01): 왼쪽은 역명판과 남색 판(무슨 일이 있었나), 오른쪽은 플래너 종이(번 포인트와 계획). 숫자는 글 대신 게이지로
+  const raw=maxStaRaw(),f1=run.fatigue||0,f0=g.fatGain!=null?f1-g.fatGain:f1,fs=fatStage(f1),allPlan=g.planN>0&&g.planDone===g.planN;
+  const total0=rows.pop();
+  sheet(`<span class="tag">${we?run.sched&&APP(run.sched[run.day].offer.k).n:am?"출근":"퇴근"} 완료 · ${g.route[g.N]}역</span>
+   <div class="arr"><div class="arrl">
+     <div class="splate"><b>${g.route[g.N]}</b><small>${we?"약속 장소 도착":am?"회사 도착":"집 도착"}</small></div>
+     <div class="ptile arrs"><div class="ah">${title}${g.late?'<span class="chip c2">지각</span>':""}</div>
+      <div class="ar"><span>도착 체력</span><div class="pgauge"><i class="gcur" style="width:${clamp(g.stamina/raw*100,0,100)}%"></i><i class="groom"></i>${fatLoss()?`<i class="glock" style="width:${fatLoss()/raw*100}%"></i>`:""}</div><b>${Math.round(g.stamina)}</b></div>
+      <div class="ar"><span>앉아서 간 역</span><div class="pgauge"><i class="gcur" style="width:${g.N?g.seatStops/g.N*100:0}%;background:#9CCBFF"></i></div><b>${g.seatStops}<small>/${g.N}</small></b></div>
+      ${g.fatGain!=null?`<div class="ar"><span>누적 피로</span><div class="fgw"><i style="width:${fatPct(f1)}%;opacity:.45"></i><i style="width:${fatPct(f0)}%"></i></div><b>+${g.fatGain}</b></div>`:""}
+      <div class="am">충돌 ${g.bumps}회${fs?` · 피로 <span class="chip cf">${FAT_STAGE[fs]}</span>`:""}${g.fatGain!=null&&fatLoss()>g.fatLoss0?` · <b>최대 체력 ${maxSta()}로 줄어듦</b>`:""}</div>
+      ${lastLeg?'<div class="am"><b>이번 주 마감.</b> 주말에도 상점을 쓸 수 있습니다.</div>':""}
+     </div></div>
+     <div class="arrp"><h4>${we?"약속 길":am?"출근길":"퇴근길"} 정산</h4>
+      <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}<div class="sum"><span>${total0[0]}</span><span>${total0[1]}</span></div></div>
+      ${allPlan?`<div class="pstamp">계획대로!<small>${g.planDone}/${g.planN}</small></div>`:""}
+     </div></div>
    ${diaryHTML(lastDiary)}
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button>${devAgainBtn()}</div>`);
-  devAgainBind();
+  $("sheet").classList.add("cc","arrsheet");devAgainBind();
   $("b1").onclick=run.needCard?showCard:lastLeg?()=>showWeek(showWeekend,true):we?nextWeekendDay:showPlatform;$("b2").onclick=()=>finishRun("quit",null,0);$("bdiary").onclick=()=>diaryPNG(lastDiary);
 }
 function weekLog(){   // 주간 획득 포인트 기록 (스킬 비용 조정의 근거)
