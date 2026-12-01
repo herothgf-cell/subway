@@ -103,7 +103,7 @@ var __bot=(function(){
     profile.skills=Object.assign({},cfg.skills||{});profile.points=0;
     startRun();const legs=[];
     while(run&&run.week<=maxWeeks){
-      const info={week:run.week,day:run.day,leg:run.leg,start:run.stamina},fw0=run.fullWeeks||0;
+      const info={week:run.week,day:run.day,leg:run.leg,start:run.stamina,mod:run.mod&&run.mod.name,fat:run.fatigue||0,max:maxSta()},fw0=run.fullWeeks||0;   // mod·fat·max: --json의 탈락 편도 기록용 (2026-12-01)
       if(cfg.planPolicy)botPickPlans(cfg);
       startLeg(pickDoor(cfg));st={};last=null;
       if(G.dp&&G.dp.some(d=>d.k==="stand"))st.noSit=()=>G.st<standHalf();
@@ -121,6 +121,9 @@ var __bot=(function(){
           if(pol==="random")k=pick(o);else if(pol==="rest")k=o.slice().sort((a,b)=>cardGain(deck.find(c=>c.k===b),work).sta-cardGain(deck.find(c=>c.k===a),work).sta)[0];
           else if(pol==="smart"){const has=x=>o.includes(x);   // 17 이후: 피로가 쌓이면 피로를 푸는 카드, 체력이 낮으면 야식, 아니면 그냥 쉬기
             if(run.cardEv==="sick"&&has("sleep"))k="sleep";else if((run.fatigue||0)>=9&&has("sleep"))k="sleep";else if((run.fatigue||0)>=9&&has("stairs")&&run.arrSta>40)k="stairs";else if(run.arrSta<50&&has("snack"))k="snack";}
+          else if(pol==="smart2"){   // 2026-12-01: 회사 카드 개편(17, 체력·피로가 카드마다 다름) 뒤의 정책. 체력 - 피로×2가 가장 좋은 카드를 고른다. 몸살이면 일찍 자기, 야식은 체력이 50 미만일 때만, 사내 카페는 포인트가 있을 때만
+            const sc=x=>{const c=deck.find(q=>q.k===x),gn=cardGain(c,work);if(c.pts<0&&profile.points<-c.pts)return -1e9;if(x==="snack"&&run.arrSta>=50)return -1e9;return gn.sta-2*gn.fat-(c.hangover||0);};
+            if(run.cardEv==="sick"&&o.includes("sleep"))k="sleep";else k=o.slice().sort((x,y)=>sc(y)-sc(x))[0];}
           else if(pol==="quiet"){const q=o.find(x=>{const cc=deck.find(c=>c.k===x);return cc.fx&&cc.fx.crowd;});if(q)k=q;}
           info.card=k;chooseCard(k);}
         else if(run.day>lastWorkDay()&&run.day<5)showWeekend();   // 금요일이 공휴일이라 목요일 퇴근으로 주를 마감했으면: 공휴일부터 쉰다 (게임에서는 주간 일정 → 주말 화면)
