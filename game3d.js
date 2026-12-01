@@ -8,6 +8,8 @@ const S=1/58,X=x=>(x-640)*S,Z=y=>(y-370)*S,HW=CAR.h/2*S,HL=CAR.w/2*S;
 const V=C.V,basic=C.basic,TYPE={};for(const T of C.TYPES)TYPE[T.key]=T;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const BAR_Y=2.12,BELT=.2,RR=.08,DOWN=new THREE.Vector3(0,-1,0);   // 손잡이 봉 높이, 끈 길이, 고리 반지름 (고리 중심 약 1.82m)
+const HOLD_ARM={student:1,hiker:-1,lawyer:1,sleeper:1,plain:-1,mom:1};   // 좌석 앞에서 고리를 잡는 손 (한 손이 비는 차림만. 휴대폰·짐을 두 손에 든 차림은 잡지 않는다)
+const ringOf=s=>R.ringKey.get((s.elder?(s.zone==="e0"?0:4):s.zone+1)+"|"+s.k+"|"+s.side);   // 좌석 위의 고리
 let R=null;
 
 function paper(grid,rx,ry,base){const t=C.canvasTex(512,512,x=>{x.fillStyle=base||"#f7f0dc";x.fillRect(0,0,512,512);
@@ -66,7 +68,8 @@ function init(){
   // 나
   const meP=makeMe();
   const meHold=new THREE.Group();meHold.add(meP.root);scene.add(meHold);
-  R={renderer,scene,cam,doors,poles,rings,zoneG,tutM,units:new Map(),pool:{},me:{p3:meP,hold:meHold,walk:0,lx:0,ly:0},camPos:V(0,1.7,0),fp:0,fr:0,pd:0,g:null,v:new THREE.Vector3()};
+  const ringKey=new Map(rings.map(o=>[o.b+"|"+o.k+"|"+o.side,o]));   // 좌석(구간·번호·쪽) → 고리
+  R={renderer,scene,cam,doors,poles,rings,ringKey,zoneG,tutM,units:new Map(),pool:{},me:{p3:meP,hold:meHold,walk:0,lx:0,ly:0},camPos:V(0,1.7,0),fp:0,fr:0,pd:0,g:null,v:new THREE.Vector3()};
   if(typeof DEBUG!=="undefined"&&DEBUG)window.R3D=R;   // 개발용(?debug=1): 콘솔에서 3D 장면 확인
 }
 /* ---------- 승객 ---------- */
@@ -79,7 +82,7 @@ function unitFor(p){
       if(!u.mats.includes(o.material))u.mats.push(o.material);
       // 멀리서는 안 보이는 작은 부분(눈, 엄지, 단추 등)을 따로 모아 둔다
       if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z);if(r<.045)u.d1.push(o);else if(r<.085)u.d2.push(o);});}
-  u.k=0;u.walk=0;u.lx=p.x;u.ly=p.y;u.spd=0;u.far=false;u.gh=0;u.lod=0;ghost(u,0);for(const o of u.outl)o.visible=true;for(const o of u.d1)o.visible=true;for(const o of u.d2)o.visible=true;R.scene.add(u.hold);R.units.set(p.id,u);return u;
+  u.k=0;u.walk=0;u.ry=null;if(u.goff)u.goff.set(0,0,0);u.lx=p.x;u.ly=p.y;u.spd=0;u.far=false;u.gh=0;u.lod=0;ghost(u,0);for(const o of u.outl)o.visible=true;for(const o of u.d1)o.visible=true;for(const o of u.d2)o.visible=true;R.scene.add(u.hold);R.units.set(p.id,u);return u;
 }
 const EDGE_MAT=new THREE.LineBasicMaterial({color:0x14181c,transparent:true,opacity:.85});   // 가려진 몸의 외곽선(모서리 선)
 function ghost(u,g){   // g: 0 또렷함 → 1 가림. 반투명 대신 몸은 그리지 않고 모서리 선만 남긴다 (개선점: 겹쳐서 투명해지는 표현)
@@ -118,12 +121,21 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     const blk=along<R.pd+.25&&lat<.6?1:dx*dx+dz*dz<.9?.8:0;u.gh+=(blk-u.gh)*Math.min(1,dt*9);ghost(u,typeof DEVOPT!=="undefined"&&DEVOPT.ghost?u.gh:0);   // 2026-12-01: 기본은 투명하게 하지 않는다 (개발용 설정)         // 카메라와 나 사이를 가리면 반투명
     u.hold.position.set(X(x),0,Z(y));
     let ry=Math.PI/2-(p.face||0);if(p.state==="leaving"&&p.step===-1)ry=p.exitSeat&&p.exitSeat.side==="top"?0:Math.PI;
-    u.hold.rotation.y=ry;
+    {if(u.ry==null)u.ry=ry;let dr=ry-u.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;u.ry+=dr*Math.min(1,dt*7);u.hold.rotation.y=u.ry;}   // 몸을 돌릴 때 부드럽게 (문 쪽으로 돌아서는 낌새가 보이게)
     C.setSit(p3,false);p3.root.position.y=.86*h;T.stand(p3,time);if(T.habit)T.habit(p3,time,0);
     if(T.key!=="sleeper")p3.eyes(p3.o.eyes||"open");
     const sp=Math.hypot(p.x-u.lx,p.y-u.ly)*S/Math.max(dt,.001);u.spd+=(Math.min(1,sp/.7)-u.spd)*Math.min(1,dt*8);u.lx=p.x;u.ly=p.y;
     u.walk+=dt*10*u.spd;if(u.spd>.05)legs(p3,u.walk,u.spd);
     if(lean)p3.torso.rotation.x+=.2*lean;
+    // 손잡이 잡은 승객 (2026-11-30): 좌석 앞에 선 승객은 그 좌석 위 고리를 잡는다(한 손이 비는 차림만, 80%). 내릴 준비(p.prep)나 두리번(p.fk) 중에는 손을 놓는다.
+    // 나처럼 고리가 잡는 팔의 어깨 바깥쪽 위에 오도록 몸을 고리 옆으로 조금 비켜 세운다
+    {const ha=HOLD_ARM[T.key],rg=ha&&p.state==="standing"&&p.slot&&p.grab&&!p.prep&&!(p.fk>0)&&p.delay==null&&u.spd<.15&&u.lod<2?ringOf(p.slot):null,go=u.goff||(u.goff=V(0,0,0)),w=V(0,0,0);
+      const ok=rg&&rg.held!==R.frame&&rg!==R.me.ring;
+      if(ok){const th=u.hold.rotation.y,rx=Math.cos(th),rz=-Math.sin(th),fx=Math.sin(th),fz=Math.cos(th);
+        w.set(rg.home.x-rx*ha*.28*h-fx*.03*h-u.hold.position.x,0,rg.home.z-rz*ha*.28*h-fz*.03*h-u.hold.position.z);const l=w.length();if(l>.3)w.multiplyScalar(.3/l);}
+      go.lerp(w,Math.min(1,dt*8));u.hold.position.x+=go.x;u.hold.position.z+=go.z;
+      if(ok){u.hold.updateMatrixWorld(true);const tg=p3.torso.worldToLocal(V(rg.home.x,rg.home.y-RR-.02,rg.home.z));if(ha>0)tg.x=Math.max(tg.x,.27);else tg.x=Math.min(tg.x,-.27);tg.z=Math.max(tg.z,.02);
+        const arm=p3.arms[ha];C.reach(arm,tg);const dl=tg.clone().sub(arm.S),L=Math.min(dl.length(),arm.a+arm.b);pullStrap(rg,p3.torso.localToWorld(arm.S.clone().addScaledVector(dl.normalize(),L)));rg.held=R.frame;}}
   }
   // 특수 승객 (06): 백팩은 큰 배낭, 넓게 앉기는 옆자리에 올려 둔 짐
   if(p.sp==="backpack"&&!u.bigpack){const bg=new THREE.Group();bg.add(C.box(.46,.54,.24,"#e8843c"));const pk=C.box(.3,.2,.07,"#c9661f");pk.position.set(0,-.1,-.14);bg.add(pk);
@@ -175,7 +187,7 @@ function restStrap(o){o.st.quaternion.identity();o.belt.scale.y=1;o.belt.positio
 function syncMe(g,dt,time){
   if(R.me.charK!==profile.char){const me=R.me;R.me.charK=profile.char;if(me.p3){me.hold.remove(me.p3.root);}me.p3=makeMe();me.hold.add(me.p3.root);me.mats=null;me.bag=null;me.bagK=null;me.phone=null;}   // 캐릭터가 바뀌면 다시 만든다
   const P=g.pl,me=R.me,p3=me.p3;p3.root.rotation.set(0,0,0);p3.torso.rotation.set(0,0,0);
-  if(P.seat||me.hide){me.hold.visible=false;me.lx=P.x;me.ly=P.y;return;}                                                                     // 앉으면 1인칭
+  if(P.seat||me.hide){me.hold.visible=false;me.lx=P.x;me.ly=P.y;R.me.ring=null;return;}                                                                     // 앉으면 1인칭
   me.hold.visible=true;me.hold.position.set(X(P.x),0,Z(P.y));
   // 장착한 가방 (10): 백팩은 등(T로 앞), 크로스백·에코백은 옆구리, 서류 가방은 손
   {const bk=profile.equip.bag;if(me.bagK!==bk){if(me.bag)me.bag.parent.remove(me.bag);me.bag=null;me.bagK=bk;
@@ -203,7 +215,7 @@ function syncMe(g,dt,time){
     if(on&&P.brace){const wx=X(P.x),wz=Z(P.y);
       if(nearPole(P.x,P.y)){let q=null,bd=1e9;for(const o of R.poles){const d=(o.position.x-wx)**2+(o.position.z-wz)**2;if(d<bd){bd=d;q=o;}}
         if(q)world=V(q.position.x,1.32,q.position.z);}
-      else{let bd=.6*.6;for(const o of R.rings){const d=(o.home.x-wx)**2+(o.home.z-wz)**2;if(d<bd){bd=d;ring=o;}}
+      else{let bd=.6*.6;for(const o of R.rings){if(o.held===R.frame)continue;const d=(o.home.x-wx)**2+(o.home.z-wz)**2;if(d<bd){bd=d;ring=o;}}   // 다른 승객이 쥔 고리는 건너뛴다
         if(ring)world=V(ring.home.x,ring.home.y-RR-.02,ring.home.z);}}   // 고리 아래쪽 테두리가 손바닥을 지나가게 쥔다
     // 고리를 잡을 때는 고리가 어깨 바깥쪽 위에 오도록 몸을 고리 옆으로 조금(최대 0.22m) 비켜 세운다. 고리가 머리 위에 있으면 팔이 큰 머리를 뚫고 지나간다 (2026-11-30 플레이 의견)
     {const off=me.gripOff||(me.gripOff=V(0,0,0)),w=V(0,0,0);
@@ -214,7 +226,8 @@ function syncMe(g,dt,time){
     if(on)C.reach(p3.arms[1],T);
     let hand=null;
     if(on){me.hold.updateMatrixWorld(true);const arm=p3.arms[1],dl=T.clone().sub(arm.S),L=Math.min(dl.length(),arm.a+arm.b);hand=p3.torso.localToWorld(arm.S.clone().addScaledVector(dl.normalize(),L));}
-    for(const o of R.rings){if(o===ring&&hand)pullStrap(o,hand);else if(o.moved)restStrap(o);}
+    for(const o of R.rings){if(o===ring&&hand)pullStrap(o,hand);else if(o.moved&&o.held!==R.frame)restStrap(o);}   // 승객이 이번 화면에 쥔 고리는 그대로 둔다
+    R.me.ring=ring&&hand?ring:null;
     const gv=R.gripV;gv.rg.visible=!!(on&&P.grip&&hand);if(gv.rg.visible){gv.rg.position.set(hand.x,hand.y+.03,hand.z);gv.rg.rotation.set(0,me.hold.rotation.y,0);}}
   // 휴대폰 보는 척 (07): 왼손에 휴대폰을 들고 고개를 숙인다
   if(P.phone&&!me.phone){const ph=new THREE.Group();ph.add(C.box(.09,.17,.018,"#15181c"));const sc=new THREE.Mesh(new THREE.PlaneGeometry(.07,.14),basic("#8fd0ff"));sc.position.z=-.011;sc.rotation.y=Math.PI;ph.add(sc);
@@ -281,6 +294,7 @@ let lastT=0;
 window.__r3=()=>R;
 window.draw3D=function(time){
   if(!R)init();
+  R.frame=(R.frame||0)+1;   // 고리를 누가 쥐었는지 화면마다 다시 센다
   const g=G,P=g.pl,dt=Math.min(.05,Math.max(.001,time-lastT));lastT=time;
   if(R.g!==g){for(const [id,u] of[...R.units])release(id,u);R.g=g;R.camPos.set(X(P.x),1.7,Z(P.y)+1.3);}        // 새 구간: 승객을 다시 맞춘다
   // 카메라: 서 있으면 오른쪽 어깨 너머, 앉으면 1인칭
@@ -309,6 +323,7 @@ window.draw3D=function(time){
   for(const p of g.ps){if(p.state==="gone")continue;alive.add(p.id);syncPerson(p,dt,time,R.camPos.x,R.camPos.z,cfx,cfz);}
   for(const [id,u] of[...R.units])if(!alive.has(id))release(id,u);
   syncMe(g,dt,time);
+  for(const o of R.rings)if(o.moved&&o.held!==R.frame&&o!==R.me.ring)restStrap(o);   // 아무도 쥐지 않은 고리는 제자리로
   R.zoneG.visible=(typeof DEBUG!=="undefined"&&DEBUG)||!!(g.tut&&g.tut.zones)||!!g.zoneShow;   // 손잡이 키를 누르는 동안과 흔들림 예고 때는 본 게임에서도 보인다
   {const fovT=P.phone?54:74;if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}

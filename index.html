@@ -8,7 +8,7 @@
 <style>
 :root{
   --line:#00A84D; --line-d:#007a38; --ink:#14181c; --paper:#F3F0E8; --card:#fffdf7;
-  --warn:#F2B705; --bad:#E5484D; --pink:#F29BC1; --mute:#7b8187;
+  --warn:#F2B705; --bad:#E5484D; --pink:#F29BC1; --mute:#7b8187; --fat:#6b5bd2;
   --font:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -34,6 +34,12 @@ button{font-family:inherit;cursor:pointer}
 .stop:first-child{text-align:left;flex:.5}.stop:last-child{text-align:right;flex:.5}
 .stop i{position:absolute;top:1px;left:50%;margin-left:-8px;width:15px;height:15px;border-radius:50%;background:#fff;border:3.5px solid var(--line)}
 .stop:first-child i{left:0;margin-left:0}.stop:last-child i{left:auto;right:0}
+/* 환승역 (2026-11-30): 실제 노선도처럼 흰 원에 검은 테두리, 역 이름 아래에 갈아탈 노선 표지 */
+.stop.xf i{width:17px;height:17px;top:0;margin-left:-8.5px;background:#fff;border:3.5px solid #1d2320;box-shadow:0 0 0 2px #fff}
+.stop.past.xf i{background:#e9ecea;border-color:#8b9290}
+.stop .tl{display:block;line-height:1;margin-top:3px;white-space:nowrap}
+.stop .tl b{display:inline-block;min-width:14px;height:14px;border-radius:7px;padding:0 3px;margin:0 1px;font-size:9.5px;line-height:14px;color:#fff;font-weight:800;text-align:center;letter-spacing:-.03em}
+.stop.past .tl{opacity:.45}
 .stop.past{color:#b9bcbf}.stop.past i{background:var(--line)}
 .stop.goal{color:var(--ink);font-weight:800}.stop.goal i{border-color:var(--ink);background:var(--ink)}.stop.goal em{font-style:normal;background:var(--ink);color:#fff;border-radius:4px;padding:0 5px;margin-left:3px;font-size:10.5px}
 .stop.now{color:var(--ink);font-weight:800}.stop.now i{background:var(--warn);border-color:var(--ink);transform:scale(1.2)}
@@ -43,6 +49,8 @@ button{font-family:inherit;cursor:pointer}
 .bar{flex:1;height:11px;background:#e3dfd3;border-radius:6px;overflow:hidden}
 .bar div{height:100%;width:50%;border-radius:6px;transition:width .15s linear}
 #sbar{background:var(--line)}#sfat{position:absolute;right:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(135deg,#9aa0a6 0 4px,#b9bec3 4px 8px)}#nbar{background:var(--bad)}
+#fbar{background:var(--fat);width:0}#fpend{position:absolute;top:0;bottom:0;left:0;width:0;background:repeating-linear-gradient(135deg,rgba(107,91,210,.6) 0 4px,rgba(107,91,210,.22) 4px 8px)}   /* 16 누적 피로 게이지: 채운 막대 + 이번 통근에서 쌓일 만큼 줄무늬 */
+.fg{display:inline-block;position:relative;width:110px;height:8px;margin:0 6px 1px;background:#e3dfd3;border-radius:4px;overflow:hidden;vertical-align:middle}.fg i{position:absolute;top:0;bottom:0;left:0;background:var(--fat)}.fg u{position:absolute;top:0;bottom:0}.fg u.up{background:repeating-linear-gradient(135deg,var(--fat) 0 3px,rgba(107,91,210,.45) 3px 6px)}.fg u.dn{background:repeating-linear-gradient(135deg,rgba(107,91,210,.35) 0 3px,rgba(107,91,210,.1) 3px 6px)}
 #ptplate{min-width:96px;text-align:right}
 #ptplate small{display:block;font-size:11px;color:var(--mute)}#ptplate b{font-size:22px;font-variant-numeric:tabular-nums}
 #bottom{position:absolute;left:24px;right:24px;bottom:12px;display:flex;gap:8px;align-items:center;color:#f3f5f6;font-size:12.5px;font-weight:600;flex-wrap:wrap;background:rgba(14,17,20,.78);border-radius:10px;padding:5px 12px}
@@ -128,7 +136,7 @@ h2{font-size:25px;margin:4px 0 12px;letter-spacing:-.02em}
 #phonefx i:after{content:"";position:absolute;left:12px;right:12px;top:14px;bottom:70px;border-radius:14px;background:linear-gradient(#bfe3ff,#8fd0ff)}
 #phonefx b{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);color:#cfe9ff;font-size:13px;font-weight:800;white-space:nowrap;text-shadow:0 1px 3px #000}
 #sval{width:auto;min-width:30px}
-#fatline{font-size:11px;font-weight:700;color:var(--mute);display:none;margin-top:-3px}
+#fval{width:auto;min-width:30px;color:var(--fat)}
 #meltfx{position:absolute;inset:0;display:none;background:radial-gradient(ellipse at center,rgba(20,24,28,0) 34%,rgba(20,24,28,.8) 76%)}
 /* 출근 일기 */
 .diary{position:relative;margin-top:14px;background:#fffdf5;border-radius:10px;border-left:5px solid var(--warn);padding:12px 16px 12px 18px;background-image:repeating-linear-gradient(transparent,transparent 29px,#e6ebe4 29px,#e6ebe4 30px);background-position:0 40px}
@@ -243,7 +251,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
       <div class="plate" id="routeplate"><div id="led"></div><div id="route"></div></div>
       <div class="plate" id="meters">
         <div class="meter"><span>체력</span><div class="bar" style="position:relative"><div id="sbar"></div><i id="sfat"></i></div><em id="sval">100</em></div>
-        <div id="fatline"></div>
+        <div class="meter"><span>피로</span><div class="bar" style="position:relative"><div id="fbar"></div><i id="fpend"></i></div><em id="fval">0</em></div>
         <div class="meter"><span>민폐</span><div class="bar"><div id="nbar"></div></div><em id="nval">0</em></div>
       </div>
       <div class="plate" id="ptplate"><small>보유 포인트</small><b id="pts">0</b></div>
@@ -733,23 +741,26 @@ let lastDiary=null;
 /* ========== 회사·집 이벤트 (추가 기획서 08) ========== */
 // 통근 사이에 카드 한 장을 고른다. 회사 카드는 퇴근길에, 집 카드는 다음 날 출근에 영향을 준다.
 // 기준 선택(칼퇴, 일찍 자기)은 예전의 고정 회복량(+18, +42)과 같아서 기존 난이도가 유지된다.
-/* 회사·집 선택지 (17, 2026-11-26 결정): 체력 회복은 기준값(회사 +20, 집 +45. 2026-11-30 F안: 12·35에서 올림)으로 통일하고, 카드는 정보·계획·포인트·통근 조건을 주고받는다.
+/* 회사·집 선택지 (17, 2026-11-26 결정): 집은 기준 회복(+35, 개발용 설정)에 카드별 체력 대가를 더한다. 회사는 2026-11-30부터 기준 회복이 없고(+20 → 0) 카드마다 체력 감소와 피로가 따로 정해져 있다. 카드는 정보·계획·포인트·통근 조건을 주고받는다.
    매번 카드 3장(되도록 서로 다른 축) + "그냥 쉬기". 방금 고른 카드는 다음에 나오지 않는다. 다시 뽑기 하루 1회 20P. 등급은 보류 */
 // 2026-11-30: 카드마다 체력 증감(sta)을 성격에 맞게 다시 준다. 야근은 회복보다 소모가 커서 체력이 줄고, 반차·일찍 자기는 더 찬다
 /* 개발용 설정 (?debug=1로 열면 타이틀 화면에서 바꾼다). 브라우저에 따로 저장하고, 없으면 기본값 */
 const DEV_DEF={ghost:false,homeBase:35};   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기. 2026-12-01 기본은 끔 / homeBase: 집 "그냥 쉬기" 회복. 45 → 35
 const DEVOPT=(()=>{let v={};try{v=JSON.parse(localStorage.getItem("plan-line2-dev")||"{}")||{};}catch(e){}return Object.assign({},DEV_DEF,v);})();
 function devSave(){try{localStorage.setItem("plan-line2-dev",JSON.stringify(DEVOPT));}catch(e){}}
-const CARD_BASE={work:20,get home(){return DEVOPT.homeBase;}},REROLL_P=20;
+const CARD_BASE={work:0,get home(){return DEVOPT.homeBase;}},REROLL_P=20;   // 2026-11-30: 회사에서는 체력이 차지 않는다(+20 → 0). 회사 카드마다 체력(sta)과 누적 피로(fat)가 따로 정해져 있다
 const AXIS={info:["정보","#3a7bd5"],plan:["계획","#00A84D"],pts:["포인트","#c9a227"],cond:["통근 조건","#8a5cc7"],rest:["","#9aa0a6"]};
 const WORK_CARDS=[
- {k:"leave",n:"그냥 쉬기 (칼퇴)",base:true,ax:"rest",d:"기준 회복만 받는다"},
- {k:"tip",n:"동료의 귀띔",ax:"info",sta:-5,fx:{exactBoard:true},d:"퇴근길 승강장 안내판이 정확하다"},
- {k:"pmplan",n:"퇴근 계획 세우기",ax:"plan",sta:-5,fx:{cand:2},d:"퇴근길 계획표 후보 +2"},
- {k:"overtime",n:"야근",ax:"pts",sta:-25,pts:25,fx:{crowd:.65},homeLess:1,d:"+25P. 퇴근길 승객 -35%",bad:"쉬지 못해 체력이 줄어든다. 오늘 집 카드가 2장만 나온다"},
- {k:"dinner",n:"회식",ax:"pts",sta:-15,pts:35,fx:{crowd:.8,tipsy:true},hangover:8,d:"+35P. 퇴근길 승객 -20%",bad:"걸음이 살짝 미끄러짐. 다음 출근 시작 체력 -8 (금요일이면 월요일)"},
- {k:"halfday",n:"반차",ax:"cond",sta:10,fx:{crowd:.7,ptsMul:.7},weekly:true,d:"낮 시간이라 한산 (퇴근길 승객 -30%)",bad:"이번 퇴근 포인트 -30%. 주 1회"},
- {k:"stairs",n:"계단으로 퇴근",ax:"cond",fat:-2,sta:-10,d:"누적 피로 -2"},
+ // 회사 카드 (2026-11-30): 일했으니 체력은 줄고 피로는 쌓인다. 카드마다 체력(sta)과 누적 피로(fat)가 다르다. 반차만 체력이 차고, 계단은 피로가 풀린다
+ {k:"leave",n:"그냥 쉬기 (칼퇴)",base:true,ax:"rest",sta:-5,fat:3,d:"하루 일한 만큼만 지친다"},
+ {k:"tip",n:"동료의 귀띔",ax:"info",sta:-8,fat:2,fx:{exactBoard:true},d:"퇴근길 승강장 안내판이 정확하다",bad:"수다로 조금 늦게 나온다 (대신 머리는 식는다)"},
+ {k:"pmplan",n:"퇴근 계획 세우기",ax:"plan",sta:-6,fat:4,fx:{cand:2},d:"퇴근길 계획표 후보 +2",bad:"머리를 한 번 더 쓴다"},
+ {k:"overtime",n:"야근",ax:"pts",sta:-20,fat:7,pts:25,fx:{crowd:.65},homeLess:1,d:"+25P. 퇴근길 승객 -35%",bad:"늦게까지 일해 많이 지친다. 오늘 집 카드가 2장만 나온다"},
+ {k:"dinner",n:"회식",ax:"pts",sta:-12,fat:5,pts:35,fx:{crowd:.8,tipsy:true},hangover:8,d:"+35P. 퇴근길 승객 -20%",bad:"걸음이 살짝 미끄러짐. 다음 출근 시작 체력 -8 (금요일이면 월요일)"},
+ {k:"halfday",n:"반차",ax:"cond",sta:10,fat:1,fx:{crowd:.7,ptsMul:.7,ptsWhy:"반차"},weekly:true,d:"오후에 쉰다. 낮 시간이라 한산 (퇴근길 승객 -30%)",bad:"이번 퇴근 포인트 -30%. 주 1회"},
+ {k:"stairs",n:"계단으로 퇴근",ax:"cond",sta:-14,fat:-1,d:"몸은 힘들지만 피로가 풀린다"},
+ {k:"nap",n:"점심 낮잠",ax:"cond",sta:6,fat:-1,fx:{ptsMul:.85,ptsWhy:"점심 낮잠"},d:"점심시간에 책상에 엎드려 20분",bad:"오후에 몰아서 일한다. 이번 퇴근 포인트 -15%"},
+ {k:"cafe",n:"사내 카페",ax:"pts",sta:4,fat:2,pts:-10,d:"커피 한 잔으로 버틴다",bad:"10P. 카페인이라 피로는 쌓인다"},
 ];
 const HOME_CARDS=[
  {k:"rest",n:"그냥 쉬기",base:true,ax:"rest",d:"기준 회복만 받는다"},
@@ -766,10 +777,15 @@ const FAT={per:3,floor:60,restDay:15};   // 누적 피로 (16, 2026-11-26 결정
 const maxStaRaw=()=>100+10*(stat("sta")-3)+(run&&run.workouts>=3?5:0)-(run&&run.sick?10:0);   // 최대 체력: 홈트 3회 +5, 몸살 -10
 const fatLoss=()=>{if(!run||!run.fatigue)return 0;const raw=maxStaRaw();return Math.max(0,Math.min(Math.floor(run.fatigue/FAT.per),raw-Math.min(raw,FAT.floor)));};
 const maxSta=()=>maxStaRaw()-fatLoss();
-const fatTxt=()=>run&&run.fatigue?`누적 피로 ${run.fatigue} (최대 체력 -${fatLoss()})`:"누적 피로 없음";
+const FAT_GAUGE=80;   // 16 누적 피로 게이지의 끝 (2026-11-30): 80을 넘으면 꽉 찬 채로 숫자만 오른다
+const fatPct=f=>Math.min(100,Math.max(0,f)/FAT_GAUGE*100);
+const fatPend=g=>Math.round(Math.max(0,g.st-g.seatStops)*Math.min(1,8/g.N));   // 이번 통근에서 지금까지 쌓일 피로 (정산의 fatGain과 같은 식, 서서 지난 정거장)
+const fatBar=(f0,f1=f0)=>{const lo=Math.min(f0,f1),hi=Math.max(f0,f1),a=fatPct(lo),b=fatPct(hi);return `<span class="fg"><i style="width:${a}%"></i>${b>a?`<u class="${f1>f0?"up":"dn"}" style="left:${a}%;width:${b-a}%"></u>`:""}</span>`;};   // 작은 게이지. f0 → f1로 바뀌는 만큼 줄무늬 (쌓임 up, 풀림 dn)
+const fatTxt=from=>{const f=run&&run.fatigue||0;return `누적 피로${fatBar(from==null?f:from,f)}${f}${fatLoss()?` (최대 체력 -${fatLoss()})`:""}`;};   // from: 바뀌기 전 값 (정산)
 const meltAt=()=>clamp(stat("mental"),2,4)+(G&&G.cfx&&G.cfx.melt||0);   // 멘탈 2 이하 2, 3은 3, 4 이상 4
-function cardGain(c,work){   // 기준 회복 + 카드의 조정값. 지각한 날 회사 카드는 -6 (팀장 호출)
-  return {sta:CARD_BASE[work?"work":"home"]+(c.sta||0)-(work&&run.cardEv==="boss"?6:0),pts:c.pts||0};
+function cardGain(c,work){   // 기준 회복(회사 0, 집 +35) + 카드의 체력 값. 지각한 날 회사 카드는 -6 (팀장 호출)
+  const fri=work&&c.base&&run.day===4;   // 금요일 칼퇴 (2026-11-30): 주말 앞이라 덜 지친다 (체력 +5, 피로 -1)
+  return {sta:CARD_BASE[work?"work":"home"]+(c.sta||0)+(fri?5:0)-(work&&run.cardEv==="boss"?6:0),fat:(c.fat||0)-(fri?1:0),pts:c.pts||0};
 }
 function cardDraw(reroll){   // 카드 3장(서로 다른 축 우선, 방금 고른 카드 제외) + 그냥 쉬기. 20% 확률로 끼어드는 이벤트
   const work=run.leg==="pm",deck=work?WORK_CARDS:HOME_CARDS,base=deck.find(c=>c.base),roll=Math.random()<.2,last=run.hist[work?"work":"home"].slice(-1)[0];
@@ -798,24 +814,25 @@ function cardReroll(){   // 다시 뽑기: 하루 1회, 20P (17)
 function showCard(){
   mode="card";if(!run.cardOpts)cardDraw();
   const work=run.leg==="pm",deck=work?WORK_CARDS:HOME_CARDS,arr=run.arrSta,hang=work?0:run.hangover||0;
-  const evTxt={boss:"지각해서 팀장에게 불려 갔습니다. 오늘 회사 카드의 체력 회복 -6.",deadline:"프로젝트 마감. 오늘은 야근을 피할 수 없습니다. 대신 내일(금요일)은 반차를 낼 수 있습니다.",sick:"몸살 기운이 있습니다. 일찍 자지 않으면 내일 최대 체력이 10 줄어듭니다."}[run.cardEv];
+  const evTxt={boss:"지각해서 팀장에게 불려 갔습니다. 오늘 회사 카드마다 체력 -6이 더 붙습니다.",deadline:"프로젝트 마감. 오늘은 야근을 피할 수 없습니다. 대신 내일(금요일)은 반차를 낼 수 있습니다.",sick:"몸살 기운이 있습니다. 일찍 자지 않으면 내일 최대 체력이 10 줄어듭니다."}[run.cardEv];
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[work?run.day:run.day-1]} · ${work?"회사에서":"집에서"}</span>
    <h2>${work?"퇴근은 어떻게 할까요?":"오늘 밤은 어떻게 보낼까요?"}</h2>
    <p class="sub">도착 체력 <b>${Math.round(arr)}</b>${hang?" · 회식 숙취: 다음 출근을 시작할 때 체력 -"+hang:""}. 카드 한 장을 고르거나 그냥 쉽니다. 카드에 따라 ${work?"퇴근길":"내일 출근길"}이 달라집니다.${evTxt?"<br><b>"+evTxt+"</b>":""}</p>
    <div class="plans">${run.cardOpts.map(k=>{const c=deck.find(x=>x.k===k),gn=cardGain(c,work),after=Math.round(clamp(arr+gn.sta,1,maxSta())),ax=AXIS[c.ax||"rest"];
-     return `<button class="pl${c.base?" base":""}" data-k="${k}" style="border-left:6px solid ${ax[1]}"><span class="pn"><b>${ax[0]?`<small style="color:${ax[1]}">${ax[0]}</small> `:""}${c.n}</b><span style="color:var(--line-d)">${c.d}</span>${c.bad?`<br><span style="color:var(--bad)">${c.bad}</span>`:""}</span><span class="st" style="width:auto;font-weight:800;color:${gn.sta<0?"var(--bad)":gn.sta>CARD_BASE[work?"work":"home"]?"var(--line-d)":gn.sta<CARD_BASE[work?"work":"home"]?"#b25e00":"var(--mute)"}">체력 ${gn.sta>=0?"+":""}${gn.sta} → ${after}</span><span class="pp">${gn.pts?"+"+gn.pts+"P":""}</span></button>`;}).join("")}</div>
-   <p class="sub">그냥 쉬면 체력 +${CARD_BASE[work?"work":"home"]}. 카드에 따라 더 차거나 덜 차고, 야근처럼 오히려 줄기도 합니다 · ${fatTxt()}</p>
+     return `<button class="pl${c.base?" base":""}" data-k="${k}"${gn.pts<0&&profile.points<-gn.pts?" disabled":""} style="border-left:6px solid ${ax[1]}"><span class="pn"><b>${ax[0]?`<small style="color:${ax[1]}">${ax[0]}</small> `:""}${c.n}</b><span style="color:var(--line-d)">${c.d}</span>${c.bad?`<br><span style="color:var(--bad)">${c.bad}</span>`:""}${gn.fat?`<br><span style="color:var(--fat)">누적 피로${fatBar(run.fatigue||0,Math.max(0,(run.fatigue||0)+gn.fat))}${run.fatigue||0} → ${Math.max(0,(run.fatigue||0)+gn.fat)}</span>`:""}</span><span class="st" style="width:auto;font-weight:800;color:${gn.sta<0?"var(--bad)":gn.sta>CARD_BASE[work?"work":"home"]?"var(--line-d)":gn.sta<CARD_BASE[work?"work":"home"]?"#b25e00":"var(--mute)"}">체력 ${gn.sta>=0?"+":""}${gn.sta} → ${after}</span><span class="pp">${gn.pts?(gn.pts>0?"+":"")+gn.pts+"P":""}</span></button>`;}).join("")}</div>
+   <p class="sub">${work?"회사에서는 체력이 차지 않습니다. 일한 만큼 체력이 줄고 피로가 쌓이며, 얼마나 줄고 쌓이는지는 카드마다 다릅니다 (반차·점심 낮잠·사내 카페는 체력이 차고, 점심 낮잠·계단은 피로가 풀리고, 금요일 칼퇴는 덜 지칩니다)":"그냥 쉬면 체력 +"+CARD_BASE.home+". 카드에 따라 더 차거나 덜 차고, 오히려 줄기도 합니다"} · ${fatTxt()}</p>
    <div class="btns">${run.cardEv!=="deadline"?`<button class="btn ghost" id="brr" ${run.rerollKey===run.week+"-"+run.day+"-"+run.leg||profile.points<REROLL_P?"disabled":""}>다시 뽑기 (${REROLL_P}P, 하루 1회)</button>`:""}${work?"":`<button class="btn" id="bit">상점 들르기</button>`}</div>`);
   if($("brr"))$("brr").onclick=cardReroll;
   document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>chooseCard(b.dataset.k));
   if(!work)$("bit").onclick=()=>showItemShop(showCard);   // 15: 평일 퇴근 뒤 집에서 상점. 카드는 그대로 남는다
 }
 function chooseCard(k){
+  {const w=run.leg==="pm",d=w?WORK_CARDS:HOME_CARDS,c0=d.find(x=>x.k===k);if(c0&&c0.pts<0&&profile.points<-c0.pts){toast("포인트가 모자랍니다.");k=d.find(x=>x.base).k;}}   // 포인트를 내는 카드(사내 카페): 모자라면 그냥 쉬기
   const work=run.leg==="pm",c=(work?WORK_CARDS:HOME_CARDS).find(x=>x.k===k),gn=cardGain(c,work),h=run.hist[work?"work":"home"];
   h.push(k);if(h.length>3)h.shift();
   if(!work)run.sick=run.cardEv==="sick"&&k!=="sleep";
   if(c.workout)run.workouts++;
-  if(c.fat)run.fatigue=Math.max(0,(run.fatigue||0)+c.fat);   // 16 누적 피로를 푸는 카드
+  if(gn.fat)run.fatigue=Math.max(0,(run.fatigue||0)+gn.fat);   // 16 누적 피로: 회사 카드는 쌓고(계단은 풀고), 집 카드 일부는 푼다
   if(c.forecast&&run.sched&&run.sched[run.day]){const o=run.sched[run.day];o.fc=o.rain;toast("날씨 앱: 내일은 "+(o.rain?"비가 옵니다.":"비가 오지 않습니다."));}
   run.stamina=clamp(run.arrSta+gn.sta,1,maxSta());   // 회식 숙취는 여기서 빼지 않고 다음 출근을 시작할 때 뺀다 (startLeg)
   if(!work)run.homeLess=0;
@@ -988,6 +1005,7 @@ function makeSeats(){
 let run=null, G=null, paused=false, mode="menu";
 const keys={}; const mouse={x:-99,y:-99,inside:false};
 const T_RUN=14,T_DWELL=7.5;
+const JOLT_STA=1;   // 열차 흔들림에 손잡이를 안 잡아 밀릴 때 체력 감소 (2026-11-30)
 const SEAT_REC=.8,NUIS_DECAY=.8;   // 앉아 있을 때 체력 회복(게임 시간 초당, 앉으면 시간이 3배로 흐름), 민폐 게이지 자연 감소(초당). 2026-11-24: 1 → .65, 1.3 → .8 (너무 쉬워서). 2026-11-30 난이도 F안: 회복 .65 → .8
 const runT=()=>G&&G.tRun||T_RUN;   // 이번 구간의 주행 시간 (한강 구간은 길다)
 
@@ -1033,7 +1051,10 @@ function makePerson(arch,from){
     shirt:arch==="plain"?pick(["#5d7a99","#7d6f8f","#4f7f73","#946a57","#55606e"]):ARCH[arch].shirt,
     hair:arch==="hiker"||arch==="elder"?"#c9c5bd":pick(HAIR),skin:pick(SKIN),jit:rand(0,.14),tell:pick(TELLS),
     fakeT:0,hx:0,hy:0,wt:rand(1,5),ph:rand(0,TAU),delay:null,step:0,bubble:null,bt:0};
-  assignHints(p);p.sens=arch==="sleeper"?"asleep":rollSens();p.gz=0;p.caught=0;p.hide=0;return p;
+  assignHints(p);p.sens=arch==="sleeper"?"asleep":rollSens();p.gz=0;p.caught=0;p.hide=0;
+  p.rude=arch==="elder"||arch==="mom"?false:Math.random()<(arch==="transfer"?.3:.15);   // 밀치고 가는 승객 (2026-11-30): 대부분은 사람을 돌아가고, 일부(15%, 환승 검색 30%)만 밀치고 간다
+  {const r=Math.random();p.rx=r<.25?.55:r<.75?1:1.6;}   // 빈자리 반응 속도 (2026-11-30): 빠름 25% · 보통 50% · 느림 25%
+  return p;
 }
 function freeSpot(zone){
   for(let n=0;n<40;n++){
@@ -1120,7 +1141,9 @@ function startLeg(doorIdx){
   bell();
 }
 /* 좌석 앞 자리(슬롯): 그 자리에 서 있는 사람이 좌석이 비면 먼저 앉는다 */
-function takeSlot(p,s){if(p.slot)p.slot.holder=null;p.slot=s;s.holder=p;p.hx=s.fx+rand(-2,2);p.hy=s.fy;}
+function takeSlot(p,s){if(p.slot)p.slot.holder=null;p.slot=s;s.holder=p;p.hx=s.fx+rand(-2,2);p.hy=s.fy;p.grab=Math.random()<.8;p.prep=0;p.fk=0;}   // grab: 좌석 앞에서 위 고리를 잡는 사람 (3D, 한 손이 비는 차림만)
+const slotFace=s=>s.side==="top"?-Math.PI/2:Math.PI/2;   // 좌석 앞에 서서 좌석을 보는 방향
+function faceDoor(q){let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-q.x)<Math.abs(d.cx-q.x))d=o;q.face=Math.atan2(BY1-q.y,d.cx-q.x);return d;}   // 가까운 문 쪽으로 몸을 돌린다
 function dropSlot(p){if(p.slot){if(p.slot.holder===p)p.slot.holder=null;p.slot=null;}}
 function playerSlot(){const P=G.pl;if(P.seat)return null;let b=null,bd=30;for(const s of G.seats){const d=hyp(P.x-s.fx,P.y-s.fy);if(d<bd){bd=d;b=s;}}return b;}   // 내가 서 있는 좌석 앞자리: 가장 가까운 자리, 30 안 (2026-11-30: 20이라 조금만 비켜 서도 다른 승객이 채우러 왔다)
 function freeElderSeat(p,max){let b=null,bd=max;for(const s of G.seats)if(s.elder&&!s.occ&&!s.exiting&&!G.ps.some(q=>q.state==="toSeat"&&q.target===s)){const d=hyp(p.x-s.fx,p.y-s.fy);if(d<bd){bd=d;b=s;}}return b;}   // 비어 있고 아무도 가지 않는 가장 가까운 노약자석
@@ -1298,7 +1321,7 @@ function endLeg(fail){
     else if(!ddone.length){run.combo=0;run.collapseNext=1;rows.push(["계획이 모두 틀어짐 (콤보 초기화)","0"]);}
     total+=pp;g.planPts=pp;run.planPts+=pp;
   }
-  if(!fail&&g.cfx.ptsMul){const cut=total-Math.round(total*g.cfx.ptsMul);rows.push(["반차 (포인트 -30%)","-"+cut]);total-=cut;}
+  if(!fail&&g.cfx.ptsMul){const cut=total-Math.round(total*g.cfx.ptsMul);rows.push([(g.cfx.ptsWhy||"반차")+" (포인트 -"+Math.round((1-g.cfx.ptsMul)*100)+"%)","-"+cut]);total-=cut;}
   if(!fail&&run.leg==="we"){rows.push([run.appt.n+" 약속","+"+run.appt.bonus]);total+=run.appt.bonus;}
   g.late=!fail&&run.trains>slackN();
   if(g.late){const cut=total-Math.round(total*.7);rows.push(["지각 (포인트 -30%)","-"+cut]);total-=cut;}
@@ -1326,7 +1349,7 @@ function endLeg(fail){
   rows.push(["이번 편도 합계","+"+total+" P"]);
   const title=g.seatStops>=g.N-1?"완벽한 통근":g.seatStops>0?"앉아서 왔다":"서서 버텼다";
   sheet(`<span class="tag">${we?run.sched&&APP(run.sched[run.day].offer.k).n:am?"출근":"퇴근"} 완료 · ${g.route[g.N]}역</span><h2>${title}</h2>
-   <p class="sub">${g.seatStops}개 역을 앉아서 지났습니다. 충돌 ${g.bumps}회. 도착 체력 ${Math.round(g.stamina)}.${g.fatGain!=null?`<br>서서 간 만큼 피로 +${g.fatGain} → ${fatTxt()}.${fatLoss()>g.fatLoss0?" <b>최대 체력이 "+maxSta()+"(으)로 줄었습니다.</b>":""}`:""}${lastLeg?" 이번 주를 마감했습니다. 주말에도 상점을 쓸 수 있습니다.":""}${g.late?" <b>지각했습니다.</b>":""}</p>
+   <p class="sub">${g.seatStops}개 역을 앉아서 지났습니다. 충돌 ${g.bumps}회. 도착 체력 ${Math.round(g.stamina)}.${g.fatGain!=null?`<br>서서 간 만큼 피로 +${g.fatGain} → ${fatTxt(run.fatigue-g.fatGain)}.${fatLoss()>g.fatLoss0?" <b>최대 체력이 "+maxSta()+"(으)로 줄었습니다.</b>":""}`:""}${lastLeg?" 이번 주를 마감했습니다. 주말에도 상점을 쓸 수 있습니다.":""}${g.late?" <b>지각했습니다.</b>":""}</p>
    <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}</div>
    ${diaryHTML(lastDiary)}
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button></div>`);
@@ -1408,7 +1431,8 @@ function seatOpen(s){
     const d=hyp(q.x-s.fx,q.y-s.fy);if(d>(isEndSeat(s)?80:66))continue;
     const qdx=q.x-s.fx,behind=Math.abs(qdx)<=12&&Math.abs(q.y-s.fy)>12;
     if(near&&(pside===0||(!behind&&Math.sign(qdx)===pside)))continue;   // 내가 막은 쪽 사람은 끼어들지 못한다
-    q.contend=s;q.ct=Math.max(.12,(q.front===s?rand(.2,.45):d<40?rand(.25,.6):rand(.7,1.2))+quick+(behind?.35:0)-(isEndSeat(s)?.12:0));   // 끝자리는 경쟁자가 더 빨리 움직인다 (11)   // 반대편 사람과 눈치 싸움
+    const side=Math.abs(q.y-s.fy)<16&&Math.abs(qdx)<46;   // 바로 옆 좌석 앞에 선 사람 (2026-11-30: 양옆 사람이 늦게 앉는 것 같다는 의견)
+    q.contend=s;q.ct=Math.max(.1,(q.front===s?rand(.2,.45):side?rand(.15,.4):d<40?rand(.25,.6):rand(.7,1.2))*(q.rx||1)+quick+(behind?.35:0)-(isEndSeat(s)?.12:0));   // 사람마다 반응 속도가 다르다(q.rx: 빠름 ×0.55 · 보통 · 느림 ×1.6)   // 끝자리는 경쟁자가 더 빨리 움직인다 (11)   // 반대편 사람과 눈치 싸움
   }
 }
 function commitSeat(p,s){
@@ -1535,14 +1559,25 @@ function update(rdt){
       if(j.done)continue;
       if(j.msg&&g.t>=j.at-j.warn){ban=j.msg;if(!pl.seat)g.zoneShow=true;}
       if(g.t>=j.at){j.done=true;g.shake=.3;sfx("jolt");
-        if(!pl.seat&&brK()<1){pl.vx+=j.dir*250*(1-brK())*(1-[0,.25,.45,.6][balLv()])*(1-.12*(stat("bal")-3))*(isRain()?(eq("boots")?1:eq("dress")?1.4:1.2):1);if(j.warn&&!j.dep)dpSet("firm",false,"급정거에 밀림");
-          g.fx.push({x:pl.x,y:pl.y-26,t:0,txt:"덜컹! 손잡이를 안 잡아 밀림"});   // 왜 밀렸는지 바로 알려 준다
+        if(!pl.seat&&brK()<1){const jk=(1-brK())*(1-[0,.25,.45,.6][balLv()])*(1-.12*(stat("bal")-3))*(isRain()?(eq("boots")?1:eq("dress")?1.4:1.2):1);pl.vx+=j.dir*250*jk;if(j.warn&&!j.dep)dpSet("firm",false,"급정거에 밀림");
+          const jl=Math.round(JOLT_STA*jk*10)/10;g.stamina-=jl;   // 손잡이를 안 잡아 밀리면 체력도 깎인다 (2026-11-30). 밀린 정도(균형·휴대용 손잡이·비)에 비례
+          g.fx.push({x:pl.x,y:pl.y-26,t:0,txt:"덜컹! 손잡이를 안 잡아 밀림 · 체력 -"+jl});   // 왜 밀렸는지 바로 알려 준다
           if(!g.joltTip){g.joltTip=1;toast("열차가 흔들릴 때 손잡이를 안 잡으면 밀립니다. 좌석 앞 손잡이 줄이나 문 옆 기둥에서 우클릭(Shift)을 누르고 계세요.");}}
         for(const q of g.ps)if(q.state==="standing"){q.sway=j.dir*rand(3,7);if(q.sp==="drunk"&&q.delay==null)drunkLurch(q,j.dir);}
         if(j.warn&&!j.dep&&g.carrier&&g.carrier.roll<=0&&g.carrier.owner.state==="standing"){const c=g.carrier;c.roll=1.6;c.vx=j.dir*170;c.hit=false;if(!c.said){c.said=1;say(c.owner,"어, 내 캐리어!");}}   // 급정거에 캐리어가 굴러간다
       }
     }
     banner(ban);
+    // 손잡이 잡은 입석 승객의 하차 낌새 (2026-11-30): 다음 역에서 내릴 좌석 앞 승객은 구간 35%에 손잡이를 놓고 문 쪽으로 몸을 돌리고,
+    // 75%에 좌석 앞을 떠나 문으로 간다. 비운 좌석 앞 자리는 1.6초 동안 다른 승객이 채우지 않는다(보고 있던 내가 먼저 들어갈 수 있다).
+    // 내리지 않는 사람도 가끔 손을 놓고 두리번거린다(페이크, 난이도에 따라 늘어난다)
+    {const f=g.t/runT();
+      for(const q of g.ps){if(q.state!=="standing"||q.delay!=null||q.elder||!q.slot||q.contend)continue;
+        if(q.fk>0){q.fk-=dt;if(q.fk<=0){q.fk=0;q.face=slotFace(q.slot);}}
+        if(q.dest===g.st+1){
+          if(f>.35&&!q.prep){q.prep=1;q.fk=0;faceDoor(q);}
+          if(f>.75&&q.prep===1){q.prep=2;const s=q.slot;dropSlot(q);s.vacT=1.6;const d=faceDoor(q),h={x:d.cx+rand(-30,30),y:BY1-rand(6,30)};constrain(h);q.hx=h.x;q.hy=h.y;q.wt=99;q.cool=30;}}
+        else if(!q.fk&&!q.prep&&Math.random()<(.02+g.fakeRate*.3)*rdt){q.fk=rand(1.2,2.4);faceDoor(q);}}}
     if(!g.xferMoved&&g.t>runT()*.5&&xferAt(g.st+1)){g.xferMoved=true;   // 환승역 직전: 서 있는 하차 예정자가 문 쪽으로 모인다
       for(const q of g.ps)if(q.state==="standing"&&q.dest===g.st+1&&q.delay==null&&!q.elder){
         dropSlot(q);let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-q.x)<Math.abs(d.cx-q.x))d=o;
@@ -1559,6 +1594,7 @@ function update(rdt){
   const movers=g.ps.filter(p=>p.state!=="seated");g.exitBlock=false;
   for(const p of g.ps){
     if(p.bt>0){p.bt-=rdt;if(p.bt<=0)p.bubble=null;}
+    if(p.ouch>0)p.ouch-=rdt;if(p.shCd>0)p.shCd-=rdt;   // 밀쳐진 승객의 말풍선, 밀치고 가는 승객의 재사용 대기
     if(p.fakeT>0)p.fakeT-=dt;
     if(p.sway)p.sway*=Math.pow(.02,dt);
     switch(p.state){
@@ -1585,7 +1621,7 @@ function update(rdt){
       // 길이 막혀(플레이어가 스크린) 다가가지 못하면 포기한다
       if(d>(p.lastD??1e9)-.25)p.stk=(p.stk||0)+dt;else p.stk=Math.max(0,(p.stk||0)-dt*.5);p.lastD=d;
       if(s.occ||s.exiting||p.stk>1.1){if(p.stk>1.1&&!s.occ)say(p,pick(["아…","(눈치)","…"]));p.state="standing";p.hx=p.x;p.hy=p.y;p.stk=0;p.lastD=null;p.cool=3;break;}
-      if(d<9||(d<20&&!pl.seat&&hyp(pl.x-s.fx,pl.y-s.fy)<26))npcSit(p,s);else steer(p,s.fx,s.fy,78+g.L*1.5,dt,movers,false);   // 내 옆으로 파고들면 그대로 앉는다
+      if(d<9||(d<20&&!pl.seat&&hyp(pl.x-s.fx,pl.y-s.fy)<26))npcSit(p,s);else steer(p,s.fx,s.fy,(78+g.L*1.5)*((p.rx||1)<1?1.3:(p.rx||1)>1?.85:1),dt,movers,false);   // 반응이 빠른 사람은 걸음도 빠르다   // 내 옆으로 파고들면 그대로 앉는다
       break;}
      case"leaving":
       if(p.step===-1){   // 좌석에서 일어나 출구가 비기를 기다림
@@ -1618,14 +1654,14 @@ function update(rdt){
     }
   }
   g.ps=g.ps.filter(p=>p.state!=="gone");
-  for(const s of g.seats){if(s.resv>0)s.resv-=dt;
+  for(const s of g.seats){if(s.resv>0)s.resv-=dt;if(s.vacT>0)s.vacT-=dt;
     if(s.exiting&&!g.ps.includes(s.exiting)){s.exiting=null;seatOpen(s);}}
   for(const s of g.seats)if(s.holder&&(s.holder.state!=="standing"||s.holder.delay!=null||!g.ps.includes(s.holder))){s.holder.slot=null;s.holder=null;}
   g.seek-=dt;
   if(g.seek<=0){g.seek=rand(1.6,3.2);
     const mine=playerSlot();
     for(const s of g.seats){   // 빈 좌석 앞 자리는 근처 사람이 다시 채운다
-      if(s.holder||s===mine||s.resv>0||(g.tut&&s.tut&&!g.tut.skip)||Math.random()>(s.elder?.2:.45))continue;   // 노약자석 앞은 덜 채운다
+      if(s.holder||s===mine||s.resv>0||s.vacT>0||(g.tut&&s.tut&&!g.tut.skip)||Math.random()>(s.elder?.2:.45))continue;   // 노약자석 앞은 덜 채운다. 방금 비운 좌석 앞 자리(vacT)는 잠깐 비워 둔다
       let best=null,bd=150;
       for(const q of g.ps)if(q.state==="standing"&&!q.slot&&!q.elder&&q.delay==null&&!(q.cool>0)){const d=hyp(q.x-s.fx,q.y-s.fy);if(d<bd){bd=d;best=q;}}
       if(best)takeSlot(best,s);
@@ -1686,7 +1722,10 @@ function update(rdt){
       if(d<R&&d>.01){
         // 좌석 앞 사람은 버티고, 자리로 달려드는 사람에게는 내가 벽이 된다(스크린)
         const lv=q.state==="leaving"&&q.step===0;   // 내리는 사람은 내 옆을 비집고 지나간다
-        const o=R-d,nx=dx/d,ny=dy/d,an=q.state==="toSeat"||lv?.85:q.slot&&q.state==="standing"?.1:.4;
+        const rush=q.rude&&(q.state==="toSeat"||lv);   // 밀치고 가는 승객: 비켜 주지 않고 나를 밀어낸다
+        const o=R-d,nx=dx/d,ny=dy/d,an=rush?.25:q.state==="toSeat"||lv?.85:q.slot&&q.state==="standing"?.1:.4;
+        if(rush&&!(q.shCd>0)){q.shCd=2.5;const loss=Math.round(2*gritK()*(1-.5*brK())*10)/10;g.stamina-=loss;g.shake=Math.max(g.shake,.12);   // 밀쳐지면 체력 -2 (버티기·손잡이로 줄어든다). 내 민폐는 오르지 않는다
+          g.fx.push({x:pl.x,y:pl.y-26,t:0,txt:"밀치고 지나감 · 체력 -"+loss});say(q,pick(["비켜요","(툭)","바빠요, 잠깐만요!"]));sfx("bump");}
         // 떠밀림: 내가 움직이지 않는데 걸어오는 승객이 미는 경우. 버티기로 줄고, 손잡이는 절반만 막는다
         const walking=q.state==="toSeat"||lv||(q.state==="standing"&&!q.slot&&hyp(q.x-q.hx,q.y-q.hy)>10);
         const pk=!(ix||iy)&&walking?(stat("grit")>=4&&q.state==="standing"?0:gritK()*(1-.5*brK())):1;   // 버티기 4 이상: 걸어가는 승객과의 가벼운 접촉에는 밀리지 않음
@@ -1842,10 +1881,20 @@ function drawFocus(time,q){ // 보고 있는 승객 표시
 function steer(p,tx,ty,sp,dt,movers,sep){
   let dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy),vx=0,vy=0;
   if(d>2.5){vx=dx/d*sp;vy=dy/d*sp;}
+  // 돌아가기 (2026-11-30): 걸어가는 승객(타고 내리기, 빈자리로 가기)은 앞을 막은 사람을 옆으로 돌아가고, 막혀 있으면 걸음을 늦춘다.
+  // 밀치고 가는 승객(p.rude)은 돌아가지 않고 그대로 밀고 간다
+  if(!sep&&d>2.5&&!p.rude){const fx=dx/d,fy=dy/d;let lat=0,blk=0;
+    const look=q=>{const rx=q.x-p.x,ry=q.y-p.y,ah=rx*fx+ry*fy;if(ah<=0||ah>Math.min(46,d+6))return;const l=-rx*fy+ry*fx;if(Math.abs(l)>24)return;
+      const w=(1-ah/46)*(1-Math.abs(l)/24);if(w>blk)blk=w;lat+=(Math.abs(l)<2?(p.ph>Math.PI?1:-1):Math.sign(l))*w;};   // 정면이면 사람마다 정해진 쪽으로
+    for(const q of movers)if(q!==p&&!(q.state==="boarding"&&q.step===0))look(q);
+    if(G&&!G.pl.seat)look(G.pl);
+    if(blk>0){const s=lat>0?-1:1;vx+=-fy*s*sp*1.1*blk;vy+=fx*s*sp*1.1*blk;const k=1-.5*blk;vx*=k;vy*=k;}}
   for(const q of movers){
     if(q===p||q.state==="boarding"&&q.step===0)continue;
     const ex=p.x-q.x,ey=p.y-q.y,e=hyp(ex,ey);
-    if(e<27&&e>.01){const f=(27-e)*(sep?5:2.2);vx+=ex/e*f;vy+=ey/e*f;}
+    if(e<27&&e>.01){const f=(27-e)*(sep?5:p.rude?1.2:2.2);vx+=ex/e*f;vy+=ey/e*f;
+      if(p.rude&&!sep&&e<22&&q.state==="standing"&&q.delay==null){const k=(22-e)*3.2*dt;q.x-=ex/e*k;q.y-=ey/e*k;constrain(q);   // 밀치고 가는 승객은 서 있는 사람을 밀어낸다
+        if(!(q.ouch>0)&&Math.random()<.3){q.ouch=4;say(q,pick(["아, 좀…","밀지 마세요","어어"]));}}}
   }
   p.x+=vx*dt;p.y+=vy*dt;constrain(p);
   if(hyp(vx,vy)>12)p.face=Math.atan2(vy,vx);
@@ -2218,10 +2267,14 @@ function drawIdle(time){
 }
 
 /* ========== HUD ========== */
+const LINE_C={"1호선":["#0052A4","1"],"3호선":["#EF7C1C","3"],"4호선":["#00A5DE","4"],"5호선":["#996CAC","5"],"6호선":["#CD7C2F","6"],"7호선":["#747F00","7"],"8호선":["#E6186C","8"],"9호선":["#BDB092","9"],
+  "경의중앙선":["#77C4A3","경의중앙"],"공항철도":["#0090D2","공항"],"수인분당선":["#F5A200","수인분당"],"신분당선":["#D4003B","신분당"],"신림선":["#6789CA","신림"]};   // 노선 색과 표지 글자 (서울 지하철 노선도 색)
 function buildRoute(){
   const g=G;const goal=goalName();
   const lab=i=>g.N<=10||i===0||i===g.N||Math.abs(i-g.st)<=2||(i>g.st&&i<=g.st+4);   // 정거장이 많으면 가까운 역만 이름을 적는다
-  $("route").innerHTML=g.route.map((n,i)=>`<div class="stop ${i<g.st?"past":i===g.st?"now":""} ${i===g.N?"goal":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+goal+"</em>":""}</div>`).join("");
+  const tl=n=>{const tr=(ST[n]&&ST[n].tr)||[];return tr.length?`<span class="tl">${tr.map(t=>{const c=LINE_C[t]||["#7b8187",t.replace(/선$/,"")];return `<b style="background:${c[0]}" title="${t}">${c[1]}</b>`;}).join("")}</span>`:"";};   // 갈아탈 노선 표지
+  $("route").innerHTML=g.route.map((n,i)=>{const xf=((ST[n]&&ST[n].tr)||[]).length>0;
+    return `<div class="stop ${i<g.st?"past":i===g.st?"now":""} ${i===g.N?"goal":""} ${xf?"xf":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+goal+"</em>":""}${xf&&lab(i)?tl(n):""}</div>`;}).join("");
   $("daytxt").textContent=DAYS[run.day]+" "+legName();
   $("weektxt").textContent=g.st>=g.N?"도착":g.route[g.N]+"("+goal+")까지 "+(g.N-g.st)+"정거장";
 }
@@ -2238,7 +2291,8 @@ function hud(){
   {const raw=maxStaRaw();$("sbar").style.width=Math.min(100,g.stamina/raw*100)+"%";$("sfat").style.width=(fatLoss()/raw*100)+"%";}   // 16: 피로만큼 오른쪽 끝이 회색으로 잠긴다
   $("sbar").style.background=g.stamina<25?"#E5484D":g.stamina<50?"#d99a00":"#00A84D";
   $("nbar").style.width=g.nuis+"%";$("sval").textContent=Math.ceil(g.stamina)+(fatLoss()?" / "+maxSta():"");
-  {const fl=$("fatline"),on=!!(run&&run.fatigue);fl.style.display=on?"block":"none";if(on){const t="누적 피로 "+run.fatigue+(fatLoss()?" · 최대 체력 -"+fatLoss():"");if(fl.textContent!==t)fl.textContent=t;}}   // 16: 통근 중에도 숫자로 보인다
+  {const f=run&&run.fatigue||0,pend=g.fatGain!=null?0:fatPend(g),fp=$("fpend");$("fbar").style.width=fatPct(f)+"%";fp.style.left=fatPct(f)+"%";fp.style.width=(fatPct(f+pend)-fatPct(f))+"%";
+   const t=f+(pend?"+"+pend:"");if($("fval").textContent!==t)$("fval").textContent=t;}   // 16 누적 피로 게이지: 지금 피로 + 이번 통근에서 쌓일 만큼(줄무늬). 정산에서 피로를 더한 뒤(fatGain)에는 미리 보기를 지운다
   $("nval").textContent=Math.floor(g.nuis);
   $("pts").textContent=run?profile.points+g.pts:0;$("led").textContent=g.led;
   $("qhelp").style.display=sk("excuse")?"":"none";
@@ -2477,7 +2531,7 @@ const GUIDE=[
  ["환승역","사당·교대 같은 환승역에서는 많은 사람이 한꺼번에 내리고 탄다. 문 앞에 서 있으면 하차 인파에 밀려 내릴 수 있다. 문 옆 기둥을 잡고 있으면 문턱에서 버틸 수 있지만, 내리는 사람을 막고 있어 체력이 빠지고 민폐가 오른다. 대신 환승역은 자리가 가장 많이 나는 역이기도 하다."],
  ["특수 승객","백팩은 돌 때 등 뒤를 친다. 넓게 앉은 승객 옆은 좁은 자리. 캐리어는 통로를 막고, 덜컹하면 굴러온다. 굴러오는 캐리어를 E로 잡아 주면 고마워한다. 큰 소리로 통화하는 승객의 양옆 자리는 쉬기 어렵다(이어폰이면 괜찮다). 퇴근길과 주말 밤에는 취객이 탄다. 가까이 서 있으면 지치고(체력 -0.5/초), 어깨가 들썩이면 곧 그쪽으로 쏠린다. 앉은 취객의 양옆 자리는 쉬기 어렵고, 취객은 종점까지 내리지 않는다."],
  ["공휴일과 행사일","달력의 공휴일에는 출근하지 않고 주말처럼 약속에 나가거나 쉰다. ★ 행사일에는 퇴근길의 행사 역(야구장, 공연장, 축제)에서 내리는 사람도 타는 사람도 두 배다. 주간 일정에서 미리 볼 수 있다. 비 오는 날 부딪히면 젖은 우산 때문에 민폐가 조금 더 오른다."],
- ["누적 피로와 주차","서서 지난 정거장만큼(8정거장보다 긴 구간은 서서 간 비율만큼) 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 회색). 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
+ ["누적 피로와 주차","서서 지난 정거장만큼(8정거장보다 긴 구간은 서서 간 비율만큼) 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 회색). 체력 아래 보라색 피로 게이지가 지금까지 쌓인 피로이고, 끝의 줄무늬는 이번 통근에서 쌓일 만큼이다. 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
  ["체력·민폐·멘붕","체력이 바닥나면 그 통근은 실패. 앉아 있으면 회복된다. 부딪히거나 빤히 보거나 배려석·노약자석에 앉으면 민폐가 오르고, 가득 차도 실패. 계획이 틀어지면 붕괴 스택이 쌓이고, 다 차면 멘붕(시야가 좁아짐): 가만히 서서 심호흡하거나 앉으면 풀린다."],
  ["포인트와 성장","번 포인트는 통근이 끝날 때마다 바로 지갑에 들어온다. 런 도중에는 평일 퇴근 뒤 집이나 주말에 상점에서 쓰고, 패시브 스킬은 탈락하거나 퇴사해 런이 끝났을 때만 찍는다. 오래 버틸수록 끝날 때 버틴 날 보너스를 더 받는다."],
  ["계획표","통근 전에 지킬 계획을 최대 3개(다이어리를 챙기면 4개) 적는다. 지키면 보상, 2개 이상 적어 모두 지키면 루틴 콤보가 오른다. 날마다 평소·비·지연·한산·만원 같은 변수가 있고, 주간 일정의 예보로 미리 볼 수 있다."],
@@ -2500,7 +2554,7 @@ function showDoors(){
   const am=run.leg==="am",rt=legRoute(),from=rt[0],to=rt[rt.length-1];
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${from} → ${to}</span>
    <h2>목표: ${to}역(${goalName()})까지 ${rt.length-1}정거장</h2>
-   <p class="sub">${to}역에 도착할 때까지 체력을 지키면 성공입니다. 서 있으면 체력이 줄고 앉으면 회복됩니다.<br>${run.mod.name}. 현재 체력 <b>${Math.round(run.stamina)}</b> / ${maxSta()}${run.fatigue?" · "+fatTxt():""}. 어느 문 앞에 설까요?<br>${sk("regular")?"단골 칸이라 안내판의 혼잡도가 정확합니다."+(run.doorSeats?" ‘곧 빌 자리’는 그 문 앞 좌석 중 2정거장 안에 비는 자리 수입니다.":""):"승강장 안내판의 칸 혼잡도는 대체로 맞지만, 항상 정확하진 않습니다."}</p>
+   <p class="sub">${to}역에 도착할 때까지 체력을 지키면 성공입니다. 서 있으면 체력이 줄고 앉으면 회복됩니다.<br>${run.mod.name}. 현재 체력 <b>${Math.round(run.stamina)}</b> / ${maxSta()} · ${fatTxt()}. 어느 문 앞에 설까요?<br>${sk("regular")?"단골 칸이라 안내판의 혼잡도가 정확합니다."+(run.doorSeats?" ‘곧 빌 자리’는 그 문 앞 좌석 중 2정거장 안에 비는 자리 수입니다.":""):"승강장 안내판의 칸 혼잡도는 대체로 맞지만, 항상 정확하진 않습니다."}</p>
    ${tutLeg()?`<div class="tutp"><small>튜토리얼 1/12</small>탈 문 고르기. 안내판의 혼잡도를 보고 덜 붐비는 문 앞에 서자. 첫 출근이라 오늘은 객차가 한산하다.</div>`:""}
    <div class="doors">${dv.map((v,i)=>`<button class="door" data-i="${i}"><span class="n">${i+1}</span>번 문<br><span class="c ${lab(v)[1]}">${lab(v)[0]}</span>${run.doorSeats?`<br><span class="seats">곧 빌 자리 ${run.doorSeats[i]}</span>`:""}</button>`).join("")}</div>
    <div class="btns"><button class="btn ghost" id="bskip">열차 한 대 보내기 (여유 ${Math.max(0,slackN()-run.trains)}대 남음)</button></div>
@@ -2521,7 +2575,7 @@ function showWeek(next,done){   // 주간 일정: 7칸에 날짜 유형, 예보,
      <i>${o.fc?"☂":"☀"}${o.quiet&&!we?" 한산":o.packed&&!we?" 만원":""}${o.event&&!we?" ★ 행사":""}</i>${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}</div>`;};
   const evl=run.sched.filter(o=>o.event&&!o.hol).map(o=>`★ ${DAYS[o.d]} 저녁 ${o.event.st} ${o.event.n}`),hl=run.sched.filter(o=>o.hol).map(o=>`${DAYS[o.d]} ${o.hol}`);
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 · ${mdTxt(dayDate(run.week,0))}~${mdTxt(dayDate(run.week,6))} · 주간 일정</span><h2>${done?"이번 주 돌아보기":"이번 주는 이렇습니다"}</h2>
-   <p class="sub"><b>${pressLine()}</b>${run.week>=2?"<br><small>"+pressList().join(" · ")+"</small>":""}<br>${fatTxt()}.</p><p class="sub"><b>${fatTxt()}.</b> 예보는 70%쯤 맞습니다. 한산한 날은 승객이 적고, 만원인 날은 훨씬 붐빕니다. ${run.week%4===0?"이번 주 금요일은 월급날이라 퇴근길이 가장 붐빕니다.":"다음 월급날은 "+Math.ceil(run.week/4)*4+"주차 금요일입니다."} 주말과 공휴일에는 약속에 나가거나 쉴 수 있습니다. ★ 행사일에는 퇴근길의 행사 역에서 많이 내리고 탑니다.</p>
+   <p class="sub"><b>${pressLine()}</b>${run.week>=2?"<br><small>"+pressList().join(" · ")+"</small>":""}<br><b>${fatTxt()}</b>.</p><p class="sub">예보는 70%쯤 맞습니다. 한산한 날은 승객이 적고, 만원인 날은 훨씬 붐빕니다. ${run.week%4===0?"이번 주 금요일은 월급날이라 퇴근길이 가장 붐빕니다.":"다음 월급날은 "+Math.ceil(run.week/4)*4+"주차 금요일입니다."} 주말과 공휴일에는 약속에 나가거나 쉴 수 있습니다. ★ 행사일에는 퇴근길의 행사 역에서 많이 내리고 탑니다.</p>
    <div class="week">${run.sched.map(cell).join("")}</div>${hl.length||evl.length?`<p class="sub">${hl.length?"공휴일: "+hl.join(", "):""}${hl.length&&evl.length?"<br>":""}${evl.join("<br>")}</p>`:""}${DEBUG?`<p class="sub"><small>개발용: ${CAL_YEAR}년 달력${LUNAR[CAL_YEAR]?"":" (음력 공휴일 표 없음)"} · 타이틀 화면에서 연도·시작 날짜를 바꿉니다 (새 런부터)</small></p>`:""}
    <div class="btns"><button class="btn go" id="b1">${done?"주말로":"월요일 출근 준비"}</button></div>`);
   $("b1").onclick=next;
@@ -2535,7 +2589,7 @@ function showWeekend(){   // 토·일: 약속 1개 제안 / 휴무. 상점도 �
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${mdTxt(dayDate(run.week,run.day))} · ${o.hol?"공휴일 · "+o.hol:"주말"}</span><h2>${o.hol?o.hol+"에는":DAYS[run.day]+"은"} 어떻게 보낼까요?</h2>
    <p class="sub">현재 체력 <b>${Math.round(run.stamina)}</b> / ${maxSta()} · ${fatTxt()}. 피로는 쉬는 날에만 크게 풀립니다. 쉬면 체력이 모두 회복됩니다. 약속에 나가면 포인트를 받지만 체력은 밤사이 일부만 회복됩니다.</p>
    <div class="plans">${a?`<button class="pl" id="bgo"><span class="pn"><b>${a.n} · ${o.offer.dest}</b>${a.d}. ${a.dir==="go"?CH().home+" → "+o.offer.dest:o.offer.dest+" → "+CH().home+" (귀가길)"}, ${n}정거장</span><span class="pp">+${a.bonus}P</span></button>`:""}
-   <button class="pl" id="brest"><span class="pn"><b>쉬기</b>집에서 쉰다. 누적 피로 -${FAT.restDay}, 체력 완전 회복, 포인트 없음</span></button></div>
+   <button class="pl" id="brest"><span class="pn"><b>쉬기</b>집에서 쉰다. 누적 피로 -${FAT.restDay}, 체력 완전 회복, 포인트 없음<br><span style="color:var(--fat)">누적 피로${fatBar(run.fatigue||0,Math.max(0,(run.fatigue||0)-FAT.restDay))}${run.fatigue||0} → ${Math.max(0,(run.fatigue||0)-FAT.restDay)}</span></span></button></div>
    <div class="btns"><button class="btn" id="bit">상점</button><button class="btn ghost" id="bwk">주간 일정</button><button class="btn ghost" id="bq">여기서 퇴사 (스킬 찍기)</button></div>`);
   if(a)$("bgo").onclick=()=>{run.appt=Object.assign({},a,{dest:o.offer.dest});run.needCard=false;sfx("tick");showPlatform();};
   $("brest").onclick=()=>{sfx("tick");restDay();};
