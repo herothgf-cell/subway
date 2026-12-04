@@ -1163,14 +1163,16 @@ function makeDiary(fail){
   const tk=bad&&DIARY_TAIL[bad]?bad:anyGood?"good":"plain";
   const tail=diaryFill(diaryPick("tail_"+tk,DIARY_TAIL[tk]),badEv||{});
   saveProfile();
-  return {week:run.week,day:DAYS[run.day],am,lb,mod:mk,from,to,head,lines,tail,fail:!!fail,melt:g.meltdowns>0,combo:run.combo||0,gold:!!g.gold,
+  const dt=run.date0?dayDate(run.week,run.day):null;   // 04의 실제 달력 날짜 (14, 2026-12-04)
+  return {week:run.week,day:DAYS[run.day],md:dt?(dt.getMonth()+1)+"월 "+dt.getDate()+"일":"",am,lb,mod:mk,from,to,head,lines,tail,fail:!!fail,melt:g.meltdowns>0,combo:run.combo||0,gold:!!g.gold,
     stickers:g.dp.filter(d=>d.status==="done"||d.status==="fail").map(d=>({n:d.n,ok:d.status==="done"}))};
 }
 const MOD_ICON={normal:"",rain:"☂ 비",delay:"⏱ 지연",quiet:"☀ 한산",packed:"▣ 만원"};
-function diaryHTML(d){
-  return `<div class="diary${d.melt?" shaky":""}${d.fail?" cut":""}"><div class="dh">${d.week}주차 ${d.day} · ${d.lb||(d.am?"출근":"퇴근")} ${MOD_ICON[d.mod]}<span>${d.from} ━━▶ ${d.to}</span></div>
+const diaryDate=d=>(d.md?d.md+" ":"")+d.day+" · "+d.week+"주차";   // 일기 머리의 날짜: "12월 8일 화요일 · 1주차". 날짜가 없는 예전 기록은 요일·주차만
+function diaryHTML(d,id){   // id: 저장 버튼의 id (플래너 보관에서는 한 화면에 일기가 여러 장이다)
+  return `<div class="diary${d.melt?" shaky":""}${d.fail?" cut":""}"><div class="dh">${diaryDate(d)} · ${d.lb||(d.am?"출근":"퇴근")} ${MOD_ICON[d.mod]||""}<span>${d.from} ━━▶ ${d.to}</span></div>
    <p class="dl">${d.head}</p>${d.lines.map(l=>`<p class="dl">${l}</p>`).join("")}<p class="dl dt">${d.tail}</p>
-   <button class="btn ghost" id="bdiary">이미지로 저장</button></div>`;
+   <button class="btn ghost" id="${id||"bdiary"}">이미지로 저장</button></div>`;
 }
 async function diaryPNG(d){   // 다이어리 한 페이지 모양의 그림 파일로 저장
   try{await document.fonts.load('38px "Nanum Pen Script"',[d.head].concat(d.lines,[d.tail]).join(" "));}catch(e){}   // 손글씨 글꼴을 못 받으면 기본 글꼴로 그린다
@@ -1185,7 +1187,7 @@ async function diaryPNG(d){   // 다이어리 한 페이지 모양의 그림 파
   x.strokeStyle="#dfe7e2";x.lineWidth=1;for(let y=PAD+118;y<Hd-90;y+=46){x.beginPath();x.moveTo(PAD-12,y);x.lineTo(Wd-PAD+12,y);x.stroke();}
   x.fillStyle="#00A84D";x.fillRect(0,0,Wd,12);x.fillStyle="#F2B705";x.fillRect(PAD-28,12,3,Hd-12);
   x.fillStyle="#14181c";x.textBaseline="alphabetic";x.font='800 26px "Pretendard","Malgun Gothic",sans-serif';
-  x.fillText(d.week+"주차 "+d.day+" · "+(d.lb||(d.am?"출근":"퇴근"))+(MOD_ICON[d.mod]?"   "+MOD_ICON[d.mod]:""),PAD,PAD+18);
+  x.fillText(diaryDate(d)+" · "+(d.lb||(d.am?"출근":"퇴근"))+(MOD_ICON[d.mod]?"   "+MOD_ICON[d.mod]:""),PAD,PAD+18);
   // 구간
   const ry=PAD+62;x.font='700 22px "Pretendard","Malgun Gothic",sans-serif';const fw=x.measureText(d.from).width,tw=x.measureText(d.to).width;
   x.fillText(d.from,PAD,ry+8);x.fillText(d.to,Wd-PAD-tw,ry+8);
@@ -1207,7 +1209,7 @@ async function diaryPNG(d){   // 다이어리 한 페이지 모양의 그림 파
     if(d.gold){const gr=x.createRadialGradient(PAD+12,y+12,2,PAD+17,y+18,20);gr.addColorStop(0,"#ffe98a");gr.addColorStop(.6,"#f2b705");gr.addColorStop(1,"#c98a00");x.fillStyle=gr;x.beginPath();x.arc(PAD+17,y+18,17,0,Math.PI*2);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText("★",PAD+17,y+26);x.textAlign="left";cx=PAD+44;}   // 금색 스티커
     x.fillStyle="#b25e00";x.fillText("루틴 콤보 "+d.combo,cx,y+26);}
   x.textAlign="center";x.fillStyle="#00A84D";x.font='800 24px "Pretendard","Malgun Gothic",sans-serif';x.fillText("계획대로, 2호선",Wd/2,Hd-40);x.textAlign="left";
-  const a=document.createElement("a");a.download="출근일기_"+d.week+"주차_"+d.day+"_"+(d.lb||(d.am?"출근":"퇴근")).replace(/ /g,"")+".png";a.href=c.toDataURL("image/png");a.click();
+  const a=document.createElement("a");a.download="출근일기_"+d.week+"주차_"+d.day+"_"+(d.md?d.md.replace(/ /g,"")+"_":"")+(d.lb||(d.am?"출근":"퇴근")).replace(/ /g,"")+".png";a.href=c.toDataURL("image/png");a.click();
   return {w:Wd,h:Hd};
 }
 let lastDiary=null;
