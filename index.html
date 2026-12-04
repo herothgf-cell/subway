@@ -3139,8 +3139,8 @@ const TIPS={
  today(){return TIPS.day(true);},
  card(){const work=run.leg==="pm",row=(k,d)=>TIP_ROW(false,`<span class="chip" style="background:${AXIS[k][1]}">${AXIS[k][0]||"쉬기"}</span>`,d);   // 22 C 3단계: 회사·집 카드 화면 아래 문단을 ? 안내 팝업으로
    return `<h3>${work?"회사 카드":"집 카드"}</h3><p>카드 한 장을 고르거나 그냥 쉽니다. 고른 카드는 ${work?"퇴근길":"내일 출근길"}에 영향을 줍니다.</p><table>
-    ${row("info","다음 통근에서 미리 알 수 있는 것 (안내판, 예보)")}${row("plan","계획표 후보와 콤보")}${row("pts","포인트를 벌거나 씀")}${row("cond","다음 통근의 조건 (붐빔, 피로, 포인트 배율)")}${row("rest",work?"하루 일한 만큼만 지침":"기준 회복만 받음")}</table>
-    <div class="ft">${work?"<b>회사</b> 체력이 차지 않습니다. 일한 만큼 줄고 피로가 쌓이며, 얼마나인지는 카드마다 다릅니다. 반차·점심 낮잠·사내 카페는 체력이 차고, 점심 낮잠·계단은 피로가 풀립니다":"<b>집</b> 그냥 쉬면 체력 +"+CARD_BASE.home+". 카드에 따라 더 차거나 덜 차고, 오히려 줄기도 합니다"}<br><b>피로</b> 지금 ${run.fatigue||0}${fatLoss()?" (최대 체력 -"+fatLoss()+")":""}</div>`;},
+    ${row("info","다음 통근에서 미리 알 수 있는 것 (안내판, 예보)")}${row("plan","계획표 후보와 콤보")}${row("pts","포인트를 벌거나 씀")}${row("cond","다음 통근의 조건 (붐빔, 피로, 포인트 배율)")}${row("risk","크게 얻는 대신 다음 날에 대가가 있음")}${row("rest",work?"하루 일한 만큼만 지침":"기준 회복만 받음")}</table>
+    <div class="ft">${work?"<b>회사</b> 체력이 차지 않습니다. 일한 만큼 줄고 피로가 쌓이며, 얼마나인지는 카드마다 다릅니다. 반차·점심 낮잠·사내 카페는 체력이 차고, 점심 낮잠·계단은 피로가 풀립니다":"<b>집</b> 그냥 쉬면 체력 +"+CARD_BASE.home+". 카드에 따라 더 차거나 덜 차고, 오히려 줄기도 합니다"}<br><b>등급</b> 보통 70% · <span style="color:#3a7bd5">드묾</span> 25% · <span style="color:#B8860B">특별</span> 5%. 드문 카드는 효과가 크거나 나오는 조건이 있습니다. 회식한 날·쓸려 내린 날처럼 그날 있었던 일에 이어지는 카드는 꼭 나옵니다<br><b>피로</b> 지금 ${run.fatigue||0}${fatLoss()?" (최대 체력 -"+fatLoss()+")":""}</div>`;},
  sta(){const lost=fatLoss(),fs=fatStage(run.fatigue||0);
    return `<h3>체력</h3><p>도착할 때까지 0이 되지 않으면 성공입니다.</p><table>
     ${TIP_ROW(false,'<span class="chip c0">초록</span>',"지금 체력. 서 있으면 줄고 앉으면 찹니다")}
