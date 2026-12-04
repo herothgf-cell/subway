@@ -981,7 +981,8 @@ function preApply(){   // 다음 날 출근: 미리 적은 줄을 후보 맨 위
   const d=DP(p.k);if(!d||!planOK(d)){if(d)toast("미리 적은 계획 ‘"+d.n+"’은 오늘 지킬 수 없어 지웠습니다.");run.pre=null;return;}
   const clash=p.k==="early"?"stand":p.k==="stand"?"early":null;   // 모순되는 후보는 뺀다
   run.cand=[p.k].concat(run.cand.filter(k=>k!==p.k&&k!==clash));run.picks=[p.k];}
-const dpReward=d=>Math.round(d.p*(1+.1*Math.min(comboMax(),run.combo||0)+(isPre(d.k)?PRE_BONUS:0)));
+const planUp=()=>run&&run.leg==="pm"&&run.fx&&run.fx.planUp||0;   // 회사 카드 "칼같은 하루": 퇴근길 계획 보상 +30%
+const dpReward=d=>Math.round(d.p*(1+.1*Math.min(comboMax(),run.combo||0)+(isPre(d.k)?PRE_BONUS:0)+planUp()));
 function genCandidates(extra,fc){   // 후보 5개: ★ 2, ★★ 2, ★★★ 1. 모순되는 조합(일찍 앉기 + 서서 가기)은 함께 내지 않는다. fc: 내일 것을 예보로 미리 볼 때
   const c0=planCtx(fc),planOK=d=>planFit(d,c0).w>0;
   const sh=a=>a.map(d=>[Math.pow(Math.random(),1/planFit(d,c0).w),d]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);   // 가중치가 큰 계획이 앞에 올 확률이 높게 섞는다
@@ -1240,6 +1241,8 @@ const WORK_CARDS=[
  {k:"keep",n:"루틴 지키기",ax:"plan",g:"r",sta:-6,fat:4,fx:{keepCombo:true},when:()=>(run.combo||0)>=2,d:"퇴근길 계획이 모두 틀어져도 루틴 콤보가 끊기지 않는다 (1회)",bad:"머리를 한 번 더 쓴다"},
  {k:"raffle",n:"사내 경품 추첨",ax:"pts",g:"s",sta:-5,fat:3,pts:-10,raffle:true,when:()=>run.day===4&&raffleItems().length>0,d:"소지품 1개를 반드시 받는다 (무엇인지는 추첨)",bad:"응모비 10P"},   // 2026-12-04 결정: 확률 카드를 결과가 정해진 카드로
  {k:"stagger",n:"시차 퇴근",ax:"cond",sta:-5,fat:3,fx:{crowd:.85},homeCut:10,d:"한 시간 늦게 나선다. 퇴근길 승객 -15%",bad:"늦게 들어가 오늘 밤 집 카드의 기준 회복 -10"},
+ // 이어지는 카드 (17의 8장, 2026-12-04): 조건이 맞으면 3장 가운데 한 자리에 반드시 나온다 (chain)
+ {k:"sharp",n:"칼같은 하루",ax:"plan",g:"s",chain:true,sta:-6,fat:3,fx:{planUp:.3},when:()=>run.cardLog.length>=2&&run.cardLog.slice(-2).every(k=>{const d=cardDef(k);return d&&d.ax==="plan";}),d:"계획 카드가 이틀 이어졌다. 퇴근길 계획 보상 +30%"},
  {k:"elev",n:"팀장과 엘리베이터",ax:"risk",g:"r",sta:-6,fat:3,pts:40,forceOT:true,when:()=>!run.lateAm&&run.day<4,d:"+40P. 팀장 앞에서 내일 일을 맡는다",bad:"내일 회사 카드가 야근으로 정해진다 (그 야근은 포인트 없음)"},   // 2026-12-04 결정: 50% 대신 정해진 결과
 ];
 const HOME_CARDS=[
@@ -1253,6 +1256,9 @@ const HOME_CARDS=[
  {k:"workout",n:"홈트레이닝",ax:"cond",sta:-15,workout:true,d:"이번 주에 3회 하면 최대 체력 +5 (그 주 동안)",bad:"오늘은 힘이 든다"},
  {k:"snack",n:"야식",ax:"cond",sta:15,fx:{speed:.95},d:"든든하게 먹고 잔다",bad:"내일 하루 이동 속도 -5%"},
  // 다음 개발 목록 3단계 (2026-12-04): 17의 7장에서 남은 카드 6종 (플래너에 미리 적기는 계획 미리 적기 A안과 겹쳐 빼고, 택배 도착은 6단계 이벤트로)
+ // 이어지는 카드 (17의 8장, 2026-12-04)
+ {k:"haejang",n:"해장국",ax:"cond",chain:true,pts:-10,cure:true,when:()=>run.hist.work.slice(-1)[0]==="dinner"&&run.hangover>0,d:"회식한 날 밤. 다음 출근 시작 체력 -8이 없어진다",bad:"10P"},
+ {k:"review",n:"환승역 동선 복기",ax:"cond",chain:true,fx:{sweepK:.7},when:()=>!!run.swept,d:"오늘 쓸려 내렸다. 내일 하루 환승역 하차 인파가 미는 힘 -30%"},
  {k:"commu",n:"출근길 커뮤니티",ax:"info",modPre:true,d:"내일 출근길이 만원인지, 지연이 있는지 지금 안다"},
  {k:"map",n:"노선도 공부",ax:"info",g:"r",fx:{xferEarly:1},when:()=>legXfer().length>0,d:"내일 하루, 환승역에서 내릴 승객이 2정거장이 아니라 3정거장 전에 정해진다 (낌새를 읽을 시간이 는다)"},
  {k:"check",n:"루틴 점검",ax:"plan",g:"r",comboUp:1,fx:{minPlans:2},when:()=>(run.combo||0)<=4,d:"루틴 콤보 +1",bad:"내일 출근 계획표에 반드시 2개 이상 적어야 한다"},
@@ -1308,6 +1314,9 @@ const CARD_IC={   // 22 회사·집 카드 아이콘 (24px 선 그림)
  check:"M5 12l4 4L19 6M5 20h14",
  sell:"M3 12V4h8l10 10-8 8zM7.5 7.5h.01",
  stretch:"M12 3a2 2 0 1 0 0 4a2 2 0 0 0 0-4zM4 9l8 2 8-2M12 11v4l-3 6M12 15l3 6",
+ sharp:"M4 20L20 4M14 4h6v6M5 9l4-4M9 13l2 2",
+ haejang:"M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4",
+ review:"M4 6h4v4H4zM16 14h4v4h-4zM8 8h5a3 3 0 0 1 0 6h-2a3 3 0 0 0 0 6h5",
  allnight:"M3 8h18v12H3zM8 3l4 5 4-5M15 11a3 3 0 1 0 2 5a2.5 2.5 0 0 1-2-5z"};
 const GRADE={n:["보통",.70],r:["드묾",.25],s:["특별",.05]};   // 카드 등급과 등장 확률 (17의 5장, 가정값)
 const gradeOf=c=>c.g||"n";
@@ -1321,6 +1330,7 @@ function cardGain(c,work){   // 기준 회복(회사 0, 집 +35) + 카드의 체
     fat:(c.fat||0)-(fri?1:0),pts:elev?0:ctxt(c.pts)||0};   // homeCut: 시차 퇴근한 날 밤은 집 기준 회복 -10
 }
 const NAP_PILLOW=4;   // 목베개를 장착하고 있으면 점심 낮잠 체력 +6 → +10 (17의 8장·10, 2026-12-04 결정. 가정값)
+const SICK_OT2=.4;   // 야근 이틀 연속 뒤 몸살 기운 확률 (가정값. 평소에는 체력 20 이하로 귀가했을 때 20%)
 const forcedEv=e=>e==="deadline"||e==="elev";   // 야근이 정해진 날: 카드 한 장, 다시 뽑기 없음
 /* 다음 개발 목록 3단계 (2026-12-04)의 새 카드에 쓰는 것 */
 const raffleItems=()=>ITEMS.filter(i=>i.slot==="kit"&&i.p>0&&!profile.items.includes(i.k));   // 사내 경품 추첨: 아직 없는 소지품
@@ -1350,7 +1360,9 @@ function infoNow(){   // 정보 카드로 미리 안 것. 다음 통근의 계�
   if(f.spPre)o.push("옆 팀의 소문: 퇴근길 칸에 "+spPreTxt(f.spPre));
   return o;}
 const infoHtml=()=>infoNow().map(t=>`<div class="cinfo">${t}</div>`).join("");
-const DAY_FX=["melt","speed","xferEarly","joltK","noMelt"];   // 집 카드의 "내일 하루" 효과: 출근길과 퇴근길에 다 걸린다
+const DAY_FX=["melt","speed","xferEarly","joltK","noMelt","sweepK"];
+const cardDef=k=>WORK_CARDS.find(c=>c.k===k)||HOME_CARDS.find(c=>c.k===k);
+const ot2=()=>{const h=run.hist.work.slice(-2);return h.length===2&&h.every(k=>k==="overtime");};   // 야근 이틀 연속 (17의 8장)   // 집 카드의 "내일 하루" 효과: 출근길과 퇴근길에 다 걸린다
 function cardDraw(reroll){   // 카드 3장(서로 다른 축 우선, 방금 고른 카드 제외) + 그냥 쉬기. 20% 확률로 끼어드는 이벤트
   const work=run.leg==="pm",deck=work?WORK_CARDS:HOME_CARDS,base=deck.find(c=>c.base),roll=Math.random()<.2,last=run.hist[work?"work":"home"].slice(-1)[0];
   let evn=null,opts;run.sellK=null;
@@ -1365,10 +1377,11 @@ function cardDraw(reroll){   // 카드 3장(서로 다른 축 우선, 방금 고
     for(let i=0;i<n;i++){   // 자리마다 등급을 뽑고, 그 등급에서 아직 없는 축의 카드를 먼저 (17의 5장)
       for(const gr of GRADE_ORDER[rollGrade()]){const cs=pool.filter(x=>gradeOf(x)===gr&&!pickd.includes(x));if(!cs.length)continue;pickd.push(cs.find(x=>!pickd.some(y=>y.ax===x.ax))||cs[0]);break;}}
     if(friHalf&&!pickd.some(c=>c.k==="halfday"))pickd[pickd.length-1]=deck.find(c=>c.k==="halfday");
+    for(const c of deck.filter(x=>x.chain&&x.when())){let at=pickd.length-1;while(at>=0&&(pickd[at].chain||friHalf&&pickd[at].k==="halfday"))at--;if(at>=0)pickd[at]=c;}   // 이어지는 카드는 뒤 자리부터 들어간다
     opts=pickd.concat(base);
-    if(!reroll&&!work&&run.arrSta<=20&&roll)evn="sick";   // 몸살 기운: 일찍 자지 않으면 내일 최대 체력 -10
+    if(!reroll&&!work&&(run.arrSta<=20&&roll||ot2()&&Math.random()<SICK_OT2))evn="sick";   // 몸살 기운: 일찍 자지 않으면 내일 최대 체력 -10. 야근 이틀 연속이면 체력과 상관없이 40%
     if(reroll)evn=run.cardEv;
-    if(evn==="sick"&&!opts.some(c=>c.k==="sleep"))opts[0]=deck.find(c=>c.k==="sleep");
+    if(evn==="sick"&&!opts.some(c=>c.k==="sleep")){const at=opts.findIndex(c=>!c.chain&&!c.base);opts[at<0?0:at]=deck.find(c=>c.k==="sleep");}
   }
   run.cardOpts=opts.map(c=>c.k);run.cardEv=evn;
 }
@@ -1379,7 +1392,7 @@ function cardReroll(){   // 다시 뽑기: 하루 1회, 20P (17)
 function showCard(){
   mode="card";if(!run.cardOpts)cardDraw();
   const work=run.leg==="pm",deck=work?WORK_CARDS:HOME_CARDS,arr=run.arrSta,hang=work?0:run.hangover||0,cut=work?0:run.homeCut||0;
-  const evTxt={boss:"지각해서 팀장에게 불려 갔습니다. 오늘 회사 카드마다 체력 -6이 더 붙습니다.",deadline:"프로젝트 마감. 오늘은 야근을 피할 수 없습니다. 대신 내일(금요일)은 반차를 낼 수 있습니다.",sick:"몸살 기운이 있습니다. 일찍 자지 않으면 내일 최대 체력이 10 줄어듭니다.",
+  const evTxt={boss:"지각해서 팀장에게 불려 갔습니다. 오늘 회사 카드마다 체력 -6이 더 붙습니다.",deadline:"프로젝트 마감. 오늘은 야근을 피할 수 없습니다. 대신 내일(금요일)은 반차를 낼 수 있습니다.",sick:(ot2()?"야근이 이틀 이어졌습니다. ":"")+"몸살 기운이 있습니다. 일찍 자지 않으면 내일 최대 체력이 10 줄어듭니다.",
     elev:"어제 엘리베이터에서 팀장에게 맡겠다고 한 일입니다. 오늘은 야근을 피할 수 없고, 이 야근은 포인트가 없습니다."+(run.lateAm?" 지각까지 해서 체력 -6이 더 붙습니다.":"")}[run.cardEv];
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[work?run.day:run.day-1]} · ${work?"회사에서":"집에서"}</span>
    <h2>${work?"퇴근은 어떻게 할까요?":"오늘 밤은 어떻게 보낼까요?"}</h2>
@@ -1399,7 +1412,8 @@ function chooseCard(k){
   {const w=run.leg==="pm",d=w?WORK_CARDS:HOME_CARDS,c0=d.find(x=>x.k===k),g0=c0&&cardGain(c0,w);if(g0&&g0.pts<0&&profile.points<-g0.pts){toast("포인트가 모자랍니다.");k=d.find(x=>x.base).k;}}   // 포인트를 내는 카드(사내 카페, 경품 추첨): 모자라면 그냥 쉬기
   const work=run.leg==="pm",c=(work?WORK_CARDS:HOME_CARDS).find(x=>x.k===k),gn=cardGain(c,work),h=run.hist[work?"work":"home"];
   h.push(k);if(h.length>3)h.shift();
-  if(!work){run.sick=run.cardEv==="sick"&&k!=="sleep";run.allNight=!!c.allNight;run.homeCut=0;}   // 밤샘 정주행: 내일 하루 최대 체력 -10 (아래 체력 상한에 바로 걸린다)
+  if(!work){run.sick=run.cardEv==="sick"&&k!=="sleep";run.allNight=!!c.allNight;run.homeCut=0;run.swept=false;}
+  if(c.cure&&run.hangover){toast("해장국: 내일 아침 숙취가 없습니다.","good");run.hangover=0;}   // 밤샘 정주행: 내일 하루 최대 체력 -10 (아래 체력 상한에 바로 걸린다)
   if(c.workout)run.workouts++;
   if(gn.fat)run.fatigue=Math.max(0,(run.fatigue||0)+gn.fat);   // 16 누적 피로: 회사 카드는 쌓고(계단은 풀고), 집 카드 일부는 푼다
   if(c.forecast&&run.sched&&run.sched[run.day]){const o=run.sched[run.day];o.fc=o.rain;toast("날씨 앱: 내일은 "+(o.rain?"비가 옵니다.":"비가 오지 않습니다."));}
@@ -1936,7 +1950,7 @@ function endLeg(fail){
   g.planN=dcnt.length;g.planDone=ddone.length;g.planFail=dcnt.length-ddone.length;
   if(!fail&&dcnt.length){   // 오늘의 계획표 정산
     let pp=0;
-    for(const d of ddone){const v=dpReward(d);rows.push(["계획 달성: "+d.n+(d.pre?" (미리 적음 +"+Math.round(PRE_BONUS*100)+"%)":""),"+"+v]);pp+=v;}
+    for(const d of ddone){const v=dpReward(d);rows.push(["계획 달성: "+d.n+(d.pre?" (미리 적음 +"+Math.round(PRE_BONUS*100)+"%)":"")+(planUp()?" (칼같은 하루 +"+Math.round(planUp()*100)+"%)":""),"+"+v]);pp+=v;}
     if(dcnt.length>=2&&ddone.length===dcnt.length){rows.push(["오늘도 계획대로 (루틴 콤보 +1)","+20"]);pp+=20;run.combo=Math.min(comboMax(),run.combo+1);
       if(run.combo>=GOLD_AT){g.gold=true;if(run.sched&&run.sched[run.day])run.sched[run.day].gold=true;rows.push(["루틴 콤보 "+run.combo+" · 플래너에 금색 스티커",""]);}}
     else if(!ddone.length&&g.cfx.keepCombo){run.collapseNext=1;rows.push(["계획이 모두 틀어짐 (루틴 지키기: 콤보 "+run.combo+" 유지)","0"]);}   // 회사 카드 "루틴 지키기"
@@ -1955,6 +1969,7 @@ function endLeg(fail){
   const am=run.leg==="am",we=run.leg==="we";
   run.arrSta=g.stamina;run.stamina=g.stamina;run.fx={};run.needCard=!we;   // 회복량은 회사·집 카드에서 정한다
   run.lateAm=am&&g.late;   // 지각: 회사 카드에 "팀장 호출"이 끼어든다
+  if(g.sweeps)run.swept=true;   // 쓸려 내린 날: 그날 밤 집 카드에 "환승역 동선 복기" (17의 8장)
   if(am)run.pre=null;   // 미리 적은 계획은 그 출근 한 번만
   const lastLeg=run.leg==="pm"&&run.day===lastWorkDay();
   if(run.leg==="pm"||we)run.daysDone=(run.daysDone||0)+1;
@@ -2465,7 +2480,7 @@ function update(rdt){
       if(adx<zone&&pl.y>AY1-20){
         let n=0;for(const q of g.ps)if(q.state==="leaving"&&q.step===0&&q.door===dr&&q.y<pl.y+12&&hyp(q.x-pl.x,q.y-pl.y)<110)n++;
         const hold=pl.brace&&nearPole(pl.x,pl.y);   // 문턱에서 버티기 (05): 문 옆 기둥을 잡고 있으면 쓸려 내리지 않는 대신 체력과 민폐
-        if(n){g.inFlow=true;const push=Math.min(150,24*n)*Math.pow(1.3,pressCount().event)*(1-adx/zone)*gritK()*(hold?.15:1-.5*brK());   // 16 행사 주간: ×1.3
+        if(n){g.inFlow=true;const push=Math.min(150,24*n)*Math.pow(1.3,pressCount().event)*(1-adx/zone)*gritK()*(hold?.15:1-.5*brK())*(g.cfx.sweepK||1);   // 16 행사 주간: ×1.3. 집 카드 "환승역 동선 복기" ×0.7
           pl.y+=push*rdt;pl.x+=Math.sign(dr.cx-pl.x)*push*.3*rdt;constrain(pl);
           if(hold){g.stamina-=4*rdt;g.nuis+=3*(1-.2*sk("face"))*rdt;g.holdT=(g.holdT||0)+rdt;
             if(!g.holdSaid){g.holdSaid=true;say(pl,"(기둥을 꽉 잡는다)");toast("문턱에서 기둥을 잡고 버팁니다. 내리는 사람을 막고 있어 체력과 민폐가 오릅니다.");ev("hold");}}}
@@ -3422,7 +3437,7 @@ function restWeekend(){run.fatigue=Math.max(0,(run.fatigue||0)-2*FAT.restDay);ru
 function startWeek(){   // 새 주 월요일
   run.week++;run.day=0;run.leg="am";run.combo=0;run.appt=null;run.sched=null;run.pre=null;run.preOpts=null;
   run.needCard=false;run.workouts=0;run.sick=false;run.homeLess=0;run.halfUsed=false;   // 회식 숙취(hangover)는 지우지 않는다: 금요일 회식은 월요일 출근에 붙는다
-  run.allNight=false;run.homeCut=0;run.forceOT=false;   // 3단계 카드 (밤샘 정주행, 시차 퇴근, 팀장과 엘리베이터)는 주를 넘기지 않는다
+  run.allNight=false;run.homeCut=0;run.forceOT=false;run.swept=false;   // 3단계 카드 (밤샘 정주행, 시차 퇴근, 팀장과 엘리베이터)는 주를 넘기지 않는다
   run.halfFri=false;run.dayFx={};run.hist={work:[],home:[]};   // 2026-12-01: 이 줄이 위 주석에 붙어 꺼져 있었다 (금요일 반차 가능이 다음 주까지 남았다)
   run.stamina=Math.min(maxSta(),run.stamina);
 }
