@@ -184,6 +184,27 @@ test("sta_lock_holds",()=>{const c=load({search:"?dev=1",store:realStore()});   
   eq(run(c,"G.stamina>="+s1),true,"켜면 줄지 않는다");eq(run(c,"G.devRate.sta<0"),true,"초당 변화는 고정 전 값으로 보인다");
   run(c,"devAct('sta')");run(c,"update(1/30)");eq(run(c,"G.stamina<="+s1+"-19"),true,"시험 버튼 체력 -20은 그대로 들어간다");
   run(c,"DEV_RT.staLock=false");const s2=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");eq(run(c,"G.stamina<"+s2),true,"끄면 다시 줄어든다");});
+const SP_OFF="{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'off',vendor:'off',runner:'off',hikers:'off'}";
+test("act_jolt",()=>{const c=load({search:"?dev=1",store:realStore()});   // 지금 일으키기: 급정거 (1초 뒤, 달리는 중에만)
+  run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");eq(run(c,"G.phase==='run'"),false);eq(run(c,"devAct('jolt')"),false,"정차 중에는 안 됨");
+  run(c,"for(let i=0;i<400&&G.phase!=='run';i++)update(1/30)");
+  const n=run(c,"G.jolts.length");eq(run(c,"devAct('jolt')"),true);eq(run(c,"G.jolts.length"),n+1);
+  eq(run(c,"Math.abs(G.jolts[G.jolts.length-1].at-G.t-1)<1e-9"),true,"1초 뒤");
+  run(c,"for(let i=0;i<36;i++)update(1/30)");eq(run(c,"G.jolts[G.jolts.length-1].done"),true);});
+test("act_next",()=>{const c=load({search:"?dev=1",store:realStore()});   // 다음 역으로: 빨리 감기 (화면 없이 계산을 도착까지)
+  run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");const st=run(c,"G.st"),s=run(c,"G.stamina");
+  eq(run(c,"devAct('next')"),true);eq(run(c,"G.st"),st+1);eq(run(c,"G.phase"),"dwell");eq(run(c,"G.stamina<"+s),true,"서서 지나면 체력이 준다");
+  eq(run(c,"devAct('next')"),true);eq(run(c,"G.st"),st+2,"정차 중에 누르면 출발해서 그다음 역까지");
+  run(c,"G.tut={}");eq(run(c,"devAct('next')"),false,"튜토리얼에서는 안 됨");
+  run(c,"G.tut=null;G.ending=1");eq(run(c,"devAct('next')"),false,"도착 연출 중에는 안 됨");
+  run(c,"G.ending=null;G.st=G.N");eq(run(c,"devAct('next')"),false,"종점에서는 안 됨");});
+test("act_yield",()=>{const c=load({search:"?dev=1",store:realStore()});   // 다음 역에서 어르신 양보: 앉아 있을 때만. 그 통근에 이미 양보가 있었어도
+  run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");
+  eq(run(c,"devAct('yield')"),false,"서 있으면 안 됨");
+  run(c,"{let s=G.seats.find(x=>!x.occ&&!x.pink&&!x.exiting);if(!s){s=G.seats.find(x=>!x.pink&&x.occ&&x.occ!=='player');const q=s.occ;G.ps=G.ps.filter(p=>p!==q);s.occ=null;}G.pl.x=s.fx;G.pl.y=s.fy;trySit(s);}");   // 출근길 첫 역의 빈자리는 대개 배려석·노약자석뿐이고 가끔 그마저 없다 (양보는 배려석만 뺀다). 없으면 한 자리를 비운다eq(run(c,"!!G.pl.seat"),true,"앉음");
+  eq(run(c,"devAct('yield')"),true);run(c,"G.yieldDone=true;devAct('next')");
+  eq(run(c,"!!G.yieldEv&&G.yieldEv.p.arch==='elder'"),true,"다음 역에서 어르신이 탄다");eq(run(c,"G.devYield"),false,"한 번만");
+  eq(run(c,"devAct('yield')"),false,"양보 사건이 있는 동안은 안 됨");});
 
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);

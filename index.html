@@ -2044,7 +2044,8 @@ function arrive(){
   if(g.tut)n=Math.min(n,2,Math.max(0,14-cur));   // 18 튜토리얼 통근은 끝까지 한산하게: 역마다 2명까지, 서 있는 승객 14명까지
   for(let i=0;i<n;i++)spawnBoarder(xg?xg.dwell-7.5+rand(0,3.4):1.7+rand(0,2.4),null);
   // 양보 이벤트
-  if(g.pl.seat&&!g.pl.seat.pink&&!g.yieldDone&&g.st<g.N-1&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.12)))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 12%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)
+  const devY=DEBUG&&!!g.devYield&&!g.yieldEv;if(g.devYield)g.devYield=false;   // 개발용(19 3-A): 다음 역에서 어르신 양보. 확률과 "그 통근에 한 번"을 건너뛴다 (평소에는 확률을 부르는 경우가 지금과 같다)
+  if(g.pl.seat&&!g.pl.seat.pink&&g.st<g.N-1&&(devY||!g.yieldDone&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.12))))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 12%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)
     g.yieldDone=true;g.yieldSeen=true;
     let d=DOORS[0];for(const q of DOORS)if(Math.abs(q.cx-g.pl.x)<Math.abs(d.cx-g.pl.x))d=q;
     const e=spawnBoarder(1.4,"elder",{door:d.i,elder:true});e.dest=99;assignHints(e);
@@ -4029,12 +4030,30 @@ function devBoard(){   // 개발용 상황의 승강장: 계획표를 칸대로 
 }
 const devAgainBtn=()=>SLOT===0&&DEBUG&&DEV.last?`<button class="btn ghost" id="bdev">같은 상황 다시 (개발용)</button>`:"";   // 정산·런 종료 화면 (19 5-2)
 function devAgainBind(){if(!(SLOT===0&&DEBUG&&DEV.last))return;const b=$("bdev");if(b)b.onclick=()=>devStartScene(DEV.last);}
-function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널 표시 탭의 버튼이 함께 쓴다. 통근 중에만
-  if(!(mode==="play"&&G))return;
+function devCan(k){   // 지금 일으키기(19 3-A)를 지금 쓸 수 있는지. 패널이 버튼을 켜고 끌 때도 쓴다
+  const g=G;if(!(mode==="play"&&g))return false;
+  if(k==="jolt")return g.phase==="run"&&g.ending==null&&g.t+1<=runT()-1.5;   // 1초 뒤에 흔들리므로, 도착 직전("곧 정차합니다")과 겹치지 않게
+  if(k==="next")return !g.tut&&g.ending==null&&g.st<g.N;
+  if(k==="yield")return !!g.pl.seat&&!g.pl.seat.pink&&!g.yieldEv&&!g.devYield&&g.ending==null&&g.st<g.N-2;   // 다음 역이 종점 바로 앞이 아니어야 한다 (도착 때 g.st<g.N-1)
+  return true;}
+function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널 표시 탭의 버튼이 함께 쓴다. 통근 중에만. 한 일이 있으면 true
+  if(!(mode==="play"&&G))return false;const g=G;
   if(k==="collapse"){addCollapse();toast("[시험] 붕괴 스택 +1");}
-  else if(k==="sta"){G.stamina=Math.max(1,G.stamina-20);G.devSta=G.stamina;toast("[시험] 체력 -20");}   // 체력 고정 중에도 -20은 들어간다
-  else if(k==="nuis"){G.nuis=Math.min(99,G.nuis+20);toast("[시험] 민폐 +20");}
-  else if(k==="full"){G.stamina=maxSta();toast("[시험] 체력 가득");}
+  else if(k==="sta"){g.stamina=Math.max(1,g.stamina-20);g.devSta=g.stamina;toast("[시험] 체력 -20");}   // 체력 고정 중에도 -20은 들어간다
+  else if(k==="nuis"){g.nuis=Math.min(99,g.nuis+20);toast("[시험] 민폐 +20");}
+  else if(k==="full"){g.stamina=maxSta();toast("[시험] 체력 가득");}
+  // 지금 일으키기 (19 6장, 3-A)
+  else if(k==="jolt"){if(!devCan(k)){toast("[시험] 급정거는 달리는 중에만 씁니다 (도착 직전 제외).");return false;}
+    g.jolts.push({at:g.t+1,dir:Math.random()<.5?-1:1,warn:.95,msg:"덜컹! 손잡이를 잡으세요"});toast("[시험] 1초 뒤 급정거");}
+  else if(k==="next"){if(!devCan(k)){toast("[시험] 다음 역으로는 튜토리얼·종점·도착 연출 중에는 쓸 수 없습니다.");return false;}
+    for(const c in keys)keys[c]=false;   // 빨리 감기: 화면 없이 게임 계산을 다음 역 도착까지 돌린다(체력·피로·계획표·타고 내림이 평소대로). 도중에 통근이 끝나면 거기서 멈춘다
+    const st=g.st;for(let i=0;i<4000&&G===g&&mode==="play"&&g.st===st;i++)update(1/30);
+    if(G===g&&mode==="play"&&g.st!==st)toast("[시험] "+g.route[g.st]+"역까지 감았습니다.");
+    else if(G!==g||mode!=="play")toast("[시험] 빨리 감는 도중 통근이 끝났습니다.");}
+  else if(k==="yield"){if(!devCan(k)){toast("[시험] 어르신 양보는 앉아 있을 때만 씁니다 (배려석 제외, 종점 두 역 전까지).");return false;}
+    g.devYield=true;toast("[시험] 다음 역에서 어르신이 탑니다. 그때도 앉아 있으면 양보 상황이 생깁니다.");}
+  else return false;
+  return true;
 }
 addEventListener("keydown",e=>{
   if(SHOT.open){if(e.code==="Escape")shotClose();return;}   // 스크린샷 편집 중에는 게임 키를 받지 않는다

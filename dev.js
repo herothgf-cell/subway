@@ -91,7 +91,7 @@ function open(){
   if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;}   // 잠금 해제보다 먼저 멈춰야 일시정지 화면이 뜨지 않는다
   for(const k in keys)keys[k]=false;   // 누르고 있던 이동·손잡이 키가 닫은 뒤에 남지 않게
   if(document.pointerLockElement)document.exitPointerLock();
-  wasPlay=mode==="play"&&!!G;render();panel.classList.add("on");refresh();chip.style.display="none";   // 열린 동안에는 탭을 가리지 않게
+  wasPlay=showKey();render();panel.classList.add("on");refresh();chip.style.display="none";   // 열린 동안에는 탭을 가리지 않게
 }
 function close(){
   if(!isOpen)return;isOpen=false;
@@ -100,13 +100,14 @@ function close(){
   if(pausedByPanel){pausedByPanel=false;if(mode==="play"&&paused){paused=false;annPause(false);}}   // 열기 전부터 떠 있던 일시정지 화면은 그대로 둔다
 }
 const toggle=()=>isOpen?close():open();
-let wasPlay=false;
+let wasPlay="";
+const showKey=()=>{const play=mode==="play"&&!!G;return play?"play|"+["jolt","next","yield"].map(devCan).join():"";};   // 표시 탭 버튼의 켜짐 상태
 function tick(){   // 매 프레임: 패널이 열린 채 통근이 시작되거나 이어지면(문 고르기, 계속하기 등) 바로 멈춘다. 패널이 열린 동안 게임은 진행되지 않는다
   badgeDraw();
   if(!isOpen)return;
   if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;for(const k in keys)keys[k]=false;if(document.pointerLockElement)document.exitPointerLock();}
-  const play=mode==="play"&&!!G;if(play!==wasPlay&&DEV.ui.tab==="show")render();   // 시험 버튼을 켜고 끈다
-  wasPlay=play;
+  const k=showKey();if(k!==wasPlay&&DEV.ui.tab==="show")render();   // 시험 버튼·지금 일으키기 버튼을 켜고 끈다 (통근 시작·끝, 정차·달림, 앉음)
+  wasPlay=k;
 }
 (function watch(){tick();requestAnimationFrame(watch);})();
 
@@ -178,13 +179,16 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <div class="dvrow">${DEV_RT.speed!==1?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}배속 <span class="dvseg">${[.5,1,2,4].map(v=>`<button data-sp="${v}"${DEV_RT.speed===v?' class="on"':""}>×${v}</button>`).join("")}</span></div>
    <p class="dvnote">시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(×2는 2번, ×4는 4번). 앉은 채 건너뛰기(X)와 겹치면 곱해진다.</p>
    <label class="dvck"><input type="checkbox" data-rt="staLock"${DEV_RT.staLock?" checked":""}> ${DEV_RT.staLock?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}체력 고정<small>통근 중 체력이 줄지 않는다(늘어나는 것은 그대로). 배치·연출 확인용. 시험 버튼 "체력 -20"은 들어간다</small></label>
-   <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
-   <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>`;
+   <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 붕괴·체력 -20·민폐는 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
+   <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>
+   <h4>지금 일으키기</h4>
+   <div class="dvbtns">${[["jolt","급정거","1초 뒤에 흔들린다. 달리는 중에만 (도착 직전 제외)"],["next","다음 역으로","화면 없이 게임 계산을 다음 역 도착까지 빨리 감는다. 체력·피로·계획표·타고 내림이 평소대로 일어난다"],["yield","다음 역에서 어르신 양보","앉아 있을 때만 (배려석 제외). 다음 역에서 어르신이 탄다"]].map(([a,n,t])=>`<button data-a="${a}" title="${t}"${devCan(a)?"":" disabled"}>${n}</button>`).join("")}</div>
+   <p class="dvnote">${on?"다음 역으로는 순간이동이 아니라 빨리 감기입니다(서 있으면 체력이 줄고 피로가 쌓입니다). 어르신 양보는 앉아 있을 때만 켜집니다.":"통근 중에만 쓸 수 있습니다."}</p>`;
   el.onchange=e=>{const t=e.target,s=t.dataset.s;
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다
     if(!s)return;devShowSet(s,t.checked);tabs.show(el);refresh();};
   el.onclick=e=>{const sp=e.target.closest("button[data-sp]");if(sp){DEV_RT.speed=+sp.dataset.sp;tabs.show(el);refresh();return;}
-    const b=e.target.closest("button[data-a]");if(b)devAct(b.dataset.a);};
+    const b=e.target.closest("button[data-a]");if(b){devAct(b.dataset.a);if(isOpen){const top=el.scrollTop;render();const nb=panel.querySelector(".dvbody");if(nb)nb.scrollTop=top;}refresh();}};   // 누른 뒤 버튼 상태(정차·앉음 등)가 바뀔 수 있어 다시 그린다. 다음 역으로가 통근을 끝내면 정산 화면 위에 패널이 그대로 열려 있다
 };
 
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */
