@@ -1,6 +1,7 @@
 // 헤드리스 난이도 시뮬레이션.
 // index.html의 게임 스크립트를 화면 없이 그대로 실행하고, 봇이 여러 주를 통근한 결과를 집계한다.
-// 사용: node tools/sim.js [런 수=40] [최대 주차=2] [시드=1] [--plans] [--allskills] [--char=han|oh|yu|jung] [--bots=고수,숙련] [--json 파일] [--sub=바꿀값.json]
+// 사용: node tools/sim.js [런 수=40] [최대 주차=2] [시드=1] [--plans] [--allskills] [--char=han|oh|yu|jung] [--bots=고수,숙련] [--json 파일] [--sub=바꿀값.json] [--tune=수치.json]
+//   --tune=: 개발용 패널(?dev=1, 수치 탭)에서 내보낸 파일 또는 {"조정값 키": 값} 파일. 적히지 않은 조정값은 기본값 (19 7장)
 const fs=require("fs"),path=require("path"),vm=require("vm");
 const args=process.argv.slice(2),flags=args.filter(a=>a.startsWith("--")),nums=args.filter(a=>/^\d+$/.test(a)).map(Number);
 const RUNS=nums[0]||40,WEEKS=nums[1]||2,SEED=nums[2]||1;
@@ -10,6 +11,12 @@ const m=html.match(/<script>\s*([\s\S]*?)<\/script>/);
 if(!m){console.error("게임 스크립트를 찾지 못했습니다.");process.exit(1);}
 {const subAt=args.find(a=>a.startsWith("--sub="));   // 수치 비교용: --sub=파일.json ([["바꿀 글","바꿀 값"], ...])로 게임 코드의 글을 바꿔 돌린다
   if(subAt){const subs=JSON.parse(fs.readFileSync(subAt.slice(6),"utf8"));for(const [a,b] of subs){if(!m[1].includes(a)){console.error("--sub: 찾지 못함: "+a);process.exit(1);}m[1]=m[1].split(a).join(b);}console.log("수치 바꿈 "+subs.length+"건: "+subAt.slice(6));}}
+let TUNE_IN=null;   // --tune=파일.json: 개발용 패널에서 내보낸 수치 (devExport() 형식이면 그 안의 tune, 아니면 {키:값} 그대로). 게임의 tuneLoad로 넣는다
+{const tAt=args.find(a=>a.startsWith("--tune="));
+  if(tAt){const f=tAt.slice(7);let o;try{o=JSON.parse(fs.readFileSync(f,"utf8"));}catch(e){console.error("--tune: 읽지 못함: "+f+" ("+e.message+")");process.exit(1);}
+    if(o&&typeof o==="object"&&!Array.isArray(o)&&(o.kind==="plan-line2-dev"||"tune" in o))o=o.tune||{};
+    if(!o||typeof o!=="object"||Array.isArray(o)){console.error("--tune: 수치를 찾지 못함: "+f);process.exit(1);}
+    TUNE_IN=o;}}
 
 function makeContext(seed){
   // 화면 요소는 무엇을 해도 받아 주는 빈 객체로 대신한다
@@ -26,6 +33,7 @@ function makeContext(seed){
   vm.createContext(ctx);
   vm.runInContext("Math.random=__r;",Object.assign(ctx,{__r:rnd}));
   vm.runInContext(m[1],ctx,{filename:"index.html(script)"});
+  if(TUNE_IN)ctx.__tuneRes=vm.runInContext("tuneLoad("+JSON.stringify(TUNE_IN)+")",ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname,"sim-bot.js"),"utf8"),ctx,{filename:"sim-bot.js"});
   return ctx;
 }
@@ -44,7 +52,10 @@ const t0=Date.now();
 const ONLY=(flags.find(f=>f.startsWith("--bots="))||"").split("=")[1];   // --bots=고수,숙련 처럼 일부만
 console.log(`런 ${RUNS}회 × 봇 ${ONLY||"전체"}, 최대 ${WEEKS}주, 시드 ${SEED}${PLAN?", 계획표 사용":""}, 카드 정책 ${CARD}`);
 for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
-  const ctx=makeContext(SEED*1000+Object.keys(out.bots).length);BOTS[name].cardPolicy=CARD;{const ch=(flags.find(f=>f.startsWith("--char="))||"").split("=")[1];if(ch)vm.runInContext("profile.char="+JSON.stringify(ch)+";",ctx);}   // 캐릭터 (02)
+  const ctx=makeContext(SEED*1000+Object.keys(out.bots).length);BOTS[name].cardPolicy=CARD;
+  if(TUNE_IN&&!out.tune){const r=ctx.__tuneRes,n=Object.keys(r.set).length;out.tune=Object.assign({},r.set);   // 처음 한 번만 알린다 (봇마다 같은 값)
+    console.log("수치 바꿈(--tune) "+n+"개"+(n?": "+vm.runInContext("devChangedText()",ctx):" (모두 기본값)"));
+    if(r.unknown.length)console.error("--tune: 목록에 없음: "+r.unknown.join(", "));if(r.bad.length)console.error("--tune: 숫자가 아님: "+r.bad.join(", "));}{const ch=(flags.find(f=>f.startsWith("--char="))||"").split("=")[1];if(ch)vm.runInContext("profile.char="+JSON.stringify(ch)+";",ctx);}   // 캐릭터 (02)
   if(flags.includes("--allskills"))BOTS[name].skills=vm.runInContext("Object.fromEntries(SKILLS.map(s=>[s.k,s.cost.length]))",ctx);   // 모든 스킬 최대 단계
   if(flags.includes("--nogaze"))vm.runInContext("GAZE=false;",ctx);if(flags.includes("--nospecial"))vm.runInContext("SPECIALS=false;",ctx);
   const runs=[];for(let i=0;i<RUNS;i++)runs.push(ctx.__bot.runOne(BOTS[name],WEEKS));
