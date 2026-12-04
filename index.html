@@ -1474,8 +1474,9 @@ function spRoll(c,F,L,press){   // F: 정해 둔 것 (on·force·sit·stand = �
   F=F||{};const must=k=>!!F[k]&&F[k]!=="auto"&&F[k]!=="off";
   const n=1+(Math.random()<.3+.15*L?1:0),first=Math.random()<.5?"backpack":"sprawl",pair=n>=2?[first,first==="backpack"?"sprawl":"backpack"]:[first];
   const rest=SP_KINDS.filter(k=>k!=="backpack"&&k!=="sprawl"&&Math.random()<spChance(k,c));
-  for(let i=0;i<press;i++){const e=SP_KINDS.filter(k=>!pair.includes(k)&&!rest.includes(k)&&(k==="backpack"||k==="sprawl"||spChance(k,c)>0));if(e.length)rest.push(pick(e));}   // 16 개강 주간: 한 유형 더
+  for(let i=0;i<press;i++){const e=SP_KINDS.filter(k=>!SP_GROUP[k]&&!pair.includes(k)&&!rest.includes(k)&&(k==="backpack"||k==="sprawl"||spChance(k,c)>0));if(e.length)rest.push(pick(e));}   // 16 개강 주간: 한 유형 더 (단체는 더하지 않는다)
   const tail=pair.slice(1).concat(rest.filter(k=>!SP_GROUP[k]));for(let i=tail.length-1;i>0;i--){const j=irand(0,i);[tail[i],tail[j]]=[tail[j],tail[i]];}
+  tail.sort((a,b)=>(SP_FIT[b]&&SP_FIT[b](c)?1:0)-(SP_FIT[a]&&SP_FIT[a](c)?1:0));   // 상한에 걸리면 이 통근에 어울리는 유형을 먼저 남긴다 (나머지는 무작위 순서)
   const order=SP_KINDS.filter(must).concat(rest.filter(k=>SP_GROUP[k]),pair.slice(0,1),tail),list=[];
   for(const k of order){if(list.includes(k))continue;
     if(!must(k)){if(F[k]==="off")continue;
