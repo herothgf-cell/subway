@@ -53,7 +53,7 @@ st.textContent=`
 #devpanel .dvsv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px}
 #devpanel .dvsv input[type=text]{flex:1;min-width:90px;font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:2px 6px;user-select:text}
 #devchip{position:absolute;right:6px;top:2px;z-index:41;font:800 11px var(--font);color:#fff;background:rgba(20,24,28,.82);border:0;border-radius:999px;padding:2px 9px;cursor:pointer}   /* 2026-12-01: 패널을 여는 버튼을 늘 보이게 (백틱 키를 몰라도) */
-#devbadge{position:absolute;left:230px;bottom:64px;z-index:40;display:none;pointer-events:none;background:rgba(229,72,77,.92);color:#fff;font:800 12px var(--font);padding:3px 10px;border-radius:999px}
+#devbadge{position:absolute;right:104px;top:2px;z-index:40;display:none;pointer-events:none;background:rgba(229,72,77,.92);color:#fff;font:800 11px var(--font);padding:2px 9px;border-radius:999px;white-space:nowrap}
 `;
 document.head.appendChild(st);
 const panel=document.createElement("div");panel.id="devpanel";

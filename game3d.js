@@ -10,7 +10,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const BAR_Y=2.12,BELT=.26,RR=.08,DOWN=new THREE.Vector3(0,-1,0),STRAP_K=1.25;   // 2026-12-01: 끈 .2 → .26m(고리 아래쪽 약 1.68m). 잡아도 끈은 1.25배까지만 늘어난다 (끈이 길게 늘어져 다른 사람 머리를 지나갔다)
 // 잡으려는 손 위치에서 끈이 1.25배 넘게 늘어나야 하면, 고리는 끈이 닿는 데까지만 오고 손은 고리 쪽으로 뻗는다. 손과 고리가 0.12m 넘게 떨어지면 잡지 않는다
 function strapAim(o,hand){const c=V(hand.x,hand.y+.02+RR,hand.z).sub(o.pivot),L=c.length(),Lm=BELT*STRAP_K+RR;if(L>Lm)c.multiplyScalar(Lm/L);return o.pivot.clone().add(c).add(V(0,-.02-RR,0));}   // 손잡이 봉 높이, 끈 길이, 고리 반지름 (고리 중심 약 1.82m)
-const HOLD_ARM={student:1,hiker:-1,lawyer:1,sleeper:1,plain:-1,mom:1};   // 좌석 앞에서 고리를 잡는 손 (한 손이 비는 차림만. 휴대폰·짐을 두 손에 든 차림은 잡지 않는다)
+const HOLD_ARM={student:1,hiker:-1,lawyer:1,sleeper:1,plain:-1,mom:1,transfer:1,teen:-1};   // 좌석 앞에서 고리를 잡는 손 (한 손이 비는 차림만. 짐을 두 손에 든 차림은 잡지 않는다). 2026-12-04: 휴대폰·단어장을 두 손으로 보던 차림(환승 검색, 교복 학생)도 한 손으로 잡는다
 const ringOf=s=>R.ringKey.get((s.elder?(s.zone==="e0"?0:4):s.zone+1)+"|"+s.k+"|"+s.side);   // 좌석 위의 고리
 let R=null;
 // 3D 그림에서만 좌석 앞 줄에 선 사람을 통로 쪽으로 옮겨 그린다(가장자리에서 최대 10px, 통로 쪽으로 갈수록 0). 앉은 사람 발과 서 있는 사람 발이 겹치지 않게.
@@ -136,7 +136,11 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     // 손잡이 잡은 승객 (2026-11-30): 좌석 앞에 선 승객은 그 좌석 위 고리를 잡는다(한 손이 비는 차림만, 80%). 내릴 준비(p.prep)나 두리번(p.fk) 중에는 손을 놓는다.
     // 2026-12-01 개편: 몸은 옮기지 않는다(옆으로 미끄러지듯 움직였다). 몸을 잡는 손 반대쪽으로 조금 기울이고, 손은 잡는 쪽 어깨 앞 위로 뻗어 고리를 통로 쪽으로 당겨 잡는다.
     // 좌석 앞 제자리(8px 안)에 있을 때만 잡고, 끈은 1.25배까지만 늘어난다(strapAim)
-    {const ha=HOLD_ARM[T.key],rg=ha&&p.state==="standing"&&p.slot&&p.grab&&!p.prep&&!(p.fk>0)&&p.delay==null&&u.spd<.15&&u.lod<2&&Math.hypot(p.x-p.slot.fx,p.y-p.slot.fy)<8?ringOf(p.slot):null;
+    // 2026-12-04 플레이 의견(다른 승객은 손잡이를 안 잡는다): 좌석 앞자리를 차지하지 않은 승객도 손잡이 줄 아래에 멈춰 서 있으면 가장 가까운 빈 고리를 잡는다(80%)
+    {const ha=HOLD_ARM[T.key],still=ha&&p.state==="standing"&&!p.prep&&!(p.fk>0)&&p.delay==null&&u.spd<.15&&u.lod<2;let rg=null;
+      if(still&&p.slot){if(p.grab&&Math.hypot(p.x-p.slot.fx,p.y-p.slot.fy)<8)rg=ringOf(p.slot);}
+      else if(still&&Math.hypot(p.x-p.hx,p.y-p.hy)<6){if(p.grab2==null)p.grab2=Math.random()<.8;
+        if(p.grab2){const wx=u.hold.position.x,wz=u.hold.position.z;let bd=.3*.3;for(const o of R.rings){if(o.held===R.frame||o===R.me.ring)continue;const d=(o.home.x-wx)**2+(o.home.z-wz)**2;if(d<bd){bd=d;rg=o;}}}}
       p3.torso.rotation.z=0;
       if(rg&&rg.held!==R.frame&&rg!==R.me.ring){p3.torso.rotation.z=ha*.08;u.hold.updateMatrixWorld(true);
         const tg=p3.torso.worldToLocal(V(rg.home.x,rg.home.y-RR-.02,rg.home.z));tg.x=ha>0?Math.max(tg.x,.17):Math.min(tg.x,-.17);tg.z=Math.max(tg.z,.2);
@@ -200,14 +204,17 @@ function syncMe(g,dt,time){
     const g3=new THREE.Group();
     if(bk==="pack"){g3.add(C.box(.4,.48,.22,"#36507a"));const pk=C.box(.28,.18,.07,"#2a3f60");pk.position.set(0,-.1,-.13);g3.add(pk);g3.position.set(0,.22,-.25);p3.torso.add(g3);}
     // 2026-12-04 플레이 의견: 휴대폰을 볼 때도 가방을 손에 들고 있는 것처럼 보였다(끈이 없었다). 크로스백은 오른쪽 어깨에서 왼쪽 허리로 가로지르는 끈, 에코백은 왼쪽 어깨에 건 끈을 그려 손이 비었음을 보인다
-    else if(bk==="cross"){g3.add(C.box(.07,.24,.2,"#6b4a2f"));for(const z of[-.135,.135]){const st=C.box(.035,.56,.014,"#4a3320");st.position.set(-.21,.3,z);st.rotation.z=.746;g3.add(st);}g3.position.set(.25,-.05,0);p3.torso.add(g3);}
+    else if(bk==="cross"){g3.add(C.box(.07,.24,.2,"#6b4a2f"));for(const z of[-.135,.135]){const st=C.box(.035,.56,.014,"#4a3320");st.position.set(-.21,.3,z);st.rotation.z=.746;g3.add(st);}
+      {const top=C.box(.04,.016,.3,"#4a3320");top.position.set(-.405,.515,0);top.rotation.z=.746;g3.add(top);}   // 어깨 위에서 앞뒤 끈을 잇는다 (2026-12-04 2차: 끈이 등 가운데에서 끊겨 보였다)
+      g3.position.set(.25,-.05,0);p3.torso.add(g3);}
     else if(bk==="eco"){g3.add(C.box(.05,.34,.28,"#e9e1cc"));for(const z of[-.07,.07]){const st=C.box(.03,.44,.02,"#d6cdb4");st.position.set(-.045,.385,z);g3.add(st);}g3.position.set(.26,-.12,0);p3.torso.add(g3);}
     else if(bk==="brief"){g3.add(C.box(.09,.28,.38,"#3a2a20"));g3.position.set(.3,-.62,0);p3.torso.add(g3);}
     if(g3.children.length){me.bag=g3;me.mats=null;}}
    if(me.bag&&me.bagK==="pack")me.bag.position.z=P.packFront?.25:-.25;}
   {const want=!!(typeof run!=="undefined"&&run&&run.leg==="we"&&run.appt&&run.appt.carrier);   // 본가 방문 (04): 끌고 탄 캐리어를 오른쪽 뒤에 보인다 (2026-12-01)
-    if(want&&!me.car){const c=new THREE.Group();c.add(C.box(.36,.54,.24,"#3f63a0"));const hd=C.box(.03,.3,.03,"#22262b");hd.position.set(0,.42,0);c.add(hd);c.position.set(-.4,.3,-.12);me.hold.add(c);me.car=c;}
-    if(me.car)me.car.visible=want;}
+    // 2026-12-04: 캐리어는 내 몸에 붙은 그림이 아니라 뒤에 끌려오는 물건이다(index.html myCar, P.car). 손잡이를 길게 뽑아 오른손으로 잡는다
+    if(want&&!me.car){const c=new THREE.Group();c.add(C.box(.36,.54,.24,"#3f63a0"));for(const x of[-.09,.09]){const hd=C.box(.022,.4,.022,"#22262b");hd.position.set(x,.46,-.09);c.add(hd);}const bar=C.box(.22,.035,.04,"#22262b");bar.position.set(0,.66,-.09);c.add(bar);R.scene.add(c);me.car=c;}
+    if(me.car){const cc=want&&P.car;me.car.visible=!!cc;if(cc){const cx=X(cc.x),cz=Z(visY(cc.x,cc.y)),px=X(P.x),pz=Z(visY(P.x,P.y));me.car.position.set(cx,.3,cz);me.car.rotation.y=Math.atan2(cx-px,cz-pz);}}}
   // 좌석 앞에서 좌석을 바라볼 때는 내 몸이 승객을 가리므로 몸은 그리지 않고 모서리 선만 남긴다 (개선점: 겹쳐서 투명해지는 표현)
   if(!me.mats){me.mats=[];me.outl=[];me.edges=[];me.front=null;p3.root.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2){me.outl.push(o);return;}
     if(!me.mats.includes(o.material))me.mats.push(o.material);
@@ -233,8 +240,9 @@ function syncMe(g,dt,time){
   // 차림마다 먼저 쓰는 손: 가방이 왼쪽에 있으면(크로스백·에코백) 손잡이는 오른손·휴대폰은 왼손, 가방이 없거나 백팩이면 손잡이는 왼손·휴대폰은 오른손.
   // 서류 가방은 왼손을 늘 차지하고 내려놓지 않는다: 손잡이도 휴대폰도 오른손뿐이라 둘 중 하나만 된다 (어느 쪽을 끌지는 index.html handRule)
   let ha=1,brief=me.bagK==="brief",sideBag=["cross","eco","brief"].includes(me.bagK);
+  const car=!!(me.car&&me.car.visible);if(car&&!brief)sideBag=false;   // 캐리어를 끄는 날: 오른손은 캐리어. 손잡이와 휴대폰은 왼손부터 쓰고, 둘 다 쓰면 캐리어를 세워 두고 오른손을 쓴다 (2026-12-04)
   if(!on)me.hoHa=0;
-  if(!(P.phone||P.sip>0))me.phHa=0;else if(!me.phHa)me.phHa=brief?-1:me.hoHa?-me.hoHa:sideBag?1:-1;
+  if(!(P.phone||P.sip>0))me.phHa=0;else if(!me.phHa)me.phHa=brief?-1:me.hoHa?-me.hoHa:sideBag||car?1:-1;
   const pa=me.phHa||0,first=brief?-1:pa?-pa:0;   // first: 꼭 써야 하는 손 (없으면 0)
   {if(!R.gripV){const rg=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),basic("#f08a24"));rg.visible=false;R.scene.add(rg);R.gripV={rg};}
     let T=V(.2,.84,.08),ring=null,world=null,pole=false;
@@ -263,7 +271,7 @@ function syncMe(g,dt,time){
     for(const o of R.rings){if(o===ring&&hand)pullStrap(o,hand);else if(o.moved&&o.held!==R.frame)restStrap(o);}   // 승객이 이번 화면에 쥔 고리는 그대로 둔다
     R.me.ring=ring&&hand?ring:null;
     const gv=R.gripV;gv.rg.visible=!!(on&&P.grip&&hand);if(gv.rg.visible){gv.rg.position.set(hand.x,hand.y+.03,hand.z);gv.rg.rotation.set(0,me.hold.rotation.y,0);}
-    {const h={L:brief?"brief":null,R:null},nm=a=>a>0?"L":"R";if(on)h[nm(ha)]=P.grip?"grip":pole?"pole":"ring";if(pa&&!(on&&pa===ha))h[nm(pa)]=P.sip>0?"cup":"phone";P.hands=h;}}   // HUD 손 아이콘 (20). 서류 가방은 늘 왼손에 든 채 (전에는 발치에 내려놓았다)
+    {const h={L:brief?"brief":null,R:null},nm=a=>a>0?"L":"R";if(on)h[nm(ha)]=P.grip?"grip":pole?"pole":"ring";if(pa&&!(on&&pa===ha))h[nm(pa)]=P.sip>0?"cup":"phone";if(car&&!h.R)h.R="carrier";P.hands=h;}}   // HUD 손 아이콘 (20). 서류 가방은 늘 왼손에 든 채 (전에는 발치에 내려놓았다)
   // 휴대폰 보는 척 (07): 빈 손에 휴대폰을 들고 고개를 숙인다
   if(P.phone&&!me.phone){const ph=new THREE.Group();ph.add(C.box(.09,.17,.018,"#15181c"));const sc=new THREE.Mesh(new THREE.PlaneGeometry(.07,.14),basic("#8fd0ff"));sc.position.z=-.011;sc.rotation.y=Math.PI;ph.add(sc);
     ph.position.set(-.07,.2,.37);ph.rotation.set(-.95,0,.12);p3.torso.add(ph);me.phone=ph;}
@@ -271,6 +279,7 @@ function syncMe(g,dt,time){
   if(P.phone){if(!(on&&pa===ha))C.reach(p3.arms[pa||-1],V(pa>0?.07:-.07,.14,.36));p3.neck.rotation.set(.5,look*.5,0);}
   if(P.sip>0&&!me.cup){const c=new THREE.Mesh(new THREE.CylinderGeometry(.036,.03,.13,12),basic("#e8e2d4"));const lid=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.02,12),basic("#3a2a20"));lid.position.y=.07;c.add(lid);p3.torso.add(c);me.cup=c;}   // 커피 한 모금 (20): 마시는 동안 그 손을 쓴다
   if(me.cup){me.cup.visible=P.sip>0;if(P.sip>0){const sx=pa>0?.06:-.06;me.cup.position.set(sx,.4,.25);me.cup.rotation.set(-.5,0,0);if(!(on&&pa===ha))C.reach(p3.arms[pa||-1],V(sx,.36,.24));p3.neck.rotation.set(-.12,look*.5,0);}}
+  if(car&&!(on&&ha<0)&&pa>=0){me.hold.updateMatrixWorld(true);me.car.updateMatrixWorld(true);C.reach(p3.arms[-1],p3.torso.worldToLocal(me.car.localToWorld(V(0,.68,-.09))));}   // 오른손이 비면 캐리어 손잡이를 잡는다
   if(g.squeeze>0&&!on&&!P.turn){me.sq=Math.min(1,(me.sq||0)+dt*6);}else me.sq=Math.max(0,(me.sq||0)-dt*4);   // 잠시만요로 비집는 동안: 어깨를 틀고 한 손을 앞으로 (2026-12-01)
   if(me.sq){p3.torso.rotation.y=.5*me.sq;if(!pa&&!on)C.reach(p3.arms[-1],V(-.1-.02*me.sq,.24*me.sq,.2+.18*me.sq));}                                                                 // 손잡이를 잡는다
   if(P.turn){   // 길 터 주기 (2026-11-30 개편): 몸을 옆으로 돌려 납작하게 서고, 팔은 가슴 쪽으로 당겨 붙이고, 고개만 내리는 사람(좌석) 쪽으로 돌린다. 두 팔을 앞으로 뻗던 자세는 어색했다
