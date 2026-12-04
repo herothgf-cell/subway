@@ -18,7 +18,7 @@ var __bot=(function(){
   function botPickPlans(cfg){
     if(!run.cand)return;
     if(cfg.planPolicy==="random"){const c=run.cand.slice();run.picks=[];while(run.picks.length<3&&c.length)run.picks.push(c.splice(irand(0,c.length-1),1)[0]);}
-    else run.picks=(cfg.planLikes||[]).filter(k=>run.cand.includes(k)).slice(0,3);
+    else{const pre=run.picks.filter(k=>isPre(k));run.picks=pre.concat((cfg.planLikes||[]).filter(k=>run.cand.includes(k)&&!pre.includes(k))).slice(0,3);}   // 미리 적은 줄은 그대로 둔다
   }
   function pickDoor(cfg){
     if(!cfg.readsBoard)return irand(0,3);
@@ -125,7 +125,8 @@ var __bot=(function(){
             const sc=x=>{const c=deck.find(q=>q.k===x),gn=cardGain(c,work);if(c.pts<0&&profile.points<-c.pts)return -1e9;if(x==="snack"&&run.arrSta>=50)return -1e9;return gn.sta-2*gn.fat-(c.hangover||0);};
             if(run.cardEv==="sick"&&o.includes("sleep"))k="sleep";else k=o.slice().sort((x,y)=>sc(y)-sc(x))[0];}
           else if(pol==="quiet"){const q=o.find(x=>{const cc=deck.find(c=>c.k===x);return cc.fx&&cc.fx.crowd;});if(q)k=q;}
-          info.card=k;chooseCard(k);}
+          info.card=k;chooseCard(k);
+          if(mode==="pre"){const o=preOptions();preDone(!cfg.planPolicy?null:cfg.planPolicy==="random"?pick(o):(cfg.planLikes||[]).find(x=>o.includes(x))||null);}}   // 내일 출근 계획 미리 적기 (2026-12-04): 계획표를 쓰는 봇만 적는다
         else if(run.day>lastWorkDay()&&run.day<5)showWeekend();   // 금요일이 공휴일이라 목요일 퇴근으로 주를 마감했으면: 공휴일부터 쉰다 (게임에서는 주간 일정 → 주말 화면)
         else if(run.day>=5){restWeekend();if(run.week<=maxWeeks)showPlatform();}   // 주말은 쉰다 (04)
         else showPlatform();

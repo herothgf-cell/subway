@@ -961,7 +961,22 @@ function xferPrep(tx){   // 환승역 2정거장 전: 비율에 모자란 만큼
 }
 const standHalf=()=>Math.ceil((G?G.N:legRoute().length-1)/2);   // 구간의 절반 (8정거장이면 4)
 const dpDesc=d=>d.k==="stand"?"출발 후 "+standHalf()+"정거장 동안 앉지 않기":d.k==="xfer"?(x=>(x.length<=3?"환승역("+x.join("·")+")":"구간의 환승역 "+x.length+"곳 중 하나")+"에 정차한 동안 빈자리에 착석")(legXfer()):d.d;
-const dpReward=d=>Math.round(d.p*(1+.1*Math.min(comboMax(),run.combo||0)));
+/* 계획 미리 적기 (04의 7장·12의 7장, 2026-12-04 기획자 결정 A안): 퇴근 뒤 집에서 카드를 고른 다음, 내일 출근길 계획 한 줄을 예보를 보고 미리 적는다.
+   미리 적은 줄은 다음 날 출근길 계획표에 적힌 채로 후보 맨 위에 덧붙고(적는 칸 하나를 차지), 그대로 달성하면 그 계획의 보상 +20% (콤보 보너스와 더한다).
+   다음 날이 출근일일 때만 적는다: 금요일 퇴근 뒤·주말·공휴일 전날에는 없다. run.pre={k,week,day} */
+const PRE_BONUS=.2;
+const isPre=k=>!!(run&&run.pre&&run.pre.k===k&&run.pre.week===run.week&&run.pre.day===run.day&&run.leg==="am");
+const preOK=()=>!!(run&&run.leg==="am"&&run.sched&&run.day<5&&!isOffDay(run.day));   // 집 카드를 고른 뒤(날짜는 이미 내일): 내일이 출근일인가
+function preOptions(){const key=run.week+"-"+run.day;   // 예보 기준 후보. 그날 밤에는 다시 열어도 같다
+  if(!run.preOpts||run.preOpts.key!==key)run.preOpts={key,ks:genCandidates(run.fx&&run.fx.cand||0,true)};return run.preOpts.ks;}
+function preDone(k){run.pre=k?{k,week:run.week,day:run.day}:null;run.preOpts=null;showPlatform();}   // 한 줄 적거나(k) 적지 않고 다음 날로
+function preApply(){   // 다음 날 출근: 미리 적은 줄을 후보 맨 위에 덧붙이고 적어 둔다. 날이 지났거나 오늘 지킬 수 없는 계획이면 지운다
+  const p=run.pre;if(!p)return;
+  if(!isPre(p.k)){if(p.week!==run.week||p.day!==run.day)run.pre=null;return;}
+  const d=DP(p.k);if(!d||!planOK(d)){if(d)toast("미리 적은 계획 ‘"+d.n+"’은 오늘 지킬 수 없어 지웠습니다.");run.pre=null;return;}
+  const clash=p.k==="early"?"stand":p.k==="stand"?"early":null;   // 모순되는 후보는 뺀다
+  run.cand=[p.k].concat(run.cand.filter(k=>k!==p.k&&k!==clash));run.picks=[p.k];}
+const dpReward=d=>Math.round(d.p*(1+.1*Math.min(comboMax(),run.combo||0)+(isPre(d.k)?PRE_BONUS:0)));
 function genCandidates(extra,fc){   // 후보 5개: ★ 2, ★★ 2, ★★★ 1. 모순되는 조합(일찍 앉기 + 서서 가기)은 함께 내지 않는다. fc: 내일 것을 예보로 미리 볼 때
   const c0=planCtx(fc),planOK=d=>planFit(d,c0).w>0;
   const sh=a=>a.map(d=>[Math.pow(Math.random(),1/planFit(d,c0).w),d]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);   // 가중치가 큰 계획이 앞에 올 확률이 높게 섞는다
@@ -1319,7 +1334,17 @@ function chooseCard(k){
   if(work)run.fx=Object.assign({},run.dayFx,c.fx);   // 집 카드의 하루짜리 효과(멘붕 한도, 이동 속도)는 퇴근길까지 간다
   else{run.fx=Object.assign({},c.fx);run.dayFx={};if(c.fx&&c.fx.melt)run.dayFx.melt=c.fx.melt;if(c.fx&&c.fx.speed)run.dayFx.speed=c.fx.speed;}
   run.cardOpts=null;run.cardEv=null;run.needCard=false;run.lateAm=false;run.cardLog.push(k);
-  sfx("tick");showPlatform();
+  sfx("tick");if(!work&&preOK())showPre();else showPlatform();   // 집 카드 뒤: 내일 출근 계획 미리 적기 (04·12, 2026-12-04). 예보를 확실하게 하는 카드(날씨 앱)를 고른 뒤에 적게 된다
+}
+function showPre(){   // 내일 출근길 계획 한 줄 미리 적기. 화면 없이 돌릴 때(시뮬레이터)는 mode가 "pre"인 것을 보고 preDone을 부른다
+  mode="pre";const o=run.sched[run.day],c=planCtx(true),ks=preOptions(),sure=o.fc===o.rain&&run.cardLog[run.cardLog.length-1]==="weather";
+  sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day-1]} 밤 · 집에서</span>
+   <h2>내일 출근길 계획을 미리 적어 둘까요?</h2>
+   <p class="sub">내일(${DAYS[run.day]}) 예보: <b>${o.fc?"☂ 비":"☀ 맑음"}</b> ${sure?"(날씨 앱으로 확인)":"(70%쯤 맞습니다)"}${o.quiet?' <span class="chip c0">한산</span>':""}${o.packed?' <span class="chip c2">만원</span>':""}<br>한 줄만 적을 수 있습니다. 미리 적은 줄은 내일 출근길 계획표에 적힌 채로 나오고, 그대로 지키면 그 계획의 보상이 <b>+${Math.round(PRE_BONUS*100)}%</b>입니다. 내일 지워도 벌칙은 없습니다.</p>
+   <div class="plans">${ks.map(k=>{const d=DP(k),f=planFit(d,c),on=!!(run.pre&&run.pre.k===k&&run.pre.day===run.day&&run.pre.week===run.week);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${f.why?` <span class="chip cn fit">${f.why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${Math.round(d.p*(1+PRE_BONUS))}P</span></button>`;}).join("")}</div>
+   <div class="btns"><button class="btn go" id="b1">적지 않고 자기</button></div>`);
+  document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>{sfx("good");preDone(b.dataset.k);});
+  $("b1").onclick=()=>{sfx("tick");preDone(null);};
 }
 
 /* ========== 특수 승객 (추가 기획서 06) 1차: 백팩, 넓게 앉기 ========== */
@@ -1579,7 +1604,7 @@ function startLeg(doorIdx){
     seats:makeSeats(),ps:[],pl:{x:DOORS[doorIdx].cx,y:BY1-6,vx:0,vy:0,seat:null,brace:false,face:-Math.PI/2,walk:0,gaze:-Math.PI/2,gazeT:-Math.PI/2,gazeHold:0},
     stamina:run.stamina,nuis:0,plans:[],jolts:[],timers:[],bumps:0,bumpCd:0,pts:0,seatStops:0,planHits:0,yields:0,
     yieldEv:null,yieldDone:false,shake:0,scroll:0,excuseCd:0,ending:null,mod:run.mod,crowd:run.crowd,L,
-    dp:(run.picks||[]).map(k=>Object.assign({status:"pending"},DP(k))),collapse:run.collapseNext||0,melt:0,meltUsed:false,meltdowns:0,breath:0,meltSay:0,sweeps:0,sweepT:0,sweepSafe:0,inFlow:false,dwell:TUNE.tDwell,xferMoved:false,xferStand:false,xferBumps:0,cfx:run.fx||{},eyeN:0,packHits:0,narrowSat:0,log:[],bump1:null,claims:[],claimN:0,eyeHits:0,scanned:new Set(),yieldSeen:false,planPts:0,
+    dp:(run.picks||[]).map(k=>Object.assign({status:"pending",pre:isPre(k)},DP(k))),collapse:run.collapseNext||0,melt:0,meltUsed:false,meltdowns:0,breath:0,meltSay:0,sweeps:0,sweepT:0,sweepSafe:0,inFlow:false,dwell:TUNE.tDwell,xferMoved:false,xferStand:false,xferBumps:0,cfx:run.fx||{},eyeN:0,packHits:0,narrowSat:0,log:[],bump1:null,claims:[],claimN:0,eyeHits:0,scanned:new Set(),yieldSeen:false,planPts:0,
     seek:4,fakeRate:Math.min(.22+.06*pressCount().special,.025*L+.04*pressCount().special),rivalP:Math.min(.95+.05*pressCount().rival,.55+.04*L+.08*pressCount().rival),touch:0,led:"",fx:[],evSt:run.leg==="pm"&&run.sched&&run.sched[run.day]&&run.sched[run.day].event?run.sched[run.day].event.st:null};
   const g=G;run.collapseNext=0;
   g.dev=run.dev1||null;run.dev1=null;   // 개발용 상황의 특수 승객 고정은 그 통근 한 번만 (19)
@@ -1826,7 +1851,7 @@ function endLeg(fail){
   g.planN=dcnt.length;g.planDone=ddone.length;g.planFail=dcnt.length-ddone.length;
   if(!fail&&dcnt.length){   // 오늘의 계획표 정산
     let pp=0;
-    for(const d of ddone){const v=dpReward(d);rows.push(["계획 달성: "+d.n,"+"+v]);pp+=v;}
+    for(const d of ddone){const v=dpReward(d);rows.push(["계획 달성: "+d.n+(d.pre?" (미리 적음 +"+Math.round(PRE_BONUS*100)+"%)":""),"+"+v]);pp+=v;}
     if(dcnt.length>=2&&ddone.length===dcnt.length){rows.push(["오늘도 계획대로 (루틴 콤보 +1)","+20"]);pp+=20;run.combo=Math.min(comboMax(),run.combo+1);
       if(run.combo>=GOLD_AT){g.gold=true;if(run.sched&&run.sched[run.day])run.sched[run.day].gold=true;rows.push(["루틴 콤보 "+run.combo+" · 플래너에 금색 스티커",""]);}}
     else if(!ddone.length){run.combo=0;run.collapseNext=1;rows.push(["계획이 모두 틀어짐 (콤보 초기화)","0"]);}
@@ -1844,6 +1869,7 @@ function endLeg(fail){
   const am=run.leg==="am",we=run.leg==="we";
   run.arrSta=g.stamina;run.stamina=g.stamina;run.fx={};run.needCard=!we;   // 회복량은 회사·집 카드에서 정한다
   run.lateAm=am&&g.late;   // 지각: 회사 카드에 "팀장 호출"이 끼어든다
+  if(am)run.pre=null;   // 미리 적은 계획은 그 출근 한 번만
   const lastLeg=run.leg==="pm"&&run.day===lastWorkDay();
   if(run.leg==="pm"||we)run.daysDone=(run.daysDone||0)+1;
   g.fatGain=Math.round(Math.max(0,g.N-g.seatStops)*Math.min(1,8/g.N));g.fatLoss0=fatLoss();run.fatigue=(run.fatigue||0)+g.fatGain;run.stamina=Math.min(run.stamina,maxSta());run.arrSta=Math.min(run.arrSta,maxSta());   // 16: 서서 지난 정거장만큼 피로가 쌓인다. 2026-11-30 K3안: 8정거장보다 긴 구간은 서서 간 비율 × 8 (구간이 길어 더 쌓이지 않게)   // 15: 끝까지 마친 통근일 (휴무는 세지 않는다)
@@ -2946,7 +2972,7 @@ function hud(){
   {const el=$("dplan"),on=mode==="play"&&g.dp.length>0;let h="";
     const fold=!!profile.dpFold,nd=g.dp.filter(d=>d.status==="done").length;   // Tab으로 접고 편다 (개선점: 계획표 겹침)
     if(on&&fold)h="<b><span>"+(run?planName():"계획표")+" ✔ "+nd+"/"+g.dp.length+"</span><kbd>Tab</kbd></b>";
-    else if(on)h="<b><span>"+(run?planName():"계획표")+(run&&run.combo?" · 콤보 "+run.combo+(run.combo>=GOLD_AT?" "+goldSticker():""):"")+"</span><kbd>Tab</kbd></b>"+g.dp.map(d=>`<div class="${d.status}"><i>${d.status==="done"?"✔":d.status==="fail"?"✕":d.status==="void"?"–":"☐"}</i><span>${d.n}${d.k==="scan"&&d.status==="pending"?" ("+g.scanned.size+"/5)":""}</span></div>`).join("");
+    else if(on)h="<b><span>"+(run?planName():"계획표")+(run&&run.combo?" · 콤보 "+run.combo+(run.combo>=GOLD_AT?" "+goldSticker():""):"")+"</span><kbd>Tab</kbd></b>"+g.dp.map(d=>`<div class="${d.status}"><i>${d.status==="done"?"✔":d.status==="fail"?"✕":d.status==="void"?"–":"☐"}</i><span>${d.n}${d.pre?" ✎":""}${d.k==="scan"&&d.status==="pending"?" ("+g.scanned.size+"/5)":""}</span></div>`).join("");
     if(el.innerHTML!==h)el.innerHTML=h;el.style.display=on?"block":"none";el.classList.toggle("fold",fold);}
   // 승객 카드
   const c=$("card"),p=mode==="play"&&!paused&&focus&&focus.state!=="gone"&&G.ps.includes(focus)&&(!GAZE||focus.state!=="seated"||stareCenter(focus))?focus:null;   // 곁눈질로는 차림새 카드가 뜨지 않는다
@@ -3152,7 +3178,7 @@ function showPlatform(){
   run.crowd=[0,1,2].map(()=>({w:rand(.5,1.7)}));
   // 문 4개의 체감 혼잡도: 인접 구역 평균에 약간의 오차
   const dv=[run.crowd[0].w,(run.crowd[0].w+run.crowd[1].w)/2,(run.crowd[1].w+run.crowd[2].w)/2,run.crowd[2].w].map(v=>v+(run.fx&&run.fx.exactBoard||sk("regular")?0:rand(-.18,.18)));
-  run.cand=genCandidates((run.fx&&run.fx.cand||0)+(sk("routine")?1:0));run.picks=[];run.dv=dv;run.reroll=sk("routine")>=3;
+  run.cand=genCandidates((run.fx&&run.fx.cand||0)+(sk("routine")?1:0));run.picks=[];preApply();run.dv=dv;run.reroll=sk("routine")>=3;
   run.doorSeats=sk("regular")>=2?[0,1,2,3].map(()=>irand(0,2)):null;
   {const e=run.leg==="pm"&&run.sched[run.day].event;if(e)toast("오늘 저녁 "+e.st+"에서 "+e.n+". 그 역에서 많이 내리고 탑니다.");}
   if(run.dev1){devBoard();return;}   // 개발용 상황: 주간 일정·장착·계획표를 건너뛰고 문 고르기(또는 바로 탑승)로 (19)
@@ -3176,7 +3202,7 @@ function showEquip(){   // 집에서 나가기 전: 가방·옷·신발·소지�
     if(it.slot==="kit"){const i=e.kit.indexOf(it.k);if(i>=0)e.kit.splice(i,1);else if(e.kit.length<kitCap())e.kit.push(it.k);else{toast("가방에 소지품 칸이 모자랍니다.");return;}}
     else{e[it.slot]=it.k;if(it.slot==="bag")e.kit=e.kit.slice(0,kitCap());}
     saveProfile();sfx("tick");showEquip();});
-  $("b1").onclick=()=>{run.cand=genCandidates((run.fx&&run.fx.cand||0)+(sk("routine")?1:0));run.picks=[];showPlanner();};   // 차림에 따라 계획 후보가 달라진다 (백팩은 앞으로)
+  $("b1").onclick=()=>{run.cand=genCandidates((run.fx&&run.fx.cand||0)+(sk("routine")?1:0));run.picks=[];preApply();showPlanner();};   // 차림에 따라 계획 후보가 달라진다 (백팩은 앞으로)
 }
 /* 주차별 압박 (16, 2026-11-26): 한 번 얹힌 압박은 계속 남는다. 5주차부터 승객 +8%/주와 무작위 압박 한 겹씩 */
 const PRESS={special:{n:"개강 주간",line:"개강 주간. 낯선 얼굴이 많다.",d:"특수 승객 +1명, 페이크 동작 증가"},
@@ -3196,7 +3222,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${planName()}</span>
    <h2>${planName().replace(" 계획표","")}에는 무엇을 지킬까요? (최대 ${planMax()}개)</h2>
    <p class="sub">적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b>${run.combo>=GOLD_AT?" "+goldSticker():""} (계획 보상 +${run.combo*10}%)${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}</p>
-   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
+   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${isPre(k)?` <span class="chip fit pre">미리 적음 +${Math.round(PRE_BONUS*100)}%</span>`:""}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
    ${run.reroll?`<p class="sub">칼각 루틴: ${run.rerollOn?"<b>새로 뽑을 후보를 누르세요.</b>":"마음에 안 드는 후보 1개를 새로 뽑을 수 있습니다."}</p>`:""}
    <div class="btns"><button class="btn go" id="b1">${run.picks.length?run.picks.length+"개 적고 승강장으로":"계획 없이 승강장으로"}</button><button class="btn ghost" id="bg">가이드</button>${run.reroll?`<button class="btn ghost" id="b2">${run.rerollOn?"뽑기 취소":"후보 1개 새로 뽑기"}</button>`:""}</div>`);
   if(run.reroll)$("b2").onclick=()=>{run.rerollOn=!run.rerollOn;sfx("tick");showPlanner();};
@@ -3219,7 +3245,7 @@ const GUIDE=[
  ["누적 피로와 주차","서서 지난 정거장만큼(8정거장보다 긴 구간은 서서 간 비율만큼) 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 보라색). 체력 아래 보라색 피로 게이지가 지금까지 쌓인 피로이고, 끝의 줄무늬는 이번 통근에서 쌓일 만큼이다. 피로가 20·40·60을 넘은 채 출발하면 뻐근·지침·녹초 단계가 되어 서 있을 때 체력이 10·20·30% 더 빨리 줄고, 녹초면 걸음도 느려진다(피로 줄 이름표에 보인다). 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
  ["체력·민폐·멘붕","체력이 바닥나면 그 통근은 실패. 앉아 있으면 회복된다. 부딪히거나 빤히 보거나 배려석·노약자석에 앉으면 민폐가 오르고, 가득 차도 실패. 계획이 틀어지면 붕괴 스택이 쌓이고, 다 차면 멘붕(시야가 좁아짐): 가만히 서서 심호흡하거나 앉으면 풀린다."],
  ["포인트와 성장","번 포인트는 통근이 끝날 때마다 바로 지갑에 들어온다. 런 도중에는 평일 퇴근 뒤 집이나 주말에 상점에서 쓰고, 패시브 스킬은 탈락하거나 퇴사해 런이 끝났을 때만 찍는다. 오래 버틸수록 끝날 때 버틴 날 보너스를 더 받는다."],
- ["계획표","통근 전에 지킬 계획을 최대 3개(다이어리를 챙기면 4개) 적는다. 지키면 보상, 2개 이상 적어 모두 지키면 루틴 콤보가 오른다. 날마다 평소·비·지연·한산·만원 같은 변수가 있고, 주간 일정의 예보로 미리 볼 수 있다."],
+ ["계획표","통근 전에 지킬 계획을 최대 3개(다이어리를 챙기면 4개) 적는다. 지키면 보상, 2개 이상 적어 모두 지키면 루틴 콤보가 오른다. 날마다 평소·비·지연·한산·만원 같은 변수가 있고, 주간 일정의 예보로 미리 볼 수 있다. 그날에 어울리는 계획은 후보에 더 자주 나오고(이름 옆 칩), 만원 열차의 무접촉 통근처럼 지킬 수 없는 계획은 나오지 않는다. 결혼식·야구 관람·월급날 퇴근에는 그날만의 전용 계획이 맨 위에 덧붙는다. 평일 퇴근 뒤 집에서 카드를 고르고 나면 내일 출근길 계획 한 줄을 예보를 보고 미리 적을 수 있고, 그대로 지키면 그 계획의 보상이 +20%다. 루틴 콤보가 5가 되면 플래너에 금색 스티커가 붙는다."],
 ];
 function showGuide(back){
   sheet(`<span class="tag">가이드</span><h2>출퇴근길 안내</h2>
@@ -3229,7 +3255,7 @@ function showGuide(back){
 }
 function rerollPlan(k){   // 칼각 루틴 3단계: 후보 1개를 같은 별 수의 다른 계획으로 바꾼다 (통근마다 1회)
   const has=x=>run.cand.includes(x),old=DP(k);
-  if(old.only){toast("일정 전용 계획은 바꿀 수 없습니다.");return;}
+  if(old.only||isPre(k)){toast(old.only?"일정 전용 계획은 바꿀 수 없습니다.":"미리 적은 계획은 바꿀 수 없습니다.");return;}
   const ok=d=>planOK(d)&&!d.only&&!has(d.k)&&!(d.k==="stand"&&has("early")&&k!=="early")&&!(d.k==="early"&&has("stand")&&k!=="stand");
   const pool=DPLANS.filter(d=>ok(d)&&d.star===old.star),alt=pool.length?pool:DPLANS.filter(ok);
   run.rerollOn=false;if(!alt.length){toast("바꿀 후보가 없습니다.");showPlanner();return;}
@@ -3306,7 +3332,7 @@ function nextWeekendDay(){   // 쉬는 날(주말·공휴일) 다음: 또 쉬는
 function restDay(){const o=run.sched[run.day];o.res="ok";run.fatigue=Math.max(0,(run.fatigue||0)-FAT.restDay);run.stamina=maxSta();nextWeekendDay();}   // 쉬기: 누적 피로 -15, 체력 완전 회복
 function restWeekend(){run.fatigue=Math.max(0,(run.fatigue||0)-2*FAT.restDay);run.stamina=maxSta();startWeek();}   // 시뮬레이션: 주말을 모두 쉰다
 function startWeek(){   // 새 주 월요일
-  run.week++;run.day=0;run.leg="am";run.combo=0;run.appt=null;run.sched=null;
+  run.week++;run.day=0;run.leg="am";run.combo=0;run.appt=null;run.sched=null;run.pre=null;run.preOpts=null;
   run.needCard=false;run.workouts=0;run.sick=false;run.homeLess=0;run.halfUsed=false;   // 회식 숙취(hangover)는 지우지 않는다: 금요일 회식은 월요일 출근에 붙는다
   run.halfFri=false;run.dayFx={};run.hist={work:[],home:[]};   // 2026-12-01: 이 줄이 위 주석에 붙어 꺼져 있었다 (금요일 반차 가능이 다음 주까지 남았다)
   run.stamina=Math.min(maxSta(),run.stamina);
