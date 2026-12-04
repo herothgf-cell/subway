@@ -245,6 +245,9 @@ h2{font-size:25px;margin:4px 0 12px;letter-spacing:-.02em}
 .pl:hover{border-color:var(--line)}.pl.on{border-color:var(--line);background:#fff}
 .pl .ck{width:24px;height:24px;border:2.5px solid var(--ink);border-radius:6px;flex:none;display:grid;place-items:center;font-weight:800;color:var(--line-d)}
 .pl .pn{flex:1}.pl .pn b{display:block;font-size:15px;color:var(--ink)}
+.gs{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#f2b705 60%,#c98a00);color:#fff;font:900 12px/1 var(--font);font-style:normal;box-shadow:0 1px 0 rgba(0,0,0,.25);vertical-align:-3px;transform:rotate(-10deg)}
+.wd .gs{position:absolute;left:5px;top:4px;width:24px;height:24px;font-size:14px}#dplan b .gs{width:17px;height:17px;font-size:10px}
+.sheet.cc .pstamp.gold{border-color:#c98a00;color:#8a5a00;background:radial-gradient(circle at 35% 30%,#fff6c9,#f7d44a 70%,#e9b91a)}
 .pl .fit{font-size:11px;vertical-align:2px;margin-left:4px}.pl .fit.sp{background:var(--ink);color:#fff}.pl .fit.pre{background:var(--line);color:#fff}
 .pl .st{color:#d99a00;letter-spacing:1px;width:54px}.pl .pp{font-weight:800;color:var(--ink);width:46px;text-align:right}
 /* 3D: 승객 카드는 화면 오른쪽 아래에 고정 */
@@ -935,6 +938,12 @@ const planOK=(d,c)=>planFit(d,c).w>0;
 const DP=k=>DPLANS.find(d=>d.k===k);
 const COMBO_MAX=5;
 const comboMax=()=>COMBO_MAX+(sk("routine")>=2?2:0);   // 칼각 루틴 2단계
+/* 루틴 콤보 연출 (12의 4장, 2026-12-04): 콤보가 높을수록 독백과 걸음이 가벼워지고, 5가 되면 플래너에 금색 스티커. 연출만이고 걸음 속도 같은 규칙은 바꾸지 않는다 */
+const GOLD_AT=5;
+const comboTier=()=>{const c=run&&run.combo||0;return c>=GOLD_AT?3:c>=3?2:c>=1?1:0;};   // 0 없음, 1(콤보 1~2), 2(3~4), 3(5 이상)
+const COMBO_SAY=[[],["오늘도 계획대로 가 보자","어제처럼만 하면 된다"],["루틴이 몸에 붙었다","발걸음이 가볍다. 계획표대로"],["(콧노래) 계획대로, 계획대로","완벽한 한 주다. 흐트러지지 말자"]];   // 통근을 시작할 때
+const COMBO_OK=[[],["좋아, 한 줄 지웠다","계획대로"],["착착 맞아 들어간다","다음 줄도 문제없다"],["오늘도 완벽하다","(플래너에 체크, 콧노래)"]];   // 계획을 달성했을 때
+const goldSticker=t=>`<i class="gs" title="루틴 콤보 ${GOLD_AT}">${t||"★"}</i>`;
 /* ========== 환승역 물갈이 (추가 기획서 05) ========== */
 const XFER=Object.fromEntries(LINE2.filter(o=>o.grade).map(o=>[o.n,o.grade]));   // 환승 등급 (05). 출발역·종점에서는 물갈이가 없다
 const XG={S:{stand:.40,seat:.30,board:1.10,dwell:13},A:{stand:.25,seat:.20,board:1.00,dwell:10},B:{stand:.15,seat:.12,board:.90,dwell:7.5}};
@@ -967,7 +976,7 @@ const dpGet=k=>G&&G.dp.find(d=>d.k===k&&d.status==="pending");
 function dpSet(k,ok,why){   // 달성·실패는 확정되는 즉시 알린다
   if(k==="nobump")dpSet("wshoes",ok,why);   // 결혼식 전용 "구두 신고 무접촉"은 무접촉 통근과 같은 판정
   const d=dpGet(k);if(!d)return;d.status=ok?"done":"fail";
-  if(ok){toast("계획 달성: "+d.n,"good");sfx("good");}
+  if(ok){toast("계획 달성: "+d.n,"good");sfx("good");if(comboTier()&&G.st<G.N)say(G.pl,pick(COMBO_OK[comboTier()]));}
   else{if(lineB("plan",7)&&!G.failFree){G.failFree=true;toast("계획 실패지만 괜찮다. 붕괴 스택은 쌓이지 않습니다.");}else addCollapse();toast("계획 실패: "+d.n+(why?" · "+why:""),"bad");sfx("bad");say(G.pl,pick(["…계획에 없던 일이다","괜찮아. 아직 남은 줄이 있어","(플래너에 줄을 긋는다)"]));}
 }
 function dpFinal(){   // 종점 도착: 남은 계획을 판정한다
@@ -1132,7 +1141,7 @@ function makeDiary(fail){
   const tk=bad&&DIARY_TAIL[bad]?bad:anyGood?"good":"plain";
   const tail=diaryFill(diaryPick("tail_"+tk,DIARY_TAIL[tk]),badEv||{});
   saveProfile();
-  return {week:run.week,day:DAYS[run.day],am,lb,mod:mk,from,to,head,lines,tail,fail:!!fail,melt:g.meltdowns>0,combo:run.combo||0,
+  return {week:run.week,day:DAYS[run.day],am,lb,mod:mk,from,to,head,lines,tail,fail:!!fail,melt:g.meltdowns>0,combo:run.combo||0,gold:!!g.gold,
     stickers:g.dp.filter(d=>d.status==="done"||d.status==="fail").map(d=>({n:d.n,ok:d.status==="done"}))};
 }
 const MOD_ICON={normal:"",rain:"☂ 비",delay:"⏱ 지연",quiet:"☀ 한산",packed:"▣ 만원"};
@@ -1172,7 +1181,9 @@ async function diaryPNG(d){   // 다이어리 한 페이지 모양의 그림 파
       x.fillStyle=s.ok?"#fff":"#7b8187";x.textAlign="center";x.fillText((s.ok?"✔ ":"✕ ")+s.n,0,8);
       if(!s.ok){x.strokeStyle="#7b8187";x.lineWidth=2;x.beginPath();x.moveTo(-w/2+18,0);x.lineTo(w/2-18,0);x.stroke();}x.restore();});
     y+=stRows*52;}
-  if(d.combo){x.textAlign="left";x.fillStyle="#b25e00";x.font='800 22px "Pretendard","Malgun Gothic",sans-serif';x.fillText("루틴 콤보 "+d.combo,PAD,y+26);}
+  if(d.combo){x.textAlign="left";x.font='800 22px "Pretendard","Malgun Gothic",sans-serif';let cx=PAD;
+    if(d.gold){const gr=x.createRadialGradient(PAD+12,y+12,2,PAD+17,y+18,20);gr.addColorStop(0,"#ffe98a");gr.addColorStop(.6,"#f2b705");gr.addColorStop(1,"#c98a00");x.fillStyle=gr;x.beginPath();x.arc(PAD+17,y+18,17,0,Math.PI*2);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText("★",PAD+17,y+26);x.textAlign="left";cx=PAD+44;}   // 금색 스티커
+    x.fillStyle="#b25e00";x.fillText("루틴 콤보 "+d.combo,cx,y+26);}
   x.textAlign="center";x.fillStyle="#00A84D";x.font='800 24px "Pretendard","Malgun Gothic",sans-serif';x.fillText("계획대로, 2호선",Wd/2,Hd-40);x.textAlign="left";
   const a=document.createElement("a");a.download="출근일기_"+d.week+"주차_"+d.day+"_"+(d.lb||(d.am?"출근":"퇴근")).replace(/ /g,"")+".png";a.href=c.toDataURL("image/png");a.click();
   return {w:Wd,h:Hd};
@@ -1628,6 +1639,7 @@ function startLeg(doorIdx){
   if(hang)toast("회식 다음 출근: 체력 -"+hang,"bad");
   if(run.leg==="we"&&run.appt&&run.appt.carrier)toast("캐리어를 끌고 탑니다. 내 몸이 차지하는 자리가 25% 넓어져 사람과 더 잘 부딪힙니다 (도착하면 체력 +"+run.appt.sta+").");   // 본가 방문 (04): 3D에서는 내 오른쪽 뒤에 캐리어가 보인다
   {const fs=fatStage(run.fatigue||0);g.fatStage=fs;if(fs)toast("오늘은 "+FAT_STAGE[fs]+" 상태로 출발합니다. 서 있을 때 체력이 "+Math.round(fatDrainAdd(fs)*100)+"% 더 빨리 줄어듭니다"+(fs>=3?", 걸음도 "+Math.round(TUNE.fatWalk*100)+"% 느립니다":"")+".","bad");}   // 16 피로 단계 (2026-12-01)
+  if(comboTier()&&!g.tut){say(g.pl,pick(COMBO_SAY[comboTier()]));g.pl.bt=2.8;}   // 루틴 콤보 독백
   if(run.trains>0)dpSet("wtime",false,"열차를 보냄");   // 결혼식 전용 계획: 계획을 적은 뒤 승강장에서 열차를 보냈다
   if(g.tut)tutTick(0);   // 처음 통근의 요령 안내는 가이드("자리 잡는 법")로 옮겼다
   stopArriveMusic();preloadArriveMusic();
@@ -1815,7 +1827,8 @@ function endLeg(fail){
   if(!fail&&dcnt.length){   // 오늘의 계획표 정산
     let pp=0;
     for(const d of ddone){const v=dpReward(d);rows.push(["계획 달성: "+d.n,"+"+v]);pp+=v;}
-    if(dcnt.length>=2&&ddone.length===dcnt.length){rows.push(["오늘도 계획대로 (루틴 콤보 +1)","+20"]);pp+=20;run.combo=Math.min(comboMax(),run.combo+1);}
+    if(dcnt.length>=2&&ddone.length===dcnt.length){rows.push(["오늘도 계획대로 (루틴 콤보 +1)","+20"]);pp+=20;run.combo=Math.min(comboMax(),run.combo+1);
+      if(run.combo>=GOLD_AT){g.gold=true;if(run.sched&&run.sched[run.day])run.sched[run.day].gold=true;rows.push(["루틴 콤보 "+run.combo+" · 플래너에 금색 스티커",""]);}}
     else if(!ddone.length){run.combo=0;run.collapseNext=1;rows.push(["계획이 모두 틀어짐 (콤보 초기화)","0"]);}
     total+=pp;g.planPts=pp;run.planPts+=pp;
   }
@@ -1862,7 +1875,7 @@ function endLeg(fail){
      </div></div>
      <div class="arrp"><h4>${we?"약속 길":am?"출근길":"퇴근길"} 정산</h4>
       <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}<div class="sum"><span>${total0[0]}</span><span>${total0[1]}</span></div></div>
-      ${allPlan?`<div class="pstamp">계획대로!<small>${g.planDone}/${g.planN}</small></div>`:""}
+      ${allPlan?`<div class="pstamp${g.gold?" gold":""}">계획대로!<small>${g.gold?"콤보 "+run.combo:g.planDone+"/"+g.planN}</small></div>`:""}
      </div></div>
    ${diaryHTML(lastDiary)}
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button>${devAgainBtn()}</div>`);
@@ -2933,7 +2946,7 @@ function hud(){
   {const el=$("dplan"),on=mode==="play"&&g.dp.length>0;let h="";
     const fold=!!profile.dpFold,nd=g.dp.filter(d=>d.status==="done").length;   // Tab으로 접고 편다 (개선점: 계획표 겹침)
     if(on&&fold)h="<b><span>"+(run?planName():"계획표")+" ✔ "+nd+"/"+g.dp.length+"</span><kbd>Tab</kbd></b>";
-    else if(on)h="<b><span>"+(run?planName():"계획표")+(run&&run.combo?" · 콤보 "+run.combo:"")+"</span><kbd>Tab</kbd></b>"+g.dp.map(d=>`<div class="${d.status}"><i>${d.status==="done"?"✔":d.status==="fail"?"✕":d.status==="void"?"–":"☐"}</i><span>${d.n}${d.k==="scan"&&d.status==="pending"?" ("+g.scanned.size+"/5)":""}</span></div>`).join("");
+    else if(on)h="<b><span>"+(run?planName():"계획표")+(run&&run.combo?" · 콤보 "+run.combo+(run.combo>=GOLD_AT?" "+goldSticker():""):"")+"</span><kbd>Tab</kbd></b>"+g.dp.map(d=>`<div class="${d.status}"><i>${d.status==="done"?"✔":d.status==="fail"?"✕":d.status==="void"?"–":"☐"}</i><span>${d.n}${d.k==="scan"&&d.status==="pending"?" ("+g.scanned.size+"/5)":""}</span></div>`).join("");
     if(el.innerHTML!==h)el.innerHTML=h;el.style.display=on?"block":"none";el.classList.toggle("fold",fold);}
   // 승객 카드
   const c=$("card"),p=mode==="play"&&!paused&&focus&&focus.state!=="gone"&&G.ps.includes(focus)&&(!GAZE||focus.state!=="seated"||stareCenter(focus))?focus:null;   // 곁눈질로는 차림새 카드가 뜨지 않는다
@@ -3182,7 +3195,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
   const am=run.leg==="am";
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${planName()}</span>
    <h2>${planName().replace(" 계획표","")}에는 무엇을 지킬까요? (최대 ${planMax()}개)</h2>
-   <p class="sub">적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b> (계획 보상 +${run.combo*10}%)${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}</p>
+   <p class="sub">적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b>${run.combo>=GOLD_AT?" "+goldSticker():""} (계획 보상 +${run.combo*10}%)${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}</p>
    <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
    ${run.reroll?`<p class="sub">칼각 루틴: ${run.rerollOn?"<b>새로 뽑을 후보를 누르세요.</b>":"마음에 안 드는 후보 1개를 새로 뽑을 수 있습니다."}</p>`:""}
    <div class="btns"><button class="btn go" id="b1">${run.picks.length?run.picks.length+"개 적고 승강장으로":"계획 없이 승강장으로"}</button><button class="btn ghost" id="bg">가이드</button>${run.reroll?`<button class="btn ghost" id="b2">${run.rerollOn?"뽑기 취소":"후보 1개 새로 뽑기"}</button>`:""}</div>`);
@@ -3253,7 +3266,7 @@ function showWeek(next,done){   // 주간 일정 (21 시안 B, 2026-12-01 승인
       if(o.event)ch.push(`<span class="chip cp evc">★ 행사<span class="hov${o.d<2?" hl":o.d>2?" hr":""}"><b>${o.event.st} · ${o.event.n}</b>${DAYS[o.d]} 퇴근길, 이 역에서 2배로 타고 내림</span></span>`);   // 마우스를 올리면 역과 행사 이름
       if(isPayday(o.d))ch.push('<span class="chip cdk">월급날</span>');}
     return `<div class="wd${r==="x"?" strike":""}${o.d===run.day?" now"+(done?"":" today"):""}${o.hol?" hol":we?" we":""}"><div class="dd">${DAYS[o.d].slice(0,1)}<small>${mdTxt(dayDate(run.week,o.d))}${o.hol||o.hn?" "+(o.hol||o.hn):""}</small></div>
-     <div class="wx">${o.fc?"☂":"☀"}</div><div class="ty">${we?(a?a.n:"휴무"):"출근"}</div>${we&&a?`<div class="pto">${o.offer.dest}</div>`:""}${ch.length?`<div class="chips">${ch.join("")}</div>`:""}${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}</div>`;};
+     <div class="wx">${o.fc?"☂":"☀"}</div><div class="ty">${we?(a?a.n:"휴무"):"출근"}</div>${we&&a?`<div class="pto">${o.offer.dest}</div>`:""}${ch.length?`<div class="chips">${ch.join("")}</div>`:""}${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}${o.gold?goldSticker():""}</div>`;};
   const f=run.fatigue||0,fs=fatStage(f),pc=pressCount(),pn=Object.values(pc).reduce((a,b)=>a+b,0),tk=[1,2,3].map(i=>Math.min(100,i*TUNE.fatStep/FAT_GAUGE*100));
   const pch=Object.keys(pc).filter(k=>pc[k]).map(k=>`<span class="chip cdk">${PRESS[k].n}${pc[k]>1?" ×"+pc[k]:""}</span>`).concat(run.week>=5?[`<span class="chip cdk">승객 ${pct(pressCrowd()-1)}</span>`]:[]);
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 · ${mdTxt(dayDate(run.week,0))}~${mdTxt(dayDate(run.week,6))}</span>
