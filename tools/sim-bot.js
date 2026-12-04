@@ -40,6 +40,7 @@ var __bot=(function(){
     for(const k in keys)keys[k]=false;
         if(g.melt>0&&!P.seat)return;   // 멘붕: 가만히 심호흡
     if(P.seat&&P.seat.narrow&&!P.seat.narrow.asked&&cfg.asksRoom)excuse();   // 좁은 자리: "실례합니다"
+    if(P.seat&&P.seat.lean&&!P.seat.lean.spOff&&cfg.asksRoom)excuse();   // 기대어 잠든 승객 옆자리: "실례합니다"로 깨운다 (06 2차)
     if(P.seat){if(g.yieldEv&&g.yieldEv.active&&cfg.yields&&g.yieldEv.t>1)trySit(null);return;}
     // 시선: 0.35초마다 주변 좌석을 훑는다. 목표가 있으면 절반은 목표를 본다
     st.lookT=(st.lookT||0)-DT;

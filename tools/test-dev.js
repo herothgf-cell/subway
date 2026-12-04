@@ -28,7 +28,7 @@ function test(name,fn){try{fn();pass++;console.log("  통과  "+name);}catch(e){
 
 const WANT={standBase:.22,standNear:.015,seatRec:.8,endRec:1.3,leanK:.6,workBase:0,homeBase:35,
   fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,
-  pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
+  pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pBadge:.15,pStroller:.15,pHurt:.15,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
   bonusDay:15,bonusWk:.1,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3};
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 
@@ -107,7 +107,7 @@ test("presets_all_start",()=>{   // 프리셋 6개가 모두 그 상황으로 �
     eq(run(c,"!!G.tut"),false,lab+"튜토리얼");eq(run(c,want[i].chk),true,lab+"상황");
     eq(snap(c),before,lab+"슬롯 1~3 저장");}});
 test("scene_cells_apply",()=>{const c=load({search:"?dev=1",store:realStore()});
-  run(c,"devStartScene({char:'jung',week:4,day:4,leg:'pm',mod:'delay',press:{special:0,event:3,rival:1},sta:55,fat:45,pts:777,skills:{bal:2,zzz:9},items:'custom',equip:{bag:'bare',kit:['coffee','book']},sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'sit',vendor:'off',runner:'off',hikers:'off'},plan:['stamina','quiet','nope'],door:-1})");
+  run(c,"devStartScene({char:'jung',week:4,day:4,leg:'pm',mod:'delay',press:{special:0,event:3,rival:1},sta:55,fat:45,pts:777,skills:{bal:2,zzz:9},items:'custom',equip:{bag:'bare',kit:['coffee','book']},sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'sit',vendor:'off',runner:'off',hikers:'off',field:'off',leaner:'off',badge:'off',stroller:'off',hurt:'off'},plan:['stamina','quiet','nope'],door:-1})");
   eq(run(c,"mode"),"platform");eq(run(c,"CH().k"),"jung");eq(run(c,"run.mod===MODS[3]"),true,"지연");
   eq(run(c,"JSON.stringify(pressCount())"),JSON.stringify({special:0,event:3,rival:1}));
   eq(run(c,"run.fatigue"),45);eq(run(c,"run.stamina"),55);eq(run(c,"profile.points"),777);
@@ -176,7 +176,7 @@ test("rt_counts_not_saved",()=>{const c=load({search:"?dev=1"});   // 체력 고
   const s=saved(c);eq(JSON.stringify(s).includes("staLock")||JSON.stringify(s).includes("speed"),false,"저장하지 않는다");
   eq(run(load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify(s)}}),"DEV_RT.speed+':'+DEV_RT.staLock"),"1:false","새로고침하면 꺼진다");});
 test("sta_lock_holds",()=>{const c=load({search:"?dev=1",store:realStore()});   // 체력 고정: 통근 중 체력이 줄지 않는다. 늘어나는 것은 그대로, 시험 버튼 -20은 들어간다
-  run(c,"devStartScene({week:3,day:1,leg:'am',door:0,sta:60,sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'off',vendor:'off',runner:'off',hikers:'off'}});for(let i=0;i<400&&G.phase!=='run';i++)update(1/30)");
+  run(c,"devStartScene({week:3,day:1,leg:'am',door:0,sta:60,sp:Object.fromEntries(DEV_SP.map(k=>[k,'off']))});for(let i=0;i<400&&G.phase!=='run';i++)update(1/30)");
   eq(run(c,"G.phase"),"run");
   const s0=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");
   eq(run(c,"G.stamina<"+s0),true,"끄면 서서 줄어든다");eq(run(c,"G.devRate.sta<0"),true,"게임 초당 체력 변화");
@@ -184,7 +184,7 @@ test("sta_lock_holds",()=>{const c=load({search:"?dev=1",store:realStore()});   
   eq(run(c,"G.stamina>="+s1),true,"켜면 줄지 않는다");eq(run(c,"G.devRate.sta<0"),true,"초당 변화는 고정 전 값으로 보인다");
   run(c,"devAct('sta')");run(c,"update(1/30)");eq(run(c,"G.stamina<="+s1+"-19"),true,"시험 버튼 체력 -20은 그대로 들어간다");
   run(c,"DEV_RT.staLock=false");const s2=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");eq(run(c,"G.stamina<"+s2),true,"끄면 다시 줄어든다");});
-const SP_OFF="{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'off',vendor:'off',runner:'off',hikers:'off'}";
+const SP_OFF="Object.fromEntries(DEV_SP.map(k=>[k,'off']))";   // 상황 탭이 다루는 특수 승객 모두 안 나옴 (유형이 늘어도 따라간다)
 test("act_jolt",()=>{const c=load({search:"?dev=1",store:realStore()});   // 지금 일으키기: 급정거 (1초 뒤, 달리는 중에만)
   run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");eq(run(c,"G.phase==='run'"),false);eq(run(c,"devAct('jolt')"),false,"정차 중에는 안 됨");
   run(c,"for(let i=0;i<400&&G.phase!=='run';i++)update(1/30)");
