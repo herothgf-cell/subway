@@ -687,6 +687,10 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"구간",k:"gapDosim",n:"도심 구간 역 사이 주행 배수",v:.75,min:.4,max:1,step:.05,when:"seg",doc:"03"},
  {g:"구간",k:"pZoneArch",n:"구간 전용 승객 비율 (그 구간에서 타는 승객 중)",v:.25,min:0,max:1,step:.05,when:"leg",doc:"03"},
  {g:"구간",k:"pGame",n:"주말 종합운동장 경기 있는 날 확률",v:.4,min:0,max:1,step:.05,when:"leg",doc:"03"},
+ {g:"환승",k:"xferApp",n:"환승 앱을 보는 승객 (그 환승역에서 내릴 앉은 승객 중)",v:.6,min:0,max:1,step:.05,when:"seg",doc:"05"},
+ {g:"환승",k:"xferAppFake",n:"환승 앱을 보는 승객 (내리지 않을 앉은 승객 중)",v:.08,min:0,max:1,step:.01,when:"seg",doc:"05"},
+ {g:"환승",k:"rushFast",n:"승차 러시의 빠른 경쟁자 비율",v:.5,min:0,max:1,step:.05,when:"seg",doc:"05"},
+ {g:"환승",k:"rushSeat",n:"빠른 경쟁자의 빈자리 직행 확률 더하기",v:.15,min:0,max:.5,step:.05,when:"seg",doc:"05"},
  {g:"일정",k:"pRain",n:"비 오는 날 확률",v:.2,min:0,max:1,step:.05,when:"week",doc:"04"},
  {g:"일정",k:"pQuiet",n:"한산한 날 확률",v:.25,min:0,max:1,step:.05,when:"week",doc:"04"},
  {g:"일정",k:"pPacked",n:"만원 열차 확률 (평일)",v:.15,min:0,max:1,step:.05,when:"week",doc:"04"},
@@ -1012,6 +1016,12 @@ function xferPrep(tx){   // 환승역 2정거장 전: 비율에 모자란 만큼
   };
   fill(g.ps.filter(p=>p.state==="standing"&&p.delay==null),x.stand,false);
   fill(g.ps.filter(p=>p.state==="seated"&&!spSeat(p.seat)),x.seat,true);
+}
+function xferApp(i){   // 05 3장 (다음 개발 목록 5-2): 전광판에 "다음다음 역 환승"이 뜨면 환승 앱을 보는 승객이 는다. 그 역에서 내릴 앉은 승객의 TUNE.xferApp, 나머지 앉은 승객의 TUNE.xferAppFake(구경만 하는 사람)
+  const g=G,tr=ST[g.route[i]]&&ST[g.route[i]].tr||[];
+  for(const p of g.ps){if(p.state!=="seated"||p.sp||p.xapp||p.arch==="sleeper"||spSeat(p.seat))continue;
+    if(Math.random()>=(p.dest===i?TUNE.xferApp:TUNE.xferAppFake))continue;
+    p.xapp=i;g.timers.push({t:rand(.6,4.5),fn:()=>{if(G===g&&p.state==="seated"&&g.ps.includes(p)){say(p,"(환승 앱) "+(tr.length?pick(tr):"갈아탈 노선")+" "+pick(["몇 번 칸이지…","빠른 환승 칸…","어디서 갈아타더라"]));p.bt=2.6;}}});}
 }
 const standHalf=()=>Math.ceil((G?G.N:legRoute().length-1)/2);   // 구간의 절반 (8정거장이면 4)
 const dpDesc=d=>d.k==="stand"?"출발 후 "+standHalf()+"정거장 동안 앉지 않기":d.k==="xfer"?(x=>(x.length<=3?"환승역("+x.join("·")+")":"구간의 환승역 "+x.length+"곳 중 하나")+"에 정차한 동안 빈자리에 착석")(legXfer()):d.d;
@@ -2200,6 +2210,7 @@ function depart(){
   if(g.tut&&g.st===0){const j={at:Math.min(4,g.tRun-3),dir:1,warn:1.2,msg:"덜컹! 손잡이를 잡으세요"};g.jolts=g.jolts.filter(o=>o.warn&&o.at>j.at+2);g.jolts.push(j);g.tut.jolt=j;}   // 18 튜토리얼 손잡이 단계
   xferPrep(g.st+(g.cfx.xferEarly?3:2));
   g.led="이번 역은 "+g.route[g.st+1]+", "+g.route[g.st+1]+"역입니다."+(xferAt(g.st+2)?"   ·   다음다음 역 "+g.route[g.st+2]+" 환승":"");
+  if(xferAt(g.st+2)&&!g.tut)xferApp(g.st+2);   // 전광판을 본 승객 몇이 환승 앱을 연다 (05)
   sfx("close");
   {const nx=g.route[g.st+1],last=g.st+1>=g.N;g.timers.push({t:.6,fn:()=>{bell();g.timers.push({t:.7,fn:()=>announceNext(nx,last)});}});}
 }
@@ -2222,7 +2233,7 @@ function arrive(){
   {const k=zoneBoardK(g.route[g.st]);if(k!==1)n=Math.min(30,Math.round(n*k));}   // 구간별 승차 특성 (03)
   if(g.evSt===g.route[g.st]){n=Math.min(30,n*2);g.led=g.route[g.st]+"역입니다. "+(g.game?"경기를 마친 관중이":"행사를 마친 승객이")+" 많이 탑니다.";}   // 행사일: 타는 사람도 2배
   if(g.tut)n=Math.min(n,2,Math.max(0,14-cur));   // 18 튜토리얼 통근은 끝까지 한산하게: 역마다 2명까지, 서 있는 승객 14명까지
-  for(let i=0;i<n;i++)spawnBoarder(xg?xg.dwell-7.5+rand(0,3.4):1.7+rand(0,2.4),null);
+  for(let i=0;i<n;i++){const q=spawnBoarder(xg?xg.dwell-7.5+rand(0,3.4):1.7+rand(0,2.4),null);if(xg&&!g.tut&&Math.random()<TUNE.rushFast){q.rx=.55;q.rushB=true;}}   // 05 승차 러시: 환승역에서 타는 사람 중 일부는 반응이 빠른 경쟁자 (빈자리 반응 '빠름', 빈자리로 더 자주·더 멀리서 직행)
   // 양보 이벤트
   const devY=DEBUG&&!!g.devYield&&!g.yieldEv;if(g.devYield)g.devYield=false;   // 개발용(19 3-A): 다음 역에서 어르신 양보. 확률과 "그 통근에 한 번"을 건너뛴다 (평소에는 확률을 부르는 경우가 지금과 같다)
   if(g.pl.seat&&!g.pl.seat.pink&&g.st<g.N-1&&(devY||!g.yieldDone&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.12))))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 12%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)
@@ -2772,12 +2783,12 @@ function update(rdt){
      case"boarding":
       if(p.delay>0){p.delay-=dt;break;}
       if(p.step===0){p.y-=78*dt;if(p.y<=BY1){p.y=BY1;p.step=1;p.delay=null;
-        let best=null,bd=p.elder?0:330;
+        let best=null,bd=p.elder?0:p.rushB?420:330;
         for(const s of g.seats)if(!s.occ&&!spSeat(s)&&!s.exiting&&!(g.tut&&s.tut)&&!(s.narrow&&Math.random()<.7)){const d=hyp(p.x-s.fx,p.y-s.fy);if(d<bd){bd=d;best=s;}}
         if(p.arch==="mom"&&!p.elder){for(const s of g.seats)if(!s.occ&&s.pink){best=s;break;}}   // 임산부 배지 양심 승객(elder 표시)은 내 자리 앞으로 온다
         const eb=aged(p)&&!p.elder?freeElderSeat(p,450):null;   // 어르신은 빈 노약자석부터 찾는다
         if(eb){p.state="toSeat";p.target=eb;}
-        else if(best&&!p.elder&&Math.random()<g.rivalP+.1){p.state="toSeat";p.target=best;}
+        else if(best&&!p.elder&&Math.random()<g.rivalP+.1+(p.rushB?TUNE.rushSeat:0)){p.state="toSeat";p.target=best;}
         else{p.state="standing";const sp=p.elder?{x:p.x,y:p.y}:freeSpot(Math.random()<.6?p.door.i%3:null);p.hx=sp.x;p.hy=sp.y;}
       }}
       break;
