@@ -205,6 +205,11 @@ test("act_yield",()=>{const c=load({search:"?dev=1",store:realStore()});   // �
   eq(run(c,"devAct('yield')"),true);run(c,"G.yieldDone=true;devAct('next')");
   eq(run(c,"!!G.yieldEv&&G.yieldEv.p.arch==='elder'"),true,"다음 역에서 어르신이 탄다");eq(run(c,"G.devYield"),false,"한 번만");
   eq(run(c,"devAct('yield')"),false,"양보 사건이 있는 동안은 안 됨");});
+test("show_dest_nums",()=>{const c=load({search:"?dev=1"});   // 하차역 보기·수치 보기: 기본은 끔, 켜면 저장되고 표시 탭 개수에 센다
+  eq(run(c,"DEV.show.dest+':'+DEV.show.nums"),"false:false");
+  run(c,"devShowSet('dest',true);devShowSet('nums',true)");eq(run(c,"devChanged().show"),2);
+  eq(run(load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify(saved(c))}}),"DEV.show.dest+':'+DEV.show.nums"),"true:true","새로고침해도 남는다");
+  eq(run(load({store:{"plan-line2-dev":JSON.stringify(saved(c))}}),"DEV.show.dest"),false,"평소 주소에서는 읽지 않는다");});
 
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);

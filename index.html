@@ -683,7 +683,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"시간",k:"seatSpeed",n:"앉았을 때 시간 배속 (게임에서 고르기 전 기본)",v:3,min:1,max:8,step:.5,when:"now",doc:"-"},
 ];
 const TUNE=Object.fromEntries(TUNE_DEF.map(d=>[d.k,d.v]));   // 지금 값. 게임은 이 값을 읽는다
-const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false};   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
+const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false,dest:false,nums:false};   // dest: 앉은 승객의 하차역, nums: 수치 보기 (19 3-A)   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
 const tuneDef=k=>TUNE_DEF.find(d=>d.k===k);
 function tuneClamp(d,x){   // 범위로 자르고 한 칸에 맞춘다. 빈 글자·null·숫자가 아닌 값은 NaN (Number("")는 0이라 따로 막는다)
   if(x==null||(typeof x==="string"&&!x.trim()))return NaN;

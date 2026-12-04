@@ -307,6 +307,11 @@ function overlay(g,time){
   const P=g.pl;
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
     ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),234,H-96);}   // 왼쪽 아래 손 아이콘과 스킬 칸을 피해서
+  if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.dest){   // 개발용 하차역 보기 (19 6장, 3-A): 앉은 승객 머리 위에 내릴 역과 남은 정거장. 다음 역에서 내리면 노랑
+    ctx.font="800 12px "+FONT;ctx.textAlign="center";
+    for(const p of g.ps){if(p.state!=="seated"||!p.seat)continue;const q=proj(X(p.seat.x),1.5,Z(p.seat.y));if(!q)continue;
+      const nx=p.dest===g.st+1,lb=p.dest>=g.N?"종점까지":g.route[p.dest]+" ("+(p.dest-g.st)+")",w=ctx.measureText(lb).width+10;
+      ctx.fillStyle=nx?"#F2B705":"rgba(20,24,28,.72)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-9,w,18,9);ctx.fill();ctx.fillStyle=nx?"#14181c":"#fff";ctx.fillText(lb,q[0],q[1]+.5);}}
   if(g.tut&&g.tut.hl&&g.tut.hl.seat){const s=g.tut.hl.seat,q=proj(X(s.x),1.85+Math.sin(time*5)*.03,Z(s.y)),lb=g.tut.hlF?"과잠 대학생 · F":"과잠 대학생";   // 튜토리얼: 대학생 자리 (앉을 때까지)
     if(q){ctx.font="800 14px "+FONT;ctx.textAlign="center";const w=ctx.measureText(lb).width+18;ctx.fillStyle="#00a84d";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-34,w,24,12);ctx.fill();
       ctx.beginPath();ctx.moveTo(q[0]-7,q[1]-11);ctx.lineTo(q[0]+7,q[1]-11);ctx.lineTo(q[0],q[1]-3);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(lb,q[0],q[1]-21);}}

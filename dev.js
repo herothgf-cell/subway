@@ -56,13 +56,15 @@ st.textContent=`
 #devpanel .dvsv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px}
 #devpanel .dvsv input[type=text]{flex:1;min-width:90px;font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:2px 6px;user-select:text}
 #devchip{position:absolute;right:6px;top:2px;z-index:41;font:800 11px var(--font);color:#fff;background:rgba(20,24,28,.82);border:0;border-radius:999px;padding:2px 9px;cursor:pointer}   /* 2026-12-01: 패널을 여는 버튼을 늘 보이게 (백틱 키를 몰라도) */
+#devnum{position:absolute;right:24px;top:140px;z-index:39;display:none;pointer-events:none;background:rgba(20,24,28,.8);color:#f3f5f6;font:700 12px/1.55 var(--font);padding:6px 10px;border-radius:8px;white-space:pre;font-variant-numeric:tabular-nums}   /* 19 3-A 수치 보기 */
 #devbadge{position:absolute;right:104px;top:2px;z-index:40;display:none;pointer-events:none;background:rgba(229,72,77,.92);color:#fff;font:800 11px var(--font);padding:2px 9px;border-radius:999px;white-space:nowrap}
 `;
 document.head.appendChild(st);
 const panel=document.createElement("div");panel.id="devpanel";
 const badge=document.createElement("div");badge.id="devbadge";
 const chip=document.createElement("button");chip.id="devchip";chip.textContent="개발용 설정 `";chip.title="개발용 패널 열기·닫기 (` 키)";
-frame.appendChild(panel);frame.appendChild(badge);frame.appendChild(chip);
+const nums=document.createElement("div");nums.id="devnum";
+frame.appendChild(panel);frame.appendChild(badge);frame.appendChild(chip);frame.appendChild(nums);
 for(const ev of ["mousedown","mouseup","contextmenu"])chip.addEventListener(ev,e=>e.stopPropagation());   // 누른 것이 게임(마우스 잠금)으로 가지 않게
 chip.addEventListener("click",e=>{e.stopPropagation();toggle();});
 
@@ -102,8 +104,14 @@ function close(){
 const toggle=()=>isOpen?close():open();
 let wasPlay="";
 const showKey=()=>{const play=mode==="play"&&!!G;return play?"play|"+["jolt","next","yield"].map(devCan).join():"";};   // 표시 탭 버튼의 켜짐 상태
+let numsTxt=null;
+function numsDraw(){   // 수치 보기 (19 6장, 3-A): 체력·민폐의 게임 초당 변화, 보고 있는 승객의 시선 게이지, 구간 시간
+  const on=DEV.show.nums&&mode==="play"&&!!G;let t="";
+  if(on){const g=G,r=g.devRate,f=v=>v==null?"-":(v>=0?"+":"−")+Math.abs(v).toFixed(2),fo=typeof focus!=="undefined"&&focus&&g.ps.includes(focus)?focus:null;
+    t=`체력 ${g.stamina.toFixed(1)} / ${maxSta()} · 게임 초당 ${f(r&&r.sta)}${DEV_RT.staLock?" (고정)":""}\n민폐 ${g.nuis.toFixed(1)} · 게임 초당 ${f(r&&r.nuis)}\n시선(보는 승객) ${fo?fo.gz.toFixed(1):"-"} · 3 눈 마주침 · 4.5 예민\n구간 ${g.st}/${g.N} · ${g.phase==="run"?`달리는 중 ${g.t.toFixed(1)} / ${runT().toFixed(1)}초`:`정차 중 ${g.t.toFixed(1)}초`}${DEV_RT.speed!==1?" · 배속 ×"+DEV_RT.speed:""}`;}
+  if(t===numsTxt)return;numsTxt=t;nums.textContent=t;nums.style.display=t?"block":"none";}
 function tick(){   // 매 프레임: 패널이 열린 채 통근이 시작되거나 이어지면(문 고르기, 계속하기 등) 바로 멈춘다. 패널이 열린 동안 게임은 진행되지 않는다
-  badgeDraw();
+  badgeDraw();numsDraw();
   if(!isOpen)return;
   if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;for(const k in keys)keys[k]=false;if(document.pointerLockElement)document.exitPointerLock();}
   const k=showKey();if(k!==wasPlay&&DEV.ui.tab==="show")render();   // 시험 버튼·지금 일으키기 버튼을 켜고 끈다 (통근 시작·끝, 정차·달림, 앉음)
@@ -175,6 +183,8 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <label class="dvck"><input type="checkbox" data-s="zones"${DEV.show.zones?" checked":""}> ${mk("zones")}손잡이 영역<small>바닥의 초록 영역과 왼쪽 아래 "영역 안/밖". 튜토리얼 손잡이 단계와 손잡이 키를 누르는 동안에는 늘 보인다</small></label>
    <label class="dvck"><input type="checkbox" data-s="skills"${DEV.show.skills?" checked":""}> ${mk("skills")}스킬 전부 켜기<small>모든 스킬을 최대 단계로 찍은 것으로 시험한다(Q 잠시만요 등). 저장 데이터의 스킬과 포인트는 그대로</small></label>
    <label class="dvck"><input type="checkbox" data-s="ghost"${DEV.show.ghost?" checked":""}> ${mk("ghost")}가까운 캐릭터 투명 처리<small>카메라와 나 사이를 가리는 승객을 선만 남기고, 좌석 쪽을 볼 때 내 몸을 반투명하게</small></label>
+   <label class="dvck"><input type="checkbox" data-s="dest"${DEV.show.dest?" checked":""}> ${mk("dest")}하차역 보기<small>앉은 승객 머리 위에 내릴 역(정답)과 남은 정거장. 다음 역에서 내리는 사람은 노랑</small></label>
+   <label class="dvck"><input type="checkbox" data-s="nums"${DEV.show.nums?" checked":""}> ${mk("nums")}수치 보기<small>오른쪽 위 점수판 아래에 체력·민폐의 게임 초당 변화, 보고 있는 승객의 시선 게이지, 구간 시간</small></label>
    <h4>시간·체력<small>저장하지 않음 · 새로고침하면 꺼진다</small></h4>
    <div class="dvrow">${DEV_RT.speed!==1?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}배속 <span class="dvseg">${[.5,1,2,4].map(v=>`<button data-sp="${v}"${DEV_RT.speed===v?' class="on"':""}>×${v}</button>`).join("")}</span></div>
    <p class="dvnote">시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(×2는 2번, ×4는 4번). 앉은 채 건너뛰기(X)와 겹치면 곱해진다.</p>
