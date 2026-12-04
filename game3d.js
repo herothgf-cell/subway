@@ -101,10 +101,10 @@ function release(id,u){R.scene.remove(u.hold);(R.pool[u.key]||(R.pool[u.key]=[])
 function legs(p3,walk,amt){p3.legs[0].th.rotation.x=Math.sin(walk)*.5*amt;p3.legs[1].th.rotation.x=-Math.sin(walk)*.5*amt;
   p3.legs[0].shn.rotation.x=Math.max(0,-Math.sin(walk))*.5*amt;p3.legs[1].shn.rotation.x=Math.max(0,Math.sin(walk))*.5*amt;}
 function syncPerson(p,dt,time,camX,camZ,fx,fz){
-  const u=unitFor(p),p3=u.p3,T=u.T,h=p3.o.h||1;
+  const u=unitFor(p),p3=u.p3,T=u.T,h=(p3.o.h||1)*(p.kid?.64:1);   // 현장학습 어린이는 작게 (2026-12-04)
   {const sx=X(p.seat?p.seat.x:p.x)-camX,sz=Z(p.seat?p.seat.y:p.y)-camZ;   // 카메라 뒤에 있으면 그리지도, 움직이지도 않는다
     if(sx*fx+sz*fz<-.7||(p.state!=="seated"&&typeof G!=="undefined"&&G&&G.pl.seat&&sx*sx+sz*sz<.3*.3)){u.hold.visible=false;u.lx=p.x;u.ly=p.y;return;}}   // 앉아 있을 때 카메라와 겹친 승객은 그리지 않는다 (개선점: 앞사람이 너무 가까움)
-  p3.root.rotation.set(0,0,0);p3.root.position.set(0,0,0);p3.torso.position.y=0;
+  p3.root.rotation.set(0,0,0);p3.root.position.set(0,0,0);p3.torso.position.y=0;p3.root.scale.setScalar(h);
   if(p.state==="seated"){
     const s=p.seat;u.hold.position.set(X(s.x),0,Z(s.y));u.hold.rotation.y=s.side==="top"?0:Math.PI;u.hold.visible=true;
     // 낌새를 몸짓으로: 진짜는 끝까지, 페이크는 하다 말다, 안내방송에 고개만 드는 경우
@@ -161,6 +161,13 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     tg.position.set(0,.06,.36);p3.torso.add(tg);u.tray=tg;tg.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
   if(u.tray){u.tray.visible=p.sp==="vendor";if(u.tray.visible){C.reach(p3.arms[1],V(.2,.12,.33));C.reach(p3.arms[-1],V(-.2,.12,.33));p3.neck.rotation.set(.05,Math.sin(time*1.1+p.ph)*.35,0);}}
   if(p3.prop.cup)p3.prop.cup.visible=p.sp!=="vendor";
+  // 현장학습 단체: 어린이는 노란 모자, 선생님은 깃발을 든다
+  if(p.kid&&!u.kcap){const c=C.sph(.145,"#ffd43b");c.scale.set(1,.55,1);c.position.y=.2;p3.neck.add(c);const v=C.box(.16,.014,.08,"#ffd43b");v.position.set(0,.165,.14);p3.neck.add(v);u.kcap=[c,v];
+    for(const o of u.kcap)o.traverse(x=>{if(!x.isMesh)return;if(x.material===C.OM||x.material===C.OM2)u.outl.push(x);else if(!u.mats.includes(x.material))u.mats.push(x.material);});}
+  if(u.kcap)for(const o of u.kcap)o.visible=!!p.kid;
+  if(p.teacher&&!u.flag){const fg=new THREE.Group(),st=C.cyl(.012,.62,"#4a4f57");st.position.y=.31;fg.add(st);const fl=C.box(.2,.13,.01,"#00A84D");fl.position.set(.1,.56,0);fg.add(fl);p3.torso.add(fg);u.flag=fg;
+    fg.traverse(x=>{if(!x.isMesh)return;if(x.material===C.OM||x.material===C.OM2)u.outl.push(x);else if(!u.mats.includes(x.material))u.mats.push(x.material);});}
+  if(u.flag){u.flag.visible=!!p.teacher;if(p.teacher&&p.state!=="seated"){u.flag.position.set(.26,.28,.14);u.flag.rotation.set(0,0,Math.sin(time*2+p.ph)*.12);C.reach(p3.arms[1],V(.26,.36,.16));}}
   // 등산 단체: 등산복 유형이 아닌 일행에게 챙 모자와 등산 스틱
   if(p.sp==="hikers"&&p.arch!=="hiker"&&!u.hike){const hg=new THREE.Group(),br=C.cyl(.2,.018,"#6b7a3a");br.position.y=.225;hg.add(br);const cr=C.cyl(.105,.1,"#6b7a3a",.125);cr.position.y=.28;hg.add(cr);p3.neck.add(hg);
     const st=C.cyl(.014,1.04,"#4a4f57");const gr=C.cyl(.022,.12,"#e5484d");gr.position.y=.46;st.add(gr);p3.torso.add(st);u.hike={hg,st};
