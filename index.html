@@ -666,6 +666,8 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"특수 승객",k:"pDrunk",n:"취객 등장 확률 (퇴근길)",v:.4,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"drunkDrain",n:"취객 곁 체력 소모 (초당)",v:.5,min:0,max:2,step:.05,when:"now",doc:"06"},
  {g:"특수 승객",k:"drunkR",n:"취객 반경",v:58,min:20,max:150,step:2,when:"now",doc:"06"},
+ {g:"특수 승객",k:"spMax",n:"한 칸 특수 승객 최대 (단체는 1로)",v:3,min:1,max:6,step:1,when:"leg",doc:"06"},
+ {g:"특수 승객",k:"spOff",n:"어울리지 않는 통근의 등장 배수",v:.25,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"일정",k:"pRain",n:"비 오는 날 확률",v:.2,min:0,max:1,step:.05,when:"week",doc:"04"},
  {g:"일정",k:"pQuiet",n:"한산한 날 확률",v:.25,min:0,max:1,step:.05,when:"week",doc:"04"},
  {g:"일정",k:"pPacked",n:"만원 열차 확률 (평일)",v:.15,min:0,max:1,step:.05,when:"week",doc:"04"},
@@ -1291,7 +1293,7 @@ const WORK_CARDS=[
  {k:"pmplan",n:"퇴근 계획 세우기",ax:"plan",sta:-6,fat:4,fx:{cand:2},d:"퇴근길 계획표 후보 +2",bad:"머리를 한 번 더 쓴다"},
  {k:"overtime",n:"야근",ax:"pts",sta:-20,fat:7,pts:25,fx:{crowd:.65},homeLess:1,d:()=>run&&run.cardEv==="elev"?"퇴근길 승객 -35% (팀장과 약속한 야근이라 포인트 없음)":"+25P. 퇴근길 승객 -35%",bad:"늦게까지 일해 많이 지친다. 오늘 집 카드가 2장만 나온다"},
  {k:"dinner",n:"회식",ax:"pts",sta:-12,fat:5,pts:35,fx:{crowd:.8,tipsy:true},hangover:8,d:"+35P. 퇴근길 승객 -20%",bad:"걸음이 살짝 미끄러짐. 다음 출근 시작 체력 -8 (금요일이면 월요일)"},
- {k:"halfday",n:"반차",ax:"cond",g:"r",sta:10,fat:1,fx:{crowd:.7,ptsMul:.7,ptsWhy:"반차"},weekly:true,d:"오후에 쉰다. 낮 시간이라 한산 (퇴근길 승객 -30%)",bad:"이번 퇴근 포인트 -30%. 주 1회"},
+ {k:"halfday",n:"반차",ax:"cond",g:"r",sta:10,fat:1,fx:{crowd:.7,ptsMul:.7,ptsWhy:"반차",half:true},weekly:true,d:"오후에 쉰다. 낮 시간이라 한산 (퇴근길 승객 -30%)",bad:"이번 퇴근 포인트 -30%. 주 1회"},
  {k:"stairs",n:"계단으로 퇴근",ax:"cond",sta:-14,fat:-1,d:"몸은 힘들지만 피로가 풀린다"},
  {k:"nap",n:"점심 낮잠",ax:"cond",sta:6,fat:-1,fx:{ptsMul:.85,ptsWhy:"점심 낮잠"},d:()=>eq("pillow")?"목베개를 베고 점심시간에 20분 푹 잔다 (목베개: 체력 +4 더)":"점심시간에 책상에 엎드려 20분",bad:"오후에 몰아서 일한다. 이번 퇴근 포인트 -15%"},
  {k:"cafe",n:"사내 카페",ax:"pts",sta:4,fat:2,pts:-10,d:"커피 한 잔으로 버틴다",bad:"10P. 카페인이라 피로는 쌓인다"},
@@ -1410,11 +1412,42 @@ function modPreRoll(home){   // 사내 메신저·출근길 커뮤니티: 다음
 function appRoll(){   // 노선 앱 확인 (09 "하차역을 직접 알려 주지 않는다", 2026-12-04 결정): 사람은 알려 주지 않고, 첫 환승역에서 내릴 사람이 있는 7인석 줄만
   const r=legRoute(),i=r.findIndex((n,j)=>j>0&&j<r.length-1&&XFER[n]);if(i<0)return;
   run.fx.app={i,st:r[i],b:irand(0,2),side:pick(["top","bot"])};toast("노선 앱: "+r[i]+"에서 내릴 사람이 "+appRow(run.fx.app)+"에 앉아 있다.");}
-function spPreRoll(){   // 옆 팀의 소문: 퇴근길 칸의 특수 승객을 지금 정한다 (spawnSpecials와 같은 확률)
-  const L=level(),n=1+(Math.random()<.3+.15*L?1:0)+pressCount().special,first=Math.random()<.5?"backpack":"sprawl",f={};
-  f.backpack=n>=2||first==="backpack"?"on":"off";f.sprawl=n>=2||first==="sprawl"?"on":"off";
-  f.carrier=Math.random()<TUNE.pCarrier?"on":"off";f.call=Math.random()<TUNE.pCall?"on":"off";f.drunk=Math.random()<TUNE.pDrunk?"on":"off";
+function spPreRoll(){   // 옆 팀의 소문: 퇴근길 칸의 특수 승객을 지금 정한다 (spawnSpecials와 같은 spRoll)
+  const R=spRoll(Object.assign(spCtx(),{am:false,pm:true,night:true,weGo:false,hol:false,half:false,drunkK:1}),{},level(),pressCount().special),f={};
+  for(const k of SP_KINDS)f[k]=R.list.includes(k)?"on":"off";
   run.fx.spPre=f;toast("옆 팀의 소문: 퇴근길 칸에 "+spPreTxt(f));}
+/* 특수 승객 뽑기 (06 5장, 2026-12-04 결정 2·3): 유형은 모두 여기서 뽑는다.
+   한 칸 최대 TUNE.spMax(3)명, 같은 유형은 1명, 단체(등산·현장학습)는 여러 명이어도 1로 센다. 단체가 나온 통근은 다른 특수 승객을 1명까지만.
+   백팩·넓게 앉기는 1차 규칙대로 통근마다 1~2명(0명인 통근 없음), 나머지는 유형마다 따로 확률. 새 유형은 어울리는 통근에서 TUNE의 확률, 그 밖에서는 ×TUNE.spOff(1/4).
+   16 개강 주간(압박 special)은 한 겹에 한 유형을 더 뽑는다(상한 안에서). 양심 승객(06 4장)은 이 수에 세지 않고 통근마다 0~1명 */
+const SP_GROUP={};   // 단체 유형
+const SP_P={carrier:"pCarrier",call:"pCall"};   // 유형 → 등장 확률(TUNE 키)
+const SP_FIT={};   // 유형 → 어울리는 통근인가 (없으면 늘 같은 확률)
+function spCtx(){   // 등장 조건에 쓰는 이번 통근의 성격
+  const o=run&&run.sched&&run.sched[run.day]||{},we=!!(run&&run.leg==="we"&&run.appt);
+  return {am:!!run&&run.leg==="am",pm:!!run&&run.leg==="pm",night:!!run&&(run.leg==="pm"||we&&run.appt.dir!=="go"),weGo:we&&run.appt.dir==="go",hol:we&&!!o.hol,quiet:!!o.quiet,
+    half:!!run&&run.leg==="pm"&&!!(run.fx&&run.fx.half),drunkK:we&&run.appt.drunk||1};
+}
+function spChance(k,c){   // 이번 통근에 그 유형이 탈 확률
+  if(k==="drunk")return c.night?TUNE.pDrunk*c.drunkK:0;   // 취객: 퇴근길과 주말 밤 귀가길에만 (06 3차, 친구 모임 ×2)
+  const p=TUNE[SP_P[k]]||0;return SP_FIT[k]?p*(SP_FIT[k](c)?1:TUNE.spOff):p;
+}
+function spRoll(c,F,L,press){   // F: 정해 둔 것 (on·force·sit·stand = 반드시, off = 안 나옴, auto·없음 = 확률대로). 돌려줌: {list 태울 유형(순서대로), must 반드시인 유형}
+  F=F||{};const must=k=>!!F[k]&&F[k]!=="auto"&&F[k]!=="off";
+  const n=1+(Math.random()<.3+.15*L?1:0),first=Math.random()<.5?"backpack":"sprawl",pair=n>=2?[first,first==="backpack"?"sprawl":"backpack"]:[first];
+  const rest=SP_KINDS.filter(k=>k!=="backpack"&&k!=="sprawl"&&Math.random()<spChance(k,c));
+  for(let i=0;i<press;i++){const e=SP_KINDS.filter(k=>!pair.includes(k)&&!rest.includes(k)&&(k==="backpack"||k==="sprawl"||spChance(k,c)>0));if(e.length)rest.push(pick(e));}   // 16 개강 주간: 한 유형 더
+  const tail=pair.slice(1).concat(rest.filter(k=>!SP_GROUP[k]));for(let i=tail.length-1;i>0;i--){const j=irand(0,i);[tail[i],tail[j]]=[tail[j],tail[i]];}
+  const order=SP_KINDS.filter(must).concat(rest.filter(k=>SP_GROUP[k]),pair.slice(0,1),tail),list=[];
+  for(const k of order){if(list.includes(k))continue;
+    if(!must(k)){if(F[k]==="off")continue;
+      const grp=list.some(x=>SP_GROUP[x]),others=list.filter(x=>!SP_GROUP[x]).length;
+      if(list.length>=TUNE.spMax)continue;
+      if(SP_GROUP[k]&&(grp||others>1))continue;   // 단체는 한 통근에 하나, 다른 특수 승객이 이미 둘이면 단체는 빠진다
+      if(!SP_GROUP[k]&&grp&&others>=1)continue;}   // 단체가 있으면 다른 특수 승객은 1명까지
+    list.push(k);}
+  return {list,must:SP_KINDS.filter(must)};
+}
 function infoNow(){   // 정보 카드로 미리 안 것. 다음 통근의 계획표·문 고르기 화면(집 카드면 미리 적기 화면도)에 보인다
   const f=run&&run.fx||{},o=[];
   if(f.modPre&&f.modPre.key===run.week+"-"+run.day+"-"+run.leg)o.push(f.modPre.txt);
@@ -1524,30 +1557,22 @@ const callNear=s=>G.ps.some(p=>p.sp==="call"&&p.state==="seated"&&p.seat&&p.seat
 const dex=k=>{const d=profile.dex||(profile.dex={});return d[k]||(d[k]={met:0,ok:0});};
 function spawnSpecials(){
   const g=G;if(!SPECIALS)return;
-  const F=g.dev&&g.dev.sp||g.cfx.spPre||{},must=k=>!!F[k]&&F[k]!=="auto"&&F[k]!=="off",miss=k=>{if(g.dev)toast("[개발] "+SP_INFO[k].n+": 맡을 승객을 찾지 못했습니다.");};   // 개발용 상황 (19 5-1): 종류마다 확률대로(auto) / 반드시 / 안 나옴(off). 평소에는 F가 비어 난수 순서가 그대로다
-  const n=1+(Math.random()<.3+.15*g.L?1:0)+(run?pressCount().special:0);   // 16 개강 주간: +1명   // 매 통근 최소 1명. 둘 다 나올 확률: 월요일 출근 30%, 수요일 60%, 목요일 퇴근부터 거의 항상
-  const kinds=Math.random()<.5?["backpack","sprawl","backpack","sprawl"]:["sprawl","backpack","sprawl","backpack"];
+  const F=g.dev&&g.dev.sp||g.cfx.spPre||{},miss=k=>{if(g.dev)toast("[개발] "+SP_INFO[k].n+": 맡을 승객을 찾지 못했습니다.");};   // 개발용 상황 (19 5-1): 종류마다 확률대로(auto) / 반드시 / 안 나옴(off). 옆 팀의 소문(spPre)은 on·off로 정해 둔 그대로
+  const R=spRoll(spCtx(),F,g.L,run?pressCount().special:0);g.spList=R.list;
   const P=g.pl,near=(c,r)=>{const m=c.filter(p=>hyp(p.x-P.x,p.y-P.y)<r);return m.length?m:c;};   // 마주칠 수 있게 내 주변에서 고른다
-  const got={backpack:0,sprawl:0};
-  const add=k=>{
-    if(k==="backpack"){
-      const c=g.ps.filter(p=>p.state==="standing"&&!p.elder&&p.delay==null&&hyp(p.x-P.x,p.y-P.y)>60);if(!c.length)return;
-      const p=pick(near(c,260));p.sp="backpack";p.bpT=rand(4,7);p.bpWarn=false;p.bpFront=false;got[k]++;
-    }else{
-      const c=g.ps.filter(p=>{if(p.state!=="seated"||spSeat(p.seat)||p.arch==="sleeper")return false;return !!sprawlSide(p.seat);});if(!c.length)return;
-      const p=pick(near(c,360));p.sp="sprawl";p.asked=false;sprawlSide(p.seat).narrow=p;got[k]++;
-    }};
-  for(let i=0;i<n;i++)if(F[kinds[i]]!=="off")add(kinds[i]);
-  for(const k of["backpack","sprawl"])if(must(k)&&!got[k]){add(k);if(!got[k])miss(k);}
-  if(must("carrier")||(F.carrier!=="off"&&Math.random()<TUNE.pCarrier)){   // 캐리어 (06 2차): 통로 한 칸을 막고, 덜컹할 때 굴러간다
-    const c=g.ps.filter(p=>p.state==="standing"&&!p.sp&&!p.elder&&p.delay==null&&hyp(p.x-P.x,p.y-P.y)>70);
-    if(c.length){const p=pick(near(c,300));p.sp="carrier";const h={x:p.x+16,y:p.y};constrain(h);g.carrier={owner:p,x:h.x,y:h.y,vx:0,roll:0,hit:false};}else if(must("carrier"))miss("carrier");}
-  if(must("call")||(F.call!=="off"&&Math.random()<TUNE.pCall)){   // 큰 소리 통화 (06 2차): 양옆 자리의 회복 -30%. 이어폰이면 들리지 않는다
-    const c=g.ps.filter(p=>p.state==="seated"&&!p.sp&&!spSeat(p.seat)&&p.arch!=="sleeper");
-    if(c.length){const p=pick(near(c,360));p.sp="call";p.callT=rand(.5,3);}else if(must("call"))miss("call");}
-  if(must("drunk")||(F.drunk!=="off"&&(run&&(run.leg==="pm"||run.leg==="we"&&run.appt&&run.appt.dir!=="go"))&&Math.random()<TUNE.pDrunk*(run.leg==="we"&&run.appt.drunk||1))){   // 취객 (06 2차): 퇴근길과 주말 밤 귀가길에만. 서 있으면 비틀거림·쏠림, 앉아 있으면 졸다 기울어짐
-    const sit=F.drunk==="sit"?true:F.drunk==="stand"?false:Math.random()<.5,c=sit?g.ps.filter(p=>p.state==="seated"&&!p.sp&&!spSeat(p.seat)&&p.arch!=="sleeper"&&p.arch!=="elder"):g.ps.filter(p=>p.state==="standing"&&!p.sp&&!p.elder&&p.delay==null&&hyp(p.x-P.x,p.y-P.y)>90);
-    if(c.length){const p=pick(near(c,sit?360:320));p.sp="drunk";p.dzDir=Math.random()<.5?1:-1;p.drT=rand(1,3);p.mumT=rand(2,5);if(sit)p.dest=99;}else if(must("drunk"))miss("drunk");}   // 앉은 취객은 졸다 종점까지 간다
+  const stand=(d)=>g.ps.filter(p=>p.state==="standing"&&!p.sp&&!p.elder&&!p.fixed&&p.delay==null&&hyp(p.x-P.x,p.y-P.y)>d),
+    sat=f=>g.ps.filter(p=>p.state==="seated"&&!p.sp&&!p.fixed&&!spSeat(p.seat)&&p.arch!=="sleeper"&&(!f||f(p)));
+  const ADD={
+    backpack(){const c=stand(60);if(!c.length)return false;const p=pick(near(c,260));p.sp="backpack";p.bpT=rand(4,7);p.bpWarn=false;p.bpFront=false;return true;},
+    sprawl(){const c=sat(p=>!!sprawlSide(p.seat));if(!c.length)return false;const p=pick(near(c,360));p.sp="sprawl";p.asked=false;sprawlSide(p.seat).narrow=p;return true;},
+    carrier(){   // 캐리어 (06 2차): 통로 한 칸을 막고, 덜컹할 때 굴러간다
+      const c=stand(70);if(!c.length)return false;const p=pick(near(c,300));p.sp="carrier";const h={x:p.x+16,y:p.y};constrain(h);g.carrier={owner:p,x:h.x,y:h.y,vx:0,roll:0,hit:false};return true;},
+    call(){const c=sat();if(!c.length)return false;const p=pick(near(c,360));p.sp="call";p.callT=rand(.5,3);return true;},   // 큰 소리 통화 (06 2차): 양옆 자리의 회복 -30%. 이어폰이면 들리지 않는다
+    drunk(){   // 취객 (06 2차): 서 있으면 비틀거림·쏠림, 앉아 있으면 졸다 기울어짐. 앉은 취객은 졸다 종점까지 간다
+      const sit=F.drunk==="sit"?true:F.drunk==="stand"?false:Math.random()<.5,c=sit?sat(p=>p.arch!=="elder"):stand(90);if(!c.length)return false;
+      const p=pick(near(c,sit?360:320));p.sp="drunk";p.dzDir=Math.random()<.5?1:-1;p.drT=rand(1,3);p.mumT=rand(2,5);if(sit)p.dest=99;return true;},
+  };
+  for(const k of R.list){const ok=ADD[k]?ADD[k]():false;if(!ok&&R.must.includes(k))miss(k);}
 }
 function drunkLurch(p,dir){   // D. 덜컹할 때 한쪽으로 확 쏠린다. 그쪽에 서 있으면 밀린다
   const g=G,P=g.pl;p.lurch=.45;p.ldir=dir;p.drWarn=false;say(p,pick(["어어어","으앗"]));p.bt=1.6;
