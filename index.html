@@ -799,7 +799,7 @@ const APP=k=>APPTS.find(a=>a.k===k);
 const planName=()=>(run.leg==="am"?"출근길":run.leg==="pm"||!run.appt?"퇴근길":run.appt.dir==="go"?"가는 길":"귀갓길")+" 계획표";   // 통근마다 적는 계획표 이름
 const legName=()=>run.leg==="am"?"출근":run.leg==="pm"||!run.appt?"퇴근":run.appt.n;
 const goalName=()=>run.leg==="am"?"회사":run.leg==="pm"||!run.appt||run.appt.dir==="back"?"집":run.appt.n;
-const slackN=()=>(run.leg==="we"&&run.appt.slack!=null?run.appt.slack:1)+(sk("alarm")?1:0);   // 도착 시한 여유 (열차 대수). 두 번째 알람 +1
+const slackN=()=>(run.leg==="we"&&run.appt.slack!=null?run.appt.slack:1)+(sk("alarm")?1:0)+(run.leg==="am"&&run.fx&&run.fx.slack||0);   // 도착 시한 여유 (열차 대수). 두 번째 알람 +1, 집 카드 "일찍 출근 알람"은 그 출근에 +1
 const SKILLS=[   // 비용: 1단계는 처음 값 그대로, 2·3단계는 2배 (09, 2026-11-24)
  {k:"obs",n:"관찰력",line:"eye",cost:[40,180,320],d:["승객 카드에 ‘자주 내리는 역 후보 2곳’ 표시, 내릴 낌새가 더 일찍 보임","페이크 동작을 간파, 낌새가 한층 더 일찍 보임","2정거장 안에 내릴 승객에 ‘곧 내릴 것 같다’ 표시 (몇 정거장인지는 알 수 없음)"]},
  {k:"poker",n:"포커페이스",line:"eye",cost:[50,220],d:["시선 게이지가 차는 속도 -20%","시선 게이지가 차는 속도 -40%"]},
@@ -1196,7 +1196,7 @@ const HOME_CARDS=[
  {k:"weather",n:"날씨 앱",ax:"info",forecast:true,d:"내일 예보가 확실해진다 (평소 70%)"},
  {k:"plan",n:"내일 계획 세우기",ax:"plan",fx:{cand:2,exactBoard:true},d:"내일 출근 계획표 후보 +2, 승강장 안내판이 정확하다"},
  {k:"budget",n:"가계부 정리",ax:"pts",pts:15,sta:-15,d:"+15P",bad:"늦게 잔다"},
- {k:"alarm",n:"일찍 출근 알람",ax:"cond",sta:-15,fx:{crowd:.75},d:"한 대 앞 열차를 탄다. 내일 출근 승객 -25%",bad:"덜 잔다"},
+ {k:"alarm",n:"일찍 출근 알람",ax:"cond",sta:-15,fx:{crowd:.75,slack:1},d:"한 대 앞 열차를 탄다. 내일 출근 승객 -25%, 도착 시한 여유 +1대",bad:"덜 잔다"},   // 08 4장 (2026-12-04): 도착 시한 여유 +1대는 그 출근에만
  {k:"drama",n:"드라마 정주행",ax:"cond",sta:-10,fx:{melt:1},clear:true,d:"내일 하루 멘붕 한도 +1, 붕괴 스택 초기화",bad:"늦게 잔다"},
  {k:"workout",n:"홈트레이닝",ax:"cond",sta:-15,workout:true,d:"이번 주에 3회 하면 최대 체력 +5 (그 주 동안)",bad:"오늘은 힘이 든다"},
  {k:"snack",n:"야식",ax:"cond",sta:15,fx:{speed:.95},d:"든든하게 먹고 잔다",bad:"내일 하루 이동 속도 -5%"},
@@ -3002,7 +3002,7 @@ const TIPS={
     <div class="ft"><b>정확도</b> ${reg?"단골 칸 스킬로 오차가 없습니다."+(run.doorSeats?" ‘곧 빌 자리’는 그 문 앞 좌석 중 2정거장 안에 비는 자리 수입니다.":""):ex?"오늘은 오차가 없습니다.":"대체로 맞지만 가끔 틀립니다. 스킬 ‘단골 칸’을 찍으면 정확해집니다."}</div>`;},
  late(){const left=slackN()-run.trains;
    return `<h3>열차 보내기와 지각</h3><p>다음 열차는 대체로 덜 붐빕니다.</p><table>
-    ${TIP_ROW(left>=0,"여유","지각하지 않고 보낼 수 있는 열차 수. 기본 1대, 스킬 ‘두 번째 알람’ +1대"+(left>=0?". 지금 "+left+"대 남음":""))}
+    ${TIP_ROW(left>=0,"여유","지각하지 않고 보낼 수 있는 열차 수. 기본 1대, 스킬 ‘두 번째 알람’ +1대, 집 카드 ‘일찍 출근 알람’을 고른 다음 날 출근 +1대"+(left>=0?". 지금 "+left+"대 남음":""))}
     ${TIP_ROW(left<0,"지각","여유를 넘겨 보내거나, 가는 길에 쓸려 내리면 지각"+(left<0?". 이미 늦었습니다":""))}
     ${TIP_ROW(false,"벌점","그 통근 포인트 -30%"+(run.leg==="am"?". 출근이면 팀장 호출까지":""))}</table>`;},
 };
