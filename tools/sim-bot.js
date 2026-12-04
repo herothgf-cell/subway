@@ -99,12 +99,14 @@ var __bot=(function(){
     if(bx)keys[bx>0?"KeyD":"KeyA"]=true;
     if(by)keys[by>0?"KeyS":"KeyW"]=true;
   }
+  const CARD_LATER={allnight:-10,stagger:-10,elev:-23};   // 체력으로 환산한 다음 대가: 밤샘 정주행 내일 최대 체력 -10, 시차 퇴근 오늘 밤 집 회복 -10, 팀장과 엘리베이터 내일 야근(-34)과 칼퇴(-11)의 차
   function runOne(cfg,maxWeeks){
     profile.skills=Object.assign({},cfg.skills||{});profile.points=0;
     startRun();const legs=[];
     while(run&&run.week<=maxWeeks){
       const info={week:run.week,day:run.day,leg:run.leg,start:run.stamina,mod:run.mod&&run.mod.name,fat:run.fatigue||0,max:maxSta()},fw0=run.fullWeeks||0;   // mod·fat·max: --json의 탈락 편도 기록용 (2026-12-01)
       if(cfg.planPolicy)botPickPlans(cfg);
+      if(run.picks&&run.picks.length<minPlans()){const c=run.cand.filter(k=>!run.picks.includes(k));while(run.picks.length<minPlans()&&c.length)run.picks.push(c.shift());}   // 집 카드 "루틴 점검": 2개 이상 적어야 출발한다
       startLeg(pickDoor(cfg));st={};last=null;
       if(G.dp&&G.dp.some(d=>d.k==="stand"))st.noSit=()=>G.st<standHalf();
       info.standing=G.target;
@@ -121,8 +123,9 @@ var __bot=(function(){
           if(pol==="random")k=pick(o);else if(pol==="rest")k=o.slice().sort((a,b)=>cardGain(deck.find(c=>c.k===b),work).sta-cardGain(deck.find(c=>c.k===a),work).sta)[0];
           else if(pol==="smart"){const has=x=>o.includes(x);   // 17 이후: 피로가 쌓이면 피로를 푸는 카드, 체력이 낮으면 야식, 아니면 그냥 쉬기
             if(run.cardEv==="sick"&&has("sleep"))k="sleep";else if((run.fatigue||0)>=9&&has("sleep"))k="sleep";else if((run.fatigue||0)>=9&&has("stairs")&&run.arrSta>40)k="stairs";else if(run.arrSta<50&&has("snack"))k="snack";}
-          else if(pol==="smart2"){   // 2026-12-01: 회사 카드 개편(17, 체력·피로가 카드마다 다름) 뒤의 정책. 체력 - 피로×2가 가장 좋은 카드를 고른다. 몸살이면 일찍 자기, 야식은 체력이 50 미만일 때만, 사내 카페는 포인트가 있을 때만
-            const sc=x=>{const c=deck.find(q=>q.k===x),gn=cardGain(c,work);if(c.pts<0&&profile.points<-c.pts)return -1e9;if(x==="snack"&&run.arrSta>=50)return -1e9;return gn.sta-2*gn.fat-(c.hangover||0);};
+          else if(pol==="smart2"){   // 2026-12-04 (다음 개발 목록 3단계): 새 카드 가운데 다음 날에 체력 대가가 있는 것은 그만큼 뺀다 (CARD_LATER). 정보·계획·승객 수 효과는 기존 카드처럼 보지 않는다   // 2026-12-01: 회사 카드 개편(17, 체력·피로가 카드마다 다름) 뒤의 정책. 체력 - 피로×2가 가장 좋은 카드를 고른다. 몸살이면 일찍 자기, 야식은 체력이 50 미만일 때만, 사내 카페는 포인트가 있을 때만
+            const sc=x=>{const c=deck.find(q=>q.k===x),gn=cardGain(c,work);if(gn.pts<0&&profile.points<-gn.pts)return -1e9;if(x==="snack"&&run.arrSta>=50)return -1e9;if(x==="check"&&!cfg.planPolicy)return -1e9;   // 루틴 점검: 계획표를 안 쓰는 봇은 고르지 않는다
+              return gn.sta-2*gn.fat-(c.hangover||0)+(c.cure?run.hangover||0:0)+(CARD_LATER[x]||0);};
             if(run.cardEv==="sick"&&o.includes("sleep"))k="sleep";else k=o.slice().sort((x,y)=>sc(y)-sc(x))[0];}
           else if(pol==="quiet"){const q=o.find(x=>{const cc=deck.find(c=>c.k===x);return cc.fx&&cc.fx.crowd;});if(q)k=q;}
           info.card=k;chooseCard(k);
