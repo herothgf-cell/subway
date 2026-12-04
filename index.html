@@ -663,6 +663,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"혼잡",k:"pressCrowd",n:"5주차부터 주마다 혼잡 더하기",v:.08,min:0,max:.3,step:.01,when:"leg",doc:"16"},
  {g:"특수 승객",k:"pCarrier",n:"캐리어 등장 확률",v:.3,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pCall",n:"큰 소리 통화 등장 확률",v:.35,min:0,max:1,step:.05,when:"leg",doc:"06"},
+ {g:"특수 승객",k:"pRunner",n:"뛰어 타는 승객 등장 확률 (모든 통근)",v:.2,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pVendor",n:"통로 판매 등장 확률 (한산한 날·반차 퇴근·주말 낮)",v:.4,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pDrunk",n:"취객 등장 확률 (퇴근길)",v:.4,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"drunkDrain",n:"취객 곁 체력 소모 (초당)",v:.5,min:0,max:2,step:.05,when:"now",doc:"06"},
@@ -1128,6 +1129,9 @@ const DIARY={
  met_vendor:{pr:4,t:["통로로 물건을 팔며 지나가는 사람을 처음 봤다. 오는 쪽을 보고 좌석 앞 줄로 비켜선다.","{st} 근처에서 판매원이 객차를 가로질렀다. 길은 미리 비켜 두는 것이다.","오늘 처음 본 것: 통로 판매. 대응: 오는 방향을 보고 비켜서기."]},
  vendorHit:{pr:4,t:["가운데 통로에 서 있다가 판매원에게 밀렸다. {st} 근처의 일이다.","판매원은 멈추지 않는다. 비켜서지 않은 내가 밀렸다.","{time}, 담요 파는 사람에게 길을 내주지 못했다. 정확히는 빼앗겼다."]},
  vendorOk:{pr:5,t:["판매원이 오기 전에 좌석 앞 줄로 비켜섰다. 아무 일도 없었다.","통로 판매가 지나갈 때 이미 옆에 서 있었다. 계획대로.","{st} 근처, 판매원과 부딪히지 않고 엇갈렸다."]},
+ met_runner:{pr:4,t:["문 닫히기 직전에 뛰어 타는 사람을 처음 봤다. 발소리가 먼저 온다.","{st}에서 누군가 닫히는 문으로 뛰어들었다. 문 앞은 비워 둔다.","오늘 처음 본 것: 뛰어 타기. 대응: 정차 중 문 앞에 서 있지 않기."]},
+ runnerHit:{pr:4,t:["{st}에서 뛰어 탄 사람에게 밀렸다. 문 앞에 서 있던 내 탓도 있다.","\"잠깐만요!\" 소리를 들었을 때 비켰어야 했다. {st}의 일이다.","{time}, 닫히는 문과 뛰는 사람 사이에 내가 있었다."]},
+ runnerOk:{pr:5,t:["발소리를 듣고 문 앞을 비웠다. {st}에서 뛰어 탄 사람은 아무도 밀지 못했다.","{st}. 누군가 뛰어 들어왔지만 나는 이미 안쪽에 있었다.","뛰어 타는 사람은 막을 수 없다. 비켜 있을 수는 있다."]},
  nobump:{pr:5,t:["한 번도 부딪히지 않았다. 사과할 일이 없는 통근이었다.","충돌 0회. 틈이 보일 때까지 기다린 보람이 있다.","아무에게도 닿지 않고 {to}에 도착했다."]},
 };
 const DIARY_HEAD={   // 머리말: 요일·출퇴근·출발 시각 뒤에 그날의 변수 한 줄
@@ -1139,11 +1143,11 @@ const DIARY_HEAD={   // 머리말: 요일·출퇴근·출발 시각 뒤에 그�
 };
 const DIARY_TAIL={   // 맺음말: 그날 가장 아팠던 일에 대한 내일의 다짐. 없으면 good 또는 plain
  swept:["내일은 {st} 전에 문 앞을 비운다."],bump:["내일은 틈이 생길 때까지 기다린다."],stood:["내일은 찜할 사람을 한 정거장 일찍 정한다."],
- stolen:["내일은 찜한 자리 앞을 먼저 차지한다."],fake:["내일은 손이 아니라 엉덩이가 들리는 것을 본다."],melt:["내일은 지킬 만큼만 적는다."],caught:["내일은 3초 넘게 보지 않는다."],packhit:["내일은 큰 가방의 등 뒤에 서지 않는다."],vendorHit:["내일은 통로 판매가 오는 쪽을 먼저 본다."],planNone:["내일은 지킬 만큼만 적는다."],
+ stolen:["내일은 찜한 자리 앞을 먼저 차지한다."],fake:["내일은 손이 아니라 엉덩이가 들리는 것을 본다."],melt:["내일은 지킬 만큼만 적는다."],caught:["내일은 3초 넘게 보지 않는다."],packhit:["내일은 큰 가방의 등 뒤에 서지 않는다."],vendorHit:["내일은 통로 판매가 오는 쪽을 먼저 본다."],runnerHit:["내일은 정차 중에 문 앞을 비운다."],planNone:["내일은 지킬 만큼만 적는다."],
  exhaust:["다음 주에 다시 적는다."],nuis:["다음 주에 다시 적는다."],
  good:["내일도 같은 문, 같은 시각.","수정할 계획이 없다.","오늘도 계획대로."],plain:["내일의 계획표는 내일 아침에 적는다.","이만하면 계획의 범위 안이다."],
 };
-const DIARY_BAD=["exhaust","nuis","swept","melt","stolen","planNone","caught","packhit","vendorHit","fake","stood","bump"],DIARY_GOOD=["planAll","planned","xferPlanned","nobump"];
+const DIARY_BAD=["exhaust","nuis","swept","melt","stolen","planNone","caught","packhit","vendorHit","runnerHit","fake","stood","bump"],DIARY_GOOD=["planAll","planned","xferPlanned","nobump"];
 const CLOCK0={am:7*60+14,pm:18*60+32,we:13*60+5};   // 가상 시각: 출근 07:14, 퇴근 18:32 출발. 역 사이 2분
 function clock(){const g=G,m=Math.round(CLOCK0[g.legKey]+2*(g.st+(g.phase==="run"?Math.min(1,g.t/runT()):0)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
 function ev(k,o){const g=G;if(!g||!g.log)return;g.log.push(Object.assign({k,st:g.route[Math.min(g.N,g.st+(g.phase==="run"&&(k==="exhaust"||k==="nuis")?1:0))],time:clock()},o||{}));}
@@ -1243,7 +1247,7 @@ function book(){if(!run.book||typeof run.book!=="object")run.book={v:1,w:{}};if(
 const bookWeek=w=>{const b=book();return b.w[w]||(b.w[w]={days:{}});};
 const bookDay=(w,d)=>{const W=bookWeek(w);if(!W.days)W.days={};return W.days[d]||(W.days[d]={legs:[]});};
 const bookHas=(w,d)=>{const W=run&&run.book&&run.book.w&&run.book.w[w],x=W&&W.days&&W.days[d];return !!(x&&((x.legs&&x.legs.length)||x.work||x.home||x.rest));};
-const SP_EV={vendorHit:"vendor",vendorOk:"vendor",packhit:"backpack",roomOk:"sprawl",roomNo:"sprawl",carrierHit:"carrier",carrierOk:"carrier",drunkHit:"drunk"};   // 특수 승객 대응 사건 → 유형
+const SP_EV={runnerHit:"runner",runnerOk:"runner",vendorHit:"vendor",vendorOk:"vendor",packhit:"backpack",roomOk:"sprawl",roomNo:"sprawl",carrierHit:"carrier",carrierOk:"carrier",drunkHit:"drunk"};   // 특수 승객 대응 사건 → 유형
 function bookLeg(g,d,pts){   // 통근이 끝날 때(endLeg): 일기와 통계를 그날 칸에
   if(!run||!d)return;
   const ev={};for(const e of g.log)if(SP_EV[e.k]||e.k==="yield")ev[e.k]=(ev[e.k]||0)+1;
@@ -1272,9 +1276,10 @@ function obsMemo(r){   // 관찰 메모: 이번 주에 만난 특수 승객과 �
     sprawl:n=>e("roomOk")||e("roomNo")?"\"실례합니다\" "+(e("roomOk")+e("roomNo"))+"번 중 "+e("roomOk")+"번 통했다.":"옆자리는 고르지 않았다.",
     carrier:n=>[e("carrierOk")?"굴러온 캐리어를 "+e("carrierOk")+"번 잡아 주었다.":"",e("carrierHit")?"캐리어에 "+e("carrierHit")+"번 부딪혔다.":""].filter(Boolean).join(" ")||"통로를 막아도 부딪히지 않았다.",
     call:n=>"양옆 자리는 쉬기 어렵다. 다음에도 그 옆은 피한다.",
+    runner:n=>e("runnerHit")?"정차 중 문 앞에 있다가 뛰어 탄 승객에게 "+e("runnerHit")+"번 밀렸다. 발소리가 들리면 문 앞을 비운다.":"발소리를 듣고 문 앞을 비웠다. 밀린 사람은 내가 아니었다.",
     vendor:n=>e("vendorHit")?"통로를 막고 있다가 판매원에게 "+e("vendorHit")+"번 밀렸다. 오는 쪽을 먼저 본다.":"판매원이 오는 쪽을 보고 좌석 앞 줄로 비켜섰다.",
     drunk:n=>e("drunkHit")?"가까이 있다가 "+e("drunkHit")+"번 밀렸다. 거리를 둔다.":"가까이 가지 않았다. 계획대로."};
-  const nm={backpack:"백팩을 멘 승객",sprawl:"넓게 앉은 승객",carrier:"캐리어 승객",call:"큰 소리로 통화하는 승객",drunk:"취객",vendor:"통로 판매원"};
+  const nm={backpack:"백팩을 멘 승객",sprawl:"넓게 앉은 승객",carrier:"캐리어 승객",call:"큰 소리로 통화하는 승객",drunk:"취객",vendor:"통로 판매원",runner:"뛰어 탄 승객"};
   for(const k of Object.keys(SP_INFO))if(r.sp[k])out.push((nm[k]||SP_INFO[k].n)+" "+r.sp[k]+"명. "+(say[k]?say[k](r.sp[k]):""));
   if(e("yield"))out.push("어르신께 "+e("yield")+"번 자리를 내어 드렸다.");
   if(!out.length)out.push(r.legs?"이번 주는 특별한 승객을 만나지 않았다. 적을 것이 없는 것도 기록이다.":"기록한 통근이 없다.");
@@ -1406,7 +1411,7 @@ const raffleItems=()=>ITEMS.filter(i=>i.slot==="kit"&&i.p>0&&!profile.items.incl
 const sellable=()=>ITEMS.filter(i=>i.p>0&&profile.items.includes(i.k));   // 중고 거래: 산 아이템 (기본 지급 아이템은 팔 수 없다)
 function sellPick(){if(!run.sellK||!profile.items.includes(run.sellK)){const c=sellable();run.sellK=c.length?pick(c).k:null;}return run.sellK;}   // 팔 아이템은 카드가 나올 때 정해지고, 그 카드 화면 동안 그대로다
 const appRow=a=>(a.b+1)+"·"+(a.b+2)+"번 문 사이 "+(a.side==="bot"?"탄 문 쪽":"맞은편")+" 7인석";   // 탄 문 쪽: 승강장에서 타는 문이 있는 벽 (bot). 맞은편: top
-const SP_KINDS=["backpack","sprawl","carrier","call","drunk","vendor"];
+const SP_KINDS=["backpack","sprawl","carrier","call","drunk","vendor","runner"];
 const spPreTxt=f=>{const ks=SP_KINDS.filter(k=>f[k]==="on");return ks.length?ks.map(k=>SP_INFO[k].n).join(" · "):"특수 승객 없음";};
 const modTxt=k=>({rain:"비 (우산 때문에 비좁음)",quiet:"한산",packed:"만원 열차",delay:"지연 (혼잡도 상승)",normal:"평소와 같음"})[k];
 function modPreRoll(home){   // 사내 메신저·출근길 커뮤니티: 다음 통근의 그날 변수(지연)를 지금 정해 둔다. 비·한산·만원은 이미 주간 일정대로다
@@ -1426,7 +1431,7 @@ function spPreRoll(){   // 옆 팀의 소문: 퇴근길 칸의 특수 승객을 
    백팩·넓게 앉기는 1차 규칙대로 통근마다 1~2명(0명인 통근 없음), 나머지는 유형마다 따로 확률. 새 유형은 어울리는 통근에서 TUNE의 확률, 그 밖에서는 ×TUNE.spOff(1/4).
    16 개강 주간(압박 special)은 한 겹에 한 유형을 더 뽑는다(상한 안에서). 양심 승객(06 4장)은 이 수에 세지 않고 통근마다 0~1명 */
 const SP_GROUP={};   // 단체 유형
-const SP_P={carrier:"pCarrier",call:"pCall",vendor:"pVendor"};   // 유형 → 등장 확률(TUNE 키)
+const SP_P={carrier:"pCarrier",call:"pCall",vendor:"pVendor",runner:"pRunner"};   // 유형 → 등장 확률(TUNE 키)
 const SP_FIT={vendor:c=>c.quiet||c.half||c.weGo};   // 유형 → 어울리는 통근인가 (없으면 늘 같은 확률)
 function spCtx(){   // 등장 조건에 쓰는 이번 통근의 성격
   const o=run&&run.sched&&run.sched[run.day]||{},we=!!(run&&run.leg==="we"&&run.appt);
@@ -1554,6 +1559,7 @@ const SP_INFO={
  carrier:{n:"캐리어",card:"큰 캐리어를 옆에 세워 두었다. 덜컹하면 굴러간다.",mono:"캐리어다. 덜컹하면 굴러온다."},
  call:{n:"큰 소리 통화",card:"앉은 채 큰 소리로 통화 중. 양옆 자리는 쉬기 어렵다.",mono:"통화 소리가 크다. 옆자리는 쉬기 힘들겠다."},
  vendor:{n:"통로 판매",card:"객차 끝에서 끝으로 걸어가며 물건을 판다. 오는 길의 사람은 양옆으로 비켜나고, 막고 있으면 밀린다.",mono:"판매원이다. 오는 쪽을 보고 비켜 서자."},
+ runner:{n:"뛰어 타는 승객",card:"문이 닫히기 직전에 뛰어 들어와 문 앞 승객을 연쇄로 민다. 발소리와 외침이 먼저 들린다.",mono:"뛰어 탄다! 정차 중에는 문 앞을 비우자."},
  drunk:{n:"취객",card:"술에 취해 비틀거린다. 가까이 있으면 지치고, 앉으면 졸다 옆으로 기운다.",mono:"취객이다. 가까이 가지 말자."},
 };
 const DRUNK_LINES=["으으…","(딸꾹)","한 잔만 더…","어디야 여기…","(흥얼흥얼)"];   // 취객 반경 약 1m: 그 안에 서 있으면 체력 초당 -0.5 (2026-11-30 F안: -1에서 절반)
@@ -1578,6 +1584,8 @@ function spawnSpecials(){
     call(){const c=sat();if(!c.length)return false;const p=pick(near(c,360));p.sp="call";p.callT=rand(.5,3);return true;},   // 큰 소리 통화 (06 2차): 양옆 자리의 회복 -30%. 이어폰이면 들리지 않는다
     vendor(){   // 통로 판매 (06 2차, 2026-12-04): 한 구간을 골라 달리는 중에 객차 끝에서 나타나 반대쪽 끝까지 걸어간다
       if(g.N<1)return false;g.vend={st:irand(0,Math.max(0,g.N-2)),at:rand(1.5,4),dir:pick([-1,1]),p:null,done:false,hitT:0,hits:0};return true;},
+    runner(){   // 뛰어 타는 승객 (06 2차, 2026-12-04): 한 역을 골라, 문이 닫히기 직전에 뛰어 든다
+      if(g.N<2)return false;g.runr={st:irand(1,g.N-1),stage:0,door:null,p:null};return true;},
     drunk(){   // 취객 (06 2차): 서 있으면 비틀거림·쏠림, 앉아 있으면 졸다 기울어짐. 앉은 취객은 졸다 종점까지 간다
       const sit=F.drunk==="sit"?true:F.drunk==="stand"?false:Math.random()<.5,c=sit?sat(p=>p.arch!=="elder"):stand(90);if(!c.length)return false;
       const p=pick(near(c,sit?360:320));p.sp="drunk";p.dzDir=Math.random()<.5?1:-1;p.drT=rand(1,3);p.mumT=rand(2,5);if(sit)p.dest=99;return true;},
@@ -1608,6 +1616,29 @@ function vendTick(g,dt){   // 통로 판매원: 가운데 통로로 일정하게
     P.x+=v.dir*o*k;P.y+=sd*(o*.6+70*dt)*k;constrain(P);p.x-=v.dir*o*(1-k);
     if(v.hitT<=0){v.hitT=2.5;v.hits++;g.stamina-=bumpDmg();g.bumps++;g.shake=Math.max(g.shake,.15);if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
       dpSet("nobump",false,"판매원에게 밀림");say(P,pick(["윽","어어","(밀려난다)"]));say(p,pick(["잠깐 지나갈게요~","실례합니다~"]));g.fx.push({x:P.x,y:P.y-26,t:0,txt:"판매원에게 밀림 · 체력 -"+bumpDmg()});sfx("bump");ev("vendorHit");}}
+}
+function runTick(g,dt){   // 뛰어 타는 승객: 문 닫히기 3.6초 전 승강장에서 발소리·외침(예고) → 닫히기 직전 뛰어 들어 문 앞(문 폭 1.1배, 좌석 앞 줄보다 문 쪽)의 서 있는 사람을 안쪽으로 연쇄로 민다
+  const r=g.runr;if(!r||r.stage>=3)return;const P=g.pl;
+  if(r.stage===0){if(g.phase!=="dwell"||g.st!==r.st||g.t<g.dwell-3.6)return;
+    let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-P.x)<Math.abs(d.cx-P.x))d=o;r.door=Math.random()<.6?d:pick(DOORS);
+    const p=makePerson(pick(ARCH_POOL.filter(a=>a!=="sleeper")),g.st);p.sp="runner";p.state="runIn";p.x=p.hx=r.door.cx+rand(-8,8);p.y=p.hy=CAR.y+CAR.h+150;p.face=-Math.PI/2;g.ps.push(p);r.p=p;r.stage=1;
+    say(p,pick(["잠깐만요!! 잠깐만요!","타요, 타요!!","잠시만요오!"]));p.bt=2.4;sfx("steps");
+    toast("누가 "+(r.door.i+1)+"번 문으로 뛰어옵니다! 문 앞에 서 있으면 밀립니다.");return;}
+  const p=r.p;if(!g.ps.includes(p)){r.stage=3;return;}
+  const zone=q=>Math.abs(q.x-r.door.cx)<DOOR_W*.55&&q.y>AY1-14;
+  if(r.stage===1){const end=g.dwell-2.05,left=Math.max(.05,end-g.t);p.y+=(CAR.y+CAR.h+6-p.y)*Math.min(1,dt/left);p.face=-Math.PI/2;
+    if(g.t>=end||g.phase!=="dwell"){r.stage=2;sfx("bump");
+      const hit=[];for(const q of g.ps)if(q!==p&&q.state==="standing"&&q.delay==null&&zone(q))hit.push(q);   // 문 앞에 선 사람: 안쪽으로 떠밀린다
+      for(const q of hit){const h={x:q.x+rand(-8,8),y:q.y-rand(26,40)};constrain(h);q.x=h.x;q.y=h.y;q.hx=h.x;q.hy=h.y;q.sway=pick([-1,1])*6;if(Math.random()<.4)say(q,pick(["어어!","(휘청)","아이고"]));}
+      for(const q of g.ps)if(q!==p&&q.state==="standing"&&!hit.includes(q)&&hit.some(o=>hyp(o.x-q.x,o.y-q.y)<34&&o.y>q.y-40)){q.y-=14;constrain(q);q.hy=q.y;q.sway=pick([-1,1])*4;}   // 그 뒤 사람도 한 번 더 (연쇄)
+      if(!P.seat){const k=gritK()*(1-.5*brK());
+        if(zone(P)){P.y-=36*k;P.x+=rand(-6,6)*k;constrain(P);g.stamina-=bumpDmg();g.bumps++;g.shake=Math.max(g.shake,.22);if(!g.bump1)g.bump1=g.route[g.st];
+          dpSet("nobump",false,"뛰어 탄 승객에게 밀림");say(P,pick(["윽!","으앗"]));say(p,pick(["죄송합니다!!","헉, 죄송해요!"]));g.fx.push({x:P.x,y:P.y-26,t:0,txt:"뛰어 탄 승객에게 밀림 · 체력 -"+bumpDmg()});ev("runnerHit");r.hit=1;}
+        else if(hit.some(o=>hyp(o.x-P.x,o.y-P.y)<34)){P.y-=14*k;constrain(P);}   // 밀린 사람에게 한 번 더 밀린다 (체력 피해는 없다)
+        if(!r.hit&&hyp(P.x-r.door.cx,P.y-BY1)<260){dex("runner").ok++;saveProfile();ev("runnerOk");}}}
+    return;}
+  // 뛰어 든 뒤: 문 안쪽까지 달려 들어와 서서 숨을 고른다
+  p.y-=230*dt;p.face=-Math.PI/2;if(p.y<=AY1-16||g.phase==="run"){p.y=Math.max(p.y,AY1-16);constrain(p);p.state="standing";p.hx=p.x;p.hy=p.y;p.wt=rand(3,6);r.stage=3;say(p,"헉헉…");p.bt=2.2;}
 }
 function drunkLurch(p,dir){   // D. 덜컹할 때 한쪽으로 확 쏠린다. 그쪽에 서 있으면 밀린다
   const g=G,P=g.pl;p.lurch=.45;p.ldir=dir;p.drWarn=false;say(p,pick(["어어어","으앗"]));p.bt=1.6;
@@ -1687,7 +1718,7 @@ function updateSpecials(dt){
     }
     if(p.sp==="call"&&p.state==="seated"){p.callT-=dt;if(p.callT<=0){p.callT=rand(3.5,6.5);if(!eq("earphone")){say(p,pick(CALL_LINES));p.bt=2.6;}}}
   }
-  vendTick(g,dt);
+  vendTick(g,dt);runTick(g,dt);
   const c=g.carrier;
   if(c){const o=c.owner,P=g.pl;
     if(!g.ps.includes(o)||o.state==="gone"){g.carrier=null;return;}   // 주인이 내렸다
@@ -3752,6 +3783,7 @@ function sfx(k){
     else if(k==="good"){tone(660,.12,0);tone(990,.2,.1);}
     else if(k==="bad"){tone(300,.18,0,"triangle");tone(220,.3,.14,"triangle");}
     else if(k==="tick")tone(1200,.05,0,"square",.025);
+    else if(k==="steps"){for(let i=0;i<6;i++)tone(95+i*6,.06,i*.13,"square",.03+i*.006);}   // 뛰어오는 발소리 (점점 커진다)
     else if(k==="buzz"){tone(140,.09,0,"square",.03);tone(140,.09,.14,"square",.03);}
     else if(k==="train"||k==="door"){const o=AC.createOscillator(),g=AC.createGain(),tr=k==="train",d=tr?3.3:.75;o.type=tr?"sawtooth":"triangle";   // 열차 진입음(낮아지는 굉음), 문 열림(공기 빠지는 소리)
       o.frequency.setValueAtTime(tr?200:520,t);o.frequency.exponentialRampToValueAtTime(tr?65:160,t+d);g.gain.setValueAtTime(tr?.0001:.05,t);if(tr)g.gain.exponentialRampToValueAtTime(.035,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+d+.1);
@@ -3838,7 +3870,7 @@ function shotPt(e){const c=$("shCv"),r=c.getBoundingClientRect();return{x:(e.cli
    press 압박 겹 수 {special,event,rival}(null = 시작할 때 주차대로 뽑는다), sta 체력("full" 또는 숫자), fat 누적 피로, pts 포인트,
    skills none·all·profile 또는 {스킬:단계}, items profile(지금 장착) 또는 custom + equip, sp 특수 승객 종류별 auto·force·off(취객은 sit·stand도),
    plan none·auto 또는 [계획 키], door -1(승강장에서 고르기) 또는 0~3 */
-const DEV_SP=["backpack","sprawl","carrier","call","drunk","vendor"],DEV_MODS={normal:"평소",rain:"비",quiet:"한산",packed:"만원",delay:"지연",event:"행사일(퇴근만)"};
+const DEV_SP=["backpack","sprawl","carrier","call","drunk","vendor","runner"],DEV_MODS={normal:"평소",rain:"비",quiet:"한산",packed:"만원",delay:"지연",event:"행사일(퇴근만)"};
 const DEV_PRESETS=[   // 처음부터 들어 있는 프리셋 6개 (19 5-3). 적지 않은 칸은 기본값
  {n:"취객 퇴근길",d:"1주차 목요일 퇴근, 취객 반드시(서서)",sc:{week:1,day:3,leg:"pm",sp:{drunk:"stand"}}},
  {n:"캐리어·큰 소리 통화",d:"1주차 화요일 출근, 둘 다 반드시",sc:{week:1,day:1,leg:"am",sp:{carrier:"force",call:"force"}}},
