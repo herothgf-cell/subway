@@ -245,6 +245,7 @@ h2{font-size:25px;margin:4px 0 12px;letter-spacing:-.02em}
 .pl:hover{border-color:var(--line)}.pl.on{border-color:var(--line);background:#fff}
 .pl .ck{width:24px;height:24px;border:2.5px solid var(--ink);border-radius:6px;flex:none;display:grid;place-items:center;font-weight:800;color:var(--line-d)}
 .pl .pn{flex:1}.pl .pn b{display:block;font-size:15px;color:var(--ink)}
+.pl .fit{font-size:11px;vertical-align:2px;margin-left:4px}.pl .fit.sp{background:var(--ink);color:#fff}.pl .fit.pre{background:var(--line);color:#fff}
 .pl .st{color:#d99a00;letter-spacing:1px;width:54px}.pl .pp{font-weight:800;color:var(--ink);width:46px;text-align:right}
 /* 3D: 승객 카드는 화면 오른쪽 아래에 고정 */
 body.v3d #card{left:auto!important;right:28px!important;top:auto!important;bottom:64px!important}
@@ -907,7 +908,22 @@ const DPLANS=[
  {k:"packfront",n:"백팩은 앞으로",d:"서 있는 동안 가방을 앞으로 메기 (뒤로 멘 시간 3초까지 봐줌)",star:1,p:15,need:"pack"},
 ];
 const legXfer=()=>{const r=legRoute();return r.filter((n,i)=>i>0&&i<r.length-1&&XFER[n]);};   // 이번 구간 중간의 환승역 (출발역·종점 제외)
-const planOK=d=>!d.need||(d.need==="xferSt"?legXfer().length>0:eq(d.need));   // 장착한 아이템이 있어야 나오는 계획. 환승역 노리기는 구간에 환승역이 있어야
+/* 12 그날의 변수에 맞춰 후보 거르기 (2026-12-04). 달성할 수 없거나 뜻이 없는 계획은 후보에서 빼고(0), 그날에 어울리는 계획은 뽑힐 확률을 PLAN_UP배로 올린다.
+   변수: 그날 종류(비·지연·한산·만원), 행사일(퇴근길), 구간의 환승역 유무, 장착 아이템. 내일 것을 미리 볼 때는 예보로 본다(fc) */
+const PLAN_UP=3;
+function planCtx(fc){const o=run.sched&&run.sched[run.day]||{};
+  return {k:fc?(o.fc?"rain":o.quiet?"quiet":o.packed?"packed":"normal"):modKind(run.mod),event:run.leg==="pm"&&!!o.event,xfer:legXfer().length>0};}
+const PLAN_FIT={   // 계획마다: 빼는 날(no), 어울리는 날(up), 어울리는 장착 아이템(it)
+ nobump:{no:["packed"],up:["quiet"]},firm:{up:["rain"]},quiet:{up:["rain"]},stamina:{up:["delay","packed"]},stand:{up:["delay","packed"]},
+ giveway:{up:["packed","event"]},eye:{up:["event"]},early:{up:["quiet"]},end:{up:["quiet"]},packfront:{it:["pack"]},yield:{it:["suit"]},unseen:{it:["hood","shades"]}};
+const FIT_NAME={rain:"☂ 비",delay:"지연",quiet:"한산",packed:"만원",event:"★ 행사"};
+function planFit(d,c){   // {w: 뽑힐 가중치(0이면 후보에서 뺌), why: 어울리는 까닭(계획표에 칩으로 보인다)}
+  c=c||planCtx();const f=PLAN_FIT[d.k]||{},on=k=>k==="event"?c.event:c.k===k;
+  if(d.need&&!(d.need==="xferSt"?c.xfer:eq(d.need)))return {w:0};   // 장착한 아이템이 있어야 나오는 계획. 환승역 노리기는 구간에 환승역이 있어야
+  if((f.no||[]).some(on))return {w:0};
+  const u=(f.up||[]).find(on),it=(f.it||[]).find(eq);
+  return u||it?{w:PLAN_UP,why:u?FIT_NAME[u]:IT(it).n}:{w:1};}
+const planOK=(d,c)=>planFit(d,c).w>0;
 const DP=k=>DPLANS.find(d=>d.k===k);
 const COMBO_MAX=5;
 const comboMax=()=>COMBO_MAX+(sk("routine")>=2?2:0);   // 칼각 루틴 2단계
@@ -929,8 +945,9 @@ function xferPrep(tx){   // 환승역 2정거장 전: 비율에 모자란 만큼
 const standHalf=()=>Math.ceil((G?G.N:legRoute().length-1)/2);   // 구간의 절반 (8정거장이면 4)
 const dpDesc=d=>d.k==="stand"?"출발 후 "+standHalf()+"정거장 동안 앉지 않기":d.k==="xfer"?(x=>(x.length<=3?"환승역("+x.join("·")+")":"구간의 환승역 "+x.length+"곳 중 하나")+"에 정차한 동안 빈자리에 착석")(legXfer()):d.d;
 const dpReward=d=>Math.round(d.p*(1+.1*Math.min(comboMax(),run.combo||0)));
-function genCandidates(extra){   // 후보 5개: ★ 2, ★★ 2, ★★★ 1. 모순되는 조합(일찍 앉기 + 서서 가기)은 함께 내지 않는다
-  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=irand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+function genCandidates(extra,fc){   // 후보 5개: ★ 2, ★★ 2, ★★★ 1. 모순되는 조합(일찍 앉기 + 서서 가기)은 함께 내지 않는다. fc: 내일 것을 예보로 미리 볼 때
+  const c0=planCtx(fc),planOK=d=>planFit(d,c0).w>0;
+  const sh=a=>a.map(d=>[Math.pow(Math.random(),1/planFit(d,c0).w),d]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);   // 가중치가 큰 계획이 앞에 올 확률이 높게 섞는다
   const by=n=>sh(DPLANS.filter(d=>d.star===n&&planOK(d)));
   const two=by(2);let c=by(1).slice(0,2).concat(two.slice(0,2),by(3).slice(0,1));
   if(c.some(d=>d.k==="early")&&c.some(d=>d.k==="stand"))c=c.filter(d=>d.k!=="stand").concat(two[2]);
@@ -3155,7 +3172,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${planName()}</span>
    <h2>${planName().replace(" 계획표","")}에는 무엇을 지킬까요? (최대 ${planMax()}개)</h2>
    <p class="sub">적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b> (계획 보상 +${run.combo*10}%)${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}</p>
-   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
+   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${planFit(d).why?` <span class="chip cn fit">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
    ${run.reroll?`<p class="sub">칼각 루틴: ${run.rerollOn?"<b>새로 뽑을 후보를 누르세요.</b>":"마음에 안 드는 후보 1개를 새로 뽑을 수 있습니다."}</p>`:""}
    <div class="btns"><button class="btn go" id="b1">${run.picks.length?run.picks.length+"개 적고 승강장으로":"계획 없이 승강장으로"}</button><button class="btn ghost" id="bg">가이드</button>${run.reroll?`<button class="btn ghost" id="b2">${run.rerollOn?"뽑기 취소":"후보 1개 새로 뽑기"}</button>`:""}</div>`);
   if(run.reroll)$("b2").onclick=()=>{run.rerollOn=!run.rerollOn;sfx("tick");showPlanner();};
