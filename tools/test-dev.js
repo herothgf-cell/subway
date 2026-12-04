@@ -28,7 +28,7 @@ function test(name,fn){try{fn();pass++;console.log("  통과  "+name);}catch(e){
 
 const WANT={standBase:.22,standNear:.015,seatRec:.8,endRec:1.3,leanK:.6,workBase:0,homeBase:35,
   fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,
-  pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
+  pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pBadge:.15,pStroller:.15,pHurt:.15,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
   bonusDay:15,bonusWk:.1,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3};
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 

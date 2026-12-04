@@ -128,9 +128,10 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     let ry=Math.PI/2-(p.face||0);if(p.state==="leaving"&&p.step===-1)ry=p.exitSeat&&p.exitSeat.side==="top"?0:Math.PI;
     {if(u.ry==null)u.ry=ry;let dr=ry-u.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;u.ry+=dr*Math.min(1,dt*7);u.hold.rotation.y=u.ry;}   // 몸을 돌릴 때 부드럽게 (문 쪽으로 돌아서는 낌새가 보이게)
     C.setSit(p3,false);p3.root.position.y=.86*h;T.stand(p3,time);if(T.habit)T.habit(p3,time,0);
+    if(p.chair){C.setSit(p3,true);p3.root.position.y=.5+.07*h;T.sit(p3,0,time);}   // 휠체어 승객: 앉은 자세 (06 양심 승객, 2026-12-04)
     if(T.key!=="sleeper")p3.eyes(p3.o.eyes||"open");
     const sp=Math.hypot(p.x-u.lx,p.y-u.ly)*S/Math.max(dt,.001);u.spd+=(Math.min(1,sp/.7)-u.spd)*Math.min(1,dt*8);u.lx=p.x;u.ly=p.y;
-    u.walk+=dt*10*u.spd;if(u.spd>.05)legs(p3,u.walk,u.spd);
+    u.walk+=dt*10*u.spd;if(u.spd>.05&&!p.chair)legs(p3,u.walk,u.spd);
     if(lean)p3.torso.rotation.x+=.2*lean;
     u.yk=p.yieldT>0?Math.min(1,(u.yk||0)+dt*6):Math.max(0,(u.yk||0)-dt*4);if(u.yk)p3.torso.rotation.x+=(p.slot?.24:.1)*u.yk;   // 잠시만요: 손잡이 잡은 사람은 좌석 쪽으로 상체를 젖히고, 비켜 선 사람은 살짝 숙인다 (2026-12-01)
     // 손잡이 잡은 승객 (2026-11-30): 좌석 앞에 선 승객은 그 좌석 위 고리를 잡는다(한 손이 비는 차림만, 80%). 내릴 준비(p.prep)나 두리번(p.fk) 중에는 손을 놓는다.
@@ -176,6 +177,23 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
   // 기대어 잠든 승객: 눈을 감고, 기댈 때는 옆자리 쪽으로 몸과 고개가 기운다
   if(p.sp==="leaner"&&p.state==="seated"){u.lk=(u.lk||0)+((p.lnOn&&!p.spOff?1:0)-(u.lk||0))*Math.min(1,dt*3);const th=u.hold.rotation.y,k=u.lk,dir=p.lnDir||1;
     p3.root.rotation.z+=-dir*.42*k*Math.cos(th);p3.root.rotation.x+=dir*.42*k*Math.sin(th);p3.neck.rotation.x+=.3+.15*k;p3.neck.rotation.z+=-dir*.3*k*Math.cos(th);if(!p.spOff)p3.eyes("closed");}
+  // 양심 승객 (06 4장, 2026-12-04): 다친 승객은 오른쪽 정강이 깁스와 목발, 유모차·휠체어는 몸 앞의 유모차 또는 몸 아래 휠체어
+  const own=(u,g)=>g.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});
+  if(p.sp==="hurt"&&!u.hurt){const cast=C.cyl(.085,.3,"#f4f4ef");cast.position.y=-.2;p3.legs[1].shn.add(cast);
+    const cr=new THREE.Group(),pole=C.cyl(.016,1.05,"#9aa3ad");pole.position.y=-.38;cr.add(pole);const pad=C.box(.05,.04,.16,"#3b3f46");pad.position.y=.15;cr.add(pad);const grip=C.box(.04,.04,.1,"#3b3f46");grip.position.set(0,-.12,.03);cr.add(grip);
+    p3.torso.add(cr);u.hurt={cast,cr};own(u,cast);own(u,cr);}
+  if(u.hurt){const on=p.sp==="hurt";u.hurt.cast.visible=on;u.hurt.cr.visible=on&&p.state!=="seated";
+    if(on&&p.state!=="seated"){u.hurt.cr.position.set(.27,.34,.02);u.hurt.cr.rotation.set(0,0,-.08);C.reach(p3.arms[1],V(.27,.22,.05));
+      if(p.stum>0){const th=u.hold.rotation.y,k=Math.min(1,p.stum/.3)*.3,dir=Math.sign(p.sway||1);p3.root.rotation.z+=-dir*k*Math.cos(th);p3.root.rotation.x+=dir*k*Math.sin(th);}}}   // 급정거 때 휘청한다
+  if(p.sp==="stroller"&&!u.cart){const sg=new THREE.Group(),bd=C.box(.42,.3,.5,"#5d7a99");bd.position.y=.52;sg.add(bd);const hood=C.sph(.24,"#46607d");hood.scale.set(.9,.7,.6);hood.position.set(0,.68,-.14);sg.add(hood);
+      const hb=C.box(.44,.03,.03,"#22262b");hb.position.set(0,.95,-.4);sg.add(hb);for(const sx of[-1,1]){const bar=C.box(.025,.5,.025,"#22262b");bar.position.set(sx*.2,.72,-.33);bar.rotation.x=-.5;sg.add(bar);}
+      for(const [x,z] of[[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]]){const w=C.cyl(.08,.04,"#22262b");w.rotation.z=Math.PI/2;w.position.set(x,.08,z);sg.add(w);}
+    const ch=new THREE.Group(),seat=C.box(.46,.06,.44,"#3b3f46");seat.position.y=.46;ch.add(seat);const back=C.box(.46,.46,.05,"#3b3f46");back.position.set(0,.72,-.22);ch.add(back);
+      for(const sx of[-1,1]){const w=C.cyl(.3,.04,"#8a8f98");w.rotation.z=Math.PI/2;w.position.set(sx*.27,.3,-.02);ch.add(w);const sw=C.cyl(.06,.03,"#22262b");sw.rotation.z=Math.PI/2;sw.position.set(sx*.18,.06,.24);ch.add(sw);}
+    u.hold.add(sg);u.hold.add(ch);u.cart={sg,ch};own(u,sg);own(u,ch);}
+  if(u.cart){const on=p.sp==="stroller";u.cart.sg.visible=on&&!p.chair;u.cart.ch.visible=on&&!!p.chair;
+    if(on&&!p.chair){u.cart.sg.position.set(0,0,.62);C.reach(p3.arms[1],V(.2,.12,.42));C.reach(p3.arms[-1],V(-.2,.12,.42));}
+    if(on&&p.chair){u.cart.ch.position.set(0,0,0);}}
   if(p.sp==="sprawl"&&p.state==="seated"){const ns=G.seats.find(o=>o.narrow===p);
     if(ns){if(!R.spBag){R.spBag=C.box(.26,.24,.34,"#8a5a2c");R.scene.add(R.spBag);}
       R.spBag.position.set(X(p.seat.x+(ns.x-p.seat.x)*.66),.57,Z(p.seat.y)+(p.seat.side==="top"?.02:-.02));R.spBagT=time;}}
@@ -353,8 +371,9 @@ function overlay(g,time){
     const e=g.yieldEv.p,q=proj(X(e.x),2.08,Z(e.y)),bob=Math.sin(time*5)*3;
     const tag=(x,y,t)=>{ctx.font="800 15px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+22;ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;
       ctx.beginPath();ctx.roundRect(x-w/2,y-15,w,28,14);ctx.fill();ctx.stroke();ctx.fillStyle="#1f2a44";ctx.fillText(t,x,y);};
-    if(q&&q[0]>40&&q[0]<W-40&&q[1]>40){tag(q[0],q[1]-18+bob,"어르신 ▼");}
-    else tag(W/2,H-118+bob,"어르신이 앞에 서 계십니다 · E 양보");}
+    const who={badge:"임산부",hurt:"다친 승객"}[g.yieldEv.kind]||"어르신";   // 양심 승객 (06 4장)
+    if(q&&q[0]>40&&q[0]<W-40&&q[1]>40){tag(q[0],q[1]-18+bob,who+" ▼");}
+    else tag(W/2,H-118+bob,who+(who==="어르신"?"이 앞에 서 계십니다":"이 앞에 서 있습니다")+" · E 양보");}
   // 말풍선과 점수
   for(const e of g.ps)if(e.bubble){const sx=e.seat?e.seat.x:e.x,sy=e.seat?e.seat.y:e.y,q=proj(X(sx),e.seat?1.5:1.85,Z(sy));if(q)bubble(q[0],q[1],e.bubble,false);}
   if(P.bubble){const q=proj(X(P.x),1.9,Z(P.y));bubble(clamp(q?q[0]:W/2,170,W-170),clamp(q?q[1]:0,H*.3,H-200),P.bubble,true);}   // 내 독백: 어깨 너머 시점에서는 머리 위가 화면 밖이라 화면 안으로 당겨 그린다 (2026-12-04)
