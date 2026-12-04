@@ -661,7 +661,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"혼잡",k:"capNormal",n:"서 있는 승객 상한 (평소)",v:104,min:40,max:200,step:4,when:"leg",doc:"16"},
  {g:"혼잡",k:"capPacked",n:"서 있는 승객 상한 (만원)",v:128,min:40,max:240,step:4,when:"leg",doc:"16"},
  {g:"혼잡",k:"pressCrowd",n:"5주차부터 주마다 혼잡 더하기",v:.08,min:0,max:.3,step:.01,when:"leg",doc:"16"},
- {g:"특수 승객",k:"pCarrier",n:"캐리어 등장 확률",v:.3,min:0,max:1,step:.05,when:"leg",doc:"06"},
+ {g:"특수 승객",k:"pCarrier",n:"캐리어 등장 확률 (강변·홍대입구를 지나는 통근·주말·공휴일)",v:.3,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pCall",n:"큰 소리 통화 등장 확률",v:.35,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pRunner",n:"뛰어 타는 승객 등장 확률 (모든 통근)",v:.2,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pHikers",n:"등산 단체 등장 확률 (주말 약속 가는 길·공휴일)",v:.4,min:0,max:1,step:.05,when:"leg",doc:"06"},
@@ -676,7 +676,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"특수 승객",k:"drunkR",n:"취객 반경",v:58,min:20,max:150,step:2,when:"now",doc:"06"},
  {g:"특수 승객",k:"spMax",n:"한 칸 특수 승객 최대 (단체는 1로)",v:3,min:1,max:6,step:1,when:"leg",doc:"06"},
  {g:"특수 승객",k:"spOff",n:"어울리지 않는 통근의 등장 배수",v:.25,min:0,max:1,step:.05,when:"leg",doc:"06"},
- {g:"특수 승객",k:"spMonMax",n:"월요일 출근 특수 승객 최대",v:2,min:1,max:6,step:1,when:"leg",doc:"06"},
+ {g:"특수 승객",k:"spMonMax",n:"월요일 출근 특수 승객 최대",v:1,min:1,max:6,step:1,when:"leg",doc:"06"},
  {g:"특수 승객",k:"spMonK",n:"월요일 출근 등장 배수",v:.6,min:0,max:2,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"spBusyK",n:"금요일 퇴근·주말 밤 등장 배수",v:1.4,min:.5,max:3,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"spZoneK",n:"어울리는 구간을 지날 때 등장 배수",v:1.5,min:1,max:3,step:.05,when:"leg",doc:"06"},
@@ -687,8 +687,8 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"구간",k:"gapDosim",n:"도심 구간 역 사이 주행 배수",v:.75,min:.4,max:1,step:.05,when:"seg",doc:"03"},
  {g:"구간",k:"pZoneArch",n:"구간 전용 승객 비율 (그 구간에서 타는 승객 중)",v:.25,min:0,max:1,step:.05,when:"leg",doc:"03"},
  {g:"구간",k:"pGame",n:"주말 종합운동장 경기 있는 날 확률",v:.4,min:0,max:1,step:.05,when:"leg",doc:"03"},
- {g:"환승",k:"xferApp",n:"환승 앱을 보는 승객 (그 환승역에서 내릴 앉은 승객 중)",v:.6,min:0,max:1,step:.05,when:"seg",doc:"05"},
- {g:"환승",k:"xferAppFake",n:"환승 앱을 보는 승객 (내리지 않을 앉은 승객 중)",v:.04,min:0,max:1,step:.01,when:"seg",doc:"05"},
+ {g:"환승",k:"xferApp",n:"환승 앱을 보는 승객 (그 환승역에서 내릴 앉은 승객 중)",v:.4,min:0,max:1,step:.05,when:"seg",doc:"05"},
+ {g:"환승",k:"xferAppFake",n:"환승 앱을 보는 승객 (내리지 않을 앉은 승객 중)",v:.2,min:0,max:1,step:.01,when:"seg",doc:"05"},
  {g:"환승",k:"rushFast",n:"승차 러시의 빠른 경쟁자 비율",v:.5,min:0,max:1,step:.05,when:"seg",doc:"05"},
  {g:"환승",k:"rushSeat",n:"빠른 경쟁자의 빈자리 직행 확률 더하기",v:.15,min:0,max:.5,step:.05,when:"seg",doc:"05"},
  {g:"일정",k:"pRain",n:"비 오는 날 확률",v:.2,min:0,max:1,step:.05,when:"week",doc:"04"},
@@ -1017,7 +1017,7 @@ function xferPrep(tx){   // 환승역 2정거장 전: 비율에 모자란 만큼
   fill(g.ps.filter(p=>p.state==="standing"&&p.delay==null),x.stand,false);
   fill(g.ps.filter(p=>p.state==="seated"&&!spSeat(p.seat)),x.seat,true);
 }
-function xferApp(i){   // 05 3장 (다음 개발 목록 5-2): 전광판에 "다음다음 역 환승"이 뜨면 환승 앱을 보는 승객이 는다. 그 역에서 내릴 앉은 승객의 TUNE.xferApp, 나머지 앉은 승객의 TUNE.xferAppFake(구경만 하는 사람)
+function xferApp(i){   // 05 3장 (다음 개발 목록 5-2): 전광판에 "다음다음 역 환승"이 뜨면 환승 앱을 보는 승객이 는다. 그 역에서 내릴 앉은 승객의 TUNE.xferApp, 나머지 앉은 승객의 TUNE.xferAppFake(구경만 하는 사람). 2026-12-04 기획자 결정 "하차 낌새로": 40%·20%, 100% 확정이 아니게
   const g=G,tr=ST[g.route[i]]&&ST[g.route[i]].tr||[];
   for(const p of g.ps){if(p.state!=="seated"||p.sp||p.xapp||p.arch==="sleeper"||spSeat(p.seat))continue;
     if(Math.random()>=(p.dest===i?TUNE.xferApp:TUNE.xferAppFake))continue;
@@ -1509,19 +1509,19 @@ function spPreRoll(){   // 옆 팀의 소문: 퇴근길 칸의 특수 승객을 
 const SP_GROUP={hikers:1,field:1};   // 단체 유형
 const SP_P={carrier:"pCarrier",call:"pCall",vendor:"pVendor",runner:"pRunner",hikers:"pHikers",field:"pField",leaner:"pLeaner",badge:"pBadge",stroller:"pStroller",hurt:"pHurt"};
 const SP_CARE=["badge","stroller","hurt"];   // 양심 승객 (06 4장): 특수 승객 수에 세지 않고 통근마다 0~1명   // 유형 → 등장 확률(TUNE 키)
-const SP_FIT={vendor:c=>c.quiet||c.half||c.weGo,hikers:c=>c.weGo||c.hol,field:c=>c.half||c.hol,leaner:c=>c.am};   // 유형 → 어울리는 통근인가 (없으면 늘 같은 확률)
+const SP_FIT={carrier:c=>c.we||c.hol||!!c.st&&(c.st.includes("강변")||c.st.includes("홍대입구")),vendor:c=>c.quiet||c.half||c.weGo,hikers:c=>c.weGo||c.hol,field:c=>c.half||c.hol,leaner:c=>c.am};   // 유형 → 어울리는 통근인가 (없으면 늘 같은 확률)
 /* 요일·시간대·구간 세부 가중치 (06 5장, 다음 개발 목록 5-2, 2026-12-04 가정값): 위 확률에 곱한다.
-   월요일 출근(그 주 첫 출근)은 ×TUNE.spMonK에 최대 TUNE.spMonMax명·백팩/넓게 앉기 1명, 금요일 퇴근(그 주 마지막 퇴근)·주말 밤 귀가는 ×TUNE.spBusyK에 백팩·넓게 앉기 둘 다.
+   월요일 출근(그 주 첫 출근)은 ×TUNE.spMonK에 최대 TUNE.spMonMax(1)명(2026-12-04 기획자 결정 "요일 상한"), 금요일 퇴근(그 주 마지막 퇴근)·주말 밤 귀가는 ×TUNE.spBusyK에 백팩·넓게 앉기 둘 다.
    시간대(SP_TIME)와 구간(SP_ZONE: 이번 통근이 그 구간의 역을 지나면 ×TUNE.spZoneK)은 유형마다. 양심 승객은 곱하지 않는다 */
-const SP_TIME={call:{am:.7,weN:1.3},carrier:{am:.7,we:1.3},runner:{am:1.5}};   // 출근길은 통화·캐리어가 적고 뛰어 타는 승객이 많다, 주말은 캐리어, 주말 밤은 통화
-const SP_ZONE={carrier:["jamsil","sinchon"],hikers:["gwanak"],field:["jamsil","dosim"],vendor:["dosim"],drunk:["sinchon","gangnam"]};   // 강변 터미널·홍대(공항철도) 캐리어, 관악산 등산, 롯데월드·고궁 현장학습, 도심 통로 판매, 유흥가 취객 (03)
+const SP_TIME={call:{am:.7,weN:1.3},runner:{am:1.5}};   // 출근길은 통화가 적고 뛰어 타는 승객이 많다, 주말 밤은 통화. 캐리어는 SP_FIT(강변·홍대입구를 지나거나 주말·공휴일, 그 밖 1/4: 2026-12-04 기획자 결정)
+const SP_ZONE={hikers:["gwanak"],field:["jamsil","dosim"],vendor:["dosim"],drunk:["sinchon","gangnam"]};   // 관악산 등산, 롯데월드·고궁 현장학습, 도심 통로 판매, 유흥가 취객 (03)
 const firstWorkDay=()=>{let d=0;while(d<4&&run.sched&&run.sched[d]&&run.sched[d].hol)d++;return d;};   // 월요일이 공휴일이면 그 주 첫 출근일
 function spCtx(){   // 등장 조건에 쓰는 이번 통근의 성격
   const o=run&&run.sched&&run.sched[run.day]||{},we=!!(run&&run.leg==="we"&&run.appt);
-  let zones=[];try{if(run)zones=[...new Set(legRoute().map(n=>ST[n]&&ST[n].zone))];}catch(e){}
+  let zones=[],st=[];try{if(run){st=legRoute();zones=[...new Set(st.map(n=>ST[n]&&ST[n].zone))];}}catch(e){}
   return {am:!!run&&run.leg==="am",pm:!!run&&run.leg==="pm",night:!!run&&(run.leg==="pm"||we&&run.appt.dir!=="go"),weGo:we&&run.appt.dir==="go",hol:we&&!!o.hol,quiet:!!o.quiet,
     half:!!run&&run.leg==="pm"&&!!(run.fx&&run.fx.half),drunkK:we&&run.appt.drunk||1,
-    we,weN:we&&run.appt.dir!=="go",mon:!!run&&run.leg==="am"&&run.day===firstWorkDay(),fri:!!run&&run.leg==="pm"&&run.day===lastWorkDay(),zones};
+    st,we,weN:we&&run.appt.dir!=="go",mon:!!run&&run.leg==="am"&&run.day===firstWorkDay(),fri:!!run&&run.leg==="pm"&&run.day===lastWorkDay(),zones};
 }
 function spMul(k,c){   // 요일·시간대·구간 배수
   let m=c.mon?TUNE.spMonK:c.fri||c.weN?TUNE.spBusyK:1;
