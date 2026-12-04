@@ -33,7 +33,8 @@ st.textContent=`
 #devpanel .dvv{display:flex;align-items:center;gap:3px;flex:none}
 #devpanel .dvv button{padding:0 6px;min-width:24px}
 #devpanel .dvv input{width:58px;font:800 12.5px var(--font);text-align:right;border:2px solid #14181c;border-radius:6px;padding:1px 5px;user-select:text}
-#devpanel .dvft{display:flex;justify-content:flex-end;margin-top:4px}
+#devpanel .dvft{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:4px}
+#devpanel .dvcp{user-select:text;word-break:break-all;background:#fff;border:2px dashed #E5484D;border-radius:8px;padding:6px 8px;color:#14181c}
 #devpanel .dvck{display:block;margin:6px 0;font-weight:800;cursor:pointer}
 #devpanel .dvck small{display:block;margin-left:22px;font-weight:600;font-size:11px;color:#7b8187}
 #devpanel .dvbtns{display:flex;flex-wrap:wrap;gap:6px}
@@ -124,11 +125,18 @@ addEventListener("keydown",e=>{   // 캡처 단계: 게임의 키 처리보다 �
 function tuneRow(d){const ch=TUNE[d.k]!==d.v;
   return `<div class="dvr${ch?" ch":""}" data-k="${d.k}"><div class="dvn">${ch?"<i>●</i> ":""}${d.n}<small>${TUNE_WHEN[d.when]}${d.doc!=="-"?" · 문서 "+d.doc:""}${ch?` · 기본 ${d.v}`:""}</small></div>
    <div class="dvv"><button class="dvm" title="${d.step}만큼 내리기">−</button><input class="dvi" value="${TUNE[d.k]}" inputmode="decimal"><button class="dvp" title="${d.step}만큼 올리기">+</button>${ch?`<button class="dvre" title="기본값 ${d.v}으로">↺</button>`:""}</div></div>`;}
+function groupHead(g){const ch=TUNE_DEF.filter(d=>d.g===g&&TUNE[d.k]!==d.v).length,fold=!!DEV.ui.fold[g];
+  return `<button class="dvfold">${fold?"▸":"▾"} ${g}${ch?` <i>${ch}</i>`:""}</button><button class="dvgr"${ch?"":" disabled"}>기본값</button>`;}
+function copyText(t){   // 클립보드에 넣는다. 되면 true. 클립보드를 못 쓰는 주소(보안 연결이 아님)나 권한 거부면 숨긴 글 상자로 한 번 더
+  const old=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return !!ok;}catch(e){return false;}};
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>old());
+  return Promise.resolve(old());}
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
 tabs.tune=el=>{
-  const groups=[...new Set(TUNE_DEF.map(d=>d.g))];
-  el.innerHTML=groups.map(g=>{const ds=TUNE_DEF.filter(d=>d.g===g),ch=ds.filter(d=>TUNE[d.k]!==d.v).length,fold=!!DEV.ui.fold[g];
-    return `<section class="dvg" data-g="${g}"><div class="dvgh"><button class="dvfold">${fold?"▸":"▾"} ${g}${ch?` <i>${ch}</i>`:""}</button><button class="dvgr"${ch?"":" disabled"}>기본값</button></div>${fold?"":ds.map(tuneRow).join("")}</section>`;}).join("")
-   +`<div class="dvft"><button class="dvall"${devChanged().tune?"":" disabled"}>전체 기본값</button></div>`;
+  const groups=[...new Set(TUNE_DEF.map(d=>d.g))],n=devChanged().tune;
+  el.innerHTML=groups.map(g=>`<section class="dvg" data-g="${g}"><div class="dvgh">${groupHead(g)}</div>${DEV.ui.fold[g]?"":TUNE_DEF.filter(d=>d.g===g).map(tuneRow).join("")}</section>`).join("")
+   +`<div class="dvft"><button class="dvcopy"${n?"":" disabled"} title="'집 기준 회복 35 → 30' 같은 문장으로 복사 (의견·결정 요청에 붙이기)">바뀐 값 복사</button><button class="dvexp" title="바뀐 수치와 내 프리셋을 JSON 파일로. 시뮬레이터 --tune=도 이 파일을 읽는다">내보내기</button><button class="dvimp" title="내보낸 JSON 파일을 불러온다. 수치는 파일 값으로 통째로 바뀐다">불러오기</button><button class="dvall"${n?"":" disabled"}>전체 기본값</button></div>
+   <p class="dvnote dvcp" style="display:none"></p><input type="file" class="dvfile" accept=".json,application/json" style="display:none">`;
   const again=()=>{tabs.tune(el);refresh();};
   el.onclick=e=>{const b=e.target.closest("button");if(!b)return;
     const sec=b.closest(".dvg"),g=sec&&sec.dataset.g,r=b.closest(".dvr"),k=r&&r.dataset.k,d=k&&TUNE_DEF.find(x=>x.k===k);
@@ -137,8 +145,25 @@ tabs.tune=el=>{
     else if(b.classList.contains("dvall"))tuneResetAll(),again();
     else if(d&&b.classList.contains("dvm"))tuneSet(k,TUNE[k]-d.step),again();
     else if(d&&b.classList.contains("dvp"))tuneSet(k,TUNE[k]+d.step),again();
-    else if(d&&b.classList.contains("dvre"))tuneReset(k),again();};
-  el.onchange=e=>{const i=e.target.closest(".dvi");if(!i)return;tuneSet(i.closest(".dvr").dataset.k,i.value);again();};   // 잘못된 값이면 지금 값으로 돌아간다
+    else if(d&&b.classList.contains("dvre"))tuneReset(k),again();
+    else if(b.classList.contains("dvcopy")){const t=devChangedText(),cnt=devChanged().tune,box=el.querySelector(".dvcp");if(!t)return;
+      copyText(t).then(ok=>{if(ok){box.style.display="none";toast("[개발] 바뀐 값 "+cnt+"개를 복사했습니다.");}
+        else{box.style.display="block";box.textContent="복사하지 못했습니다(브라우저가 막음). 아래 글을 직접 골라 복사하세요: "+t;}});}
+    else if(b.classList.contains("dvexp")){const o=devExport();download("plan-line2-dev-"+o.at.slice(0,10).replace(/-/g,"")+"-"+o.at.slice(11).replace(":","")+".json",JSON.stringify(o,null,1));
+      toast("[개발] 내보냈습니다: 수치 "+Object.keys(o.tune).length+"개, 내 프리셋 "+o.presets.length+"개");}
+    else if(b.classList.contains("dvimp"))el.querySelector(".dvfile").click();};
+  el.onchange=e=>{const t=e.target;
+    if(t.classList.contains("dvfile")){const f=t.files&&t.files[0];t.value="";if(!f)return;   // 같은 파일을 다시 고를 수 있게 비운다
+      if(f.size>1e6){toast("[개발] 1MB가 넘는 파일은 불러오지 않습니다.","bad");return;}
+      f.text().then(s=>{let o;try{o=JSON.parse(s);}catch(x){toast("[개발] JSON 파일이 아닙니다: "+f.name,"bad");return;}
+        const r=devImport(o);toast("[개발] "+r.msg,r.ok?undefined:"bad");if(r.ok)again();});return;}
+    const i=t.closest(".dvi");if(!i)return;const row=i.closest(".dvr"),sec=row.closest(".dvg"),d=tuneDef(row.dataset.k);
+    tuneSet(d.k,i.value);   // 잘못된 값이면 지금 값으로 돌아간다
+    // 그 줄과 묶음 머리, 아래 버튼만 다시 그린다. 탭 전체를 다시 그리면 입력 직후 누른 다른 줄의 −/+가 사라져 눌리지 않는다 (1단계에서 미룬 점)
+    const tmp=document.createElement("div");tmp.innerHTML=tuneRow(d);row.replaceWith(tmp.firstElementChild);
+    sec.querySelector(".dvgh").innerHTML=groupHead(sec.dataset.g);
+    const has=!!devChanged().tune;el.querySelector(".dvall").disabled=!has;el.querySelector(".dvcopy").disabled=!has;
+    refresh();};
 };
 
 /* ---------- 표시 탭: 화면 표시와 시험 버튼 ---------- */

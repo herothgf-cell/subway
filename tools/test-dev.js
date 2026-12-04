@@ -141,5 +141,30 @@ test("scene_from_run_and_user_preset",()=>{const c=load({search:"?dev=1",store:r
   run(d,"devPresetDel('내 상황')");eq(run(d,"DEV.presets.length"),0);
   eq(run(load({store:{"plan-line2-dev":run(c,"localStorage.getItem('plan-line2-dev')")}}),"DEV.presets.length+':'+DEV.scene.week"),"0:1","평소 주소에서는 읽지 않는다");});
 
+/* ---------- 3-A단계: 바뀐 값 복사, 내보내기·불러오기, 시뮬레이터 --tune=, 배속·체력 고정, 지금 일으키기, 하차역·수치 보기 ---------- */
+test("tune_load_resets_and_reports",()=>{const c=load({search:"?dev=1"});   // 파일·프리셋의 수치를 통째로: 적히지 않은 값은 기본값
+  run(c,"tuneSet('pRain',.5)");
+  const r=JSON.parse(run(c,"JSON.stringify(tuneLoad({seatRec:.83,homeBase:99,nope:1,fatPer:'x'}))"));
+  eq(JSON.stringify(r.set),JSON.stringify({seatRec:.85,homeBase:60}));eq(r.unknown.join(),"nope");eq(r.bad.join(),"fatPer");
+  eq(run(c,"TUNE.pRain"),.2,"적히지 않은 값은 기본값");eq(saved(c).tune.homeBase,60);eq("pRain" in saved(c).tune,false);});
+test("export_import_round_trip",()=>{const c=load({search:"?dev=1"});
+  run(c,"tuneSet('seatRec',.7);devPresetSave('비 퇴근',true)");
+  const file=run(c,"JSON.stringify(devExport())"),o=JSON.parse(file);
+  eq(o.kind,"plan-line2-dev");eq(o.v,1);eq(o.tune.seatRec,.7);eq(o.presets[0].n,"비 퇴근");eq(/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(o.at),true,"내보낸 때");
+  const d=load({search:"?dev=1"}),r=JSON.parse(run(d,"JSON.stringify(devImport("+file+"))"));
+  eq(r.ok,true);eq(r.tune,1);eq(r.presets,1);eq(run(d,"TUNE.seatRec"),.7);eq(run(d,"DEV.presets[0].tune.seatRec"),.7);
+  eq(saved(d).tune.seatRec,.7,"불러온 값은 저장된다");});
+test("import_rejects_bad",()=>{const c=load({search:"?dev=1"});run(c,"tuneSet('seatRec',.7)");
+  for(const bad of ["null","5","'abc'","({foo:1})","[]","({tune:5})","({presets:'x'})"]){eq(run(c,"devImport("+bad+").ok"),false,bad);eq(run(c,"TUNE.seatRec"),.7,bad+" 수치 그대로");eq(run(c,"DEV.presets.length"),0,bad+" 프리셋 그대로");}});
+test("import_presets_merge_cap",()=>{const c=load({search:"?dev=1"});
+  run(c,"for(let i=0;i<29;i++)devPresetSave('p'+i,false)");
+  const r=JSON.parse(run(c,"JSON.stringify(devImport({presets:[{n:'p0',sc:{week:5}},{n:'새1',sc:{}},{n:'새2',sc:{}},{n:'',sc:{}}]}))"));
+  eq(r.ok,true);eq(r.tune,null);eq(r.presets,2);eq(r.dropped,1);
+  eq(run(c,"DEV.presets.length"),30);eq(run(c,"DEV.presets.find(p=>p.n==='p0').sc.week"),5,"같은 이름은 바꾼다");
+  eq(run(c,"DEV.presets.some(p=>p.n==='새2')"),false,"30개를 넘는 것은 버린다");});
+test("changed_text",()=>{const c=load({search:"?dev=1"});eq(run(c,"devChangedText()"),"");
+  run(c,"tuneSet('homeBase',30);tuneSet('seatRec',.7)");
+  eq(run(c,"devChangedText()"),"앉은 회복 (초당) 0.8 → 0.7, 집 기준 회복 35 → 30");});
+
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
