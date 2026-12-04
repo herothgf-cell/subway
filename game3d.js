@@ -161,6 +161,11 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     tg.position.set(0,.06,.36);p3.torso.add(tg);u.tray=tg;tg.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
   if(u.tray){u.tray.visible=p.sp==="vendor";if(u.tray.visible){C.reach(p3.arms[1],V(.2,.12,.33));C.reach(p3.arms[-1],V(-.2,.12,.33));p3.neck.rotation.set(.05,Math.sin(time*1.1+p.ph)*.35,0);}}
   if(p3.prop.cup)p3.prop.cup.visible=p.sp!=="vendor";
+  // 등산 단체: 등산복 유형이 아닌 일행에게 챙 모자와 등산 스틱
+  if(p.sp==="hikers"&&p.arch!=="hiker"&&!u.hike){const hg=new THREE.Group(),br=C.cyl(.2,.018,"#6b7a3a");br.position.y=.225;hg.add(br);const cr=C.cyl(.105,.1,"#6b7a3a",.125);cr.position.y=.28;hg.add(cr);p3.neck.add(hg);
+    const st=C.cyl(.014,1.04,"#4a4f57");const gr=C.cyl(.022,.12,"#e5484d");gr.position.y=.46;st.add(gr);p3.torso.add(st);u.hike={hg,st};
+    for(const g of[hg,st])g.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
+  if(u.hike){const on=p.sp==="hikers"&&p.arch!=="hiker";u.hike.hg.visible=on;u.hike.st.visible=on&&p.state!=="seated";if(on&&p.state!=="seated")u.hike.st.position.set(.3,-.36,.2);}
   if(p.sp==="sprawl"&&p.state==="seated"){const ns=G.seats.find(o=>o.narrow===p);
     if(ns){if(!R.spBag){R.spBag=C.box(.26,.24,.34,"#8a5a2c");R.scene.add(R.spBag);}
       R.spBag.position.set(X(p.seat.x+(ns.x-p.seat.x)*.66),.57,Z(p.seat.y)+(p.seat.side==="top"?.02:-.02));R.spBagT=time;}}
