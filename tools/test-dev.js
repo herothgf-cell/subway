@@ -107,7 +107,7 @@ test("presets_all_start",()=>{   // 프리셋 6개가 모두 그 상황으로 �
     eq(run(c,"!!G.tut"),false,lab+"튜토리얼");eq(run(c,want[i].chk),true,lab+"상황");
     eq(snap(c),before,lab+"슬롯 1~3 저장");}});
 test("scene_cells_apply",()=>{const c=load({search:"?dev=1",store:realStore()});
-  run(c,"devStartScene({char:'jung',week:4,day:4,leg:'pm',mod:'delay',press:{special:0,event:3,rival:1},sta:55,fat:45,pts:777,skills:{bal:2,zzz:9},items:'custom',equip:{bag:'bare',kit:['coffee','book']},sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'sit'},plan:['stamina','quiet','nope'],door:-1})");
+  run(c,"devStartScene({char:'jung',week:4,day:4,leg:'pm',mod:'delay',press:{special:0,event:3,rival:1},sta:55,fat:45,pts:777,skills:{bal:2,zzz:9},items:'custom',equip:{bag:'bare',kit:['coffee','book']},sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'sit',vendor:'off',runner:'off',hikers:'off'},plan:['stamina','quiet','nope'],door:-1})");
   eq(run(c,"mode"),"platform");eq(run(c,"CH().k"),"jung");eq(run(c,"run.mod===MODS[3]"),true,"지연");
   eq(run(c,"JSON.stringify(pressCount())"),JSON.stringify({special:0,event:3,rival:1}));
   eq(run(c,"run.fatigue"),45);eq(run(c,"run.stamina"),55);eq(run(c,"profile.points"),777);
