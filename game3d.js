@@ -199,8 +199,9 @@ function syncMe(g,dt,time){
   {const bk=profile.equip.bag;if(me.bagK!==bk){if(me.bag)me.bag.parent.remove(me.bag);me.bag=null;me.bagK=bk;
     const g3=new THREE.Group();
     if(bk==="pack"){g3.add(C.box(.4,.48,.22,"#36507a"));const pk=C.box(.28,.18,.07,"#2a3f60");pk.position.set(0,-.1,-.13);g3.add(pk);g3.position.set(0,.22,-.25);p3.torso.add(g3);}
-    else if(bk==="cross"){g3.add(C.box(.07,.24,.2,"#6b4a2f"));g3.position.set(.25,-.05,0);p3.torso.add(g3);}
-    else if(bk==="eco"){g3.add(C.box(.05,.34,.28,"#e9e1cc"));g3.position.set(.26,-.12,0);p3.torso.add(g3);}
+    // 2026-12-04 플레이 의견: 휴대폰을 볼 때도 가방을 손에 들고 있는 것처럼 보였다(끈이 없었다). 크로스백은 오른쪽 어깨에서 왼쪽 허리로 가로지르는 끈, 에코백은 왼쪽 어깨에 건 끈을 그려 손이 비었음을 보인다
+    else if(bk==="cross"){g3.add(C.box(.07,.24,.2,"#6b4a2f"));for(const z of[-.135,.135]){const st=C.box(.035,.56,.014,"#4a3320");st.position.set(-.21,.3,z);st.rotation.z=.746;g3.add(st);}g3.position.set(.25,-.05,0);p3.torso.add(g3);}
+    else if(bk==="eco"){g3.add(C.box(.05,.34,.28,"#e9e1cc"));for(const z of[-.07,.07]){const st=C.box(.03,.44,.02,"#d6cdb4");st.position.set(-.045,.385,z);g3.add(st);}g3.position.set(.26,-.12,0);p3.torso.add(g3);}
     else if(bk==="brief"){g3.add(C.box(.09,.28,.38,"#3a2a20"));g3.position.set(.3,-.62,0);p3.torso.add(g3);}
     if(g3.children.length){me.bag=g3;me.mats=null;}}
    if(me.bag&&me.bagK==="pack")me.bag.position.z=P.packFront?.25:-.25;}

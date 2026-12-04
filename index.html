@@ -1417,7 +1417,8 @@ const aged=p=>p.arch==="elder"||p.arch==="hiker";   // 노약자석을 찾는 �
 const TV_K=Math.min(1,(1280-24)/(CAR.w+20)),tvFit=c=>{c.translate(640,CAR.y+CAR.h/2);c.scale(TV_K,TV_K);c.translate(-640,-(CAR.y+CAR.h/2));};   // 탑뷰: 길어진 객차를 화면에 맞춘다
 const TOP_Y=CAR.y+8+SEAT_D/2, BOT_Y=CAR.y+CAR.h-8-SEAT_D/2;
 const AY0=CAR.y+8+SEAT_D+15, AY1=CAR.y+CAR.h-8-SEAT_D-15;     // 통로(좌석 앞) 이동 범위
-const BY0=CAR.y+8+13, BY1=CAR.y+CAR.h-8-13;                    // 출입문 앞 공간 이동 범위
+const MID_Y=(AY0+AY1)/2;   // 가운데 통로
+const BY0=CAR.y+8+13, BY1=CAR.y+CAR.h-8-13;                   // 출입문 앞 공간 이동 범위
 const FRONT_GAP=9;   // 좌석 앞에 서는 자리: 통로 가장자리에서 9px(0.16m) 안쪽 (2026-12-01: 2px이면 서 있는 사람 발끝이 앉은 사람 무릎에 겹쳤다)
 // 2026-12-01 2차: 발이 겹치지 않게 17px로 옮기고 통로 가장자리 10px를 막아 봤으나 통로가 좁아져 난이도가 크게 올랐다(고수 봇·스킬 없음 40런, 1주 개근 33% → 8%).
 // 그래서 규칙은 9px·가장자리 제한 없음으로 두고, 3D 그림에서만 좌석 앞 줄 사람을 통로 쪽으로 옮겨 그린다(game3d.js visY)
@@ -2444,6 +2445,15 @@ function drawFocus(time,q){ // 보고 있는 승객 표시
 }
 function steer(p,tx,ty,sp,dt,movers,sep){
   let dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy),vx=0,vy=0;
+  // 가운데 통로로 돌아가기 (2026-12-04 플레이 의견: 손잡이를 잡고 선 사람을 지나가는 승객이 옆에서 민다).
+  // 가는 길(곧은 선)에 좌석 앞 줄에 선 사람이나 내가 있으면, 가운데 통로로 나와서 지나간 뒤 목적지 앞에서 다시 들어간다. 오른쪽으로 가는 사람은 아래쪽, 왼쪽은 위쪽 줄로 걸어 마주 오는 사람과 엇갈린다
+  if(!sep&&!p.rude&&d>60){p.lnT=(p.lnT||0)-dt;
+    if(p.lnT<=0){p.lnT=.35;const fx=dx/d,fy=dy/d;let b=false;
+      const chk=q=>{if(Math.abs(q.y-MID_Y)<=24)return;const rx=q.x-p.x,ry=q.y-p.y,ah=rx*fx+ry*fy;if(ah>8&&ah<Math.min(d-14,170)&&Math.abs(-rx*fy+ry*fx)<26)b=true;};
+      for(const q of movers)if(q!==p&&q.state==="standing")chk(q);
+      if(G&&!G.pl.seat)chk(G.pl);p.lane=b;}
+    if(p.lane&&Math.abs(dx)>44){dx=Math.sign(dx)*40;dy=MID_Y+(dx>0?12:-12)-p.y;d=hyp(dx,dy);}}
+  else p.lane=false;
   if(d>2.5){vx=dx/d*sp;vy=dy/d*sp;}
   // 돌아가기 (2026-11-30): 걸어가는 승객(타고 내리기, 빈자리로 가기)은 앞을 막은 사람을 옆으로 돌아가고, 막혀 있으면 걸음을 늦춘다.
   // 밀치고 가는 승객(p.rude)은 돌아가지 않고 그대로 밀고 간다
@@ -2452,7 +2462,8 @@ function steer(p,tx,ty,sp,dt,movers,sep){
       const w=(1-ah/46)*(1-Math.abs(l)/24);if(w>blk)blk=w;lat+=(Math.abs(l)<2?(p.ph>Math.PI?1:-1):Math.sign(l))*w;};   // 정면이면 사람마다 정해진 쪽으로
     for(const q of movers)if(q!==p&&!(q.state==="boarding"&&q.step===0))look(q);
     if(G&&!G.pl.seat)look(G.pl);
-    if(blk>0){const s=lat>0?-1:1;vx+=-fy*s*sp*1.1*blk;vy+=fx*s*sp*1.1*blk;const k=1-.5*blk;vx*=k;vy*=k;}}
+    if(blk>0){let s=lat>0?-1:1;if(Math.abs(fx)>.6&&Math.abs(p.y-MID_Y)>18)s=(MID_Y-p.y)*fx>0?1:-1;   // 좌석 앞 줄을 따라 걷다 막히면 늘 가운데 통로 쪽으로 돌아간다 (2026-12-04. 전에는 좌석 쪽으로 비키려다 막혀 그대로 밀었다)
+      vx+=-fy*s*sp*1.1*blk;vy+=fx*s*sp*1.1*blk;const k=1-.5*blk;vx*=k;vy*=k;}}
   if(sep&&G&&!G.pl.seat){const ex=p.x-G.pl.x,ey=p.y-G.pl.y,e=hyp(ex,ey),pr=G.squeeze>0?20:30;if(e<pr&&e>.01){const f=(pr-e)*5;vx+=ex/e*f;vy+=ey/e*f;}}
   if(G&&G.carrier&&p!==G.carrier.owner){const c=G.carrier,ex=p.x-c.x,ey=p.y-c.y,e=hyp(ex,ey);if(e<20&&e>.01){const f=(20-e)*5;vx+=ex/e*f;vy+=ey/e*f;}}   // 세워 둔 캐리어 자리에는 서지 않는다   // 서 있는 승객은 나와도 사람끼리처럼 거리를 둔다 (2026-12-01: 손잡이를 잡고 서 있는데 승객이 다가와 비볐다)
   for(const q of movers){
