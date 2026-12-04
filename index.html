@@ -906,13 +906,20 @@ const DPLANS=[
  {k:"nofake",n:"속지 않기",d:"페이크 동작 중인 승객을 찜하지 않기",star:3,p:40},
  {k:"planA",n:"플랜 A만",d:"찜은 한 번만, 바꾸거나 취소하지 않기",star:3,p:40},
  {k:"packfront",n:"백팩은 앞으로",d:"서 있는 동안 가방을 앞으로 메기 (뒤로 멘 시간 3초까지 봐줌)",star:1,p:15,need:"pack"},
+ // 일정별 전용 계획 (12의 6장, 2026-12-04): 그 일정의 통근에만 후보 맨 위에 덧붙는다 (only). 데이트는 V1 제외
+ {k:"wshoes",n:"구두 신고 무접촉",d:"구두를 신고 충돌 0회",star:3,p:40,only:"wedding"},
+ {k:"wtime",n:"여유 있게 도착",d:"열차를 한 대도 놓치지 않고 도착 (보내기·쓸려 내림 없음)",star:2,p:25,only:"wedding"},
+ {k:"nosweep",n:"인파 속 탑승",d:"경기 끝난 인파에 쓸려 내리지 않고 도착",star:2,p:25,only:"baseball"},
+ {k:"payday2",n:"월급날도 계획대로",d:"퇴근길에 ‘계획대로’ 착석 2회 (일어나 다른 자리를 찜해 한 번 더)",star:3,p:40,only:"payday"},
 ];
+const SP_NAME={wedding:"결혼식",baseball:"야구 관람",payday:"월급날"};
 const legXfer=()=>{const r=legRoute();return r.filter((n,i)=>i>0&&i<r.length-1&&XFER[n]);};   // 이번 구간 중간의 환승역 (출발역·종점 제외)
 /* 12 그날의 변수에 맞춰 후보 거르기 (2026-12-04). 달성할 수 없거나 뜻이 없는 계획은 후보에서 빼고(0), 그날에 어울리는 계획은 뽑힐 확률을 PLAN_UP배로 올린다.
    변수: 그날 종류(비·지연·한산·만원), 행사일(퇴근길), 구간의 환승역 유무, 장착 아이템. 내일 것을 미리 볼 때는 예보로 본다(fc) */
 const PLAN_UP=3;
 function planCtx(fc){const o=run.sched&&run.sched[run.day]||{};
-  return {k:fc?(o.fc?"rain":o.quiet?"quiet":o.packed?"packed":"normal"):modKind(run.mod),event:run.leg==="pm"&&!!o.event,xfer:legXfer().length>0};}
+  return {k:fc?(o.fc?"rain":o.quiet?"quiet":o.packed?"packed":"normal"):modKind(run.mod),event:run.leg==="pm"&&!!o.event,xfer:legXfer().length>0,
+    sp:run.leg==="we"&&run.appt?run.appt.k:run.leg==="pm"&&isPayday(run.day)?"payday":null};}   // sp: 전용 계획이 있는 일정 (결혼식·야구 관람·월급날 퇴근)
 const PLAN_FIT={   // 계획마다: 빼는 날(no), 어울리는 날(up), 어울리는 장착 아이템(it)
  nobump:{no:["packed"],up:["quiet"]},firm:{up:["rain"]},quiet:{up:["rain"]},stamina:{up:["delay","packed"]},stand:{up:["delay","packed"]},
  giveway:{up:["packed","event"]},eye:{up:["event"]},early:{up:["quiet"]},end:{up:["quiet"]},packfront:{it:["pack"]},yield:{it:["suit"]},unseen:{it:["hood","shades"]}};
@@ -920,7 +927,8 @@ const FIT_NAME={rain:"☂ 비",delay:"지연",quiet:"한산",packed:"만원",eve
 function planFit(d,c){   // {w: 뽑힐 가중치(0이면 후보에서 뺌), why: 어울리는 까닭(계획표에 칩으로 보인다)}
   c=c||planCtx();const f=PLAN_FIT[d.k]||{},on=k=>k==="event"?c.event:c.k===k;
   if(d.need&&!(d.need==="xferSt"?c.xfer:eq(d.need)))return {w:0};   // 장착한 아이템이 있어야 나오는 계획. 환승역 노리기는 구간에 환승역이 있어야
-  if((f.no||[]).some(on))return {w:0};
+  if(d.only)return d.only===c.sp&&(d.k!=="nosweep"||c.xfer)?{w:1,why:SP_NAME[d.only]+" 전용",sp:true}:{w:0};   // 쓸려 내림은 환승역에서만 일어난다
+  if((f.no||[]).some(on)||(d.k==="nobump"&&c.sp==="wedding"))return {w:0};   // 결혼식 날의 무접촉은 전용 계획(구두 신고 무접촉)으로 나온다
   const u=(f.up||[]).find(on),it=(f.it||[]).find(eq);
   return u||it?{w:PLAN_UP,why:u?FIT_NAME[u]:IT(it).n}:{w:1};}
 const planOK=(d,c)=>planFit(d,c).w>0;
@@ -948,25 +956,27 @@ const dpReward=d=>Math.round(d.p*(1+.1*Math.min(comboMax(),run.combo||0)));
 function genCandidates(extra,fc){   // 후보 5개: ★ 2, ★★ 2, ★★★ 1. 모순되는 조합(일찍 앉기 + 서서 가기)은 함께 내지 않는다. fc: 내일 것을 예보로 미리 볼 때
   const c0=planCtx(fc),planOK=d=>planFit(d,c0).w>0;
   const sh=a=>a.map(d=>[Math.pow(Math.random(),1/planFit(d,c0).w),d]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);   // 가중치가 큰 계획이 앞에 올 확률이 높게 섞는다
-  const by=n=>sh(DPLANS.filter(d=>d.star===n&&planOK(d)));
+  const by=n=>sh(DPLANS.filter(d=>d.star===n&&!d.only&&planOK(d)));
   const two=by(2);let c=by(1).slice(0,2).concat(two.slice(0,2),by(3).slice(0,1));
   if(c.some(d=>d.k==="early")&&c.some(d=>d.k==="stand"))c=c.filter(d=>d.k!=="stand").concat(two[2]);
-  if(extra){const has=k=>c.some(d=>d.k===k),rest=sh(DPLANS.filter(d=>planOK(d)&&!c.includes(d)&&!(d.k==="stand"&&has("early"))&&!(d.k==="early"&&has("stand"))));   // 집 카드 "내일 계획 세우기": 후보 추가
+  if(extra){const has=k=>c.some(d=>d.k===k),rest=sh(DPLANS.filter(d=>planOK(d)&&!d.only&&!c.includes(d)&&!(d.k==="stand"&&has("early"))&&!(d.k==="early"&&has("stand"))));   // 집 카드 "내일 계획 세우기": 후보 추가
     for(const d of rest){if(extra<=0)break;if((d.k==="stand"&&has("early"))||(d.k==="early"&&has("stand")))continue;c.push(d);extra--;}}
-  return c.sort((a,b)=>a.star-b.star).map(d=>d.k);
+  return DPLANS.filter(d=>d.only&&planOK(d)).concat(c.sort((a,b)=>a.star-b.star)).map(d=>d.k);   // 일정 전용 계획은 맨 위에 덧붙는다 (후보 5개와 별도, 적는 칸은 같이 쓴다)
 }
 const dpGet=k=>G&&G.dp.find(d=>d.k===k&&d.status==="pending");
 function dpSet(k,ok,why){   // 달성·실패는 확정되는 즉시 알린다
+  if(k==="nobump")dpSet("wshoes",ok,why);   // 결혼식 전용 "구두 신고 무접촉"은 무접촉 통근과 같은 판정
   const d=dpGet(k);if(!d)return;d.status=ok?"done":"fail";
   if(ok){toast("계획 달성: "+d.n,"good");sfx("good");}
   else{if(lineB("plan",7)&&!G.failFree){G.failFree=true;toast("계획 실패지만 괜찮다. 붕괴 스택은 쌓이지 않습니다.");}else addCollapse();toast("계획 실패: "+d.n+(why?" · "+why:""),"bad");sfx("bad");say(G.pl,pick(["…계획에 없던 일이다","괜찮아. 아직 남은 줄이 있어","(플래너에 줄을 긋는다)"]));}
 }
 function dpFinal(){   // 종점 도착: 남은 계획을 판정한다
   const g=G;
-  for(const k of["nobump","quiet","firm","nofake","unseen","packfront"])dpSet(k,true);
+  for(const k of["nobump","quiet","firm","nofake","unseen","packfront","wtime","nosweep"])dpSet(k,true);
   dpSet("planA",g.claimN===1,g.claimN?"":"찜을 하지 않음");
   dpSet("sitarrive",!!(g.pl.seat&&!spSeat(g.pl.seat)),"서서 도착");dpSet("stamina",g.stamina>=50,"체력 50 미만");
   for(const k of["asplanned","end","eye","early","stand","giveway","scan","xfer"])dpSet(k,false);
+  dpSet("payday2",false,"‘계획대로’ "+(g.asPlanN||0)+"회");
   const y=dpGet("yield");if(y){if(g.yieldSeen)dpSet("yield",false);else y.status="void";}
 }
 const isEndSeat=s=>!spSeat(s)&&(s.k===0||s.k===BENCH-1);
@@ -982,7 +992,7 @@ function addCollapse(){                 // 멘붕은 통근당 1회. 멘붕 뒤�
 function meltEnd(msg){G.melt=0;G.collapse=0;toast(msg,"good");}
 function swept(){                       // 환승역 하차 인파에 밀려 승강장으로 내려짐
   const g=G;g.stamina=Math.max(1,g.stamina-8);g.plans.length=0;g.claims.length=0;g.sweeps++;g.sweepT=0;ev("swept");run.trains++;   // 다시 타느라 열차 한 대를 쓴다
-  addCollapse();sfx("bad");mode="reboard";
+  addCollapse();dpSet("wtime",false,"쓸려 내림");dpSet("nosweep",false,"쓸려 내림");sfx("bad");mode="reboard";
   if(document.pointerLockElement)document.exitPointerLock();
   const cnt=DOORS.map(d=>g.ps.filter(p=>p.state!=="seated"&&p.state!=="gone"&&Math.abs(p.x-d.cx)<110).length);
   const av=cnt.reduce((a,b)=>a+b,0)/cnt.length,lab=n=>n<av*.85?["덜 붐빔","c0"]:n>av*1.15?["혼잡","c2"]:["보통","c1"];   // 네 문을 서로 비교해 표시
@@ -1618,6 +1628,7 @@ function startLeg(doorIdx){
   if(hang)toast("회식 다음 출근: 체력 -"+hang,"bad");
   if(run.leg==="we"&&run.appt&&run.appt.carrier)toast("캐리어를 끌고 탑니다. 내 몸이 차지하는 자리가 25% 넓어져 사람과 더 잘 부딪힙니다 (도착하면 체력 +"+run.appt.sta+").");   // 본가 방문 (04): 3D에서는 내 오른쪽 뒤에 캐리어가 보인다
   {const fs=fatStage(run.fatigue||0);g.fatStage=fs;if(fs)toast("오늘은 "+FAT_STAGE[fs]+" 상태로 출발합니다. 서 있을 때 체력이 "+Math.round(fatDrainAdd(fs)*100)+"% 더 빨리 줄어듭니다"+(fs>=3?", 걸음도 "+Math.round(TUNE.fatWalk*100)+"% 느립니다":"")+".","bad");}   // 16 피로 단계 (2026-12-01)
+  if(run.trains>0)dpSet("wtime",false,"열차를 보냄");   // 결혼식 전용 계획: 계획을 적은 뒤 승강장에서 열차를 보냈다
   if(g.tut)tutTick(0);   // 처음 통근의 요령 안내는 가이드("자리 잡는 법")로 옮겼다
   stopArriveMusic();preloadArriveMusic();
   {const ks=[CH().k==="oh"?"B: 뛰어타기 (출발 전 한 번)":"",eq("pack")?"T: 가방 앞으로 메기":"",eq("coffee")?"C: 커피 마시기 (한 번)":""].filter(Boolean);if(ks.length)toast("챙긴 물건 · "+ks.join(" · "));}
@@ -2027,7 +2038,7 @@ function trySit(target){
   else if(s.elder){toast("노약자석입니다. 시선이 더 따갑습니다. 어르신이 타면 바로 비켜야 합니다.","bad");}
   else if(g.sitPtsSt===g.st||s===g.leftSeat){toast("다시 앉았습니다.");}   // 같은 역에서 앉았다 일어났다 반복해도 점수는 한 번만
   else if(i>=0){g.sitPtsSt=g.st;
-    const early=g.plans[i].early;g.planHits++;if(early)dpSet("asplanned",true);
+    const early=g.plans[i].early;g.planHits++;if(early){dpSet("asplanned",true);if((g.asPlanN=(g.asPlanN||0)+1)>=2)dpSet("payday2",true);}
     const xf=early&&g.phase==="dwell"&&xferAt(g.st)&&g.st-g.plans[i].st0>=2;   // 2정거장 이상 전에 찜한 자리에 환승역에서 착석
     if(xf||early)profile.planTotal=(profile.planTotal||0)+1;
     addPts(xf||early?Math.round((xf?40:30)*(lineB("plan",4)?1.1:1)*(CH().k==="han"&&run.lastPlanned?1.1:1)):12,xf?"환승 계획대로!":early?"계획대로!":"눈치 착석");ev(xf?"xferPlanned":early?"planned":"tell",{arch:g.plans[i].arch});g.stamina=Math.min(maxSta(),g.stamina+(early?6:2));
@@ -3172,7 +3183,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${planName()}</span>
    <h2>${planName().replace(" 계획표","")}에는 무엇을 지킬까요? (최대 ${planMax()}개)</h2>
    <p class="sub">적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b> (계획 보상 +${run.combo*10}%)${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}</p>
-   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${planFit(d).why?` <span class="chip cn fit">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
+   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
    ${run.reroll?`<p class="sub">칼각 루틴: ${run.rerollOn?"<b>새로 뽑을 후보를 누르세요.</b>":"마음에 안 드는 후보 1개를 새로 뽑을 수 있습니다."}</p>`:""}
    <div class="btns"><button class="btn go" id="b1">${run.picks.length?run.picks.length+"개 적고 승강장으로":"계획 없이 승강장으로"}</button><button class="btn ghost" id="bg">가이드</button>${run.reroll?`<button class="btn ghost" id="b2">${run.rerollOn?"뽑기 취소":"후보 1개 새로 뽑기"}</button>`:""}</div>`);
   if(run.reroll)$("b2").onclick=()=>{run.rerollOn=!run.rerollOn;sfx("tick");showPlanner();};
@@ -3205,7 +3216,8 @@ function showGuide(back){
 }
 function rerollPlan(k){   // 칼각 루틴 3단계: 후보 1개를 같은 별 수의 다른 계획으로 바꾼다 (통근마다 1회)
   const has=x=>run.cand.includes(x),old=DP(k);
-  const ok=d=>planOK(d)&&!has(d.k)&&!(d.k==="stand"&&has("early")&&k!=="early")&&!(d.k==="early"&&has("stand")&&k!=="stand");
+  if(old.only){toast("일정 전용 계획은 바꿀 수 없습니다.");return;}
+  const ok=d=>planOK(d)&&!d.only&&!has(d.k)&&!(d.k==="stand"&&has("early")&&k!=="early")&&!(d.k==="early"&&has("stand")&&k!=="stand");
   const pool=DPLANS.filter(d=>ok(d)&&d.star===old.star),alt=pool.length?pool:DPLANS.filter(ok);
   run.rerollOn=false;if(!alt.length){toast("바꿀 후보가 없습니다.");showPlanner();return;}
   const n=pick(alt);run.cand[run.cand.indexOf(k)]=n.k;run.picks=run.picks.filter(x=>x!==k);run.reroll=false;sfx("good");showPlanner();
