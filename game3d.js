@@ -173,6 +173,9 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     const st=C.cyl(.014,1.04,"#4a4f57");const gr=C.cyl(.022,.12,"#e5484d");gr.position.y=.46;st.add(gr);p3.torso.add(st);u.hike={hg,st};
     for(const g of[hg,st])g.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
   if(u.hike){const on=p.sp==="hikers"&&p.arch!=="hiker";u.hike.hg.visible=on;u.hike.st.visible=on&&p.state!=="seated";if(on&&p.state!=="seated")u.hike.st.position.set(.3,-.36,.2);}
+  // 기대어 잠든 승객: 눈을 감고, 기댈 때는 옆자리 쪽으로 몸과 고개가 기운다
+  if(p.sp==="leaner"&&p.state==="seated"){u.lk=(u.lk||0)+((p.lnOn&&!p.spOff?1:0)-(u.lk||0))*Math.min(1,dt*3);const th=u.hold.rotation.y,k=u.lk,dir=p.lnDir||1;
+    p3.root.rotation.z+=-dir*.42*k*Math.cos(th);p3.root.rotation.x+=dir*.42*k*Math.sin(th);p3.neck.rotation.x+=.3+.15*k;p3.neck.rotation.z+=-dir*.3*k*Math.cos(th);if(!p.spOff)p3.eyes("closed");}
   if(p.sp==="sprawl"&&p.state==="seated"){const ns=G.seats.find(o=>o.narrow===p);
     if(ns){if(!R.spBag){R.spBag=C.box(.26,.24,.34,"#8a5a2c");R.scene.add(R.spBag);}
       R.spBag.position.set(X(p.seat.x+(ns.x-p.seat.x)*.66),.57,Z(p.seat.y)+(p.seat.side==="top"?.02:-.02));R.spBagT=time;}}
