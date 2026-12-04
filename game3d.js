@@ -80,9 +80,10 @@ function init(){
 /* ---------- 승객 ---------- */
 function unitFor(p){
   let u=R.units.get(p.id);if(u)return u;
-  const T=TYPE[p.arch]||TYPE.plain,v=p.id%3,key=T.key+v,pool=R.pool[key]||(R.pool[key]=[]);
+  const A=!TYPE[p.arch]&&typeof ARCH!=="undefined"&&ARCH[p.arch]||null;   // 구간 전용 승객 (03): 모델이 따로 없어 look 유형을 o의 색으로 바꿔 쓴다
+  const T=TYPE[p.arch]||A&&TYPE[A.look]||TYPE.plain,v=p.id%3,key=(A?p.arch:T.key)+v,pool=R.pool[key]||(R.pool[key]=[]);
   u=pool.pop();
-  if(!u){const p3=C.person(Object.assign({},T.o,v?T.vars[v-1]:{}));T.build(p3);const hold=new THREE.Group();hold.add(p3.root);
+  if(!u){const p3=C.person(Object.assign({},T.o,v?T.vars[v-1]:{},A&&A.o||{}));T.build(p3);const hold=new THREE.Group();hold.add(p3.root);
     u={T,p3,hold,key,outl:[],mats:[],d1:[],d2:[]};p3.root.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2){u.outl.push(o);return;}
       if(!u.mats.includes(o.material))u.mats.push(o.material);
       // 멀리서는 안 보이는 작은 부분(눈, 엄지, 단추 등)을 따로 모아 둔다

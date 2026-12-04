@@ -680,6 +680,13 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"특수 승객",k:"spMonK",n:"월요일 출근 등장 배수",v:.6,min:0,max:2,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"spBusyK",n:"금요일 퇴근·주말 밤 등장 배수",v:1.4,min:.5,max:3,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"spZoneK",n:"어울리는 구간을 지날 때 등장 배수",v:1.5,min:1,max:3,step:.05,when:"leg",doc:"06"},
+ {g:"구간",k:"bSindorim",n:"신도림 출근길 승차 배수",v:1.5,min:1,max:3,step:.05,when:"seg",doc:"03"},
+ {g:"구간",k:"bGangnamPm",n:"강남 구간 퇴근길 승차 배수",v:1.4,min:1,max:3,step:.05,when:"seg",doc:"03"},
+ {g:"구간",k:"bHongdae",n:"신촌·홍대 구간 주말 저녁 승차 배수",v:1.5,min:1,max:3,step:.05,when:"seg",doc:"03"},
+ {g:"구간",k:"bDosim",n:"도심 구간 출근길 승차 배수",v:1.2,min:1,max:3,step:.05,when:"seg",doc:"02"},
+ {g:"구간",k:"gapDosim",n:"도심 구간 역 사이 주행 배수",v:.75,min:.4,max:1,step:.05,when:"seg",doc:"03"},
+ {g:"구간",k:"pZoneArch",n:"구간 전용 승객 비율 (그 구간에서 타는 승객 중)",v:.25,min:0,max:1,step:.05,when:"leg",doc:"03"},
+ {g:"구간",k:"pGame",n:"주말 종합운동장 경기 있는 날 확률",v:.4,min:0,max:1,step:.05,when:"leg",doc:"03"},
  {g:"일정",k:"pRain",n:"비 오는 날 확률",v:.2,min:0,max:1,step:.05,when:"week",doc:"04"},
  {g:"일정",k:"pQuiet",n:"한산한 날 확률",v:.25,min:0,max:1,step:.05,when:"week",doc:"04"},
  {g:"일정",k:"pPacked",n:"만원 열차 확률 (평일)",v:.15,min:0,max:1,step:.05,when:"week",doc:"04"},
@@ -773,6 +780,15 @@ function routeBetween(a,b){   // 순환선에서 짧은 방향으로 a → b. �
 }
 const segGap=(a,b)=>{const A=ST[a],B=ST[b],L=LINE2.length;if(!A||!B)return 1;return (A.i+1)%L===B.i?A.gap:(B.i+1)%L===A.i?B.gap:1;};   // 두 역 사이 구간 길이 배수
 const isRiver=(a,b)=>segGap(a,b)>1;   // 한강 구간: 길지만 덜컹거림이 없는 숨 고르기 구간
+const runGap=(a,b)=>segGap(a,b)*(ST[a]&&ST[b]&&ST[a].zone==="dosim"&&ST[b].zone==="dosim"?TUNE.gapDosim:1);   // 주행 시간 배수. 도심은 역 간격이 짧아 낌새를 볼 시간이 적다 (03, 5-2)
+function zoneBoardK(name){   // 구간별 승차 특성 (03 3장·02 유감각, 다음 개발 목록 5-2 가정값): 그 역에서 타는 사람 배수
+  const z=ST[name]&&ST[name].zone,leg=run&&run.leg,eve=leg==="we"&&!!run.appt&&run.appt.dir!=="go";
+  if(name==="신도림"&&leg==="am")return TUNE.bSindorim;   // 1호선에서 대량 승차
+  if(z==="gangnam"&&leg==="pm")return TUNE.bGangnamPm;   // 출근 때는 내리고, 퇴근 때는 반대로 계속 탄다
+  if(z==="sinchon"&&eve)return TUNE.bHongdae;   // 주말 저녁 최고 혼잡
+  if(z==="dosim"&&leg==="am")return TUNE.bDosim;   // 도심 출근길: 내리는 사람이 적고 계속 탄다
+  return 1;
+}
 const DAYS=["월요일","화요일","수요일","목요일","금요일","토요일","일요일"];
 /* ========== 달력과 공휴일 (04, 2026-11-26 결정): 한 런은 실제 달력 위에서 흐른다. 기본 2026년. 개발용: 주소 뒤에 ?year=2027 (연도), &start=05-04 (시작 날짜) ========== */
 const CAL_Q=(()=>{try{return new URLSearchParams(location.search);}catch(e){return null;}})();
@@ -1086,7 +1102,19 @@ const ARCH={
  plain:{label:"평범한 통근객",desc:"멍하니 광고판을 보고 있다.",shirt:"#5d7a99",prop:"phone",am:{any:8,beyond:2},pm:{any:8,beyond:2}},
  mom:{label:"임산부 배지를 단 승객",desc:"가방에 분홍색 배지가 달려 있다.",shirt:"#e58fb1",prop:"bag",am:{any:3,beyond:6},pm:{any:3,beyond:6}},
  elder:{label:"지팡이를 짚은 어르신",desc:"손잡이를 잡은 손이 떨린다.",shirt:"#9c8f7a",prop:"stick",am:{beyond:1},pm:{beyond:1}},
+ // 구간 전용 승객 (03 3장, 다음 개발 목록 5-2): 그 구간의 역에서 탄다(ZONE_ARCH). 3D는 look 유형을 o의 색으로 바꿔 쓴다 (모델은 가정, 따로 만들지 않았다)
+ it:{label:"IT 회사 직장인",desc:"후드티에 사원증, 노트북 가방을 멨다.",shirt:"#56657a",prop:"pack",look:"plain",o:{shirt:"#56657a",hat:"hood"},am:{"구로디지털단지":7,"역삼":3,"선릉":3,"삼성":2,"강남":2,beyond:1},pm:{"신도림":2,"대림":2,"신림":2,"사당":1,beyond:3}},
+ fan:{label:"야구 유니폼을 입은 관중",desc:"응원 막대를 가방에 꽂았다. 경기 얘기가 한창이다.",shirt:"#c8283c",prop:"bag",look:"plain",o:{shirt:"#c8283c"},am:{beyond:4},pm:{"잠실":2,"강남":2,"건대입구":1,"사당":1,beyond:4}},
+ outing:{label:"주말 나들이객",desc:"돗자리와 간식 봉투를 들었다.",shirt:"#e8a33a",prop:"bag",look:"shopper",o:{shirt:"#e8a33a"},am:{"건대입구":4,"성수":4,"뚝섬":3,"잠실":3,beyond:1},pm:{"건대입구":4,"성수":4,"뚝섬":3,"잠실":3,beyond:1}},
+ tourist:{label:"관광객",desc:"지도 앱과 노선도를 번갈아 본다. 캐리어는 없다.",shirt:"#2a9d8f",prop:"phone",look:"transfer",o:{shirt:"#2a9d8f"},am:{"시청":4,"동대문역사문화공원":4,"을지로입구":3,"홍대입구":3,"잠실":2,"강남":1,beyond:1},pm:{"시청":4,"동대문역사문화공원":4,"을지로입구":3,"홍대입구":3,"잠실":2,"강남":1,beyond:1}},
+ band:{label:"악기 가방을 멘 사람",desc:"등에 기타 가방. 돌아설 때 조심해야 한다.",shirt:"#3d3a4a",prop:"pack",look:"student",o:{shirt:"#3d3a4a"},am:{"홍대입구":5,"합정":3,"신촌":2,"건대입구":1,beyond:1},pm:{"홍대입구":5,"합정":3,"신촌":2,"건대입구":1,beyond:1}},
 };
+const ZONE_ARCH={seonam:[["it",c=>!c.off]],jamsil:[["fan",c=>c.game],["outing",c=>c.off]],seongsu:[["outing",c=>c.off]],dosim:[["tourist",()=>true]],sinchon:[["band",()=>true]]};   // 구간 → 그 구간에서 타는 전용 승객과 나오는 조건 (c.off 주말·공휴일, c.game 종합운동장 경기)
+function zoneArch(name){   // 이 역에서 타는(출발역이면 이미 타 있는) 승객의 유형: TUNE.pZoneArch 확률로 그 구간의 전용 승객, 아니면 평소 유형
+  const L=ZONE_ARCH[ST[name]&&ST[name].zone];if(!L||!run||Math.random()>=TUNE.pZoneArch)return pick(ARCH_POOL);
+  const c={off:run.leg==="we",game:!!G&&G.evSt==="종합운동장"||!!(run.appt&&run.appt.k==="baseball")},ok=L.filter(x=>x[1](c));
+  return ok.length?pick(ok)[0]:pick(ARCH_POOL);
+}
 // 기존 구간 밖의 역은 구간(zone)별 가중치로 정한다. 특정 역 예외는 역 이름으로 적는다 (03)
 const ARCH_Z={
  student:{am:{sinchon:2,seongsu:1.5,"이대":3,"신촌":3,"건대입구":3,"한양대":2},pm:{seonam:1,sinchon:.8,seobu:.8}},
@@ -2064,6 +2092,7 @@ function startLeg(doorIdx){
     dp:(run.picks||[]).map(k=>Object.assign({status:"pending",pre:isPre(k)},DP(k))),collapse:run.collapseNext||0,melt:0,meltUsed:false,meltdowns:0,breath:0,meltSay:0,sweeps:0,sweepT:0,sweepSafe:0,inFlow:false,dwell:TUNE.tDwell,xferMoved:false,xferStand:false,xferBumps:0,cfx:run.fx||{},eyeN:0,packHits:0,narrowSat:0,log:[],bump1:null,claims:[],claimN:0,eyeHits:0,scanned:new Set(),yieldSeen:false,planPts:0,
     seek:4,fakeRate:Math.min(.22+.06*pressCount().special,.025*L+.04*pressCount().special),rivalP:Math.min(.95+.05*pressCount().rival,.55+.04*L+.08*pressCount().rival),touch:0,led:"",fx:[],evSt:run.leg==="pm"&&run.sched&&run.sched[run.day]&&run.sched[run.day].event?run.sched[run.day].event.st:null};
   const g=G;run.collapseNext=0;
+  if(run.leg==="we"&&!g.evSt){const gi=route.indexOf("종합운동장");if(gi>0&&gi<route.length-1&&Math.random()<TUNE.pGame){g.evSt="종합운동장";g.game=true;}}   // 03: 주말에 종합운동장을 지나면 경기 있는 날일 수 있다 (행사일처럼 그 역 승하차 ×2)
   g.dev=run.dev1||null;run.dev1=null;   // 개발용 상황의 특수 승객 고정은 그 통근 한 번만 (19)
   // 좌석 승객
   let empties=L<1&&!tutLeg()?1:0;
@@ -2073,7 +2102,7 @@ function startLeg(doorIdx){
     if(s.pink){if(Math.random()<.4)seatPerson(makePerson("mom",0),s);continue;}
     if(s.elder){if(Math.random()<.7)seatPerson(makePerson(pick(["elder","hiker"]),0),s);continue;}   // 노약자석: 70%에 어르신이 앉아 있다
     if(emptySet.has(s)){s.fresh=true;continue;}
-    seatPerson(makePerson(pick(ARCH_POOL),0),s);
+    seatPerson(makePerson(zoneArch(route[0]),0),s);
   }
   if(tutLeg()){   // 튜토리얼 (01): 객차 가운데 좌석에 과잠 대학생을 앉히고 3번째 역(한계획은 서울대입구)에서 내리게 고정. 다른 좌석 승객은 그 전에 내리지 않는다
     const mid=CAR.x+CAR.w/2;let ts=null;for(const s of g.seats)if(!spSeat(s)&&(!ts||Math.abs(s.x-mid)<Math.abs(ts.x-mid)))ts=s;
@@ -2103,11 +2132,11 @@ function startLeg(doorIdx){
   for(const s of g.seats){
     const fill=s.elder?clamp(.3+.03*L,.3,.6):clamp(.62+.05*L+.18*(zw[s.zone]-1),.5,.97);   // 노약자석 앞은 앉을 자리가 거의 나지 않아 덜 붐빈다
     if(placed>=standing||s.tut||Math.random()>fill||hyp(s.fx-g.pl.x,s.fy-g.pl.y)<40)continue;
-    const p=makePerson(pick(ARCH_POOL),0);takeSlot(p,s);p.x=p.hx;p.y=p.hy;p.face=s.side==="top"?-Math.PI/2:Math.PI/2;g.ps.push(p);placed++;
+    const p=makePerson(zoneArch(route[0]),0);takeSlot(p,s);p.x=p.hx;p.y=p.hy;p.face=s.side==="top"?-Math.PI/2:Math.PI/2;g.ps.push(p);placed++;
   }
   for(let i=placed;i<standing;i++){
     let r=Math.random()*zt,z=0;for(;z<3;z++){r-=zw[z];if(r<=0)break;}
-    const p=makePerson(pick(ARCH_POOL),0),sp=freeSpot(z);
+    const p=makePerson(zoneArch(route[0]),0),sp=freeSpot(z);
     p.x=p.hx=sp.x;p.y=p.hy=sp.y;p.face=rand(0,TAU);g.ps.push(p);
   }
   // 함께 타는 경쟁 승객
@@ -2121,6 +2150,7 @@ function startLeg(doorIdx){
   mode="play";paused=false;$("ov").classList.remove("on");$("intro").classList.remove("on");$("toasts").innerHTML="";$("tutmemo").style.display=$("tutcard").style.display="none";
   buildRoute();toast("목표: "+route[route.length-1]+"역("+(am?"회사":"집")+")까지 "+(route.length-1)+"정거장. 도착 전에 체력이 바닥나면 탈락.");
   if(hang)toast("회식 다음 출근: 체력 -"+hang,"bad");
+  if(g.game)toast("오늘은 종합운동장에서 경기가 있습니다. 그 역에서 관중이 많이 타고 내립니다.");
   if(run.leg==="we"&&run.appt&&run.appt.carrier)toast("캐리어를 끌고 탑니다. 뒤에 끌려오는 캐리어가 사람에 부딪히면 민폐가 오릅니다 (도착하면 체력 +"+run.appt.sta+").");   // 본가 방문 (04): 3D에서는 내 오른쪽 뒤에 캐리어가 보인다
   {const fs=fatStage(run.fatigue||0);g.fatStage=fs;if(fs)toast("오늘은 "+FAT_STAGE[fs]+" 상태로 출발합니다. 서 있을 때 체력이 "+Math.round(fatDrainAdd(fs)*100)+"% 더 빨리 줄어듭니다"+(fs>=3?", 걸음도 "+Math.round(TUNE.fatWalk*100)+"% 느립니다":"")+".","bad");}   // 16 피로 단계 (2026-12-01)
   if(comboTier()&&!g.tut){say(g.pl,pick(COMBO_SAY[comboTier()]));g.pl.bt=2.8;}   // 루틴 콤보 독백
@@ -2139,7 +2169,7 @@ function playerSlot(){const P=G.pl;if(P.seat)return null;let b=null,bd=30;for(co
 function freeElderSeat(p,max){let b=null,bd=max;for(const s of G.seats)if(s.elder&&!s.occ&&!s.exiting&&!G.ps.some(q=>q.state==="toSeat"&&q.target===s)){const d=hyp(p.x-s.fx,p.y-s.fy);if(d<bd){bd=d;b=s;}}return b;}   // 비어 있고 아무도 가지 않는 가장 가까운 노약자석
 function seatPerson(p,s){dropSlot(p);p.state="seated";p.seat=s;s.occ=p;p.x=s.x;p.y=s.y;p.face=s.side==="top"?Math.PI/2:-Math.PI/2;p.delay=null;if(!G.ps.includes(p))G.ps.push(p);}
 function spawnBoarder(delay,arch,opt){
-  const a=arch||pick(ARCH_POOL),old=a==="elder"||a==="hiker";
+  const a=arch||zoneArch(G.route[G.st]),old=a==="elder"||a==="hiker";
   const d=opt&&opt.door!=null?DOORS[opt.door]:old&&Math.random()<.7?pick([DOORS[0],DOORS[3]]):pick(DOORS);   // 어르신은 대개 노약자석이 있는 끝 문으로 탄다
   const p=makePerson(a,G.st);
   p.state="boarding";p.delay=delay;p.step=0;p.door=d;p.x=d.cx+rand(-22,22);p.y=CAR.y+CAR.h+rand(28,60);p.face=-Math.PI/2;
@@ -2161,7 +2191,7 @@ function depart(){
   g.ps=g.ps.filter(p=>p.state!=="gone");
   for(const p of g.ps)if(p.state==="seated"&&p.dest!==g.st+1&&p.arch!=="sleeper"&&Math.random()<.04+g.fakeRate*.4)p.fg=g.st;
   if(g.st>=3)dpSet("early",false,"3정거장이 지남");
-  g.tRun=TUNE.tRun*segGap(g.route[g.st],g.route[g.st+1]);const river=isRiver(g.route[g.st],g.route[g.st+1]);
+  g.tRun=TUNE.tRun*runGap(g.route[g.st],g.route[g.st+1]);const river=isRiver(g.route[g.st],g.route[g.st+1]);
   g.jolts=[{at:1.3,dir:-1,warn:1.05,msg:"출발합니다. 손잡이!",dep:true}];   // 출발 직후 흔들림에도 예고를 띄운다 (2026-11-30: 예고 없이 밀려 이유를 알 수 없었다)
   if(river)toast("한강을 건넙니다. 덜컹거림 없이 길게 달리는 구간입니다.");
   else if(Math.random()<Math.min(.95,.55+.05*g.L))g.jolts.push({at:rand(4,9.5),dir:pick([-1,1]),warn:.95,msg:"덜컹! 손잡이를 잡으세요"});
@@ -2189,7 +2219,8 @@ function arrive(){
   const cur=g.ps.filter(p=>p.state!=="seated").length-g.ps.filter(p=>p.state!=="seated"&&p.dest===g.st).length;
   let n=clamp(Math.round(out*.8+hub+(g.target-cur)*.6+rand(-1,2)),1,18);if(cur>g.target+6)n=Math.min(n,2);
   if(xg)n=Math.round(out*xg.board);   // 환승역: 내린 만큼 다시 탄다 (승차 러시는 정차 뒤쪽)
-  if(g.evSt===g.route[g.st]){n=Math.min(30,n*2);g.led=g.route[g.st]+"역입니다. 행사를 마친 승객이 많이 탑니다.";}   // 행사일: 타는 사람도 2배
+  {const k=zoneBoardK(g.route[g.st]);if(k!==1)n=Math.min(30,Math.round(n*k));}   // 구간별 승차 특성 (03)
+  if(g.evSt===g.route[g.st]){n=Math.min(30,n*2);g.led=g.route[g.st]+"역입니다. "+(g.game?"경기를 마친 관중이":"행사를 마친 승객이")+" 많이 탑니다.";}   // 행사일: 타는 사람도 2배
   if(g.tut)n=Math.min(n,2,Math.max(0,14-cur));   // 18 튜토리얼 통근은 끝까지 한산하게: 역마다 2명까지, 서 있는 승객 14명까지
   for(let i=0;i<n;i++)spawnBoarder(xg?xg.dwell-7.5+rand(0,3.4):1.7+rand(0,2.4),null);
   // 양보 이벤트
