@@ -428,6 +428,18 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .sheet.cc .wd.now{border-color:var(--line)}
 .sheet.cc .wd em{font-family:var(--hand);font-size:24px;line-height:1;color:var(--bad);top:2px}
 .sheet.cc .wd.strike .ty{text-decoration:line-through 2px var(--bad)}
+/* 플래너 보관 (14 ②, 2026-12-04): 기록이 있는 칸은 누를 수 있다. 주간 돌아보기는 숫자는 남색 판, 관찰 메모는 종이 */
+.wd.bk{font:inherit;color:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s}.wd.bk:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.wd .bkr{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;background:var(--sign);color:#fff;border-radius:999px;padding:0 8px;white-space:nowrap}
+.wnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px}.wnav .btn{padding:5px 12px;font-size:13px;border-bottom-width:3px}.wnav .sub{margin:0;font-size:12.5px}
+.rvw{align-items:stretch}.rvw .rvr{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.9;border-bottom:1px solid rgba(255,255,255,.12)}.rvw .rvr span{color:var(--signSub)}
+.rvw .rvc{font-size:12.5px;color:var(--signSub);margin-top:6px;line-height:1.5}
+.sheet.cc .rvm{min-height:0}.sheet.cc .rvm p{margin:0;font:22px/36px "Nanum Pen Script","Gaegu",var(--font);color:#1F2A44}
+.bkcards{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.bkcards span{background:var(--sign);color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;font-size:14px}.bkcards em{font-style:normal;color:var(--signSub);font-weight:600;margin-right:8px;font-size:12.5px}
+.bkleg{margin:12px 0 4px}.bkh{font-size:13.5px;font-weight:600;color:#3d434a}.bkh b{font-size:15px;color:var(--ink);margin-right:4px}
+.bkst{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.bkst span{border-radius:8px;padding:2px 10px;font-size:13px;font-weight:800}.bkst .ok{background:var(--line);color:#fff}.bkst .no{background:#e3dfd3;color:#6b7076;text-decoration:line-through}.bkst .no0{color:#6b7076;font-weight:600}.bkst .cb{color:#b25e00;display:inline-flex;align-items:center;gap:4px}.bkst .cb .gs{position:static;width:18px;height:18px;font-size:10px}
+.bkpre{font-size:13px;color:#3d434a;margin-top:4px}
+.bksheet .diary{margin-top:8px}
 .sheet.cc .evc .hov{background:var(--sign)}
 /* ? 안내 팝업: 머리는 남색 띠, 몸통은 밝은 바탕 */
 .ptip{padding:0 0 16px;border-top:0;background:var(--paper)}
@@ -1165,7 +1177,7 @@ function makeDiary(fail){
   saveProfile();
   const dt=run.date0?dayDate(run.week,run.day):null;   // 04의 실제 달력 날짜 (14, 2026-12-04)
   return {week:run.week,day:DAYS[run.day],md:dt?(dt.getMonth()+1)+"월 "+dt.getDate()+"일":"",am,lb,mod:mk,from,to,head,lines,tail,fail:!!fail,melt:g.meltdowns>0,combo:run.combo||0,gold:!!g.gold,
-    stickers:g.dp.filter(d=>d.status==="done"||d.status==="fail").map(d=>({n:d.n,ok:d.status==="done"}))};
+    stickers:g.dp.filter(d=>d.status==="done"||d.status==="fail").map(d=>Object.assign({n:d.n,ok:d.status==="done"},d.pre?{pre:1}:{}))};
 }
 const MOD_ICON={normal:"",rain:"☂ 비",delay:"⏱ 지연",quiet:"☀ 한산",packed:"▣ 만원"};
 const diaryDate=d=>(d.md?d.md+" ":"")+d.day+" · "+d.week+"주차";   // 일기 머리의 날짜: "12월 8일 화요일 · 1주차". 날짜가 없는 예전 기록은 요일·주차만
@@ -1213,6 +1225,54 @@ async function diaryPNG(d){   // 다이어리 한 페이지 모양의 그림 파
   return {w:Wd,h:Hd};
 }
 let lastDiary=null;
+
+/* ========== 플래너 보관 (14 ②, 2026-12-04) ==========
+   하루가 끝날 때 그날의 기록을 런 저장(run.book)에 남기고, 주간 일정의 지난 날짜 칸을 누르면 읽기 전용으로 다시 본다.
+   run.book={v:1,w:{[주차]:{days:{[요일 0~6]:{legs:[통근 기록],work:{k,n},home:{k,n},rest:1}},sched:[그 주 일정 사본],rev:주간 돌아보기}}}
+   통근 기록 = 그 통근의 일기(makeDiary 결과: 날짜, 머리말·사건·맺음말 문장, 계획 스티커와 미리 적음 표시) + 통계(앉아서 간 역, 충돌, 계획, 콤보, 지각, 만난 특수 승객과 대응).
+   일기 문장은 다시 만들 수 없으므로(무작위로 고르고 최근 틀을 피한다) 문장 그대로 둔다. 통근 한 번에 0.6~0.9KB.
+   런 하나에 일기 원문은 최근 BOOK_KEEP주(이번 주 포함)만 둔다. 그보다 지난 주는 일정 사본과 주간 돌아보기(통계·관찰 메모)만 남아 주마다 1KB쯤이다 */
+const BOOK_KEEP=4;
+function book(){if(!run.book||typeof run.book!=="object")run.book={v:1,w:{}};if(!run.book.w)run.book.w={};return run.book;}   // 이 기능 전의 런 저장에는 없다: 빈 보관으로 읽는다
+const bookWeek=w=>{const b=book();return b.w[w]||(b.w[w]={days:{}});};
+const bookDay=(w,d)=>{const W=bookWeek(w);if(!W.days)W.days={};return W.days[d]||(W.days[d]={legs:[]});};
+const bookHas=(w,d)=>{const W=run&&run.book&&run.book.w&&run.book.w[w],x=W&&W.days&&W.days[d];return !!(x&&((x.legs&&x.legs.length)||x.work||x.home||x.rest));};
+const SP_EV={packhit:"backpack",roomOk:"sprawl",roomNo:"sprawl",carrierHit:"carrier",carrierOk:"carrier",drunkHit:"drunk"};   // 특수 승객 대응 사건 → 유형
+function bookLeg(g,d,pts){   // 통근이 끝날 때(endLeg): 일기와 통계를 그날 칸에
+  if(!run||!d)return;
+  const ev={};for(const e of g.log)if(SP_EV[e.k]||e.k==="yield")ev[e.k]=(ev[e.k]||0)+1;
+  bookDay(run.week,run.day).legs.push(Object.assign({},d,{lk:g.legKey,seat:g.seatStops,N:g.N,bumps:g.bumps,plan:[g.planDone||0,g.planN||0],combo:run.combo||0,late:g.late?1:0,pts:Math.round(pts),sp:Object.assign({},g.spMet),ev}));
+}
+function bookCard(work,k){   // 회사·집 카드를 고를 때(chooseCard): 회사 카드는 오늘, 집 카드는 어제(퇴근 뒤 run.day가 이미 다음 날로 넘어가 있다)
+  const c=cardDef(k);if(!c||!run.sched)return;bookDay(run.week,work?run.day:Math.max(0,run.day-1))[work?"work":"home"]={k,n:c.n};
+}
+function bookCloseWeek(){   // 주가 끝날 때(startWeek): 일정 사본과 주간 돌아보기를 남기고, 오래된 주의 일기 원문을 지운다
+  if(!run.sched)return;const W=bookWeek(run.week);W.sched=JSON.parse(JSON.stringify(run.sched));W.d0=ymd(dayDate(run.week,0));W.rev=weekReview(run.week);
+  for(const k in book().w)if(+k<=run.week+1-BOOK_KEEP&&book().w[k].days){delete book().w[k].days;}   // 다음 주를 넣으면 BOOK_KEEP주가 된다
+}
+function weekReview(w){   // 주간 돌아보기: 이미 세고 있는 값으로 한 주를 요약한다
+  const W=run.book&&run.book.w&&run.book.w[w];if(W&&W.rev&&!W.days)return W.rev;
+  const days=(W&&W.days)||{},legs=[].concat(...Object.keys(days).sort().map(k=>days[k].legs||[]));
+  const r={w,legs:legs.length,satLegs:0,seat:0,N:0,pd:0,pn:0,planAll:0,combo:0,bumps:0,nobump:0,late:0,gold:0,sp:{},ev:{},cards:[]};
+  for(const L of legs){if(L.seat>0)r.satLegs++;r.seat+=L.seat||0;r.N+=L.N||0;const p=L.plan||[0,0];r.pd+=p[0];r.pn+=p[1];if(p[1]>=2&&p[0]===p[1])r.planAll++;
+    r.combo=Math.max(r.combo,L.combo||0);r.bumps+=L.bumps||0;if(!L.bumps&&!L.fail)r.nobump++;if(L.late)r.late++;if(L.gold)r.gold++;
+    for(const k in L.sp||{})r.sp[k]=(r.sp[k]||0)+L.sp[k];for(const k in L.ev||{})r.ev[k]=(r.ev[k]||0)+L.ev[k];}
+  for(const k of Object.keys(days).sort())for(const s of["work","home"])if(days[k][s])r.cards.push(days[k][s].n);
+  r.memo=obsMemo(r);return r;
+}
+function obsMemo(r){   // 관찰 메모: 이번 주에 만난 특수 승객과 대응을 J가 적은 메모로 (단골 승객 메모는 V1 제외)
+  const e=k=>r.ev[k]||0,out=[];
+  const say={backpack:n=>e("packhit")?"등 뒤에 섰다가 "+e("packhit")+"번 밀렸다. 대응: 등 뒤를 비운다.":"등 뒤에 서지 않았다. 밀린 적 없음.",
+    sprawl:n=>e("roomOk")||e("roomNo")?"\"실례합니다\" "+(e("roomOk")+e("roomNo"))+"번 중 "+e("roomOk")+"번 통했다.":"옆자리는 고르지 않았다.",
+    carrier:n=>[e("carrierOk")?"굴러온 캐리어를 "+e("carrierOk")+"번 잡아 주었다.":"",e("carrierHit")?"캐리어에 "+e("carrierHit")+"번 부딪혔다.":""].filter(Boolean).join(" ")||"통로를 막아도 부딪히지 않았다.",
+    call:n=>"양옆 자리는 쉬기 어렵다. 다음에도 그 옆은 피한다.",
+    drunk:n=>e("drunkHit")?"가까이 있다가 "+e("drunkHit")+"번 밀렸다. 거리를 둔다.":"가까이 가지 않았다. 계획대로."};
+  const nm={backpack:"백팩을 멘 승객",sprawl:"넓게 앉은 승객",carrier:"캐리어 승객",call:"큰 소리로 통화하는 승객",drunk:"취객"};
+  for(const k of Object.keys(SP_INFO))if(r.sp[k])out.push((nm[k]||SP_INFO[k].n)+" "+r.sp[k]+"명. "+(say[k]?say[k](r.sp[k]):""));
+  if(e("yield"))out.push("어르신께 "+e("yield")+"번 자리를 내어 드렸다.");
+  if(!out.length)out.push(r.legs?"이번 주는 특별한 승객을 만나지 않았다. 적을 것이 없는 것도 기록이다.":"기록한 통근이 없다.");
+  return out;
+}
 
 /* ========== 회사·집 이벤트 (추가 기획서 08) ========== */
 // 통근 사이에 카드 한 장을 고른다. 회사 카드는 퇴근길에, 집 카드는 다음 날 출근에 영향을 준다.
@@ -1432,6 +1492,7 @@ function chooseCard(k){
   if(work)run.fx=Object.assign({},run.dayFx,c.fx);   // 집 카드의 하루짜리 효과(멘붕 한도, 이동 속도 등 DAY_FX)는 퇴근길까지 간다
   else{run.fx=Object.assign({},c.fx);run.dayFx={};for(const x of DAY_FX)if(c.fx&&c.fx[x]!=null)run.dayFx[x]=c.fx[x];}
   if(c.modPre)modPreRoll(!work);if(c.app)appRoll();if(c.spPre)spPreRoll();   // 정보 카드: 다음 통근의 것을 지금 정해 알려 준다 (run.fx에 담겨 그 통근까지만)
+  bookCard(work,k);   // 플래너 보관 (14 ②): 그날 고른 카드를 한 줄로
   run.cardOpts=null;run.cardEv=null;run.needCard=false;run.lateAm=false;run.cardLog.push(k);run.sellK=null;
   sfx("tick");if(!work&&preOK())showPre();else showPlatform();   // 집 카드 뒤: 내일 출근 계획 미리 적기 (04·12, 2026-12-04). 예보를 확실하게 하는 카드(날씨 앱)를 고른 뒤에 적게 된다
 }
@@ -1546,7 +1607,7 @@ function updateSpecials(dt){
   const g=G;
   for(const p of g.ps){
     if(!p.sp)continue;
-    if(!p.spSeen&&(p.vis||0)>.6){p.spSeen=true;const d=dex(p.sp);   // 처음 만난 유형은 독백으로 소개한다
+    if(!p.spSeen&&(p.vis||0)>.6){p.spSeen=true;const d=dex(p.sp);(g.spMet||(g.spMet={}))[p.sp]=(g.spMet[p.sp]||0)+1;   // 이번 통근에 알아본 특수 승객 (14 관찰 메모)   // 처음 만난 유형은 독백으로 소개한다
       if(!d.met){say(g.pl,SP_INFO[p.sp].mono);g.pl.bt=2.6;toast("처음 보는 승객: "+SP_INFO[p.sp].n+". "+SP_INFO[p.sp].card);ev(p.sp==="backpack"?"metBackpack":p.sp==="sprawl"?"metSprawl":"met_"+p.sp);}
       d.met++;saveProfile();}
     if(p.sp==="backpack"&&p.state==="standing"&&!p.bpFront&&p.delay==null){
@@ -1984,6 +2045,7 @@ function endLeg(fail){
   run.points+=total;profile.points+=total;saveProfile();run.legs++;   // 15: 번 포인트는 곧바로 지갑(보유 포인트)으로. run.points는 이번 주 통계
   run.seats+=g.seatStops;run.plans+=g.planHits;run.yields+=g.yields;   // 2026-12-01: 이 줄이 위 주석에 붙어 꺼져 있었다 (주간 결과의 착석·계획·양보 횟수가 늘 0)
   lastDiary=makeDiary(fail);   // 출근 일기
+  bookLeg(g,lastDiary,total);   // 플래너 보관 (14 ②)
   if(fail){finishRun(fail,rows,total);return;}
   const am=run.leg==="am",we=run.leg==="we";
   run.arrSta=g.stamina;run.stamina=g.stamina;run.fx={};run.needCard=!we;   // 회복량은 회사·집 카드에서 정한다
@@ -3349,13 +3411,13 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
    <p class="sub">적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b>${run.combo>=GOLD_AT?" "+goldSticker():""} (계획 보상 +${run.combo*10+Math.round(planUp()*100)}%${planUp()?", 칼같은 하루 +"+Math.round(planUp()*100)+"% 포함":""})${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}</p>
    <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${isPre(k)?` <span class="chip fit pre">미리 적음 +${Math.round(PRE_BONUS*100)}%</span>`:""}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
    ${run.reroll?`<p class="sub">${sk("routine")>=3?"칼각 루틴":"일정 조율"}: ${run.rerollOn?"<b>새로 뽑을 후보를 누르세요.</b>":"마음에 안 드는 후보 1개를 새로 뽑을 수 있습니다."}</p>`:""}
-   <div class="btns"><button class="btn go" id="b1"${run.picks.length<minPlans()?" disabled":""}>${run.picks.length<minPlans()?"루틴 점검: 계획을 "+minPlans()+"개 이상 적으세요":run.picks.length?run.picks.length+"개 적고 승강장으로":"계획 없이 승강장으로"}</button><button class="btn ghost" id="bg">가이드</button>${run.reroll?`<button class="btn ghost" id="b2">${run.rerollOn?"뽑기 취소":"후보 1개 새로 뽑기"}</button>`:""}</div>`);
+   <div class="btns"><button class="btn go" id="b1"${run.picks.length<minPlans()?" disabled":""}>${run.picks.length<minPlans()?"루틴 점검: 계획을 "+minPlans()+"개 이상 적으세요":run.picks.length?run.picks.length+"개 적고 승강장으로":"계획 없이 승강장으로"}</button><button class="btn ghost" id="bg">가이드</button><button class="btn ghost" id="bwk">주간 일정</button>${run.reroll?`<button class="btn ghost" id="b2">${run.rerollOn?"뽑기 취소":"후보 1개 새로 뽑기"}</button>`:""}</div>`);
   if(run.reroll)$("b2").onclick=()=>{run.rerollOn=!run.rerollOn;sfx("tick");showPlanner();};
   document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=run.picks.indexOf(k);
     if(run.rerollOn){rerollPlan(k);return;}
     if(i>=0)run.picks.splice(i,1);else if(run.picks.length<planMax())run.picks.push(k);else{toast("계획은 "+planMax()+"개까지 적을 수 있습니다.");return;}
     sfx("tick");showPlanner();});
-  $("b1").onclick=showDoors;$("bg").onclick=()=>showGuide(showPlanner);
+  $("b1").onclick=showDoors;$("bg").onclick=()=>showGuide(showPlanner);$("bwk").onclick=()=>showWeek(showPlanner,false,null,"계획표로");   // 플래너 보관 (14 ②): 주중에도 지난 날 기록을 본다
 }
 /* ========== 가이드 (개선점: 가이드 버튼). 화면에 표시하지 않는 규칙(자리 등급 등)은 여기에서만 알려 준다 ========== */
 const GUIDE=[
@@ -3411,27 +3473,61 @@ function skipTrain(){   // 열차 한 대 보내기: 다음 열차는 대체로 
   if(run.doorSeats)run.doorSeats=[0,1,2,3].map(()=>irand(0,2));
   toast(run.trains>slackN()?"열차를 보냈습니다. 이대로면 지각입니다.":"열차를 한 대 보냈습니다.",run.trains>slackN()?"bad":"");sfx("tick");showDoors();
 }
-function showWeek(next,done){   // 주간 일정 (21 시안 B, 2026-12-01 승인): 달력 7칸이 위, 그 아래 누적 피로와 이번 주 압박. 설명은 ? 버튼의 안내 팝업. 지난 날에는 체크 또는 줄 긋기
-  const cell=o=>{const we=o.d>=5||!!o.hol,a=o.offer&&APP(o.offer.k),r=o.res,ch=[];
+function showWeek(next,done,vw,lbl){   // 주간 일정 (21 시안 B, 2026-12-01 승인): 달력 7칸이 위, 그 아래 누적 피로와 이번 주 압박. 설명은 ? 버튼의 안내 팝업. 지난 날에는 체크 또는 줄 긋기
+  // 플래너 보관 (14 ②, 2026-12-04): 기록이 있는 칸을 누르면 그날 기록을 읽기 전용으로. vw는 보고 있는 주차(지난 주 넘겨 보기), lbl은 큰 버튼 글
+  const w=vw||run.week,cur=w===run.week,W=run.book&&run.book.w&&run.book.w[w],sched=cur?run.sched:W&&W.sched;
+  if(!sched){showWeek(next,done,null,lbl);return;}
+  const back=()=>showWeek(next,done,vw,lbl),hasW=k=>!!(run.book&&run.book.w&&run.book.w[k]&&run.book.w[k].sched);
+  const cell=o=>{const we=o.d>=5||!!o.hol,a=o.offer&&APP(o.offer.k),r=o.res,ch=[],bk=bookHas(w,o.d);
     if(!we){if(o.quiet)ch.push('<span class="chip c0">한산</span>');if(o.packed)ch.push('<span class="chip c2">만원</span>');
       if(o.event)ch.push(`<span class="chip cp evc">★ 행사<span class="hov${o.d<2?" hl":o.d>2?" hr":""}"><b>${o.event.st} · ${o.event.n}</b>${DAYS[o.d]} 퇴근길, 이 역에서 2배로 타고 내림</span></span>`);   // 마우스를 올리면 역과 행사 이름
-      if(isPayday(o.d))ch.push('<span class="chip cdk">월급날</span>');}
-    return `<div class="wd${r==="x"?" strike":""}${o.d===run.day?" now"+(done?"":" today"):""}${o.hol?" hol":we?" we":""}"><div class="dd">${DAYS[o.d].slice(0,1)}<small>${mdTxt(dayDate(run.week,o.d))}${o.hol||o.hn?" "+(o.hol||o.hn):""}</small></div>
-     <div class="wx">${o.fc?"☂":"☀"}</div><div class="ty">${we?(a?a.n:"휴무"):"출근"}</div>${we&&a?`<div class="pto">${o.offer.dest}</div>`:""}${ch.length?`<div class="chips">${ch.join("")}</div>`:""}${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}${o.gold?goldSticker():""}</div>`;};
+      if(w%4===0&&o.d===4)ch.push('<span class="chip cdk">월급날</span>');}
+    return `<${bk?`button data-d="${o.d}" title="그날 기록 보기"`:"div"} class="wd${bk?" bk":""}${r==="x"?" strike":""}${cur&&o.d===run.day?" now"+(done?"":" today"):""}${o.hol?" hol":we?" we":""}"><div class="dd">${DAYS[o.d].slice(0,1)}<small>${mdTxt(dayDate(w,o.d))}${o.hol||o.hn?" "+(o.hol||o.hn):""}</small></div>
+     <div class="wx">${o.fc?"☂":"☀"}</div><div class="ty">${we?(a?a.n:"휴무"):"출근"}</div>${we&&a?`<div class="pto">${o.offer.dest}</div>`:""}${ch.length?`<div class="chips">${ch.join("")}</div>`:""}${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}${o.gold?goldSticker():""}${bk?'<i class="bkr">기록</i>':""}</${bk?"button":"div"}>`;};
   const f=run.fatigue||0,fs=fatStage(f),pc=pressCount(),pn=Object.values(pc).reduce((a,b)=>a+b,0),tk=[1,2,3].map(i=>Math.min(100,i*TUNE.fatStep/FAT_GAUGE*100));
   const pch=Object.keys(pc).filter(k=>pc[k]).map(k=>`<span class="chip cdk">${PRESS[k].n}${pc[k]>1?" ×"+pc[k]:""}</span>`).concat(run.week>=5?[`<span class="chip cdk">승객 ${pct(pressCrowd()-1)}</span>`]:[]);
-  sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 · ${mdTxt(dayDate(run.week,0))}~${mdTxt(dayDate(run.week,6))}</span>
-   <h2>${done?"이번 주 돌아보기":"이번 주 일정"}<button class="ti t" data-tip="day"><span>?</span>표시 설명</button></h2>
-   <div class="week">${run.sched.map(cell).join("")}</div>
-   <div class="two">
+  const nav=`<div class="wnav">${hasW(w-1)?`<button class="btn ghost" id="bwp">◀ ${w-1}주차</button>`:"<span></span>"}<span class="sub">${Object.keys((W&&W.days)||{}).length||cur&&[0,1,2,3,4,5,6].some(d=>bookHas(w,d))?"기록이 있는 칸을 누르면 그날 기록을 다시 봅니다":""}</span>${!cur?`<button class="btn ghost" id="bwn">${w+1===run.week?"이번 주":w+1+"주차"} ▶</button>`:"<span></span>"}</div>`;
+  sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${w}주차 · ${mdTxt(dayDate(w,0))}~${mdTxt(dayDate(w,6))}${cur?"":" · 지난 주 플래너"}</span>
+   <h2>${!cur?w+"주차 돌아보기":done?"이번 주 돌아보기":"이번 주 일정"}<button class="ti t" data-tip="day"><span>?</span>표시 설명</button></h2>
+   <div class="week">${sched.map(cell).join("")}</div>${nav}
+   ${done||!cur?weekReviewHTML(weekReview(w),cur):`<div class="two">
     <div class="ptile"><div class="pth">누적 피로 <button class="ti" data-tip="fat">?</button>${fs?`<span class="chip cf">${FAT_STAGE[fs]}</span>`:""}<span class="pv">${f}</span></div>
      <div class="fgw"><i style="width:${fatPct(f)}%"></i>${tk.map(x=>`<u style="left:${x}%"></u>`).join("")}</div>
      <div class="fgl">${tk.map((x,i)=>`<span style="left:${x}%"${fs===i+1?' class="on"':""}>${FAT_STAGE[i+1]}</span>`).join("")}</div></div>
     <div class="ptile"><div class="pth">이번 주 압박 <button class="ti" data-tip="press">?</button><span class="pv">${pn?pn+"겹":"없음"}</span></div><div class="press">${pch.length?pch.join(""):'<span class="chip cn">평소와 같은 한 주</span>'}</div></div>
-   </div>${DEBUG?`<p class="sub" style="margin:10px 0 0"><small>개발용: ${CAL_YEAR}년 달력${LUNAR[CAL_YEAR]?"":" (음력 공휴일 표 없음)"} · 개발용 패널(\` 키)의 상황 탭에서 연도·시작 날짜를 바꿉니다 (새 런부터)</small></p>`:""}
-   <div class="btns"><button class="btn go" id="b1">${done?"주말로":"월요일 출근 준비"}</button></div>`);
-  $("sheet").classList.add("cc");   // 22 UI 컨셉 C 2단계
-  $("b1").onclick=next;
+   </div>`}${DEBUG&&cur?`<p class="sub" style="margin:10px 0 0"><small>개발용: ${CAL_YEAR}년 달력${LUNAR[CAL_YEAR]?"":" (음력 공휴일 표 없음)"} · 개발용 패널(\` 키)의 상황 탭에서 연도·시작 날짜를 바꿉니다 (새 런부터)</small></p>`:""}
+   <div class="btns"><button class="btn go" id="b1">${!cur?"이번 주로 돌아가기":lbl||(done?"주말로":"월요일 출근 준비")}</button></div>`);
+  $("sheet").classList.add("cc","wksheet");   // 22 UI 컨셉 C 2단계
+  $("b1").onclick=cur?next:()=>showWeek(next,done,null,lbl);
+  if($("bwp"))$("bwp").onclick=()=>{sfx("tick");showWeek(next,done,w-1,lbl);};
+  if($("bwn"))$("bwn").onclick=()=>{sfx("tick");showWeek(next,done,w+1===run.week?null:w+1,lbl);};
+  document.querySelectorAll(".wd.bk").forEach(b=>b.onclick=()=>{sfx("tick");showDayBook(w,+b.dataset.d,back);});
+}
+function weekReviewHTML(r,cur){   // 주간 돌아보기 한 장: 숫자는 남색 판, 관찰 메모는 J의 플래너 종이 (22)
+  if(!r.legs&&cur)return `<p class="sub">아직 기록한 통근이 없습니다.</p>`;
+  const row=(k,v)=>`<div class="rvr"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="two rvw"><div class="ptile"><div class="pth">${cur?"이번 주":r.w+"주차"} 기록<span class="pv">통근 ${r.legs}번</span></div>
+    ${row("앉아서 간 통근",r.satLegs+" / "+r.legs+"번")}${row("앉아서 간 역",r.seat+" / "+r.N+"정거장")}${row("계획 달성",r.pn?r.pd+" / "+r.pn+"줄"+(r.planAll?" · 전부 지킨 통근 "+r.planAll+"번":""):"적은 계획 없음")}
+    ${row("최고 루틴 콤보",r.combo+(r.gold?" · 금색 스티커 "+r.gold+"장":""))}${row("충돌",r.bumps+"회 · 무충돌 통근 "+r.nobump+"번")}${r.late?row("지각",r.late+"번"):""}
+    ${r.cards.length?`<div class="rvc">고른 카드: ${r.cards.join(", ")}</div>`:""}</div>
+   <div class="arrp rvm"><h4>관찰 메모</h4>${r.memo.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
+}
+function showDayBook(w,d,back){   // 플래너 보관: 그날 기록을 읽기 전용으로 (고른 카드, 계획표 결과와 미리 적은 계획, 통근마다 일기). 일기는 여기서도 그림으로 저장한다
+  const x=bookDay(w,d),dt=dayDate(w,d),legs=x.legs||[];
+  const lk={am:"출근",pm:"퇴근",we:"약속"};
+  const legHTML=(L,i)=>{const st=L.stickers||[],pre=st.find(s=>s.pre);
+    return `<div class="bkleg"><div class="bkh"><b>${L.lb||lk[L.lk]||""}</b> ${L.from} → ${L.to} · 앉아서 간 역 ${L.seat||0}/${L.N||0} · 충돌 ${L.bumps||0}회${L.late?' · <span class="chip c2">지각</span>':""}${L.fail?' · <span class="chip c2">탈락</span>':""} · ${L.pts>=0?"+":""}${L.pts||0}P</div>
+     ${st.length?`<div class="bkst">${st.map(s=>`<span class="${s.ok?"ok":"no"}">${s.ok?"✔":"✕"} ${s.n}${s.pre?" (미리 적음)":""}</span>`).join("")}${L.combo?`<span class="cb">루틴 콤보 ${L.combo}${L.gold?" "+goldSticker():""}</span>`:""}</div>`:`<div class="bkst"><span class="no0">적은 계획 없음</span></div>`}
+     ${pre?`<div class="bkpre">어젯밤 미리 적은 계획: 「${pre.n}」 ${pre.ok?"지켰다 (+"+Math.round(PRE_BONUS*100)+"%)":"지키지 못했다"}</div>`:""}
+     ${diaryHTML(L,"bdy"+i)}</div>`;};
+  sheet(`<span class="tag">${w}주차 · ${(dt.getMonth()+1)}월 ${dt.getDate()}일 ${DAYS[d]} · 플래너 보관 (읽기 전용)</span>
+   <h2>${DAYS[d]}의 기록</h2>
+   ${x.work||x.home||x.rest?`<div class="bkcards">${x.work?`<span><em>회사에서</em>${x.work.n}</span>`:""}${x.home?`<span><em>집에서</em>${x.home.n}</span>`:""}${x.rest?`<span><em>쉬는 날</em>집에서 쉬었다</span>`:""}</div>`:""}
+   ${legs.length?legs.map(legHTML).join(""):`<p class="sub">이날은 통근 기록이 없습니다.</p>`}
+   <div class="btns"><button class="btn go" id="b1">주간 일정으로</button></div>`);
+  $("sheet").classList.add("cc","bksheet");
+  legs.forEach((L,i)=>{const b=$("bdy"+i);if(b)b.onclick=()=>diaryPNG(L);});
+  $("b1").onclick=back;
 }
 function settleWeek(){   // 한 주(또는 주말 약속)의 통계를 마감한다 (04·15)
   run.points=0;run.weekPts=0;saveProfile();   // 15: 포인트는 이미 지갑에 있다. 이번 주 통계만 비운다
@@ -3454,9 +3550,10 @@ function nextWeekendDay(){   // 쉬는 날(주말·공휴일) 다음: 또 쉬는
   run.day++;if(isOffDay(run.day)){showWeekend();return;}
   run.leg="am";run.appt=null;run.needCard=false;showPlatform();
 }
-function restDay(){const o=run.sched[run.day];o.res="ok";run.fatigue=Math.max(0,(run.fatigue||0)-FAT.restDay);run.stamina=maxSta();nextWeekendDay();}   // 쉬기: 누적 피로 -15, 체력 완전 회복
+function restDay(){const o=run.sched[run.day];o.res="ok";bookDay(run.week,run.day).rest=1;run.fatigue=Math.max(0,(run.fatigue||0)-FAT.restDay);run.stamina=maxSta();nextWeekendDay();}   // 쉬기: 누적 피로 -15, 체력 완전 회복
 function restWeekend(){run.fatigue=Math.max(0,(run.fatigue||0)-2*FAT.restDay);run.stamina=maxSta();startWeek();}   // 시뮬레이션: 주말을 모두 쉰다
 function startWeek(){   // 새 주 월요일
+  bookCloseWeek();   // 플래너 보관: 지난 주 일정 사본과 주간 돌아보기
   run.week++;run.day=0;run.leg="am";run.combo=0;run.appt=null;run.sched=null;run.pre=null;run.preOpts=null;
   run.needCard=false;run.workouts=0;run.sick=false;run.homeLess=0;run.halfUsed=false;   // 회식 숙취(hangover)는 지우지 않는다: 금요일 회식은 월요일 출근에 붙는다
   run.allNight=false;run.homeCut=0;run.forceOT=false;run.swept=false;   // 3단계 카드 (밤샘 정주행, 시차 퇴근, 팀장과 엘리베이터)는 주를 넘기지 않는다
