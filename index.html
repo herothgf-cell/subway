@@ -1115,8 +1115,8 @@ const ARCH={
  // 구간 전용 승객 (03 3장, 다음 개발 목록 5-2): 그 구간의 역에서 탄다(ZONE_ARCH). 3D는 look 유형을 o의 색으로 바꿔 쓴다 (모델은 가정, 따로 만들지 않았다)
  it:{label:"IT 회사 직장인",desc:"후드티에 사원증, 노트북 가방을 멨다.",shirt:"#56657a",prop:"pack",look:"plain",o:{shirt:"#56657a",hat:"hood"},am:{"구로디지털단지":7,"역삼":3,"선릉":3,"삼성":2,"강남":2,beyond:1},pm:{"신도림":2,"대림":2,"신림":2,"사당":1,beyond:3}},
  fan:{label:"야구 유니폼을 입은 관중",desc:"응원 막대를 가방에 꽂았다. 경기 얘기가 한창이다.",shirt:"#c8283c",prop:"bag",look:"plain",o:{shirt:"#c8283c"},am:{beyond:4},pm:{"잠실":2,"강남":2,"건대입구":1,"사당":1,beyond:4}},
- outing:{label:"주말 나들이객",desc:"돗자리와 간식 봉투를 들었다.",shirt:"#e8a33a",prop:"bag",look:"shopper",o:{shirt:"#e8a33a"},am:{"건대입구":4,"성수":4,"뚝섬":3,"잠실":3,beyond:1},pm:{"건대입구":4,"성수":4,"뚝섬":3,"잠실":3,beyond:1}},
- tourist:{label:"관광객",desc:"지도 앱과 노선도를 번갈아 본다. 캐리어는 없다.",shirt:"#2a9d8f",prop:"phone",look:"transfer",o:{shirt:"#2a9d8f"},am:{"시청":4,"동대문역사문화공원":4,"을지로입구":3,"홍대입구":3,"잠실":2,"강남":1,beyond:1},pm:{"시청":4,"동대문역사문화공원":4,"을지로입구":3,"홍대입구":3,"잠실":2,"강남":1,beyond:1}},
+ outing:{label:"가족 나들이",desc:"돗자리를 메고 도시락 가방을 들었다. 공원에 가는 길이다.",shirt:"#e8a33a",prop:"bag",look:"shopper",o:{shirt:"#e8a33a"},am:{"건대입구":4,"성수":4,"뚝섬":3,"잠실":3,beyond:1},pm:{"건대입구":4,"성수":4,"뚝섬":3,"잠실":3,beyond:1}},
+ tourist:{label:"관광객",desc:"목에 카메라, 손에 지도. 작은 캐리어를 끈다.",shirt:"#2a9d8f",prop:"phone",look:"transfer",o:{shirt:"#2a9d8f"},am:{"시청":4,"동대문역사문화공원":4,"을지로입구":3,"홍대입구":3,"잠실":2,"강남":1,beyond:1},pm:{"시청":4,"동대문역사문화공원":4,"을지로입구":3,"홍대입구":3,"잠실":2,"강남":1,beyond:1}},
  band:{label:"악기 가방을 멘 사람",desc:"등에 기타 가방. 돌아설 때 조심해야 한다.",shirt:"#3d3a4a",prop:"pack",look:"student",o:{shirt:"#3d3a4a"},am:{"홍대입구":5,"합정":3,"신촌":2,"건대입구":1,beyond:1},pm:{"홍대입구":5,"합정":3,"신촌":2,"건대입구":1,beyond:1}},
 };
 const ZONE_ARCH={seonam:[["it",c=>!c.off]],jamsil:[["fan",c=>c.game],["outing",c=>c.off]],seongsu:[["outing",c=>c.off]],dosim:[["tourist",()=>true]],sinchon:[["band",()=>true]]};   // 구간 → 그 구간에서 타는 전용 승객과 나오는 조건 (c.off 주말·공휴일, c.game 종합운동장 경기)

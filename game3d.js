@@ -78,6 +78,16 @@ function init(){
   if(typeof DEBUG!=="undefined"&&DEBUG)window.R3D=R;   // 개발용(?debug=1): 콘솔에서 3D 장면 확인
 }
 /* ---------- 승객 ---------- */
+// 구간 전용 승객의 소품 (03). 위치는 몸통(머리는 목) 기준. [메시, x, y, z, 회전 x, y, z]
+const zgrp=(...ms)=>{const g=new THREE.Group();for(const [m,x,y,z,rx,ry,rz] of ms){m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);g.add(m);}return g;};
+const zcap=c=>{const m=C.sph(.13,c);m.scale.set(1,.55,1);return m;};
+const ZPROP={
+ it:()=>({back:zgrp([C.box(.32,.38,.12,"#2b2f36"),0,.24,-.22]),front:zgrp([C.cyl(.006,.26,"#2f6fd6"),0,.27,.15],[C.box(.07,.1,.012,"#fffdf5"),0,.11,.16])}),   // 노트북 백팩, 사원증
+ fan:()=>({head:zgrp([zcap("#c8283c"),0,.3,0],[C.box(.15,.014,.12,"#c8283c"),0,.27,.13]),back:zgrp([C.cyl(.028,.6,"#f2c14e"),.12,.18,-.18,0,0,.5])}),   // 야구 모자, 응원 배트
+ outing:()=>({back:zgrp([C.cyl(.07,.44,"#3aa36b"),0,.32,-.2,0,0,Math.PI/2]),front:zgrp([C.box(.2,.16,.12,"#f2c14e"),.24,-.2,.1])}),   // 돗자리, 도시락 가방
+ tourist:()=>({head:zgrp([zcap("#f3ead2"),0,.3,0]),front:zgrp([C.box(.1,.07,.06,"#15181c"),0,.14,.16],[C.box(.15,.1,.01,"#f3ead2"),-.17,.04,.18]),side:zgrp([C.box(.26,.36,.16,"#e5484d"),.4,-.62,.04])}),   // 모자, 카메라, 지도, 작은 캐리어
+ band:()=>({back:zgrp([C.box(.3,.95,.1,"#2b211c"),0,.12,-.22],[C.box(.16,.3,.105,"#2b211c"),0,.65,-.22])}),   // 기타 케이스
+};
 function unitFor(p){
   let u=R.units.get(p.id);if(u)return u;
   const A=!TYPE[p.arch]&&typeof ARCH!=="undefined"&&ARCH[p.arch]||null;   // 구간 전용 승객 (03): 모델이 따로 없어 look 유형을 o의 색으로 바꿔 쓴다
@@ -175,6 +185,9 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     const st=C.cyl(.014,1.04,"#4a4f57");const gr=C.cyl(.022,.12,"#e5484d");gr.position.y=.46;st.add(gr);p3.torso.add(st);u.hike={hg,st};
     for(const g of[hg,st])g.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
   if(u.hike){const on=p.sp==="hikers"&&p.arch!=="hiker";u.hike.hg.visible=on;u.hike.st.visible=on&&p.state!=="seated";if(on&&p.state!=="seated")u.hike.st.position.set(.3,-.36,.2);}
+  // 구간 전용 승객 (03, 2026-12-04 기획자 결정): 기존 몸에 소품을 달아 차림새로 하차역을 읽게 한다. 등에 메는 것과 끄는 것은 앉으면 감춘다
+  if(!u.zp&&ZPROP[p.arch]&&!TYPE[p.arch]){const z=ZPROP[p.arch]();for(const k in z){(k==="head"?p3.neck:p3.torso).add(z[k]);z[k].traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}u.zp=z;}
+  if(u.zp){const st=p.state!=="seated";if(u.zp.back)u.zp.back.visible=st;if(u.zp.side)u.zp.side.visible=st;}
   // 기대어 잠든 승객: 눈을 감고, 기댈 때는 옆자리 쪽으로 몸과 고개가 기운다
   if(p.sp==="leaner"&&p.state==="seated"){u.lk=(u.lk||0)+((p.lnOn&&!p.spOff?1:0)-(u.lk||0))*Math.min(1,dt*3);const th=u.hold.rotation.y,k=u.lk,dir=p.lnDir||1;
     p3.root.rotation.z+=-dir*.42*k*Math.cos(th);p3.root.rotation.x+=dir*.42*k*Math.sin(th);p3.neck.rotation.x+=.3+.15*k;p3.neck.rotation.z+=-dir*.3*k*Math.cos(th);if(!p.spOff)p3.eyes("closed");}
