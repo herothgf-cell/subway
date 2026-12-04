@@ -40,9 +40,9 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <p class="status">게임 코드(<code>index.html</code>)를 확인해 장마다 표시했다. <span class="st ok">구현됨</span> <span class="st part">일부 구현</span> <span class="st wait">보류</span> <span class="st cut">V1 제외</span></p>
 <div class="tw"><table>
 <tr><th>장</th><th>내용</th><th>상태</th><th>비고</th></tr>
-<tr><td>2</td><td>확장 단계</td><td><span class="st part">일부 구현</span></td><td>순환선 43역까지 넣었다. 내선·외선 고르기와 다른 노선 갈아타기는 없다</td></tr>
+<tr><td>2</td><td>확장 단계</td><td><span class="st ok">구현됨</span></td><td>순환선 43역까지 넣었다. 내선·외선 고르기와 다른 노선 갈아타기는 V1 제외 (2026-12-04)</td></tr>
 <tr><td>3</td><td>구간별 특성</td><td><span class="st part">일부 구현</span></td><td>8개 구간과 유형별 하차 가중치, 한강 구간. 구간 전용 승객 유형과 창밖 연출은 없다</td></tr>
-<tr><td>4</td><td>순환선 규칙 (돌아가기)</td><td><span class="st wait">보류</span></td><td>늘 짧은 방향으로 탄다. 2026-11-26에도 보류로 결정: 43역 순환선이라 반대 방향이 너무 길다(한계획 8 대신 35정거장, 정부장 15 대신 28정거장)</td></tr>
+<tr><td>4</td><td>순환선 규칙 (돌아가기)</td><td><span class="st cut">V1 제외</span></td><td>늘 짧은 방향으로 탄다. 2026-11-26에 보류, 2026-12-04에 V1 제외로 결정: 43역 순환선이라 반대 방향이 너무 길다(한계획 8 대신 35정거장, 정부장 15 대신 28정거장)</td></tr>
 <tr><td>5</td><td>역 데이터 구조</td><td><span class="st ok">구현됨</span></td><td>결정대로. 하차 가중치는 역이 아니라 승객 유형 쪽에 둔다</td></tr>
 <tr><td>6</td><td>노선도 UI</td><td><span class="st part">일부 구현</span></td><td>상단 직선 노선도, 캐릭터 선택의 원형 노선도. 일정 화면의 원형 노선도와 약속 핀은 없다</td></tr>
 <tr><td>7</td><td>앉은 채 도착 건너뛰기 (미결에서 결정)</td><td><span class="st ok">구현됨</span></td><td>X, 6배</td></tr>
@@ -55,14 +55,14 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <li>역이 늘어나는 것 자체보다, <b>구간마다 타고 내리는 사람이 다르다</b>는 차이를 만드는 것이 핵심이다.</li>
 </ul>
 
-<h2>2. 확장 단계 <span class="st part">일부 구현</span></h2>
+<h2>2. 확장 단계 <span class="st ok">구현됨</span></h2>
 <p class="status"><b>구현</b>: 1~3단계의 역 데이터를 한 번에 넣었다(순환선 43역, 지선 제외). 통근과 약속은 늘 짧은 방향으로 탄다. / <b>보류</b>: 내선·외선 방향 고르기, 4단계 다른 노선으로 갈아타기.</p>
 <div class="tw"><table>
 <tr><th>단계</th><th>범위</th><th>역 수</th><th>필요한 이유</th><th>상태</th></tr>
 <tr><td>1 (현재)</td><td>신림 ~ 강남</td><td>9</td><td>한계획 출퇴근</td><td><span class="st ok">구현됨</span></td></tr>
 <tr><td>2</td><td>신도림 ~ 잠실 (2호선 남쪽 절반)</td><td>약 21</td><td>오신입 출퇴근, 강남권 주말 약속</td><td><span class="st ok">구현됨</span></td></tr>
-<tr><td>3</td><td>2호선 순환선 전체, 내선·외선 방향</td><td>43</td><td>유감각·정부장 출퇴근, 홍대·성수 약속</td><td><span class="st part">일부 구현</span> 방향 고르기 없음</td></tr>
-<tr><td>4 (후순위)</td><td>다른 노선으로 갈아타기</td><td>-</td><td>환승 자체를 플레이로 만들 때</td><td><span class="st wait">보류</span></td></tr>
+<tr><td>3</td><td>2호선 순환선 전체, 내선·외선 방향</td><td>43</td><td>유감각·정부장 출퇴근, 홍대·성수 약속</td><td><span class="st ok">구현됨</span> 늘 짧은 방향으로 탄다. 방향 고르기는 <span class="st cut">V1 제외</span></td></tr>
+<tr><td>4 (후순위)</td><td>다른 노선으로 갈아타기</td><td>-</td><td>환승 자체를 플레이로 만들 때</td><td><span class="st cut">V1 제외</span></td></tr>
 </table></div>
 
 <h2>3. 구간별 특성 <span class="st part">일부 구현</span></h2>
@@ -80,7 +80,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 </table></div>
 <p class="note">한강을 건너는 구간(당산철교, 잠실철교)은 창밖이 밝아지는 연출 구간으로 쓴다. 역 사이가 길어 체력 소모는 크지만 덜컹거림이 없는 "숨 고르기" 구간으로 설정한다.</p>
 
-<h2>4. 순환선 규칙 (3단계) <span class="st wait">보류</span></h2>
+<h2>4. 순환선 규칙 (3단계) <span class="st cut">V1 제외</span></h2>
 <p class="status">지금은 늘 짧은 방향으로 탄다(같은 거리면 내선). 방향 고르기, 돌아가기, 두 경로 비교는 없다.</p>
 <ul>
 <li>승강장에서 <b>내선 / 외선</b>을 고른다. 기본은 짧은 방향이다.</li>

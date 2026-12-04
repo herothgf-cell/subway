@@ -43,7 +43,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <tr><td>1</td><td>목적</td><td>-</td><td>설명</td></tr>
 <tr><td>2</td><td>시선 게이지</td><td><span class="st ok">구현됨</span></td><td>단계별 수치, 감소 속도, 화면 표시가 문서와 같다. 곁눈질의 "흐릿한 낌새"는 넣지 않았다(결정 기록)</td></tr>
 <tr><td>3</td><td>승객 성향</td><td><span class="st part">일부 구현</span></td><td>무던한 승객은 따로 표시하지 않는다(결정 기록). 비율은 잠든 승객을 뺀 나머지에서 33·50·17%로 뽑는다</td></tr>
-<tr><td>4</td><td>들키지 않고 보는 방법</td><td><span class="st part">일부 구현</span></td><td>곁눈질, 휴대폰 보는 척만 있다. 창문 반사, 노선도 보는 척은 보류</td></tr>
+<tr><td>4</td><td>들키지 않고 보는 방법</td><td><span class="st ok">구현됨</span></td><td>곁눈질, 휴대폰 보는 척만 있다. 창문 반사, 노선도 보는 척은 V1 제외 (2026-12-04)</td></tr>
 <tr><td>5</td><td>어깨너머 화면</td><td><span class="st ok">구현됨</span></td><td>가까이(거리 120 안)에서만 볼 수 있다</td></tr>
 <tr><td>6</td><td>수치 균형</td><td><span class="st ok">구현됨</span></td><td>1주차 월요일(출근·퇴근)은 무던함 50%, 보통 40%, 예민함 10%</td></tr>
 <tr><td>7</td><td>연동</td><td>-</td><td>포커페이스(09), 선글라스·책(10), 눈치 능력치(02)는 코드에 있다. 동행자 만족도(99)는 V1 제외</td></tr>
@@ -86,15 +86,15 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <tr><td>잠듦</td><td>10%</td><td>0</td><td>눈 감음. 마음껏 볼 수 있지만 낌새가 가장 늦음. 기존 "깊이 잠든 승객" 유형이 이 성향이다</td><td><span class="st ok">구현됨</span></td></tr>
 </table></div>
 
-<h2>4. 들키지 않고 보는 방법<span class="st part">일부 구현</span></h2>
+<h2>4. 들키지 않고 보는 방법<span class="st ok">구현됨</span></h2>
 <p class="status"><b>구현</b>: 곁눈질, 휴대폰 보는 척(R) / <b>보류</b>: 창문 반사, 노선도 보는 척 / <b>다르게 구현</b>: 곁눈질의 "낌새가 흐릿함"은 넣지 않았다. 차림새 카드만 뜨지 않는다.</p>
 <p class="note">1차 구현에는 <b>곁눈질</b>과 <b>휴대폰 보는 척</b>만 넣었다. 창문 반사와 노선도 보는 척은 나중에 넣는다.</p>
 <div class="tw"><table>
 <tr><th>방법</th><th>조작</th><th>장점</th><th>단점</th><th>상태</th></tr>
 <tr><td>곁눈질</td><td>시야 콘 가장자리에 두기</td><td>게이지 없음</td><td>낌새가 흐릿함, 차림새 카드는 안 뜸</td><td><span class="st ok">구현됨</span><br>흐릿한 낌새는 없다</td></tr>
 <tr><td>휴대폰 보는 척</td><td>R 누르고 있기</td><td>게이지 속도 ×0.3</td><td>시야각 -50%, 이동 속도 -30%. 서류 가방을 든 날은 손잡이와 함께 쓸 수 없다 (<a href="20_hands_v1.html">20</a>)</td><td><span class="st ok">구현됨</span></td></tr>
-<tr><td>창문 반사</td><td>지하 구간에서 맞은편 창을 보기</td><td>등 뒤 좌석 승객을 게이지 없이 관찰</td><td>지상 구간·역 정차 중에는 안 보임. 낌새 종류는 알 수 있지만 누구인지 한 칸 오차</td><td><span class="st wait">보류</span><br>3D에서 반사를 그리는 비용이 크다</td></tr>
-<tr><td>노선도 보는 척</td><td>문 위 노선도 쪽으로 시선</td><td>문 근처 좌석 승객을 자연스럽게 관찰</td><td>문 앞에 서야 함 (환승역 쓸려 내림 위험)</td><td><span class="st wait">보류</span><br>쓸려 내림과 함께 조정이 필요하다</td></tr>
+<tr><td>창문 반사</td><td>지하 구간에서 맞은편 창을 보기</td><td>등 뒤 좌석 승객을 게이지 없이 관찰</td><td>지상 구간·역 정차 중에는 안 보임. 낌새 종류는 알 수 있지만 누구인지 한 칸 오차</td><td><span class="st cut">V1 제외</span><br>3D에서 반사를 그리는 비용이 크다</td></tr>
+<tr><td>노선도 보는 척</td><td>문 위 노선도 쪽으로 시선</td><td>문 근처 좌석 승객을 자연스럽게 관찰</td><td>문 앞에 서야 함 (환승역 쓸려 내림 위험)</td><td><span class="st cut">V1 제외</span><br>쓸려 내림과 함께 조정이 필요하다</td></tr>
 </table></div>
 
 <h2>5. 어깨너머 화면<span class="st ok">구현됨</span></h2>
@@ -124,8 +124,8 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <p class="note">2026-11-24에 결정했다. 기록은 <code>plan/v1/DECISIONS.md</code>에 있고 위 본문에 반영했다.</p>
 <ul>
 <li>중심부와 가장자리의 구분 → <b>결정</b>: 화면 가운데의 옅은 원과 승객 머리 위의 눈 게이지로 보여 준다.</li>
-<li>창문 반사 → <b>결정</b>: 1차에서는 뺀다. 3D에서 반사를 그리는 비용이 크다.<span class="st wait">보류</span></li>
-<li>노선도 보는 척 → <b>결정</b>: 1차에서는 뺀다. 문 앞에 서야 해서 쓸려 내림과 함께 조정이 필요하다 (2026-11-24).<span class="st wait">보류</span></li>
+<li>창문 반사 → <b>결정</b>: 1차에서는 뺀다. 3D에서 반사를 그리는 비용이 크다.<span class="st cut">V1 제외</span> (2026-12-04)</li>
+<li>노선도 보는 척 → <b>결정</b>: 1차에서는 뺀다. 문 앞에 서야 해서 쓸려 내림과 함께 조정이 필요하다 (2026-11-24).<span class="st cut">V1 제외</span> (2026-12-04)</li>
 </ul>
 
 <nav class="foot"><a href="06_special_passenger_v1.html">← 06 특수 승객</a><a href="index.html">목록</a><a href="08_work_home_event_v1.html">08 회사·집 이벤트 →</a></nav>
