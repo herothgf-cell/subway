@@ -34,6 +34,8 @@ st.textContent=`
 #devpanel .dvv button{padding:0 6px;min-width:24px}
 #devpanel .dvv input{width:58px;font:800 12.5px var(--font);text-align:right;border:2px solid #14181c;border-radius:6px;padding:1px 5px;user-select:text}
 #devpanel .dvft{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:4px}
+#devpanel .dvseg{display:inline-flex;gap:3px}#devpanel .dvseg button.on{background:#14181c;color:#fff}
+#devpanel h4 small{font-weight:600;font-size:11px;color:#7b8187;margin-left:6px}
 #devpanel .dvcp{user-select:text;word-break:break-all;background:#fff;border:2px dashed #E5484D;border-radius:8px;padding:6px 8px;color:#14181c}
 #devpanel .dvck{display:block;margin:6px 0;font-weight:800;cursor:pointer}
 #devpanel .dvck small{display:block;margin-left:22px;font-weight:600;font-size:11px;color:#7b8187}
@@ -69,7 +71,7 @@ const tabs={};   // 탭 내용: tabs.scene / tabs.tune / tabs.show = el => void 
 let isOpen=false,pausedByPanel=false;
 
 function headHtml(){const c=devChanged();
-  return TABS.map(([k,n])=>{const cnt=k==="tune"?c.tune:k==="show"?c.show:0;return `<button class="dvtab${DEV.ui.tab===k?" on":""}" data-tab="${k}">${n}${cnt?`<i>${cnt}</i>`:""}</button>`;}).join("");}
+  return TABS.map(([k,n])=>{const cnt=k==="tune"?c.tune:k==="show"?c.show+c.rt:0;return `<button class="dvtab${DEV.ui.tab===k?" on":""}" data-tab="${k}">${n}${cnt?`<i>${cnt}</i>`:""}</button>`;}).join("");}
 function render(){
   panel.innerHTML=`<div class="dvhd"><b>개발용</b><span class="dvtabs">${headHtml()}</span><button class="dvx" title="닫기 (\` 또는 Esc)">×</button></div><div class="dvbody"></div>`;
   const body=panel.querySelector(".dvbody"),f=tabs[DEV.ui.tab];
@@ -80,9 +82,9 @@ function refresh(){   // 탭 머리의 개수와 구석 표시를 다시 그린�
   badgeDraw();
 }
 let badgeTxt=null;
-function badgeDraw(){   // 구석 표시: 바뀐 값 개수와, 개발용 슬롯에서 하는 중인지 (슬롯 1~3의 런과 헷갈리지 않게)
-  const n=devChanged().total,t=[SLOT===0?"개발용 슬롯":"",n?`개발용 값 ${n}개`:""].filter(Boolean).join(" · ");
-  if(t===badgeTxt)return;badgeTxt=t;badge.textContent=t;badge.style.display=t?"block":"none";
+function badgeDraw(){   // 구석 표시: 바뀐 값 개수, 개발용 슬롯에서 하는 중인지, 켜 둔 체력 고정·배속 (슬롯 1~3의 런과 헷갈리지 않게, 켜 둔 것을 잊지 않게)
+  const n=devChanged().total,t=[SLOT===0?"개발용 슬롯":"",n?`개발용 값 ${n}개`:"",DEV_RT.staLock?"체력 고정":"",DEV_RT.speed!==1?"배속 ×"+DEV_RT.speed:""].filter(Boolean).join(" · ");
+  const k=(isOpen?"open|":"")+t;if(k===badgeTxt)return;badgeTxt=k;badge.textContent=t;badge.style.display=t&&!isOpen?"block":"none";   // 패널이 열려 있으면 숨긴다 (탭 머리의 개수와 겹치고 탭 버튼을 가린다)
 }
 function open(){
   if(isOpen)return;isOpen=true;
@@ -172,10 +174,17 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <label class="dvck"><input type="checkbox" data-s="zones"${DEV.show.zones?" checked":""}> ${mk("zones")}손잡이 영역<small>바닥의 초록 영역과 왼쪽 아래 "영역 안/밖". 튜토리얼 손잡이 단계와 손잡이 키를 누르는 동안에는 늘 보인다</small></label>
    <label class="dvck"><input type="checkbox" data-s="skills"${DEV.show.skills?" checked":""}> ${mk("skills")}스킬 전부 켜기<small>모든 스킬을 최대 단계로 찍은 것으로 시험한다(Q 잠시만요 등). 저장 데이터의 스킬과 포인트는 그대로</small></label>
    <label class="dvck"><input type="checkbox" data-s="ghost"${DEV.show.ghost?" checked":""}> ${mk("ghost")}가까운 캐릭터 투명 처리<small>카메라와 나 사이를 가리는 승객을 선만 남기고, 좌석 쪽을 볼 때 내 몸을 반투명하게</small></label>
+   <h4>시간·체력<small>저장하지 않음 · 새로고침하면 꺼진다</small></h4>
+   <div class="dvrow">${DEV_RT.speed!==1?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}배속 <span class="dvseg">${[.5,1,2,4].map(v=>`<button data-sp="${v}"${DEV_RT.speed===v?' class="on"':""}>×${v}</button>`).join("")}</span></div>
+   <p class="dvnote">시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(×2는 2번, ×4는 4번). 앉은 채 건너뛰기(X)와 겹치면 곱해진다.</p>
+   <label class="dvck"><input type="checkbox" data-rt="staLock"${DEV_RT.staLock?" checked":""}> ${DEV_RT.staLock?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}체력 고정<small>통근 중 체력이 줄지 않는다(늘어나는 것은 그대로). 배치·연출 확인용. 시험 버튼 "체력 -20"은 들어간다</small></label>
    <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
    <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>`;
-  el.onchange=e=>{const s=e.target.dataset.s;if(!s)return;devShowSet(s,e.target.checked);tabs.show(el);refresh();};
-  el.onclick=e=>{const b=e.target.closest("button[data-a]");if(b)devAct(b.dataset.a);};
+  el.onchange=e=>{const t=e.target,s=t.dataset.s;
+    if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다
+    if(!s)return;devShowSet(s,t.checked);tabs.show(el);refresh();};
+  el.onclick=e=>{const sp=e.target.closest("button[data-sp]");if(sp){DEV_RT.speed=+sp.dataset.sp;tabs.show(el);refresh();return;}
+    const b=e.target.closest("button[data-a]");if(b)devAct(b.dataset.a);};
 };
 
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */

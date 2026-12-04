@@ -715,7 +715,9 @@ function tuneLoad(t){   // 수치를 통째로 넣는다(내보낸 파일 불러
   devSave();return r;}
 function devChangedText(){return TUNE_DEF.filter(d=>TUNE[d.k]!==d.v).map(d=>d.n+" "+d.v+" → "+TUNE[d.k]).join(", ");}   // 바뀐 값 복사 (19 4-3): 의견이나 결정 요청에 그대로 붙이는 문장
 function devShowSet(k,v){if(!(k in DEV_SHOW_DEF))return;DEV.show[k]=!!v;devSave();}
-function devChanged(){const t=Object.keys(DEV.tune).length,s=Object.keys(DEV_SHOW_DEF).filter(k=>DEV.show[k]!==DEV_SHOW_DEF[k]).length;return {tune:t,show:s,total:t+s};}   // 기본값과 다른 항목 수
+const DEV_RT={speed:1,staLock:false};   // 19 3-A: 배속과 체력 고정. 저장하지 않는다(새로고침하면 꺼진다). 켜 있는 동안은 구석 표시에 센다 (2026-12-04 결정)
+function devTicks(dt,ff){const s=DEBUG?DEV_RT.speed:1;return {n:(ff?6:1)*(s>1?s:1),dt:s<1?dt*s:dt};}   // 배속: 시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(앉으면 이미 ×3이라 시간만 키우면 부딪힘·밀림이 틀어진다). ×0.5만 시간 절반
+function devChanged(){const t=Object.keys(DEV.tune).length,s=Object.keys(DEV_SHOW_DEF).filter(k=>DEV.show[k]!==DEV_SHOW_DEF[k]).length,r=DEBUG?(DEV_RT.speed!==1?1:0)+(DEV_RT.staLock?1:0):0;return {tune:t,show:s,rt:r,total:t+s+r};}   // 기본값과 다른 항목 수 (rt: 배속·체력 고정)
 const rand=(a,b)=>a+Math.random()*(b-a), irand=(a,b)=>Math.floor(rand(a,b+1));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)];
 const hyp=Math.hypot;
@@ -2479,6 +2481,7 @@ function handsNow(g){   // HUD의 손 아이콘에 보일 것. 3D가 정한 손(
 /* ========== 갱신 ========== */
 function update(rdt){
   const g=G,pl=g.pl;g.zoneShow=false;
+  const s0=g.stamina,n0=g.nuis;   // 개발용(19 3-A): 수치 보기의 초당 변화와 체력 고정
   if(g.tut)tutTick(rdt);
   const dt=g.tut&&g.tut.hold?0:rdt*((pl.seat&&!g.yieldEv)?seatSpd():1);   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
   g.t+=dt;g.bumpCd-=rdt;g.excuseCd=Math.max(0,g.excuseCd-rdt);if(g.squeeze>0)g.squeeze-=rdt;g.shake=Math.max(0,g.shake-rdt);
@@ -2733,6 +2736,10 @@ function update(rdt){
     else if(g.breath>=3)meltEnd("후… 심호흡. 다시 계획을 세웁니다.");
     else if(g.melt<=0)meltEnd("멘붕이 가라앉았습니다.");
   }
+  if(DEBUG){   // 19 3-A: 수치 보기의 게임 초당 변화(부드럽게), 체력 고정(통근 중 줄어든 만큼 되돌린다. 늘어나는 것은 그대로). 탈락 검사보다 먼저
+    if(dt>0){const k=Math.min(1,rdt*2),rs=(g.stamina-s0)/dt,rn=(g.nuis-n0)/dt,o=g.devRate;g.devRate=o?{sta:o.sta+(rs-o.sta)*k,nuis:o.nuis+(rn-o.nuis)*k}:{sta:rs,nuis:rn};}
+    if(DEV_RT.staLock&&g.devSta!=null&&g.stamina<g.devSta)g.stamina=g.devSta;
+    g.devSta=g.stamina;}
   if(g.sweptNow){g.sweptNow=false;swept();return;}
   if(g.ending==null){
     if(g.stamina<=0&&lineB("body",7)&&!g.lastStand){g.lastStand=true;g.stamina=15;toast("버텼다. 다리가 풀릴 뻔했지만 한 번 더 버팁니다 (체력 15).","good");sfx("good");}   // 몸 계열 7단계
@@ -4025,7 +4032,7 @@ function devAgainBind(){if(!(SLOT===0&&DEBUG&&DEV.last))return;const b=$("bdev")
 function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널 표시 탭의 버튼이 함께 쓴다. 통근 중에만
   if(!(mode==="play"&&G))return;
   if(k==="collapse"){addCollapse();toast("[시험] 붕괴 스택 +1");}
-  else if(k==="sta"){G.stamina=Math.max(1,G.stamina-20);toast("[시험] 체력 -20");}
+  else if(k==="sta"){G.stamina=Math.max(1,G.stamina-20);G.devSta=G.stamina;toast("[시험] 체력 -20");}   // 체력 고정 중에도 -20은 들어간다
   else if(k==="nuis"){G.nuis=Math.min(99,G.nuis+20);toast("[시험] 민폐 +20");}
   else if(k==="full"){G.stamina=maxSta();toast("[시험] 체력 가득");}
 }
@@ -4094,7 +4101,7 @@ function loop(now){
   try{
   if(mode==="play"&&!paused&&G){
     if(G.ff&&(!G.pl.seat||G.yieldEv||G.st>=G.N)){G.ff=false;if(G.yieldEv)toast("건너뛰기를 멈췄습니다. 앞에 양보할 분이 있습니다.");}
-    for(let i=0,n=G.ff?6:1;i<n&&mode==="play"&&G;i++)update(dt);}   // 앉은 채 도착 건너뛰기: 6배로 감는다 (앉으면 원래 3배)
+    {const tk=devTicks(dt,G.ff);for(let i=0;i<tk.n&&mode==="play"&&G;i++)update(tk.dt);}}   // 앉은 채 도착 건너뛰기: 6배로 감는다 (앉으면 원래 3배). 개발용 배속(19 3-A)도 계산 횟수로
   draw(now/1000);hud();
   }catch(e){if(loopErr++<3)console.error(e);if(DEBUG&&loopErr===1)toast("[개발] 오류: "+e.message,"bad");}   // 같은 오류가 매 프레임 쌓이지 않게 처음 몇 번만 남긴다
 }

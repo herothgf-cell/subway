@@ -56,7 +56,7 @@ test("tuneSet_invalid",()=>{const c=load({search:"?dev=1"});
   eq(run(c,"tuneSet('nope',1)"),undefined);eq(run(c,"'nope' in TUNE"),false);});
 test("devChanged_counts",()=>{const c=load({search:"?dev=1"});
   run(c,"tuneSet('seatRec',1);tuneSet('pRain',.5);devShowSet('ghost',true)");
-  eq(run(c,"JSON.stringify(devChanged())"),JSON.stringify({tune:2,show:1,total:3}));
+  eq(run(c,"JSON.stringify(devChanged())"),JSON.stringify({tune:2,show:1,rt:0,total:3}));
   run(c,"tuneResetGroup('일정')");eq(run(c,"devChanged().tune"),1);
   run(c,"tuneResetAll()");eq(run(c,"devChanged().tune"),0);});
 test("card_base_reads_tune",()=>{const c=load({search:"?dev=1"});
@@ -165,6 +165,25 @@ test("import_presets_merge_cap",()=>{const c=load({search:"?dev=1"});
 test("changed_text",()=>{const c=load({search:"?dev=1"});eq(run(c,"devChangedText()"),"");
   run(c,"tuneSet('homeBase',30);tuneSet('seatRec',.7)");
   eq(run(c,"devChangedText()"),"앉은 회복 (초당) 0.8 → 0.7, 집 기준 회복 35 → 30");});
+test("dev_ticks_speed",()=>{const c=load({search:"?dev=1"});   // 배속: 시간을 키우지 않고 한 화면에 계산을 여러 번 (×0.5만 시간 절반)
+  eq(run(c,"JSON.stringify(devTicks(.02,false))"),JSON.stringify({n:1,dt:.02}));eq(run(c,"devTicks(.02,true).n"),6,"앉은 채 건너뛰기는 지금처럼 6번");
+  run(c,"DEV_RT.speed=4");eq(run(c,"devTicks(.02,false).n"),4);eq(run(c,"devTicks(.02,false).dt"),.02);eq(run(c,"devTicks(.02,true).n"),24);
+  run(c,"DEV_RT.speed=.5");eq(run(c,"JSON.stringify(devTicks(.02,false))"),JSON.stringify({n:1,dt:.01}));
+  const p=load();run(p,"DEV_RT.speed=4");eq(run(p,"JSON.stringify(devTicks(.02,false))"),JSON.stringify({n:1,dt:.02}),"평소 주소에서는 배속 없음");});
+test("rt_counts_not_saved",()=>{const c=load({search:"?dev=1"});   // 체력 고정·배속은 저장하지 않고 구석 표시에 센다 (2026-12-04 결정)
+  run(c,"DEV_RT.speed=2;DEV_RT.staLock=true;tuneSet('seatRec',.7)");
+  eq(run(c,"JSON.stringify(devChanged())"),JSON.stringify({tune:1,show:0,rt:2,total:3}));
+  const s=saved(c);eq(JSON.stringify(s).includes("staLock")||JSON.stringify(s).includes("speed"),false,"저장하지 않는다");
+  eq(run(load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify(s)}}),"DEV_RT.speed+':'+DEV_RT.staLock"),"1:false","새로고침하면 꺼진다");});
+test("sta_lock_holds",()=>{const c=load({search:"?dev=1",store:realStore()});   // 체력 고정: 통근 중 체력이 줄지 않는다. 늘어나는 것은 그대로, 시험 버튼 -20은 들어간다
+  run(c,"devStartScene({week:3,day:1,leg:'am',door:0,sta:60,sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'off',vendor:'off',runner:'off',hikers:'off'}});for(let i=0;i<400&&G.phase!=='run';i++)update(1/30)");
+  eq(run(c,"G.phase"),"run");
+  const s0=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");
+  eq(run(c,"G.stamina<"+s0),true,"끄면 서서 줄어든다");eq(run(c,"G.devRate.sta<0"),true,"게임 초당 체력 변화");
+  run(c,"DEV_RT.staLock=true");const s1=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");
+  eq(run(c,"G.stamina>="+s1),true,"켜면 줄지 않는다");eq(run(c,"G.devRate.sta<0"),true,"초당 변화는 고정 전 값으로 보인다");
+  run(c,"devAct('sta')");run(c,"update(1/30)");eq(run(c,"G.stamina<="+s1+"-19"),true,"시험 버튼 체력 -20은 그대로 들어간다");
+  run(c,"DEV_RT.staLock=false");const s2=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");eq(run(c,"G.stamina<"+s2),true,"끄면 다시 줄어든다");});
 
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
