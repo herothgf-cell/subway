@@ -1230,7 +1230,7 @@ const WORK_CARDS=[
  {k:"dinner",n:"회식",ax:"pts",sta:-12,fat:5,pts:35,fx:{crowd:.8,tipsy:true},hangover:8,d:"+35P. 퇴근길 승객 -20%",bad:"걸음이 살짝 미끄러짐. 다음 출근 시작 체력 -8 (금요일이면 월요일)"},
  {k:"halfday",n:"반차",ax:"cond",g:"r",sta:10,fat:1,fx:{crowd:.7,ptsMul:.7,ptsWhy:"반차"},weekly:true,d:"오후에 쉰다. 낮 시간이라 한산 (퇴근길 승객 -30%)",bad:"이번 퇴근 포인트 -30%. 주 1회"},
  {k:"stairs",n:"계단으로 퇴근",ax:"cond",sta:-14,fat:-1,d:"몸은 힘들지만 피로가 풀린다"},
- {k:"nap",n:"점심 낮잠",ax:"cond",sta:6,fat:-1,fx:{ptsMul:.85,ptsWhy:"점심 낮잠"},d:"점심시간에 책상에 엎드려 20분",bad:"오후에 몰아서 일한다. 이번 퇴근 포인트 -15%"},
+ {k:"nap",n:"점심 낮잠",ax:"cond",sta:6,fat:-1,fx:{ptsMul:.85,ptsWhy:"점심 낮잠"},d:()=>eq("pillow")?"목베개를 베고 점심시간에 20분 푹 잔다 (목베개: 체력 +4 더)":"점심시간에 책상에 엎드려 20분",bad:"오후에 몰아서 일한다. 이번 퇴근 포인트 -15%"},
  {k:"cafe",n:"사내 카페",ax:"pts",sta:4,fat:2,pts:-10,d:"커피 한 잔으로 버틴다",bad:"10P. 카페인이라 피로는 쌓인다"},
  // 다음 개발 목록 3단계 (2026-12-04): 17의 6장에서 남은 카드 8종. 등급·조건은 초안대로, 체력·피로는 가정값(8단계에서 맞춘다). when: 나오는 조건
  {k:"msgr",n:"사내 메신저",ax:"info",sta:-6,fat:3,modPre:true,d:"퇴근길의 변수(만원·지연·한산)를 지금 안다",bad:"메신저를 한 번 더 들여다본다"},
@@ -1317,9 +1317,10 @@ const ctxt=v=>typeof v==="function"?v():v;   // 카드 글·포인트가 그때 
 function cardGain(c,work){   // 기준 회복(회사 0, 집 +35) + 카드의 체력 값. 지각한 날 회사 카드는 -6 (팀장 호출)
   const fri=work&&c.base&&run.day===4;   // 금요일 칼퇴 (2026-11-30): 주말 앞이라 덜 지친다 (체력 +5, 피로 -1)
   const elev=work&&run.cardEv==="elev"&&c.k==="overtime";   // 팀장과 엘리베이터 다음 날의 야근: 포인트 없음
-  return {sta:CARD_BASE[work?"work":"home"]+(c.sta||0)+(work?5*sk("lunch"):0)+(fri?5:0)-(work&&(run.cardEv==="boss"||run.cardEv==="elev"&&run.lateAm)?6:0)-(work?0:run.homeCut||0),
+  return {sta:CARD_BASE[work?"work":"home"]+(c.sta||0)+(c.k==="nap"&&eq("pillow")?NAP_PILLOW:0)+(work?5*sk("lunch"):0)+(fri?5:0)-(work&&(run.cardEv==="boss"||run.cardEv==="elev"&&run.lateAm)?6:0)-(work?0:run.homeCut||0),
     fat:(c.fat||0)-(fri?1:0),pts:elev?0:ctxt(c.pts)||0};   // homeCut: 시차 퇴근한 날 밤은 집 기준 회복 -10
 }
+const NAP_PILLOW=4;   // 목베개를 장착하고 있으면 점심 낮잠 체력 +6 → +10 (17의 8장·10, 2026-12-04 결정. 가정값)
 const forcedEv=e=>e==="deadline"||e==="elev";   // 야근이 정해진 날: 카드 한 장, 다시 뽑기 없음
 /* 다음 개발 목록 3단계 (2026-12-04)의 새 카드에 쓰는 것 */
 const raffleItems=()=>ITEMS.filter(i=>i.slot==="kit"&&i.p>0&&!profile.items.includes(i.k));   // 사내 경품 추첨: 아직 없는 소지품
