@@ -201,10 +201,15 @@ test("act_next",()=>{const c=load({search:"?dev=1",store:realStore()});   // 다
 test("act_yield",()=>{const c=load({search:"?dev=1",store:realStore()});   // 다음 역에서 어르신 양보: 앉아 있을 때만. 그 통근에 이미 양보가 있었어도
   run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");
   eq(run(c,"devAct('yield')"),false,"서 있으면 안 됨");
-  run(c,"{let s=G.seats.find(x=>!x.occ&&!x.pink&&!x.exiting);if(!s){s=G.seats.find(x=>!x.pink&&x.occ&&x.occ!=='player');const q=s.occ;G.ps=G.ps.filter(p=>p!==q);s.occ=null;}G.pl.x=s.fx;G.pl.y=s.fy;trySit(s);}");   // 출근길 첫 역의 빈자리는 대개 배려석·노약자석뿐이고 가끔 그마저 없다 (양보는 배려석만 뺀다). 없으면 한 자리를 비운다eq(run(c,"!!G.pl.seat"),true,"앉음");
+  run(c,"{let s=G.seats.find(x=>!x.occ&&!x.pink&&!x.exiting);if(!s){s=G.seats.find(x=>!x.pink&&x.occ&&x.occ!=='player');const q=s.occ;G.ps=G.ps.filter(p=>p!==q);s.occ=null;}G.pl.x=s.fx;G.pl.y=s.fy;trySit(s);}");   // 출근길 첫 역의 빈자리는 대개 배려석·노약자석뿐이고 가끔 그마저 없다 (양보는 배려석만 뺀다). 없으면 한 자리를 비운다
+  eq(run(c,"!!G.pl.seat"),true,"앉음");
   eq(run(c,"devAct('yield')"),true);run(c,"G.yieldDone=true;devAct('next')");
   eq(run(c,"!!G.yieldEv&&G.yieldEv.p.arch==='elder'"),true,"다음 역에서 어르신이 탄다");eq(run(c,"G.devYield"),false,"한 번만");
   eq(run(c,"devAct('yield')"),false,"양보 사건이 있는 동안은 안 됨");});
+test("act_next_swept",()=>{const c=load({search:"?dev=1",store:realStore()});   // 최종 검토 1: 빨리 감는 도중 환승역에서 쓸려 내리면 그렇게 알린다 (통근이 끝났다고 하지 않는다)
+  run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"});var __t=[];toast=function(m){__t.push(String(m));};G.sweptNow=true");
+  eq(run(c,"devAct('next')"),true);eq(run(c,"mode"),"reboard");
+  eq(run(c,"__t.some(m=>m.includes('쓸려 내렸습니다'))"),true,"쓸려 내림 알림");eq(run(c,"__t.some(m=>m.includes('통근이 끝났습니다'))"),false,"통근이 끝났다고 하지 않는다");});
 test("show_dest_nums",()=>{const c=load({search:"?dev=1"});   // 하차역 보기·수치 보기: 기본은 끔, 켜면 저장되고 표시 탭 개수에 센다
   eq(run(c,"DEV.show.dest+':'+DEV.show.nums"),"false:false");
   run(c,"devShowSet('dest',true);devShowSet('nums',true)");eq(run(c,"devChanged().show"),2);

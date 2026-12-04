@@ -13,7 +13,7 @@ if(!m){console.error("게임 스크립트를 찾지 못했습니다.");process.e
   if(subAt){const subs=JSON.parse(fs.readFileSync(subAt.slice(6),"utf8"));for(const [a,b] of subs){if(!m[1].includes(a)){console.error("--sub: 찾지 못함: "+a);process.exit(1);}m[1]=m[1].split(a).join(b);}console.log("수치 바꿈 "+subs.length+"건: "+subAt.slice(6));}}
 let TUNE_IN=null;   // --tune=파일.json: 개발용 패널에서 내보낸 수치 (devExport() 형식이면 그 안의 tune, 아니면 {키:값} 그대로). 게임의 tuneLoad로 넣는다
 {const tAt=args.find(a=>a.startsWith("--tune="));
-  if(tAt){const f=tAt.slice(7);let o;try{o=JSON.parse(fs.readFileSync(f,"utf8"));}catch(e){console.error("--tune: 읽지 못함: "+f+" ("+e.message+")");process.exit(1);}
+  if(tAt){const f=tAt.slice(7);let o;try{o=JSON.parse(fs.readFileSync(f,"utf8").replace(/^﻿/,""));}catch(e){console.error("--tune: 읽지 못함: "+f+" ("+e.message+")");process.exit(1);}
     if(o&&typeof o==="object"&&!Array.isArray(o)&&(o.kind==="plan-line2-dev"||"tune" in o))o=o.tune||{};
     if(!o||typeof o!=="object"||Array.isArray(o)){console.error("--tune: 수치를 찾지 못함: "+f);process.exit(1);}
     TUNE_IN=o;}}

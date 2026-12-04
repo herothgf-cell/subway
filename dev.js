@@ -99,7 +99,7 @@ function close(){
   if(!isOpen)return;isOpen=false;
   if(document.activeElement&&panel.contains(document.activeElement))document.activeElement.blur();
   panel.classList.remove("on");panel.innerHTML="";chip.style.display="";
-  if(pausedByPanel){pausedByPanel=false;if(mode==="play"&&paused){paused=false;annPause(false);}}   // 열기 전부터 떠 있던 일시정지 화면은 그대로 둔다
+  if(pausedByPanel){pausedByPanel=false;if(paused){paused=false;annPause(false);}}   // 패널이 건 멈춤은 그사이 화면이 바뀌었어도(다음 역으로 도중 쓸려 내려 문 고르기 등) 푼다. 열기 전부터 떠 있던 일시정지 화면은 그대로 둔다
 }
 const toggle=()=>isOpen?close():open();
 let wasPlay="";

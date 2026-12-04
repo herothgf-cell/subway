@@ -4049,6 +4049,7 @@ function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널
     for(const c in keys)keys[c]=false;   // 빨리 감기: 화면 없이 게임 계산을 다음 역 도착까지 돌린다(체력·피로·계획표·타고 내림이 평소대로). 도중에 통근이 끝나면 거기서 멈춘다
     const st=g.st;for(let i=0;i<4000&&G===g&&mode==="play"&&g.st===st;i++)update(1/30);
     if(G===g&&mode==="play"&&g.st!==st)toast("[시험] "+g.route[g.st]+"역까지 감았습니다.");
+    else if(mode==="reboard")toast("[시험] 빨리 감는 도중 쓸려 내렸습니다. 다시 탈 문을 고르세요.");   // 환승역 하차 인파 (통근은 이어진다)
     else if(G!==g||mode!=="play")toast("[시험] 빨리 감는 도중 통근이 끝났습니다.");}
   else if(k==="yield"){if(!devCan(k)){toast("[시험] 어르신 양보는 앉아 있을 때만 씁니다 (배려석 제외, 종점 두 역 전까지).");return false;}
     g.devYield=true;toast("[시험] 다음 역에서 어르신이 탑니다. 그때도 앉아 있으면 양보 상황이 생깁니다.");}
