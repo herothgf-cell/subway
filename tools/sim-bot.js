@@ -101,6 +101,15 @@ var __bot=(function(){
     if(by)keys[by>0?"KeyS":"KeyW"]=true;
   }
   const CARD_LATER={allnight:-10,stagger:-10,elev:-23};   // 체력으로 환산한 다음 대가: 밤샘 정주행 내일 최대 체력 -10, 시차 퇴근 오늘 밤 집 회복 -10, 팀장과 엘리베이터 내일 야근(-34)과 칼퇴(-11)의 차
+  // smart3 (2026-12-07): 포인트 1P = 체력 0.1 (포인트는 탈락에 닿지 않아 동점 가르기 정도), 다음 통근 효과의 체력 환산 (가정)
+  const CARD_PT=.1,CROWD_STA=30;   // 승객 -10%(혼잡 배수 0.1) = 체력 +3
+  function cardFxVal(c,x){const f=c.fx||{};let v=0;
+    if(f.crowd)v+=(1-f.crowd)*CROWD_STA;   // 야근 -35% → +10.5, 반차 -30%, 알람 -25%, 회식 -20%, 시차 퇴근 -15%
+    if(f.slack)v+=2;if(f.speed)v-=(1-f.speed)*60;   // 알람: 도착 시한 여유(지각 → 팀장 호출 -6 줄임). 야식: 이동 속도 -5% → -3
+    if(f.melt||f.noMelt)v+=2;if(f.joltK)v+=2;if(f.sweepK)v+=2;if(f.xferEarly)v+=2;if(f.exactBoard)v+=1;   // 봇이 실제로 쓰는 효과만 (멘붕, 흔들림, 환승 인파, 낌새 읽을 시간, 안내판으로 문 고르기)
+    if(f.ptsMul)v-=(1-f.ptsMul)*30*CARD_PT;   // 이번 통근 포인트 줄임 (편도 약 30P)
+    if(c.workout)v+=(run.workouts===2?5:run.workouts===1?2:0);   // 홈트: 그 주 3회째에 최대 체력 +5
+    return v;}
   function runOne(cfg,maxWeeks){
     profile.skills=Object.assign({},cfg.skills||{});profile.points=0;
     startRun();const legs=[];
@@ -128,6 +137,10 @@ var __bot=(function(){
             const sc=x=>{const c=deck.find(q=>q.k===x),gn=cardGain(c,work);if(gn.pts<0&&profile.points<-gn.pts)return -1e9;if(x==="snack"&&run.arrSta>=50)return -1e9;if(x==="check"&&!cfg.planPolicy)return -1e9;   // 루틴 점검: 계획표를 안 쓰는 봇은 고르지 않는다
               return gn.sta-2*gn.fat-(c.hangover||0)+(c.cure?run.hangover||0:0)+(CARD_LATER[x]||0);};
             if(run.cardEv==="sick"&&o.includes("sleep"))k="sleep";else k=o.slice().sort((x,y)=>sc(y)-sc(x))[0];}
+          else if(pol==="smart3"){   // 2026-12-07 (다음 개발 목록 8단계): 카드를 값어치대로. 체력 - 피로×2 - 숙취 + 다음 날 대가(smart2와 같음)에 포인트와 다음 통근 효과를 체력으로 환산해 더한다. 정보 카드(사내 메신저·노선 앱·옆 팀의 소문·날씨 앱·출근길 커뮤니티)와 계획 효과는 봇이 쓰지 못하므로 0
+            const sc=x=>{const c=deck.find(q=>q.k===x),gn=cardGain(c,work);if(gn.pts<0&&profile.points<-gn.pts)return -1e9;if(x==="snack"&&run.arrSta>=50)return -1e9;if(x==="check"&&!cfg.planPolicy)return -1e9;
+              return gn.sta-2*gn.fat-(c.hangover||0)+(c.cure?run.hangover||0:0)+(CARD_LATER[x]||0)+gn.pts*CARD_PT+cardFxVal(c,x);};
+            if(run.cardEv==="sick"&&o.includes("sleep"))k="sleep";else k=o.slice().sort((x,y)=>sc(y)-sc(x))[0];}
           else if(pol==="quiet"){const q=o.find(x=>{const cc=deck.find(c=>c.k===x);return cc.fx&&cc.fx.crowd;});if(q)k=q;}
           info.card=k;chooseCard(k);
           if(mode==="pre"){const o=preOptions();preDone(!cfg.planPolicy?null:cfg.planPolicy==="random"?pick(o):(cfg.planLikes||[]).find(x=>o.includes(x))||null);}}   // 내일 출근 계획 미리 적기 (2026-12-04): 계획표를 쓰는 봇만 적는다
@@ -137,6 +150,8 @@ var __bot=(function(){
         while(run&&mode==="weekend"&&run.week<=maxWeeks)restDay();   // 평일 공휴일 (04): 쉰다
       }
     }
+    if(run){legs.bonus=Math.round((run.daysDone||0)*DAY_BONUS.day*(1+DAY_BONUS.wk*(run.fullWeeks||0)));profile.points+=legs.bonus;}else legs.bonus=null;   // 최대 주차까지 버틴 런: 그만둔 것처럼 버틴 날 보너스를 더한다 (8단계 포인트 어림)
+    legs.wallet=profile.points;   // 런이 끝난 뒤 지갑 (편도 포인트 + 카드 포인트 - 카드에 쓴 포인트 + 버틴 날 보너스·월급날)
     run=null;return legs;
   }
   return {runOne};
