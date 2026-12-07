@@ -64,7 +64,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <div class="tw"><table>
 <tr><th>기능</th><th>지금</th><th>이 툴에서</th></tr>
 <tr><td>시험 키</td><td>통근 중 1 붕괴 스택 +1, 2 체력 -20, 3 민폐 +20</td><td>키는 그대로 두고, 표시 탭에 같은 버튼도 둔다</td></tr>
-<tr><td>손잡이 영역</td><td>바닥에 초록으로 늘 보이고, 화면 왼쪽 아래에 영역 안/밖 표시</td><td>표시 탭에서 켜고 끈다 (기본 켬)</td></tr>
+<tr><td>손잡이 영역</td><td>바닥에 초록으로 늘 보이고, 화면 왼쪽 아래에 영역 안/밖 표시</td><td>표시 탭에서 켜고 끈다 (기본 켬). 2026-12-07부터 본 게임에도 옅게 늘 보이며(일시정지 설정), 개발용 주소에서는 이 칸이 우선: 켜면 진하게, 끄면 옅은 바닥도 끈다</td></tr>
 <tr><td>개발용 달력</td><td>타이틀 화면에서 연도와 1주차 날짜를 고른다 (새 런부터)</td><td>상황 탭으로 옮긴다</td></tr>
 <tr><td>개발용 설정</td><td>타이틀 화면. 가까운 캐릭터 투명 처리(기본 끔), 집 기준 회복(기본 35, 25~45). 브라우저에 따로 저장</td><td>투명 처리는 표시 탭, 집 기준 회복은 수치 탭으로 옮긴다. 저장해 둔 값도 옮긴다</td></tr>
 <tr><td>3D 장면 확인</td><td>콘솔에서 <code>window.R3D</code></td><td>그대로</td></tr>
@@ -204,7 +204,7 @@ p.status{font-size:14px;color:var(--sub);margin:4px 0 10px}
 <h2>6. 표시 탭 <span class="st ok">구현됨</span></h2>
 <div class="tw"><table>
 <tr><th>항목</th><th>내용</th><th>단계</th></tr>
-<tr><td>손잡이 영역</td><td>바닥의 초록 영역과 영역 안/밖 표시. 켬/끔 (기본 켬, 지금과 같다)</td><td>1 <span class="st ok">구현됨</span></td></tr>
+<tr><td>손잡이 영역</td><td>바닥의 초록 영역(진하게)과 영역 안/밖 표시. 켬/끔 (기본 켬, 지금과 같다). 끄면 본 게임의 옅은 바닥도 끈다(2026-12-07, 일시정지 설정보다 우선)</td><td>1 <span class="st ok">구현됨</span></td></tr>
 <tr><td>가까운 캐릭터 투명 처리</td><td>지금의 개발용 설정 그대로 (기본 끔)</td><td>1 <span class="st ok">구현됨</span></td></tr>
 <tr><td>시험 버튼</td><td>붕괴 스택 +1, 체력 -20, 민폐 +20 (키 1·2·3과 같다), 체력 가득</td><td>1 <span class="st ok">구현됨</span></td></tr>
 <tr><td>하차역 보기</td><td>앉은 승객 머리 위에 내릴 역(정답)을 작게 적는다</td><td>3 <span class="st ok">구현됨</span></td></tr>
