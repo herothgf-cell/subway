@@ -68,6 +68,14 @@ s = every("16번 지하", { log: [{ k: "eye", arch: "office", st: "서초" }] },
 // 19번: 좁은 자리를 떠난 날
 every("19번 떠남", { log: [{ k: "roomNo" }], seat: null }, d => d.lines.find(l => /끝까지 앉아|그대로 앉아/.test(l)));
 s = every("19번 그대로", { log: [{ k: "roomNo" }], seat: { narrow: { asked: true } } }, () => null); some("19번 그대로", s, /그대로 앉아 있었다/);
+// 20번: 지각 사건과 맺음말. 지각한 날은 잘 풀린 날의 맺음말("오늘도 계획대로" 등)로 끝내지 않는다
+s = every("20번 지각", { late: true, trains: 3, log: [{ k: "planned", arch: "student" }] }, d => D.DIARY_TAIL.good.includes(d.tail) ? d.tail : null);
+some("20번 지각", s, /지각/); some("20번 지각 맺음말", s, /보낼 열차 수/); some("20번 지각 대수", s, /열차 3대/);
+every("20번 지각 아님", { late: false }, d => d.lines.find(l => /지각/.test(l)));
+for (const k of ["met_carrier", "met_call", "met_drunk", "carrierHit", "carrierOk", "drunkHit"]) {
+  if (!D.DIARY[k] || D.DIARY[k].t.length !== 3) { errors.push("20번 " + k + ": 문장 3개가 없다"); continue; }
+  s = every("20번 " + k, { log: [{ k }] }, () => null); some("20번 " + k, s, new RegExp(D.DIARY[k].t[0].replace(/\{\w+\}/g, ".*").replace(/[.()?]/g, m => m === ".*" ? m : "\\" + m).slice(0, 12)));
+}
 // 모든 문장: 채우지 못한 {…}가 남지 않는다
 const keys = Object.keys(D.DIARY);
 for (const k of keys) every("채움 " + k, { log: [{ k, arch: "student", n: 2, total: 3, done: 1, fail: 2, doneName: "가", failName: "나", st: "사당" }], dp: dp(3, 1), bumps: 2 },
