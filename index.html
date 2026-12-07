@@ -556,6 +556,49 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 #intro .sign button.go{background:var(--line);box-shadow:0 4px 0 #007a38}
 #intro .sign button:hover:not(:disabled),#intro .sign button:focus-visible{filter:none;outline:0;box-shadow:0 0 0 3px var(--hl)}
 #intro .sign .dir{align-self:stretch;margin:0 -44px;display:flex;justify-content:space-between;background:var(--line);color:#fff;font-weight:900;font-size:15px;padding:8px 26px}
+/* 타이틀 배경 다듬기 (2026-12-07 플레이 의견: 퀄업, 열차가 허접하다, 스크린도어가 너무 크다 → 실제 승강장 사진 참고).
+   밝은 천장 조명, 역 이름판이 붙은 스크린도어 윗단(초록 줄), 스크린도어 한 칸 = 고정창 · 출입문 두 짝 · 고정창(검은 테, 점무늬 띠, 빨간 비상문 띠, 문 번호, 노란 주의 스티커),
+   유리 너머 어두운 선로와 지나가는 2호선 전동차, 문 앞에만 노란 점자 블록이 있는 밝은 돌바닥, 문 앞에 줄 선 승객 */
+#intro .t0{background:#cfd4d8}
+#intro .t0 .ceil{position:absolute;left:0;right:0;top:0;height:13%;display:flex;justify-content:space-around;align-items:center;padding:0 6%;background:repeating-linear-gradient(90deg,transparent 0 16%,rgba(0,0,0,.06) 16% 16.25%),linear-gradient(#f1f3f4,#d7dbde)}
+#intro .t0 .ceil i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,255,255,.9),0 0 34px 12px rgba(255,250,235,.5)}
+#intro .t0 .hdr{position:absolute;left:0;right:0;top:13%;height:14%;z-index:2;background:linear-gradient(#e9ecee,#d2d7db);border-top:2px solid #b9c0c6;border-bottom:5px solid #00A84D;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+#intro .t0 .stn{position:absolute;left:6%;top:16%;height:68%;width:44%;display:flex;align-items:center;justify-content:space-between;padding:0 3%;background:#f6f7f8;border:2px solid #c3c9ce;border-radius:4px;color:#3a4148;font-weight:800;font-size:15px}
+#intro .t0 .stn b{font-size:30px;font-weight:900;color:#14181c;display:flex;align-items:center;gap:8px}
+#intro .t0 .stn b i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#00A84D;color:#fff;font-size:11px;font-weight:900}
+#intro .t0 .hdr .led{left:auto;right:5%;top:16%;width:38%;height:68%;border-width:2px}
+#intro .t0 .tun{position:absolute;left:0;right:0;top:27%;height:43%;background:repeating-linear-gradient(90deg,transparent 0 7%,rgba(255,255,255,.04) 7% 8%),linear-gradient(#262c33,#14181c)}
+#intro .t0 .psd2{position:absolute;left:0;right:0;top:27%;height:43%;z-index:1}
+#intro .t0 .pu{position:absolute;top:0;bottom:0;width:36%;display:flex;gap:.7%;padding:0 1.4%;background:linear-gradient(#d3d8dc,#c3c9ce) top/100% 3.2% no-repeat,linear-gradient(#d3d8dc,#c3c9ce) bottom/100% 4.2% no-repeat}   /* 유리 너머가 보이게 은색 틀은 위아래 띠와 창마다 두른 테로 */
+#intro .t0 .pu i{position:relative;flex:22;margin:3% 0 4%;border:7px solid #1d2329;border-radius:3px;box-shadow:0 0 0 7px #ccd1d5;
+  background:radial-gradient(circle,rgba(255,255,255,.55) 0 1.6px,transparent 2.1px) 0 50%/8px 8px repeat-x,linear-gradient(#c8323a,#c8323a) 0 61%/100% 5px no-repeat,linear-gradient(112deg,rgba(255,255,255,.16) 0 10%,transparent 10% 22%,rgba(255,255,255,.08) 22% 26%,transparent 26%),rgba(20,26,32,.28)}
+#intro .t0 .pu i.pl{flex:28}
+#intro .t0 .pu i.pl+i.pl{margin-left:-.4%}
+#intro .t0 .pu i.pl:before{content:attr(data-n);position:absolute;left:0;right:0;top:42%;height:13px;background:rgba(235,238,240,.9);color:#3a4148;font:800 10px/13px var(--font);text-align:center}
+#intro .t0 .pu i.pl:after{content:"⚠ 발빠짐 주의";position:absolute;left:8%;right:8%;bottom:5%;padding:3px 0;border-radius:2px;background:#F2C230;color:#14181c;font:800 10px/1.2 var(--font);text-align:center;white-space:nowrap;overflow:hidden}
+#intro .t0 .pu i.pl.r:after{content:"⚠ 무리한 승하차 금지"}
+#intro .t0 .floor{position:absolute;left:0;right:0;top:70%;bottom:0;overflow:hidden;background:linear-gradient(#e3e5e6,#c3c7ca)}
+#intro .t0 .floor:before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:200%;transform-origin:top;transform:perspective(320px) rotateX(60deg);background:repeating-linear-gradient(90deg,rgba(90,96,102,.22) 0 2px,transparent 2px 90px),repeating-linear-gradient(0deg,rgba(90,96,102,.22) 0 2px,transparent 2px 90px)}
+#intro .t0 .floor:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 4% 10% at 20% 40%,rgba(255,255,255,.7),transparent),radial-gradient(ellipse 4% 10% at 52% 55%,rgba(255,255,255,.6),transparent),radial-gradient(ellipse 4% 10% at 84% 38%,rgba(255,255,255,.7),transparent)}
+#intro .t0 .floor b{position:absolute;top:3%;width:18%;height:15%;margin-left:-9%;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);background:radial-gradient(circle,#c4930f 0 30%,transparent 34%) 0 0/9px 9px,#F2C230}
+#intro .t0 .qg{position:absolute;bottom:5%;height:22%;width:13%;margin-left:-6.5%;z-index:1;display:flex;justify-content:space-around;align-items:flex-end}
+#intro .t0 .qg b{position:relative;width:24%;border-radius:42% 42% 12% 12%/26% 26% 6% 6%;background:var(--c);border:2px solid #14181c;box-shadow:inset -5px 0 0 rgba(0,0,0,.18)}
+#intro .t0 .qg b:before{content:"";position:absolute;left:12%;width:76%;aspect-ratio:1;bottom:calc(100% - 3px);border-radius:50%;background:#2b2522;border:2px solid #14181c}
+#intro .t0 .qg b:nth-child(2):before{background:#4a3426}#intro .t0 .qg:nth-child(2n) b:nth-child(3):before{background:#6b6762}
+#intro .t0 .qg b:after{content:"";position:absolute;left:-35%;right:-35%;bottom:-9px;height:9px;border-radius:50%;background:rgba(0,0,0,.18)}
+#intro .t0 .qg b:nth-child(2){box-shadow:inset -5px 0 0 rgba(0,0,0,.18),inset 0 -40px 0 -26px #2f3640}
+#intro .t0 .vig{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.22))}
+/* 열차 (2026-12-07 플레이 의견: 허접하다): 2호선 전동차처럼 은색 몸체에 초록 띠 두 줄, 칸마다 출입문 4개(두 짝, 위쪽 유리), 문 사이 창문 너머 불 켜진 객실과 손잡이·승객, 칸 사이 연결부 */
+#intro .t0 .train{z-index:0;top:29%;height:40%;display:flex;gap:1.1%;background:none;opacity:1;border-radius:0;filter:blur(.35px)}
+#intro .t0 .train:after{display:none}
+#intro .t0 .tcar{position:relative;flex:none;width:49.4%;height:100%;display:flex;padding:0 1.6%;border-radius:12px 12px 4px 4px;background:linear-gradient(#4a525b 0 4%,#a9b1b8 4% 5.5%,#f1f3f5 5.5% 58%,#00A84D 58% 65%,#eef1f3 65% 68%,#00A84D 68% 70%,#e3e7ea 70% 88%,#7b838b 88% 92%,#2d3339 92%);box-shadow:inset 0 0 0 2px #8f98a0}
+#intro .t0 .tcar+.tcar:before{content:"";position:absolute;right:100%;top:14%;bottom:12%;width:2.3%;background:repeating-linear-gradient(#2d3339 0 5px,#4a525b 5px 8px)}
+#intro .t0 .tw{flex:1;position:relative}
+#intro .t0 .tw:before{content:"";position:absolute;left:9%;right:9%;top:15%;height:37%;border-radius:7px;box-shadow:inset 0 0 0 4px #39414a,inset 0 9px 0 4px rgba(0,0,0,.16);background:radial-gradient(circle at 50% 100%,#3b4654 0 9px,transparent 10px) 30% 100%/34% 36% no-repeat,radial-gradient(circle at 50% 100%,#56483e 0 9px,transparent 10px) 78% 100%/34% 40% no-repeat,radial-gradient(ellipse at 50% 100%,#46505c 0 60%,transparent 62%) 22% 100%/40% 22% no-repeat,radial-gradient(ellipse at 50% 100%,#6a5a4c 0 60%,transparent 62%) 82% 100%/40% 22% no-repeat,repeating-linear-gradient(90deg,transparent 0 9%,#c9cfd4 9% 10%,transparent 10% 25%) 0 0/100% 34% no-repeat,linear-gradient(#fff7dc,#f2d895)}
+#intro .t0 .tw:after{content:"";position:absolute;left:50%;top:15%;height:37%;width:4px;margin-left:-2px;background:#39414a}
+#intro .t0 .td{flex:none;width:9.5%;position:relative;margin:7% 0 12%;border-radius:4px;background:linear-gradient(90deg,#dfe4e8 0 49%,#8b949d 49% 51%,#dfe4e8 51%);box-shadow:inset 0 0 0 2px #7b838b,0 0 0 3px #c4cbd1}
+#intro .t0 .td:before{content:"";position:absolute;left:13%;right:13%;top:7%;height:44%;border-radius:4px;background:linear-gradient(90deg,transparent 0 40%,#39414a 40% 60%,transparent 60%),linear-gradient(#fff4d2,#f0d590);box-shadow:inset 0 0 0 3px #39414a}
+#intro .t0 .td:after{content:"";position:absolute;left:50%;bottom:-14%;width:130%;height:5%;transform:translateX(-50%);background:#59616a;border-radius:2px}
 #intro .tmemo{position:absolute;left:calc(75% - 30px);top:66%;z-index:3;background:#FFFDF4;border-radius:3px;padding:14px 22px 12px;font:30px/1.15 "Nanum Pen Script",var(--font);color:#1F2A44;transform:rotate(4deg);box-shadow:0 6px 18px rgba(0,0,0,.3)}
 #intro .tmemo:before{content:"";position:absolute;left:50%;top:-9px;width:64px;height:17px;margin-left:-32px;background:rgba(255,227,77,.85)}
 #intro .tmemo mark{background:linear-gradient(transparent 55%,var(--hl) 55% 92%,transparent 92%);color:inherit;padding:0 3px}
@@ -3695,12 +3738,15 @@ function showMenu(){   // 타이틀 화면 (01): 스크린도어 너머로 열�
   const infos=[1,2,3].map(slotInfo),bw=Math.max(0,...infos.map(i=>i.best)),sv=infos.some(i=>i.used);
   const led=(bw?`최장 개근 ${bw}주 · `:"")+`다음 열차 곧 도착 · 승강장과 열차 사이가 넓으니 발밑을 조심하세요`;
   const el=$("intro");el.classList.add("on");
-  el.innerHTML=`<div class="cut t0"><div class="led"><span>${led}</span></div><div class="psd"><i></i><i></i><i></i><i></i><i></i></div><div class="train"></div>
+  const U=[-4,32,68];   // 스크린도어 한 칸의 왼쪽 끝(%). 문 가운데는 +18
+  el.innerHTML=`<div class="cut t0"><div class="ceil">${"<i></i>".repeat(5)}</div><div class="tun"></div><div class="train">${[0,1].map(()=>`<div class="tcar">${"<i class=\"td\"></i><i class=\"tw\"></i>".repeat(4)}<i class="td"></i></div>`).join("")}</div><div class="psd2">${U.map((x,k)=>`<div class="pu" style="left:${x}%"><i></i><i class="pl" data-n="3-${k+1}"></i><i class="pl r" data-n="3-${k+1}"></i><i></i></div>`).join("")}</div>
+   <div class="hdr"><div class="stn"><span>← 봉천</span><b><i>230</i>신림</b><span>신대방 →</span></div><div class="led"><span>${led}</span></div></div>
+   <div class="floor">${U.map(x=>`<b style="left:${x+18}%"></b>`).join("")}</div>
    <div class="sign"><div class="nm">계획대로<span>,</span> 지하철</div><div class="who">파워 J 직장인의 출퇴근 자리 사수기</div>
    <div class="menu"><button class="go" id="m1">출근하기</button><button id="m2"${sv?"":" disabled"}>불러오기</button></div>
    <div class="dir"><span>◀ 집</span><span>회사 ▶</span></div></div>
    <div class="tmemo">오늘도 계획대로.${bw?`<br><mark>최장 개근 ${bw}주</mark>`:""}</div>
-   <div class="queue">${inPeople(12,true)}</div></div>`;
+   ${U.map((x,g)=>`<div class="qg" style="left:${x+18}%">${[0,1,2].map(k=>{const i=g*3+k;return `<b style="--c:${IN_HUE[(i*7+3)%IN_HUE.length]};height:${64+((i*37)%32)}%"></b>`;}).join("")}</div>`).join("")}<div class="vig"></div></div>`;   // 2026-12-07: 천장·벽·바닥과 가장자리 어둡게(vig)를 더했다. 열차를 스크린도어 뒤로
   $("m1").onclick=()=>showSlots("new");if(sv)$("m2").onclick=()=>showSlots("load");
 }   // 개발용 달력과 설정은 개발용 패널(?dev=1에서 ` 키, dev.js)로 옮겼다 (19)
 /* 런 저장 (불러오기): 통근 직전(승강장)과 주말 화면에서 저장하고, 런이 끝나면 지운다 */
