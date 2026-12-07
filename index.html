@@ -584,9 +584,9 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 #intro .t0 .qg{position:absolute;bottom:5%;height:22%;width:13%;margin-left:-6.5%;z-index:1;display:flex;justify-content:space-around;align-items:flex-end}
 #intro .t0 .qg b{position:relative;width:26%;display:block;container-type:inline-size}   /* 줄 선 승객 (2026-12-07 다듬기): 문 쪽을 보고 서서 뒷모습. 머리·어깨가 있는 상의·두 다리·신발, 둘에 한 명은 백팩, 발밑 그림자 */
 #intro .t0 .qg b .hd{position:absolute;left:19%;width:62%;aspect-ratio:1;top:0;border-radius:50% 50% 46% 46%;background:var(--hr);border:2px solid #14181c;z-index:2}
-#intro .t0 .qg b .bd{position:absolute;left:0;right:0;top:50cqw;height:52%;border-radius:40% 40% 12% 12%/24% 24% 6% 6%;background:var(--c);border:2px solid #14181c;box-shadow:inset -6px 0 0 rgba(0,0,0,.16),inset 6px 0 0 rgba(255,255,255,.08);z-index:1}
+#intro .t0 .qg b .bd{position:absolute;left:0;right:0;top:58cqw;height:50%;border-radius:36% 36% 12% 12%/18% 18% 6% 6%;background:var(--c);border:2px solid #14181c;box-shadow:inset -6px 0 0 rgba(0,0,0,.16),inset 6px 0 0 rgba(255,255,255,.08);z-index:1}
 #intro .t0 .qg b .lg{position:absolute;left:16%;right:16%;bottom:0;top:58%;background:linear-gradient(90deg,var(--pt) 0 44%,transparent 44% 56%,var(--pt) 56%);border-bottom:5px solid #14181c}
-#intro .t0 .qg b .pk{position:absolute;left:18%;right:18%;top:66cqw;height:28%;border-radius:22% 22% 16% 16%;background:var(--pk);border:2px solid #14181c;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);z-index:3}
+#intro .t0 .qg b .pk{position:absolute;left:18%;right:18%;top:76cqw;height:28%;border-radius:22% 22% 16% 16%;background:var(--pk);border:2px solid #14181c;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);z-index:3}
 #intro .t0 .qg b:after{content:"";position:absolute;left:-35%;right:-35%;bottom:-8px;height:10px;border-radius:50%;background:rgba(0,0,0,.2)}
 #intro .t0 .vig{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(18,24,34,.3) 30%,rgba(10,14,20,.62))}
 /* 2026-12-07 플레이 의견(배경이 복잡해 타이틀이 눈에 안 들어온다): 배경은 한 걸음 물러나게. 색을 빼고 조금 흐리게, 위에 남색 막을 덮고, 글자가 있는 것(역 이름판, 문 번호, 주의 스티커)은 뺐다. 역명판(타이틀)만 또렷하다 */
@@ -595,6 +595,15 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 #intro .t0 .pu i.pl:before,#intro .t0 .pu i.pl:after{display:none}
 #intro .t0 .hdr .led{left:31%;right:31%;width:auto}
 #intro .t0 .sign{box-shadow:0 10px 0 rgba(0,0,0,.3),0 30px 80px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.08)}
+/* 인트로 컷 ③ (2026-12-07 플레이 의견: 타이틀 뜨기 전 장면은 예전 그림 그대로였다): 같은 승강장에 열차가 들어와 서고, 제목이 뜰 때 배경이 타이틀처럼 물러난다 */
+#intro .t0.c3{cursor:pointer}
+#intro .t0.c3 .train{animation:i-arrive 3.6s cubic-bezier(.2,.7,.3,1) forwards,i-back3t 4s forwards}
+#intro .t0.c3 .ceil,#intro .t0.c3 .hdr,#intro .t0.c3 .tun,#intro .t0.c3 .psd2,#intro .t0.c3 .floor,#intro .t0.c3 .qg{animation:i-back3 4s forwards}
+@keyframes i-back3{0%,55%{filter:none}80%,100%{filter:saturate(.55) blur(1.2px)}}
+@keyframes i-back3t{0%,55%{filter:blur(.35px)}80%,100%{filter:saturate(.55) blur(1.6px)}}
+#intro .t0.c3 .vig{animation:i-vig3 4s forwards}
+@keyframes i-vig3{0%,55%{opacity:0}80%,100%{opacity:1}}
+#intro .t0.c3 .logo{z-index:2;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 40px rgba(0,0,0,.6)}
 /* 열차 (2026-12-07 플레이 의견: 허접하다): 2호선 전동차처럼 은색 몸체에 초록 띠 두 줄, 칸마다 출입문 4개(두 짝, 위쪽 유리), 문 사이 창문 너머 불 켜진 객실과 손잡이·승객, 칸 사이 연결부 */
 #intro .t0 .train{z-index:0;top:29%;height:40%;display:flex;gap:1.1%;background:none;opacity:1;border-radius:0;filter:blur(.35px)}
 #intro .t0 .train:after{display:none}
@@ -3739,21 +3748,25 @@ function tipClose(){const d=$("ptip");if(d&&d.remove)d.remove();}
 function tipShow(k){tipClose();if(!TIPS[k]||!run)return;const d=document.createElement("div");d.className="ptipdim";d.id="ptip";
   d.innerHTML='<div class="ptip"><button class="x">닫기 (Esc)</button>'+TIPS[k]()+"</div>";d.onclick=e=>{if(e.target===d||e.target.classList.contains("x"))tipClose();};$("ov").appendChild(d);sfx("tick");}
 addEventListener("keydown",e=>{if(e.code==="Escape"&&document.getElementById("ptip")){e.stopImmediatePropagation();e.preventDefault();tipClose();}},true);
+function platBg(led){   // 승강장 배경 (2026-12-07): 타이틀과 인트로 컷 ③이 함께 쓴다. 천장 조명, 선로와 전동차, 스크린도어, 윗단 전광판, 바닥과 점자 블록, 문마다 줄 선 승객, 어둡게 덮는 막(vig)
+  const U=[-4,32,68];   // 스크린도어 한 칸의 왼쪽 끝(%). 문 가운데는 +18
+  return `<div class="ceil">${"<i></i>".repeat(5)}</div><div class="tun"></div><div class="train">${[0,1].map(()=>`<div class="tcar">${"<i class=\"td\"></i><i class=\"tw\"></i>".repeat(4)}<i class="td"></i></div>`).join("")}</div><div class="psd2">${U.map((x,k)=>`<div class="pu" style="left:${x}%"><i></i><i class="pl" data-n="3-${k+1}"></i><i class="pl r" data-n="3-${k+1}"></i><i></i></div>`).join("")}</div>
+   <div class="hdr"><div class="led"><span>${led}</span></div></div>
+   <div class="floor">${U.map(x=>`<b style="left:${x+18}%"></b>`).join("")}</div>
+   ${U.map((x,g)=>`<div class="qg" style="left:${x+18}%">${[0,1,2].map(k=>{const i=g*3+k;return `<b style="--c:${IN_HUE[(i*7+3)%IN_HUE.length]};--hr:${["#2b2522","#4a3426","#1d1d22","#6b6762","#3a2a22"][(i*3)%5]};--pt:${["#2a3140","#3b3f46","#5a4a3c","#1f2630"][i%4]};--pk:${["#2f3640","#7a2f2f","#35506b"][i%3]};height:${70+((i*37)%26)}%"><i class="hd"></i><i class="bd"></i><i class="lg"></i>${i%2?"<i class=\"pk\"></i>":""}</b>`;}).join("")}</div>`).join("")}<div class="vig"></div>`;
+}
 function showMenu(){   // 타이틀 화면 (01): 스크린도어 너머로 열차가 지나가고, 역명판이 메뉴. 전광판에 최장 개근 기록
   devSlotLeave();   // 개발용 슬롯에 있었으면 쓰던 슬롯으로 돌아온다 (19)
   mode="menu";G=null;IN=null;$("ov").classList.remove("on");banner(null);prompt(null);$("card").style.display="none";$("tutmemo").style.display=$("tutcard").style.display="none";
   const infos=[1,2,3].map(slotInfo),bw=Math.max(0,...infos.map(i=>i.best)),sv=infos.some(i=>i.used);
   const led=(bw?`최장 개근 ${bw}주 · `:"")+`다음 열차 곧 도착 · 승강장과 열차 사이가 넓으니 발밑을 조심하세요`;
   const el=$("intro");el.classList.add("on");
-  const U=[-4,32,68];   // 스크린도어 한 칸의 왼쪽 끝(%). 문 가운데는 +18
-  el.innerHTML=`<div class="cut t0"><div class="ceil">${"<i></i>".repeat(5)}</div><div class="tun"></div><div class="train">${[0,1].map(()=>`<div class="tcar">${"<i class=\"td\"></i><i class=\"tw\"></i>".repeat(4)}<i class="td"></i></div>`).join("")}</div><div class="psd2">${U.map((x,k)=>`<div class="pu" style="left:${x}%"><i></i><i class="pl" data-n="3-${k+1}"></i><i class="pl r" data-n="3-${k+1}"></i><i></i></div>`).join("")}</div>
-   <div class="hdr"><div class="led"><span>${led}</span></div></div>
-   <div class="floor">${U.map(x=>`<b style="left:${x+18}%"></b>`).join("")}</div>
+  el.innerHTML=`<div class="cut t0">${platBg(led)}
    <div class="sign"><div class="nm">계획대로<span>,</span> 지하철</div><div class="who">파워 J 직장인의 출퇴근 자리 사수기</div>
    <div class="menu"><button class="go" id="m1">출근하기</button><button id="m2"${sv?"":" disabled"}>불러오기</button></div>
    <div class="dir"><span>◀ 집</span><span>회사 ▶</span></div></div>
    <div class="tmemo">오늘도 계획대로.${bw?`<br><mark>최장 개근 ${bw}주</mark>`:""}</div>
-   ${U.map((x,g)=>`<div class="qg" style="left:${x+18}%">${[0,1,2].map(k=>{const i=g*3+k;return `<b style="--c:${IN_HUE[(i*7+3)%IN_HUE.length]};--hr:${["#2b2522","#4a3426","#1d1d22","#6b6762","#3a2a22"][(i*3)%5]};--pt:${["#2a3140","#3b3f46","#5a4a3c","#1f2630"][i%4]};--pk:${["#2f3640","#7a2f2f","#35506b"][i%3]};height:${70+((i*37)%26)}%"><i class="hd"></i><i class="bd"></i><i class="lg"></i>${i%2?"<i class=\"pk\"></i>":""}</b>`;}).join("")}</div>`).join("")}<div class="vig"></div></div>`;   // 2026-12-07: 천장·벽·바닥과 가장자리 어둡게(vig)를 더했다. 열차를 스크린도어 뒤로
+   </div>`;
   $("m1").onclick=()=>showSlots("new");if(sv)$("m2").onclick=()=>showSlots("load");
 }   // 개발용 달력과 설정은 개발용 패널(?dev=1에서 ` 키, dev.js)로 옮겼다 (19)
 /* 런 저장 (불러오기): 통근 직전(승강장)과 주말 화면에서 저장하고, 런이 끝나면 지운다 */
@@ -3803,7 +3816,7 @@ function introCut(id){
   if(id==="c1")return `<div class="cut c1"><div class="zz">새벽.<br>방은 아직 어둡다.</div><div class="phone"><div class="t">${d.t[0]}</div><div class="a">알람 · 출근</div><div class="off">끄기</div></div><div class="hand"></div></div>`;
   if(id==="c2"){const rows=[[d.t[0],"기상"],[d.t[1],c.home+"역 "+d.door+" 승강장"],[d.t[2],"탑승 ("+d.dir+")"],[d.t[3],"착석 · "+d.seat,1],["",c.work+" 도착 → 커피"]];
     return `<div class="cut c2"><div class="planner"><h3>1주차 월요일</h3>${rows.map(r=>`<div class="row"><b>${r[0]}</b><span class="${r[2]?"mk":""}">${r[1]}</span></div>`).join("")}<div class="say">"오늘도 계획대로."</div></div></div>`;}
-  if(id==="c3")return `<div class="cut c3"><div class="led"><span>이번 열차  ${c.home}  ·  ${d.dir}  ·  계획대로, 지하철</span></div><div class="psd"><i></i><i></i><i></i><i></i><i></i></div><div class="train"></div><div class="queue">${inPeople(16,true)}</div><div class="logo">계획대로<span>,</span> 지하철</div></div>`;
+  if(id==="c3")return `<div class="cut t0 c3">${platBg(`이번 열차  ${c.home}  ·  ${d.dir}  ·  계획대로, 지하철`)}<div class="logo">계획대로<span>,</span> 지하철</div></div>`;
   return `<div class="cut c4"><div class="car"><div class="crowd">${inPeople(36,false)}</div><div class="dl"></div><div class="dr"></div></div><div class="memo">${d.t[2]} 탑승 ✔<br><span class="crack">${d.t[3]} 착석</span></div><div class="cap">"…계획에 없던 인파다."</div></div>`;
 }
 function introPlay(full){
