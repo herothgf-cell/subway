@@ -32,6 +32,10 @@ button{font-family:inherit;cursor:pointer}
 #route{display:flex;align-items:flex-start;position:relative;transition:transform .5s}
 #route:before{content:"";position:absolute;left:var(--half,32px);right:var(--half,32px);top:6px;height:5px;background:var(--line);border-radius:3px}
 /* 2026-12-01 (1차 플레이 의견): 역 칸 폭을 모두 같게 하고 칸 단위로만 민다. 창 끝에서 역 이름이 반쯤 잘리지 않고, 가려진 역 수는 양 끝 표지(‹2, 3›)로 */
+/* 2026-12-07 플레이 의견: 실제 승강장 전광판처럼 노선 위에 열차가 지금 어디쯤 오는지 보인다. 다음 역에 다가오면(정차 흔들림 직전) 노랗게 */
+#rtTrain{position:absolute;top:0;left:0;z-index:1;height:17px;padding:0 4px;border-radius:5px;background:#fff;border:2px solid #00A84D;color:#00A84D;font:800 9.5px/13px var(--font);letter-spacing:-.04em;white-space:nowrap;pointer-events:none;transform:translateX(-50%);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+#rtTrain.near{background:#FFE34D;border-color:#14181c;color:#14181c}
+#rtTrain.idle{display:none}
 .stop{flex:none;width:64px;text-align:center;font-size:11.5px;color:var(--mute);position:relative;padding-top:18px;white-space:nowrap;letter-spacing:-.02em}
 .stop i{position:absolute;top:1px;left:50%;margin-left:-8px;width:15px;height:15px;border-radius:50%;background:#fff;border:3.5px solid var(--line)}
 #routewin .rtm{position:absolute;top:0;bottom:0;width:20px;z-index:2;background:var(--card);display:none}   /* 역이 창보다 많을 때만: 양 끝 20px에 가려진 역 수 */
@@ -576,7 +580,8 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 /* 일시정지 설정 묶음 (7단계, 2026-12-07): 남색 판 한 줄에 켬/끔 스위치 */
 .sheet.cc .pset{background:var(--sign);border-radius:12px;padding:10px 16px;margin:8px 0 6px;color:#fff}
 .sheet.cc .pset h4{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--signSub);letter-spacing:.02em}
-.sheet.cc .pset label{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14.5px;font-weight:800}
+.sheet.cc .pset label+label{margin-top:10px}
+.pset label{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14.5px;font-weight:800}
 .sheet.cc .pset label small{display:block;font-size:12px;font-weight:600;color:var(--signSub);margin-top:1px}
 .sheet.cc .pset input{position:absolute;opacity:0;pointer-events:none}
 .sheet.cc .pset .sw{flex:none;position:relative;width:44px;height:24px;border-radius:12px;background:var(--track);transition:background .15s}
@@ -1887,15 +1892,21 @@ const hasCar=()=>!!(run&&run.leg==="we"&&run.appt&&run.appt.carrier);
 const CAR_L=24,CAR_R=17;
 function myCar(g,dt,movers){
   const pl=g.pl;if(!hasCar()){pl.car=null;return;}
-  let c=pl.car;if(!c||hyp(c.x-pl.x,c.y-pl.y)>70)c=pl.car={x:pl.x-CAR_L*.8,y:pl.y+(pl.y>MID_Y?-8:8),cd:0,v:0};
-  const ox=c.x,oy=c.y,near=()=>{const dx=c.x-pl.x,dy=c.y-pl.y,d=hyp(dx,dy)||1;if(d>CAR_L){c.x=pl.x+dx/d*CAR_L;c.y=pl.y+dy/d*CAR_L;}else if(d<16){c.x=pl.x+dx/d*16;c.y=pl.y+dy/d*16;}};
+  // 2026-12-07 플레이 의견("캐리어를 이렇게 끄는 사람이 어디 있음"): 몸 앞으로 돌아와 손을 앞으로 뻗어 끄는 모습이 되었다.
+  // 캐리어는 늘 몸(시선 방향)의 오른쪽 조금 뒤, 오른손 아래로 따라온다. 앉아 있으면 무릎 앞에 세워 둔다
+  const gc=Math.cos(pl.gaze||0),gs=Math.sin(pl.gaze||0),tx=pl.seat?pl.x+gc*18:pl.x-gc*9-gs*15,ty=pl.seat?pl.y+gs*18:pl.y-gs*9+gc*15;
+  let c=pl.car;if(!c||hyp(c.x-pl.x,c.y-pl.y)>70)c=pl.car={x:tx,y:ty,cd:0,v:0};
+  const ox=c.x,oy=c.y;{const k=Math.min(1,dt*8);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;}
+  const near=()=>{const dx=c.x-pl.x,dy=c.y-pl.y,d=hyp(dx,dy)||1;if(d>CAR_L){c.x=pl.x+dx/d*CAR_L;c.y=pl.y+dy/d*CAR_L;}else if(d<16){c.x=pl.x+dx/d*16;c.y=pl.y+dy/d*16;}};
   near();constrain(c);if(c.cd>0)c.cd-=dt;
   for(const q of movers){if(q.state==="gone"||q.state==="seated"||(q.state==="boarding"&&q.step===0))continue;
     const ex=q.x-c.x,ey=q.y-c.y,e=hyp(ex,ey);if(e>=CAR_R||e<.01)continue;const o=CAR_R-e,fix=q.slot&&q.state==="standing",k=fix?0:.7;
     q.x+=ex/e*o*k;q.y+=ey/e*o*k;if(k)constrain(q);c.x-=ex/e*o*(1-k);c.y-=ey/e*o*(1-k);
     if(c.v>35&&c.cd<=0&&o>3){c.cd=1.4;const n=Math.round(4*(1-.2*sk("face"))*10)/10;g.nuis+=n;g.fx.push({x:c.x,y:c.y-20,t:0,txt:"캐리어가 부딪힘 · 민폐 +"+n});say(q,pick(["앗, 발…","캐리어 좀…","(움찔)"]));sfx("bump");}}
   near();constrain(c);
-  c.v+=(hyp(c.x-ox,c.y-oy)/Math.max(dt,.001)-c.v)*Math.min(1,dt*10);
+  // 부딪힘 판정 속도는 내가 걸어간 속도로 잰다(둘러보느라 몸을 돌려 캐리어가 옆으로 돌아오는 것은 민폐로 치지 않는다)
+  const mv=c.px==null?0:hyp(pl.x-c.px,pl.y-c.py);c.px=pl.x;c.py=pl.y;
+  c.v+=(mv/Math.max(dt,.001)-c.v)*Math.min(1,dt*10);
 }
 function carrierHit(){const g=G,P=g.pl,c=g.carrier,dmg=bumpDmg()+2;g.stamina-=dmg;g.bumps++;g.shake=Math.max(g.shake,.3);if(c){P.vx+=Math.sign(c.vx||1)*140*(1-.5*brK());}   // 2026-12-01: 발등을 찍혀 체력 -(충돌+2), 굴러온 쪽으로 밀린다
   toast("굴러온 캐리어에 발등을 찍혔습니다 (체력 -"+dmg+"). 굴러올 때 E로 잡을 수 있습니다.","bad");if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
@@ -2010,6 +2021,26 @@ function zoneMode(g){if((DEBUG&&DEV.show.zones)||(g&&g.tut&&g.tut.zones)||(g&&g.
 const ZONE_A=[0,.1,.3];   // 3D 바닥의 불투명도 (옅게, 진하게). 2D 보기는 ZONE_A2
 const ZONE_A2=[0,.08,.22];
 function nearPole(x,y){for(const d of DOORS)for(const px of[d.x,d.x+DOOR_W])for(const py of POLE_Y)if(Math.abs(x-px)<22&&Math.abs(y-py)<30)return true;return false;}   // 출입문 옆 기둥
+/* 승객이 쥔 고리 (2026-12-07 플레이 의견: 봇이 손잡이를 잡고 있으면 내가 못 잡는다. 기획자 결정: 설정 "다른 승객이 쥔 손잡이는 못 잡음" 기본 켬).
+   고리는 좌석 한 칸마다 하나(3D와 같은 자리, 54개). 멈춰 선 승객 가운데 한 손이 비는 차림(HOLD_ARM)은 고리를 쥔다:
+   좌석 앞자리(slot)를 차지한 사람은 grab(80%)이면 그 좌석 위 고리, 손잡이 줄 아래에 그냥 선 사람은 grab2(80%, id로 정함)이면 17px(0.3m) 안의 가장 가까운 빈 고리.
+   내가 먼저 쥔 고리는 승객이 가져가지 않는다. 설정을 켜면 좌석 앞 손잡이 줄에서는 38px(0.65m) 안에 빈 고리가 있어야 잡힌다(문 옆 기둥은 그대로). 끄면 전처럼 영역 안이면 늘 잡힌다.
+   3D(game3d.js)도 이 배정(g.ringBy, g.myRing)을 그대로 그린다 */
+const HOLD_ARM={student:1,hiker:-1,lawyer:1,sleeper:1,plain:-1,mom:1,transfer:1,teen:-1};   // 고리를 잡는 손 (+1 왼손, -1 오른손). 짐을 두 손에 든 차림은 잡지 않는다 (전에는 game3d.js에)
+const MODEL_KEYS=new Set(["student","office","hiker","lawyer","transfer","sleeper","teen","shopper","plain","mom","elder"]);   // characters.js의 3D 모델 유형
+const holdArmOf=p=>HOLD_ARM[MODEL_KEYS.has(p.arch)?p.arch:(ARCH[p.arch]&&ARCH[p.arch].look)||"plain"]||0;
+const RING_DY=CAR.h/2-1.05*58,RINGS=[];
+for(const sd of[-1,1])for(const c of SEAT_SECS)for(let k=0;k<c.w/SEAT_W;k++)RINGS.push({x:c.x+SEAT_W*(k+.5),y:CAR.y+CAR.h/2+sd*RING_DY,i:RINGS.length});
+const ringBlock=()=>profile.ringBlock!==false;
+function ringNear(x,y,r,by,me){let b=null,bd=r*r;for(const o of RINGS){if(by&&by[o.i]&&by[o.i]!==me)continue;const d=(o.x-x)**2+(o.y-y)**2;if(d<bd){bd=d;b=o;}}return b;}
+function ringsTick(g){
+  const by=new Array(RINGS.length).fill(null);if(g.myRing!=null)by[g.myRing]="player";
+  for(const p of g.ps){if(p.state!=="standing"||p.prep||p.fk>0||p.delay!=null||!holdArmOf(p))continue;let r=null;
+    if(p.slot){if(p.grab&&hyp(p.x-p.slot.fx,p.y-p.slot.fy)<8)r=ringNear(p.slot.x,p.slot.side==="top"?RINGS[0].y:RINGS[RINGS.length-1].y,12,by,p);}
+    else if(hyp(p.x-p.hx,p.y-p.hy)<6){if(p.grab2==null)p.grab2=p.id%5!==0;if(p.grab2)r=ringNear(p.x,p.y,17,by,p);}
+    if(r&&!by[r.i])by[r.i]=p;}
+  g.ringBy=by;
+}
 function nearHandle(x,y){
   for(const c of SEAT_SECS){if(x>c.x-4&&x<c.x+c.w+4&&(Math.abs(y-AY0)<26||Math.abs(y-AY1)<26))return true;}   // 노약자석 앞에도 손잡이 줄이 있다
   for(const d of DOORS)for(const px of[d.x,d.x+DOOR_W])for(const py of POLE_Y)if(Math.abs(x-px)<22&&Math.abs(y-py)<30)return true;
@@ -2867,11 +2898,14 @@ function update(rdt){
   const vn=g.vend&&g.vend.p&&!g.vend.done&&!pl.seat&&Math.abs(pl.y-MID_Y)<34&&(pl.x-g.vend.p.x)*g.vend.dir>0&&(pl.x-g.vend.p.x)*g.vend.dir<220;   // 판매원이 내 쪽으로 온다
   prompt(g.carrier&&g.carrier.roll>0&&!pl.seat&&hyp(pl.x-g.carrier.x,pl.y-g.carrier.y)<60?"<kbd>E</kbd> 굴러오는 캐리어 잡기 (+10P, 민폐 -10)":vn?"판매원이 옵니다 · 좌석 앞 줄로 비켜서면 밀리지 않습니다":g.melt>0&&!pl.seat?"멘붕! 가만히 서서 심호흡 "+Math.max(0,3-g.breath).toFixed(1)+"초 (또는 자리에 앉기)":g.yieldEv&&g.yieldEv.active?"<kbd>E</kbd> 자리 양보하기 (+"+(g.yieldEv.kind==="badge"?30:25)+"P, 민폐 -30)":hurtJolt(g)&&g.hurtP&&g.ps.includes(g.hurtP)&&g.hurtP.state==="standing"&&!pl.seat&&!hurtJolt(g).caught&&hyp(pl.x-g.hurtP.x,pl.y-g.hurtP.y)<60?"<kbd>E</kbd> 휘청이는 다친 승객 붙잡아 주기 (+15P)":g.strollBlk?(g.strollP.chair?"휠체어":"유모차")+"가 이 자리로 오려 합니다 · 비켜 주면 +5P":g.exitBlock?"내리는 사람이 먼저. <kbd>A</kbd>/<kbd>D</kbd>로 몸을 옆으로 돌려 길을 터 주세요 (돌린 쪽을 막습니다)":pl.seat&&pl.seat.lean&&!pl.seat.lean.spOff?(leanOn(pl.seat)?"옆 승객이 기대 있습니다 (회복 멈춤). ":"옆 승객이 졸다가 기댑니다. ")+"<kbd>Q</kbd> 실례합니다 (깨우기)":pl.seat&&pl.seat.narrow&&!pl.seat.narrow.asked?"좁은 자리 (회복 절반). <kbd>Q</kbd> 실례합니다 (60% 성공, 실패하면 민폐 +5)":pl.phone?"휴대폰 보는 척 (눈에 덜 띄지만 시야가 좁고 걸음이 느립니다)":null);
   // 플레이어
+  if(pl.seat)g.myRing=null;ringsTick(g);   // 승객이 쥔 고리 (2026-12-07)
   let touching=false,myPush=false;
   if(!pl.seat){
     {const want=!!(keys.ShiftLeft||keys.ShiftRight||keys.Space||keys.Mouse2);if(want&&!pl.seat)g.zoneShow=true;
-    const ok=want&&nearHandle(pl.x,pl.y),grip=want&&!ok&&eq("grip");
-      if(want&&!ok&&!grip&&!pl.noHandle){pl.noHandle=true;toast("여기에는 잡을 손잡이가 없습니다. 좌석 앞이나 문 옆 기둥으로 가세요.");}
+    const zone=want&&nearHandle(pl.x,pl.y),pole=zone&&nearPole(pl.x,pl.y),ring=zone&&!pole?ringNear(pl.x,pl.y,38,g.ringBy,"player"):null,taken=zone&&!pole&&!ring&&ringBlock();
+    const ok=zone&&!taken,grip=want&&!ok&&eq("grip");
+    g.myRing=ok&&ring?ring.i:null;   // 내가 쥔 고리 (기둥이면 없음). 승객은 이 고리를 가져가지 않는다
+    if(want&&!ok&&!grip&&!pl.noHandle){pl.noHandle=true;toast(taken?"가까운 손잡이를 다른 승객이 모두 잡고 있습니다. 빈 고리 쪽이나 문 옆 기둥으로 가세요.":"여기에는 잡을 손잡이가 없습니다. 좌석 앞이나 문 옆 기둥으로 가세요.");}
       if(!want)pl.noHandle=false;
       const hr=handRule(g,pl,ok||grip,!!keys.KeyR);
       pl.brace=ok&&hr.hold;pl.grip=grip&&hr.hold;pl.phone=hr.phone;}   // 휴대용 손잡이 (10): 손잡이가 없는 곳에서 절반 효과. 손이 모자라면 손잡이나 휴대폰 중 하나가 꺼진다 (20)
@@ -3091,11 +3125,13 @@ function steer(p,tx,ty,sp,dt,movers,sep){
     const ex=p.x-q.x,ey=p.y-q.y,e=hyp(ex,ey);
     const sr=sep?31:27;   // 서 있는 사람끼리는 31px (2026-12-01: 27이면 어깨가 겹쳤다)
     if(e<sr&&e>.01){const f=(sr-e)*(sep?5:p.rude?1.2:2.2);vx+=ex/e*f;vy+=ey/e*f;
+      if(sep&&!p.slot&&q.state==="standing"){const t={x:p.hx+ex/e*(sr-e)*dt*1.5,y:p.hy+ey/e*(sr-e)*dt*1.5};constrain(t);p.hx=t.x;p.hy=t.y;}   // 2026-12-07 플레이 의견(서로 겹친 승객이 계속 비빈다): 제자리가 겹치면 제자리도 조금씩 떼어 놓아, 끌어당김과 밀어냄이 맞서 떨지 않게
       if(p.rude&&!sep&&e<22&&q.state==="standing"&&q.delay==null){const k=(22-e)*3.2*dt;q.x-=ex/e*k;q.y-=ey/e*k;constrain(q);   // 밀치고 가는 승객은 서 있는 사람을 밀어낸다
         if(!(q.ouch>0)&&Math.random()<.3){q.ouch=4;say(q,pick(["아, 좀…","밀지 마세요","어어"]));}}}
   }
+  if(sep&&hyp(vx,vy)<9){vx=0;vy=0;}   // 2026-12-07: 서 있는 사람은 아주 작은 힘에는 움직이지 않는다 (밀고 당기기가 맞서 제자리에서 떨던 것)
   p.x+=vx*dt;p.y+=vy*dt;constrain(p);
-  if(hyp(vx,vy)>12)p.face=Math.atan2(vy,vx);
+  if(hyp(vx,vy)>(sep?40:12))p.face=Math.atan2(vy,vx);   // 서 있는 사람은 조금 밀릴 때 몸을 돌리지 않는다
 }
 
 /* ========== 그리기 ========== */
@@ -3473,7 +3509,7 @@ function buildRoute(){
   const lab=i=>true;   // 2026-12-01: 역 간격을 줄이지 않으니 모든 역 이름을 적는다 (전에는 정거장이 많으면 가까운 역만)
   const tl=n=>{const tr=(ST[n]&&ST[n].tr)||[];return tr.length?`<span class="tl">${tr.map(t=>{const c=LINE_C[t]||["#7b8187",t.replace(/선$/,"")];return `<b style="background:${c[0]}" title="${t}">${c[1]}</b>`;}).join("")}</span>`:"";};   // 갈아탈 노선 표지
   $("route").innerHTML=g.route.map((n,i)=>{const xf=((ST[n]&&ST[n].tr)||[]).length>0;
-    return `<div class="stop ${i<g.st?"past":i===g.st?"now":""} ${i===g.N?"goal":""} ${xf?"xf":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+goal+"</em>":""}${xf&&lab(i)?tl(n):""}</div>`;}).join("");
+    return `<div class="stop ${i<g.st?"past":i===g.st?"now":""} ${i===g.N?"goal":""} ${xf?"xf":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+goal+"</em>":""}${xf&&lab(i)?tl(n):""}</div>`;}).join("")+`<span id="rtTrain" class="idle">열차</span>`;
   routeFocus();
   $("daytxt").textContent=DAYS[run.day]+" "+legName();
   $("weektxt").textContent=g.st>=g.N?"도착":g.route[g.N]+"("+goal+")까지 "+(g.N-g.st)+"정거장";
@@ -3481,7 +3517,7 @@ function buildRoute(){
 function routeFocus(){   // 2026-12-01 (1차 플레이 의견): 창에 들어가는 만큼의 역을 같은 폭 칸으로 보이고, 지금 역에 맞춰 칸 단위로 민다
   const g=G,win=$("routewin"),r=$("route");if(!g||!win||!r)return;
   const n=g.N+1,ww=win.clientWidth||560,MIN=60,over=n*MIN>ww,gut=over?20:0,aw=ww-2*gut,k=clamp(Math.floor(aw/MIN),3,n),sw=aw/k;   // 칸은 60px 이상 (가장 긴 역 이름 "서울대입구"가 들어가는 폭). 넘치면 양 끝 20px은 표지 자리
-  r.style.width=n*sw+"px";r.style.setProperty("--half",sw/2+"px");for(let i=0;i<r.children.length;i++)r.children[i].style.width=sw+"px";
+  r.style.width=n*sw+"px";r.dataset.sw=sw;r.style.setProperty("--half",sw/2+"px");for(const c of r.querySelectorAll(".stop"))c.style.width=sw+"px";
   const s=clamp(g.st-Math.floor((k-1)/3),0,n-k);   // 지금 역은 왼쪽에서 1/3쯤: 지나온 역 하나둘과 앞으로 갈 역을 더 많이
   r.style.transform="translateX("+(gut-s*sw)+"px)";
   const L=$("rtL"),R=$("rtR"),rest=n-k-s;L.style.display=over?"block":"none";R.style.display=over?"block":"none";
@@ -3514,6 +3550,8 @@ function hud(){
    {document.querySelectorAll("#fmeter .ftk").forEach((b,i)=>{b.style.left=Math.min(100,(i+1)*TUNE.fatStep/FAT_GAUGE*100)+"%";});}}   // 피로 단계: 이름표가 뻐근·지침·녹초로 바뀌고 소모 증가를 보인다   // 16 누적 피로 게이지: 지금 피로 + 이번 통근에서 쌓일 만큼(줄무늬). 정산에서 피로를 더한 뒤(fatGain)에는 미리 보기를 지운다
   $("nval").textContent=Math.floor(g.nuis);
   $("pts").textContent=run?profile.points+g.pts:0;$("led").textContent=g.led;
+  {const tr=$("rtTrain"),sw=+(($("route")||{}).dataset||{}).sw||0;if(tr&&sw){const run_=g.phase==="run"&&g.ending==null,p=run_?clamp(g.t/runT(),0,1):0,cl=!run_?"idle":p>=.82?"near":"";   // 열차 위치 (역 사이를 달리는 동안만)
+    tr.style.left=(sw/2+(g.st+p)*sw)+"px";if(tr.className!==cl)tr.className=cl;}}
   {const h=handsNow(g),drop=g.handFlash>0;for(const k of["L","R"]){const el=$("hd"+k),v=h[k]||"",key=v+(drop&&!v?"!":"");if(el.dataset.v===key)continue;el.dataset.v=key;   // 20 손 두 개 규칙
       el.className="hd"+(v?" on":"")+(drop&&!v?" drop":"");el.querySelector("path").setAttribute("d",v?HAND_IC[v][1]:"");el.querySelector("b").textContent=v?HAND_IC[v][0]:drop?"놓음":"빈 손";}}
   {const ce=$("skC"),cv=eq("coffee"),pe=$("skT"),pv=eq("pack");   // C 커피·T 백팩 스킬 칸 (09, 7단계): 챙긴 날만. 상태는 class와 글자로
@@ -3725,24 +3763,24 @@ function lineMap(o){   // o: {w,h,home,work,pins:[{st,t,c}]} → SVG. 핀 이름
   const arc=rt=>{let out="",first=true;for(let k=0;k+1<rt.length;k++){let a=uOf(rt[k]),b=uOf(rt[k+1]);if(ST[rt[k+1]].i===(ST[rt[k]].i+1)%LINE2.length){if(b<a)b+=1;}else{if(a<b)a+=1;}
       const n=Math.max(2,Math.ceil(Math.abs(b-a)*P/5));for(let j=first?0:1;j<=n;j++){const q=at(a+(b-a)*j/n);out+=(first&&j===0?"M":"L")+f1(q[0])+" "+f1(q[1]);}first=false;}return out;};
   const rt=o.home&&o.work?routeBetween(o.home,o.work):[],on=new Set(rt);
-  let g=`<path d="${arc([...LINE2.map(x=>x.n),LINE2[0].n])}" fill="none" stroke="var(--track)" stroke-width="7" stroke-linejoin="round"/>`;
+  let g=`<path d="${arc([...LINE2.map(x=>x.n),LINE2[0].n])}" fill="none" stroke="${o.track||"var(--track)"}" stroke-width="7" stroke-linejoin="round"/>`;
   if(rt.length>1)g+=`<path d="${arc(rt)}" fill="none" stroke="#00A84D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(const x of LINE2){const q=at(LMAP_U[x.i]),xf=x.tr.length>0;g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${xf?3.2:2.2}" fill="${on.has(x.n)||xf?"#fff":"#8D97AA"}"${xf?' stroke="#14181c" stroke-width="1.2"':""}/>`;}
   const pins=o.pins||[],pst=new Set(pins.map(p=>p.st));
-  for(const n of LMAP_BIG){if(pst.has(n))continue;const q=at(uOf(n));if(pins.some(p=>{const z=at(uOf(p.st));return Math.hypot(z[0]-q[0],z[1]-q[1])<34;}))continue;const ox=q[0]+q[2]*12,oy=q[1]+q[3]*12,an=Math.abs(q[2])<.35?"middle":q[2]>0?"start":"end";
+  for(const n of o.names===false?[]:LMAP_BIG){if(pst.has(n))continue;const q=at(uOf(n));if(pins.some(p=>{const z=at(uOf(p.st));return Math.hypot(z[0]-q[0],z[1]-q[1])<34;}))continue;const ox=q[0]+q[2]*12,oy=q[1]+q[3]*12,an=Math.abs(q[2])<.35?"middle":q[2]>0?"start":"end";
     g+=`<text x="${f1(ox)}" y="${f1(oy+(q[3]>.5?4:q[3]<-.5?-1:4))}" font-size="11" font-weight="700" text-anchor="${an}" fill="#8D97AA">${n}</text>`;}
   const placed=[];let chips="";
-  for(const p of pins){const q=at(uOf(p.st));let k=24;for(const z of placed)if(Math.hypot(z[0]-q[0],z[1]-q[1])<80)k+=24;placed.push(q);
-    const lb=p.t+" "+p.st,tw=lb.length*11.5+14,vy=q[1]>=cy?-1:1,lx=clamp(q[0]-q[2]*(tw/2+6),tw/2+2,w-tw/2-2),ly=q[1]+vy*k;   // 이름표는 고리 안쪽 위아래로. 옆변의 핀은 이름표가 고리 안으로 들어오게 가로로 비켜 둔다   // 이름표가 그림 밖으로 나가지 않게
+  for(const p of pins){const q=at(uOf(p.st));
+    const lb=p.t+" "+p.st,tw=lb.length*11.5+14,vy=q[1]>=cy?-1:1;let lx=clamp(q[0]-q[2]*(tw/2+6),tw/2+2,w-tw/2-2),ly=q[1]+vy*24;
+    {const hit=(x,y)=>placed.find(z=>Math.abs(z[0]-x)<(z[2]+tw)/2+3&&Math.abs(z[1]-y)<22),z=hit(lx,ly);   // 이름표끼리 겹치면 (2026-12-07: 작은 캐릭터 카드 노선도에서 겹쳤다) 먼저 옆으로 비키고, 자리가 없으면 한 칸씩 더 안쪽으로
+      if(z){const sx=z[0]+(q[0]>=z[0]?1:-1)*((z[2]+tw)/2+4);if(sx>=tw/2+2&&sx<=w-tw/2-2&&!hit(sx,ly))lx=sx;else for(let t=1;t<5&&hit(lx,ly);t++)ly=q[1]+vy*(24+22*t);}}
+    placed.push([lx,ly,tw]);   // 이름표는 고리 안쪽 위아래로. 옆변의 핀은 이름표가 고리 안으로 들어오게 가로로 비켜 둔다   // 이름표가 그림 밖으로 나가지 않게
     g+=`<line x1="${f1(q[0])}" y1="${f1(q[1])}" x2="${f1(lx)}" y2="${f1(ly)}" stroke="${p.c}" stroke-width="2"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="6.5" fill="#fff" stroke="${p.c}" stroke-width="3.5"/>`;chips+=   // 이름표는 선·핀을 다 그린 뒤에 (겹쳐도 글자가 가리지 않게)
       `<rect x="${f1(lx-tw/2)}" y="${f1(ly-10)}" width="${f1(tw)}" height="20" rx="10" fill="${p.c}"/><text x="${f1(lx)}" y="${f1(ly+4.5)}" font-size="12" font-weight="800" text-anchor="middle" fill="${p.fg||"#fff"}">${lb}</text>`;}
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="lmap">${g}${chips}</svg>`;
 }
-function loopMap(c,size){   // 원형 노선도: 집·회사 핀과 출퇴근 구간
-  const R=size/2-14,cx=size/2,cy=size/2,L=LINE2.length,pt=i=>{const a=-Math.PI/2+i/L*Math.PI*2;return [cx+R*Math.cos(a),cy+R*Math.sin(a)];};
-  const rt=routeBetween(c.home,c.work).map(n=>ST[n].i),path=rt.map((i,k)=>(k?"L":"M")+pt(i).map(v=>v.toFixed(1)).join(" ")).join("");
-  const pin=(n,t)=>{const [x,y]=pt(ST[n].i);return `<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#14181c" stroke-width="2.5"/><text x="${x}" y="${y-10}" font-size="11" font-weight="800" text-anchor="middle" fill="currentColor">${t} ${n}</text>`;};
-  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="color:inherit"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#cfd6d1" stroke-width="5"/><path d="${path}" fill="none" stroke="#00A84D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${pin(c.home,"집")}${pin(c.work,"회사")}</svg>`;
+function charMap(c){   // 캐릭터 선택 카드의 노선도 (2026-12-07 플레이 의견: 원형 → 주간 일정과 같은 타원). 카드 폭에 맞춰 작게, 역 이름 없이 집·회사 핀만
+  return lineMap({w:200,h:112,pad:16,side:12,names:false,track:"#cfd6d1",home:c.home,work:c.work,pins:[{st:c.home,t:"집",c:"#FFE34D",fg:"#14181c"},{st:c.work,t:"회사",c:"#1F2636"}]});
 }
 function showChars(){   // 사원증 카드: 앞면 이름·직함, 뒷면 능력치와 출퇴근 노선
   mode="menu";
@@ -3750,7 +3788,7 @@ function showChars(){   // 사원증 카드: 앞면 이름·직함, 뒷면 능�
   <div class="ids">${CHARS.map(c=>{const open=charOpen(c),on=c.k===CH().k,n=routeBetween(c.home,c.work).length-1;
     return `<button class="idc${on?" on":""}${open?"":" locked"}" data-k="${c.k}" ${open?"":"disabled"}>
      <div class="idh">${(()=>{const img=window.charPortrait?window.charPortrait(c.k,c.look,!open):"";return img?`<span class="ph pimg"><img src="${img}" alt="${open?c.n:"잠김"}"></span>`:`<span class="ph" style="background:${open?(c.look.pin||c.look.shirt):"#9aa0a6"}">${open?c.n[0]:"?"}</span>`;})()}<span><b>${c.n}</b><br>${c.age}세 · ${c.job}<br><span class="df">${"★".repeat(c.diff)}</span></span></div>
-     ${open?`<div class="idr">${c.home} → ${c.work} · ${n}정거장</div>${loopMap(c,150)}
+     ${open?`<div class="idr">${c.home} → ${c.work} · ${n}정거장</div>${charMap(c)}
      <div class="sts">${Object.keys(STATS).map(k=>`<span>${STATS[k]}</span><i><em style="width:${c.st[k]*20}%"></em></i>`).join("")}</div>
      <div class="tr"><b>${c.trait}</b> ${c.td}</div><div class="bw">최고 기록: ${profile.best[c.k]?profile.best[c.k]+"주 개근":"없음"}</div>`
      :`<div class="lk">잠김 · ${c.lock.d}</div>`}</button>`;}).join("")}</div>
@@ -4015,9 +4053,11 @@ function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
   if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보"],["우클릭 / Shift","손잡이"],["R","휴대폰 보기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
-    <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label></div>
+    <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
+      <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label></div>
     <div class="btns"><button class="btn go" id="b1">계속하기</button><button class="btn ghost" id="bg">가이드</button><button class="btn ghost" id="bshot">화면 찍기 (F2)</button>${G&&G.tut&&!G.tut.skip?`<button class="btn ghost" id="bt">튜토리얼 건너뛰기</button>`:""}<button class="btn ghost" id="b2">이번 주 포기</button></div>`);
     $("sheet").classList.add("cc","pausesheet");   // 22 UI 컨셉 C 4단계
+    $("pring").onchange=e=>{profile.ringBlock=e.target.checked;saveProfile();$("prst").textContent=profile.ringBlock?"켬":"끔";sfx("tick");};   // 다른 승객이 쥔 손잡이 (2026-12-07): 슬롯 프로필에 저장
     $("pzone").onchange=e=>{profile.zones=e.target.checked;saveProfile();$("pzst").textContent=profile.zones?"켬":"끔";sfx("tick");};   // 손잡이 영역 표시 (20, 7단계): 슬롯 프로필에 저장
     $("b1").onclick=()=>setPause(false);if($("bt"))$("bt").onclick=()=>{G.tut.skip=true;G.tut.hold=false;setPause(false);};$("bg").onclick=()=>showGuide(()=>setPause(true));$("bshot").onclick=()=>{$("ov").classList.remove("on");SHOT.resume=false;shotTake().then(()=>{SHOT.resume=true;});};$("b2").onclick=()=>{paused=false;finishRun("quit");};}
   else $("ov").classList.remove("on");

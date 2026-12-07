@@ -10,7 +10,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const BAR_Y=2.12,BELT=.26,RR=.08,DOWN=new THREE.Vector3(0,-1,0),STRAP_K=1.25;   // 2026-12-01: 끈 .2 → .26m(고리 아래쪽 약 1.68m). 잡아도 끈은 1.25배까지만 늘어난다 (끈이 길게 늘어져 다른 사람 머리를 지나갔다)
 // 잡으려는 손 위치에서 끈이 1.25배 넘게 늘어나야 하면, 고리는 끈이 닿는 데까지만 오고 손은 고리 쪽으로 뻗는다. 손과 고리가 0.12m 넘게 떨어지면 잡지 않는다
 function strapAim(o,hand){const c=V(hand.x,hand.y+.02+RR,hand.z).sub(o.pivot),L=c.length(),Lm=BELT*STRAP_K+RR;if(L>Lm)c.multiplyScalar(Lm/L);return o.pivot.clone().add(c).add(V(0,-.02-RR,0));}   // 손잡이 봉 높이, 끈 길이, 고리 반지름 (고리 중심 약 1.82m)
-const HOLD_ARM={student:1,hiker:-1,lawyer:1,sleeper:1,plain:-1,mom:1,transfer:1,teen:-1};   // 좌석 앞에서 고리를 잡는 손 (한 손이 비는 차림만. 짐을 두 손에 든 차림은 잡지 않는다). 2026-12-04: 휴대폰·단어장을 두 손으로 보던 차림(환승 검색, 교복 학생)도 한 손으로 잡는다
+// HOLD_ARM(고리를 잡는 손)은 2026-12-07부터 index.html에 있다: 누가 어느 고리를 쥐는지 규칙(ringsTick)이 정하고 3D는 그대로 그린다
 const ringOf=s=>R.ringKey.get((s.elder?(s.zone==="e0"?0:4):s.zone+1)+"|"+s.k+"|"+s.side);   // 좌석 위의 고리
 let R=null;
 // 3D 그림에서만 좌석 앞 줄에 선 사람을 통로 쪽으로 옮겨 그린다(가장자리에서 최대 10px, 통로 쪽으로 갈수록 0). 앉은 사람 발과 서 있는 사람 발이 겹치지 않게.
@@ -149,10 +149,8 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     // 2026-12-01 개편: 몸은 옮기지 않는다(옆으로 미끄러지듯 움직였다). 몸을 잡는 손 반대쪽으로 조금 기울이고, 손은 잡는 쪽 어깨 앞 위로 뻗어 고리를 통로 쪽으로 당겨 잡는다.
     // 좌석 앞 제자리(8px 안)에 있을 때만 잡고, 끈은 1.25배까지만 늘어난다(strapAim)
     // 2026-12-04 플레이 의견(다른 승객은 손잡이를 안 잡는다): 좌석 앞자리를 차지하지 않은 승객도 손잡이 줄 아래에 멈춰 서 있으면 가장 가까운 빈 고리를 잡는다(80%)
-    {const ha=HOLD_ARM[T.key],still=ha&&p.state==="standing"&&!p.prep&&!(p.fk>0)&&p.delay==null&&u.spd<.15&&u.lod<2;let rg=null;
-      if(still&&p.slot){if(p.grab&&Math.hypot(p.x-p.slot.fx,p.y-p.slot.fy)<8)rg=ringOf(p.slot);}
-      else if(still&&Math.hypot(p.x-p.hx,p.y-p.hy)<6){if(p.grab2==null)p.grab2=Math.random()<.8;
-        if(p.grab2){const wx=u.hold.position.x,wz=u.hold.position.z;let bd=.3*.3;for(const o of R.rings){if(o.held===R.frame||o===R.me.ring)continue;const d=(o.home.x-wx)**2+(o.home.z-wz)**2;if(d<bd){bd=d;rg=o;}}}}
+    {const ha=holdArmOf(p),still=ha&&p.state==="standing"&&!p.prep&&!(p.fk>0)&&p.delay==null&&u.spd<.15&&u.lod<2;let rg=null;
+      if(still&&R.g&&R.g.ringBy){const ri=R.g.ringBy.indexOf(p);if(ri>=0)rg=R.rings[ri];}   // 어느 고리를 쥘지는 규칙(index.html ringsTick)이 정한다 (2026-12-07)
       p3.torso.rotation.z=0;
       if(rg&&rg.held!==R.frame&&rg!==R.me.ring){p3.torso.rotation.z=ha*.08;u.hold.updateMatrixWorld(true);
         const tg=p3.torso.worldToLocal(V(rg.home.x,rg.home.y-RR-.02,rg.home.z));tg.x=ha>0?Math.max(tg.x,.17):Math.min(tg.x,-.17);tg.z=Math.max(tg.z,.2);
@@ -304,7 +302,8 @@ function syncMe(g,dt,time){
         if(q){world=V(q.position.x,1.32,q.position.z);pole=true;}}
       else{ha=me.hoHa||first||(sideBag?-1:1);   // 잡는 쪽 어깨 앞에서 가장 가까운 고리 (다른 승객이 쥔 고리는 건너뛴다)
         const th=me.hold.rotation.y,hx=wx+ha*Math.cos(th)*.17,hz=wz-ha*Math.sin(th)*.17;let bd=.6*.6;
-        for(const o of R.rings){if(o.held===R.frame)continue;const d=(o.home.x-hx)**2+(o.home.z-hz)**2;if(d<bd){bd=d;ring=o;}}
+        if(g.myRing!=null&&R.rings[g.myRing])ring=R.rings[g.myRing];   // 규칙이 정한 내 고리 (2026-12-07: 승객이 쥔 고리는 못 잡음)
+        else for(const o of R.rings){if(o.held===R.frame)continue;const d=(o.home.x-hx)**2+(o.home.z-hz)**2;if(d<bd){bd=d;ring=o;}}
         if(ring)world=V(ring.home.x,ring.home.y-RR-.02,ring.home.z);}}   // 고리 아래쪽 테두리가 손바닥을 지나가게 쥔다
     if(pole){me.hold.updateMatrixWorld(true);const lx=p3.torso.worldToLocal(world.clone()).x;ha=me.hoHa||first||(lx<0?-1:1);}   // 기둥: 가까운 쪽 손(다른 것을 쥔 손은 빼고). 한번 잡으면 놓을 때까지 그 손
     else if(!ring)ha=me.hoHa||first||(sideBag?-1:1);
