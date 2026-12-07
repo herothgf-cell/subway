@@ -39,7 +39,7 @@ function makeContext(seed){
 }
 
 const PLAN=flags.includes("--plans");
-const CARD=(flags.find(f=>f.startsWith("--cards="))||"--cards=base").split("=")[1];   // base(기준 선택만) | rest(회복 우선) | smart(17 이전 규칙) | smart2(체력 - 피로×2가 가장 좋은 카드, 회사 카드 개편 뒤) | quiet(한산한 쪽) | random
+const CARD=(flags.find(f=>f.startsWith("--cards="))||"--cards=base").split("=")[1];   // base(기준 선택만) | rest(회복 우선) | smart(17 이전 규칙) | smart2(체력 - 피로×2가 가장 좋은 카드, 회사 카드 개편 뒤) | smart3(smart2에 포인트·다음 통근 효과를 체력으로 환산해 더함, 정보 카드 0. 8단계부터 기본 측정용) | quiet(한산한 쪽) | random
 const BOTS={
   "숙련":{asksRoom:true,stare:.8,avoidDoor:true,patience:2.5,react:.25,scan:.3,brace:.9,braceDepart:.8,archRead:true,readsBoard:true,yields:true,planPolicy:PLAN?"smart":null,planLikes:["scan","sitarrive","stamina","giveway","firm","asplanned","early","yield","quiet","eye","nofake","end"]},
   "보통":{asksRoom:true,stare:1.4,avoidDoor:true,patience:1.5,react:.5,scan:.4,brace:.6,braceDepart:.3,archRead:false,readsBoard:true,yields:true,planPolicy:PLAN?"smart":null,planLikes:["scan","sitarrive","stamina","early","giveway","yield","quiet","firm","asplanned"]},
@@ -101,6 +101,8 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
   }
   r["탈락한 편도"]=legs.filter(l=>l.fail).map(l=>({week:l.week,day:l.day,leg:l.leg,mod:l.mod,start:Math.round(l.start),max:l.max,fat:Math.round(l.fat),seatStops:l.seatStops,bumps:l.bumps}));   // 어떤 날에 탈락하는지 (2026-12-01)
   r["날 종류별 편도(전체/탈락)"]=(()=>{const m={};for(const l of legs){const o=m[l.mod]||(m[l.mod]=[0,0]);o[0]++;if(l.fail)o[1]++;}return Object.keys(m).map(k=>k+" "+m[k][0]+"/"+m[k][1]).join(", ");})();
+  r["런당 포인트(끝난 뒤 지갑)"]=f1(avg(runs.map(r=>r.wallet||0)));   // 8단계 (2026-12-07): 스킬을 다 찍기까지 런 수 어림
+  r["고른 카드(회수)"]=(()=>{const m={};for(const l of legs)if(l.card)m[l.card]=(m[l.card]||0)+1;return Object.keys(m).sort((a,b)=>m[b]-m[a]).map(k=>k+" "+m[k]).join(", ");})();   // 8단계 (2026-12-07): 봇의 카드 규칙 비교용
   out.bots[name]=r;
   console.log("\n["+name+"]");for(const k in r)if(typeof r[k]!=="object")console.log("  "+k+": "+r[k]);
 }
