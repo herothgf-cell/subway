@@ -2405,6 +2405,7 @@ function endLeg(fail){
       ${g.fatGain!=null?`<div class="ar"><span>누적 피로</span><div class="fgw"><i style="width:${fatPct(f1)}%;opacity:.45"></i><i style="width:${fatPct(f0)}%"></i></div><b>+${g.fatGain}</b></div>`:""}
       <div class="am">충돌 ${g.bumps}회${fs?` · 피로 <span class="chip cf">${FAT_STAGE[fs]}</span>`:""}${g.fatGain!=null&&fatLoss()>g.fatLoss0?` · <b>최대 체력 ${maxSta()}로 줄어듦</b>`:""}</div>
       ${lastLeg?'<div class="am"><b>이번 주 마감.</b> 주말에도 상점을 쓸 수 있습니다.</div>':""}
+      ${lastLeg?apptNote():""}
      </div></div>
      <div class="arrp"><h4>${we?"약속 길":am?"출근길":"퇴근길"} 정산</h4>
       <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}<div class="sum"><span>${total0[0]}</span><span>${total0[1]}</span></div></div>
@@ -2414,6 +2415,10 @@ function endLeg(fail){
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button>${devAgainBtn()}</div>`);
   $("sheet").classList.add("cc","arrsheet");devAgainBind();
   $("b1").onclick=run.needCard?showCard:lastLeg?()=>showWeek(showWeekend,true):we?nextWeekendDay:showPlatform;$("b2").onclick=()=>finishRun("quit",null,0);$("bdiary").onclick=()=>diaryPNG(lastDiary);
+}
+function apptNote(){   // 08 금요일 저녁 약속 연락 (2026-12-04 결정: 알림만). 주를 마감한 퇴근 정산에 내일(쉬는 날 첫날) 약속 한 줄. 약속은 주 초 주간 일정에 이미 보이고, 나갈지는 그날 고른다
+  const o=run.sched&&run.sched[run.day],a=o&&o.offer&&APP(o.offer.k);if(!a)return "";
+  return `<div class="am"><span class="chip cp">내일 약속</span> ${DAYS[run.day]} <b>${a.n}</b> · ${o.offer.dest} (+${a.bonus}P). 나갈지는 내일 고릅니다.</div>`;
 }
 function weekLog(){   // 주간 획득 포인트 기록 (스킬 비용 조정의 근거)
   const w={week:run.week,pts:run.points-(run.weekPts||0),planPts:run.planPts};run.weekPts=run.points;run.planPts=0;
