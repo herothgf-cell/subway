@@ -697,6 +697,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"일정",k:"pEvent",n:"행사일 확률",v:.1,min:0,max:1,step:.05,when:"week",doc:"04"},
  {g:"포인트",k:"bonusDay",n:"버틴 날 보너스 (하루)",v:15,min:0,max:60,step:1,when:"end",doc:"15"},
  {g:"포인트",k:"bonusWk",n:"버틴 날 보너스 (개근한 주마다)",v:.1,min:0,max:.5,step:.01,when:"end",doc:"15"},
+ {g:"포인트",k:"paydayPts",n:"월급날 보너스 (4주차 금요일 퇴근 완주)",v:30,min:0,max:150,step:5,when:"week",doc:"08"},
  {g:"포인트",k:"rerollP",n:"카드 다시 뽑기 비용",v:20,min:0,max:100,step:5,when:"now",doc:"17"},
  {g:"시간",k:"tRun",n:"역 사이 주행 시간 (초)",v:14,min:6,max:30,step:.5,when:"seg",doc:"-"},
  {g:"시간",k:"tDwell",n:"정차 시간 (초)",v:7.5,min:3,max:20,step:.5,when:"seg",doc:"-"},
@@ -2386,8 +2387,8 @@ function endLeg(fail){
   if(lastLeg){
     run.points+=80;profile.points+=80;run.fullWeeks=(run.fullWeeks||0)+1;rows.push([run.week+"주차 개근 보너스","+80"]);total+=80;
     profile.bestWeek=Math.max(profile.bestWeek,run.week);profile.best[CH().k]=Math.max(profile.best[CH().k]||0,run.week);
+    if(isPayday(4)){const b=TUNE.paydayPts;run.points+=b;profile.points+=b;rows.push(["월급날 보너스 (상점 진열 6개)","+"+b]);total+=b;rollStock(6);}   // 08 월급날 (2026-12-04 결정): 4주차 금요일 퇴근을 마치면 +30P. 금요일이 공휴일이면 그 주 마지막 퇴근
     weekLog();
-    if(isPayday(4)){rows.push(["월급날 (상점 진열 6개)",""]);rollStock(6);}
     settleWeek();run.needCard=false;run.allNight=false;run.dayFx={};run.day=lastWorkDay()+1;nextTxt=run.day<5?DAYS[run.day]+"(공휴일)로":"주말로";   // 금요일 퇴근 뒤 주 마감. 주말에는 상점 (스킬은 런이 끝났을 때만, 15)
   }
   rows.push(["이번 편도 합계","+"+total+" P"]);
@@ -3557,7 +3558,7 @@ const TIPS={
     ${TIP_ROW(d.k==="packed",'<span class="chip c2">만원</span>',"<b>만원 열차</b>","승객 "+pct(pk))}
     ${TIP_ROW(d.k==="delay",'<span class="chip c1">지연</span>',"<b>열차 지연</b>","승객 "+pct(dl)+". 예보에 없고 당일에 알 수 있음")}
     ${TIP_ROW(!!d.event,'<span class="chip cp">★ 행사</span>',"<b>행사일</b>",d.event?`오늘 퇴근길 <b>${d.event.st}</b>(${d.event.n})에서 2배로 타고 내림`:"퇴근길의 행사 역에서 2배로 타고 내림. 칩에 마우스를 올리면 역과 행사 이름")}
-    ${TIP_ROW(!!d.pay,'<span class="chip cdk">월급날</span>',"<b>4주마다 금요일</b>","퇴근 승객 +25%. 완주하면 상점 진열 6개")}
+    ${TIP_ROW(!!d.pay,'<span class="chip cdk">월급날</span>',"<b>4주마다 금요일</b>","퇴근 승객 +25%. 완주하면 +"+TUNE.paydayPts+"P, 상점 진열 6개")}
     ${TIP_ROW(false,"빨간 날","<b>주말·공휴일</b>","약속에 나가거나 쉼 (쉬면 피로 -"+TUNE.fatRest+")")}</table>`;},
  today(){return TIPS.day(true);},
  card(){const work=run.leg==="pm",row=(k,d)=>TIP_ROW(false,`<span class="chip" style="background:${AXIS[k][1]}">${AXIS[k][0]||"쉬기"}</span>`,d);   // 22 C 3단계: 회사·집 카드 화면 아래 문단을 ? 안내 팝업으로
