@@ -1265,7 +1265,7 @@ function diaryPick(key,arr,ok){   // 최근에 쓴 틀은 피한다 (틀 수의 
   const i=pick(c);rec[key]=used.concat(i).slice(-Math.floor(arr.length/2));return arr[i];
 }
 /* 그날의 사실과 어긋나는 틀은 고르지 않는다 (14의 12장 검수, 2026-12-07 기획자 결정). c: makeDiary가 넘기는 그날의 사정 */
-const DIARY_UP=new Set(["신대방","구로디지털단지","대림","신도림","당산","한양대","뚝섬","성수","건대입구","구의","강변","잠실나루"]);   // 2호선 지상 구간의 역. 이 역을 떠나거나 이 역으로 가는 동안은 창밖이 보인다 (16번)
+const DIARY_UP=new Set(["신대방","구로디지털단지","대림","당산","한양대","뚝섬","성수","건대입구","구의","강변","잠실나루"]);   // 2호선 지상 구간의 역. 이 역을 떠나거나 이 역으로 가는 동안은 창밖이 보인다 (16번)
 const DIARY_IF={bump:{8:e=>e.n>=2},planPart:{5:(e,c)=>!c.nextOff,6:e=>e.done*2===e.total},eye:{0:(e,c)=>!c.up(e.st)},roomNo:{0:(e,c)=>c.stay,2:(e,c)=>c.stay}};   // 3번 충돌 1회, 6번 정확히 절반, 8번 다음 날이 쉬는 날, 16번 지상 구간, 19번 좁은 자리를 떠난 날
 const diaryOK=(e,c)=>i=>{const t=DIARY[e.k].t[i],f=DIARY_IF[e.k]&&DIARY_IF[e.k][i];if(typeof t==="string"&&t.includes("{arch}")&&!(e.arch&&DIARY_ARCH[e.arch]&&DIARY_ARCH[e.arch]!=="승객"))return false;return !f||f(e,c);};   // 13번: 유형을 모르면(기본값 "승객") {arch}가 없는 틀만
 const diaryOffTail=s=>s.replace("내일의 계획표는 내일 아침에 적는다.","다음 계획표는 그날 아침에 적는다.").replace(/^내일은 /,"다음 출근에는 ").replace(/^내일도 /,"다음 출근도 ");   // 8번: 다음 날이 쉬는 날(주말·공휴일)이면 맺음말의 "내일"을 다음 출근으로

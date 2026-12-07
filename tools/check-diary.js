@@ -66,7 +66,7 @@ s = every("13번 과잠", { log: [{ k: "planned", arch: "student" }] }, () => nu
 s = every("15번", { log: [{ k: "fake", arch: "office", st: "사당" }] }, () => null); some("15번", s, /정장은 내리지 않았다/);
 // 16번: 지상 구간에서는 "지하였다"를 고르지 않는다
 const R2 = ["홍대입구", "합정", "당산", "영등포구청", "문래", "신도림"];
-for (const st of ["합정", "당산", "문래"]) every("16번 " + st, { route: R2, log: [{ k: "eye", arch: "office", st }] }, d => d.lines.find(l => /지하였다/.test(l)));
+for (const st of ["합정", "당산"]) every("16번 " + st, { route: R2, log: [{ k: "eye", arch: "office", st }] }, d => d.lines.find(l => /지하였다/.test(l)));
 s = every("16번 지하", { log: [{ k: "eye", arch: "office", st: "서초" }] }, () => null); some("16번 지하", s, /지하였다/);
 // 19번: 좁은 자리를 떠난 날
 every("19번 떠남", { log: [{ k: "roomNo" }], seat: null }, d => d.lines.find(l => /끝까지 앉아|그대로 앉아/.test(l)));
