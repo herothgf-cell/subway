@@ -75,6 +75,10 @@ kbd{display:inline-block;background:#2a3036;border-radius:5px;padding:2px 7px;fo
 .sk .cs{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:900 24px var(--font);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .sk.lock{border-color:#59606a;opacity:.55}.sk.lock:after{content:"잠김";position:absolute;right:4px;top:5px;font:800 10px var(--font);color:#cfd4d8}
 .sk.cool{border-color:#59606a}.sk.cool .cs{display:flex}.sk.cool b,.sk.cool svg{opacity:.45}
+/* C 커피·T 백팩 스킬 칸 (09, 7단계, 2026-12-07): 가방에 챙긴 날만 보인다. 커피는 마시면 30초 "조심" 시간이 걷히고 그 뒤 "다 마심"(흐림), 백팩은 앞으로 멘 동안 노란 테두리, 앉아 있으면 흐림 */
+.sk.sit svg{width:30px;height:28px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sk.spent,.sk.off{border-color:#59606a;opacity:.5}.sk.spent b,.sk.off b{color:#cfd4d8}
+.sk.on{border-color:var(--hl)}.sk.on b{color:var(--hl)}
 .sk.ready{animation:skReady .7s ease-out}.sk.used{animation:skUsed .35s ease-out}
 @keyframes skReady{0%{box-shadow:0 0 0 0 rgba(0,168,77,.9)}100%{box-shadow:0 0 0 16px rgba(0,168,77,0)}}
 @keyframes skUsed{0%{transform:scale(.88)}100%{transform:scale(1)}}
@@ -618,7 +622,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
       </div>
       <div class="plate" id="ptplate"><small>보유 포인트</small><b id="pts">0</b></div>
     </div>
-    <div id="skillbar"><div id="hands" title="손 두 개: 쥔 것은 놓을 때까지 그 손에 있습니다"><div class="hd" id="hdL"><small>왼손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div><div class="hd" id="hdR"><small>오른손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div></div><div class="sk" id="skQ" style="display:none"><kbd>Q</kbd><svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg><b>잠시만요</b><i class="cd"></i><span class="cs"></span></div></div><div id="lockhint">화면을 클릭하면 마우스로 둘러볼 수 있습니다</div><div id="dplan"></div><div id="banner"></div><div id="toasts"></div><div id="stamp"></div><div id="prompt"></div><div id="card"></div><div id="tutmemo"></div><div id="tutcard"></div>
+    <div id="skillbar"><div id="hands" title="손 두 개: 쥔 것은 놓을 때까지 그 손에 있습니다"><div class="hd" id="hdL"><small>왼손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div><div class="hd" id="hdR"><small>오른손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div></div><div class="sk" id="skQ" style="display:none"><kbd>Q</kbd><svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg><b>잠시만요</b><i class="cd"></i><span class="cs"></span></div><div class="sk sit" id="skC" style="display:none"><kbd>C</kbd><svg viewBox="0 0 24 24"><path d="M6 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 2v3M13 2v3"/></svg><b>커피</b><i class="cd"></i><span class="cs"></span></div><div class="sk sit" id="skT" style="display:none"><kbd>T</kbd><svg viewBox="0 0 24 24"><path d="M8 7V5a4 4 0 0 1 8 0v2M6 7h12a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1zM9 13h6v4H9z"/></svg><b>뒤로 멤</b><i class="cd"></i><span class="cs"></span></div></div><div id="lockhint">화면을 클릭하면 마우스로 둘러볼 수 있습니다</div><div id="dplan"></div><div id="banner"></div><div id="toasts"></div><div id="stamp"></div><div id="prompt"></div><div id="card"></div><div id="tutmemo"></div><div id="tutcard"></div>
     <div id="bottom">
       <!-- 22 UI 컨셉 C (2026-12-01 기획자 결정): 키 안내는 6칸. 마우스 둘러보기·Tab 계획표는 뺌(Tab은 계획표 머리에 있음). 손잡이는 마우스 우클릭·Shift 아이콘 -->
       <span><kbd>WASD</kbd>이동</span><span><kbd>F</kbd>자리 찜</span><span><kbd>E</kbd>앉기 · 일어서기</span>
@@ -2188,7 +2192,7 @@ function startLeg(doorIdx){
   if(run.trains>0)dpSet("wtime",false,"열차를 보냄");   // 결혼식 전용 계획: 계획을 적은 뒤 승강장에서 열차를 보냈다
   if(g.tut)tutTick(0);   // 처음 통근의 요령 안내는 가이드("자리 잡는 법")로 옮겼다
   stopArriveMusic();preloadArriveMusic();
-  {const ks=[CH().k==="oh"?"B: 뛰어타기 (출발 전 한 번)":"",eq("pack")?"T: 가방 앞으로 메기":"",eq("coffee")?"C: 커피 마시기 (한 번)":""].filter(Boolean);if(ks.length)toast("챙긴 물건 · "+ks.join(" · "));}
+  if(CH().k==="oh")toast("B: 뛰어타기 (출발 전 한 번)");   // C 커피·T 백팩은 왼쪽 아래 스킬 칸에 보이므로 알림에서 뺐다 (09, 7단계)
   bell();
 }
 /* 좌석 앞 자리(슬롯): 그 자리에 서 있는 사람이 좌석이 비면 먼저 앉는다 */
@@ -3512,6 +3516,14 @@ function hud(){
   $("pts").textContent=run?profile.points+g.pts:0;$("led").textContent=g.led;
   {const h=handsNow(g),drop=g.handFlash>0;for(const k of["L","R"]){const el=$("hd"+k),v=h[k]||"",key=v+(drop&&!v?"!":"");if(el.dataset.v===key)continue;el.dataset.v=key;   // 20 손 두 개 규칙
       el.className="hd"+(v?" on":"")+(drop&&!v?" drop":"");el.querySelector("path").setAttribute("d",v?HAND_IC[v][1]:"");el.querySelector("b").textContent=v?HAND_IC[v][0]:drop?"놓음":"빈 손";}}
+  {const ce=$("skC"),cv=eq("coffee"),pe=$("skT"),pv=eq("pack");   // C 커피·T 백팩 스킬 칸 (09, 7단계): 챙긴 날만. 상태는 class와 글자로
+   ce.style.display=cv?"":"none";if(cv){const dr=g.coffeeT>0,st=dr?"cool":g.coffeeUsed?"spent":"",t=dr?Math.ceil(g.coffeeT)+"":"",lb=dr?"조심":g.coffeeUsed?"다 마심":"커피";
+     if(ce.dataset.s!==st){ce.dataset.s=st;ce.classList.toggle("cool",dr);ce.classList.toggle("spent",st==="spent");if(st==="")ce.classList.remove("used");else if(dr){ce.classList.remove("used");void ce.offsetWidth;ce.classList.add("used");}}
+     if(dr){const a=Math.round((1-g.coffeeT/30)*360)+"deg";if(ce.dataset.a!==a){ce.dataset.a=a;ce.style.setProperty("--a",a);}}
+     if(ce.querySelector(".cs").textContent!==t)ce.querySelector(".cs").textContent=t;if(ce.querySelector("b").textContent!==lb)ce.querySelector("b").textContent=lb;}
+   pe.style.display=pv?"":"none";if(pv){const off=!!g.pl.seat,on=!!g.pl.packFront,lb=off?"앉음":on?"앞으로 멤":"뒤로 멤",st=(off?"off":"")+(on?"on":"");
+     if(pe.dataset.s!==st){pe.dataset.s=st;pe.classList.toggle("off",off);pe.classList.toggle("on",on&&!off);pe.classList.remove("used");void pe.offsetWidth;pe.classList.add("used");}
+     if(pe.querySelector("b").textContent!==lb)pe.querySelector("b").textContent=lb;}}
   {const own=!!sk("excuse"),el=$("skQ"),on=(own||DEBUG)&&!g.pl.seat;el.style.display=on?"":"none";el.classList.toggle("lock",!own);   // 개발용(?dev=1)에서는 안 찍었어도 잠긴 칸으로 보인다   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
    if(on&&own){const tot=sk("excuse")>1?7:12,cd=g.excuseCd>0,a=cd?Math.round((1-g.excuseCd/tot)*360):360,t=cd?Math.ceil(g.excuseCd)+"":"";
      if(el.dataset.a!==a+""){el.style.setProperty("--a",a+"deg");el.dataset.a=a+"";}if(el.querySelector(".cs").textContent!==t)el.querySelector(".cs").textContent=t;
@@ -3817,7 +3829,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
 }
 /* ========== 가이드 (개선점: 가이드 버튼). 화면에 표시하지 않는 규칙(자리 등급 등)은 여기에서만 알려 준다 ========== */
 const GUIDE=[
- ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 Shift·Space로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, Esc는 일시정지. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
+ ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 Shift·Space로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, Esc는 일시정지. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
  ["곧 내릴 사람 읽기","앉은 승객은 내리기 전에 몸짓(낌새)을 보인다. 짐을 챙기거나 휴대폰을 넣는 식이다. 낌새가 보이기 전에 찜해 두고 그 자리에 앉으면 '계획대로', 끝자리를 계획대로 앉으면 '완벽한 계획대로'. 페이크 동작에 속지 말 것. 오래 빤히 보면 눈이 마주쳐 민폐가 오른다."],
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 돌린 쪽은 내 몸이 막고, 반대편 사람과 눈치 싸움이다. 빈자리가 나면 E로 앉는다."],
