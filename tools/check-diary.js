@@ -6,10 +6,13 @@
 const fs = require("fs"), path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const a = src.indexOf("const DIARY_ARCH"), b = src.indexOf("const MOD_ICON");
-const code = src.slice(a, b);
+const code = src.slice(a, b), memoCode = src.slice(src.indexOf("function obsMemo"), src.indexOf("/* ========== 회사·집"));
+const SP_KEYS = [...src.slice(src.indexOf("const SP_INFO"), src.indexOf("const DRUNK_LINES")).matchAll(/^ (\w+):\{n:/gm)].map(m => m[1]);   // 관찰 메모의 유형 순서
 const make = new Function("pick", `let G=null,run=null;const profile={};const saveProfile=()=>{};const DAYS=["월요일","화요일","수요일","목요일","금요일","토요일","일요일"];
   const isOffDay=d=>d>=5||!!(run.sched&&run.sched[d]&&run.sched[d].hol);const dayDate=()=>null;const runT=()=>1;
   ${code}
+  const SP_INFO=Object.fromEntries(${JSON.stringify(SP_KEYS)}.map(k=>[k,{n:k}])),SP_GROUP={hikers:1,field:1};
+  ${memoCode}
   return {set:(g,r)=>{G=g;run=r;profile.diaryRecent={};},makeDiary,DIARY,DIARY_TAIL,DIARY_HEAD,DIARY_ARCH,obsMemo:typeof obsMemo==="function"?obsMemo:null};`);
 const D = make(arr => arr[Math.floor(Math.random() * arr.length)]);
 
@@ -76,10 +79,21 @@ for (const k of ["met_carrier", "met_call", "met_drunk", "carrierHit", "carrierO
   if (!D.DIARY[k] || D.DIARY[k].t.length !== 3) { errors.push("20번 " + k + ": 문장 3개가 없다"); continue; }
   s = every("20번 " + k, { log: [{ k }] }, () => null); some("20번 " + k, s, new RegExp(D.DIARY[k].t[0].replace(/\{\w+\}/g, ".*").replace(/[.()?]/g, m => m === ".*" ? m : "\\" + m).slice(0, 12)));
 }
-// 모든 문장: 채우지 못한 {…}가 남지 않는다
+// 모든 문장: 채우지 못한 {…}가 남지 않고, 느낌표가 없다(4장 톤 규칙)
 const keys = Object.keys(D.DIARY);
 for (const k of keys) every("채움 " + k, { log: [{ k, arch: "student", n: 2, total: 3, done: 1, fail: 2, doneName: "가", failName: "나", st: "사당" }], dp: dp(3, 1), bumps: 2 },
-  d => d.lines.concat(d.head, d.tail).find(l => /[{}]/.test(l)));
+  d => d.lines.concat(d.head, d.tail).find(l => /[{}!]/.test(l)));
 
+// 23번: 유모차·휠체어는 그날 만난 쪽으로 적는다
+every("23번 휠체어", { log: [{ k: "met_stroller", who: "휠체어를 탄 승객" }, { k: "strollOk", what: "휠체어" }] }, d => d.lines.find(l => /유모차(?!·)/.test(l)));
+every("23번 유모차", { log: [{ k: "met_stroller", who: "유모차를 끄는 승객" }, { k: "strollOk", what: "유모차" }] }, d => d.lines.find(l => /(?<!·)휠체어/.test(l)));
+// 22번: 관찰 메모. 그 주에 없던 대응을 했다고 적지 않는다
+if (D.obsMemo) {
+  const memo = (sp, ev) => D.obsMemo({ legs: 3, sp, ev }).join(" ");
+  const m0 = memo({ runner: 1, vendor: 1, field: 1, badge: 1 }, {});
+  for (const re of [/밀린 사람은 내가 아니었다/, /비켜섰다/, /기다렸다/, /더 빨리 일어난다/]) if (re.test(m0)) errors.push("22번 대응 없음: " + re + " → " + m0);
+  const m1 = memo({ runner: 1, vendor: 1, field: 1 }, { runnerOk: 2, vendorOk: 1, fieldOk: 1 });
+  for (const re of [/문 앞을 2번 비웠다/, /1번 비켜섰다/, /1번 기다렸다/]) if (!re.test(m1)) errors.push("22번 대응 있음: " + re + " → " + m1);
+} else errors.push("obsMemo를 못 찾음");
 if (errors.length) { console.log("어긋난 곳 " + errors.length + "건"); for (const e of errors) console.log(" - " + e); process.exit(1); }
 console.log("일기 문장: 어긋난 곳 없음 (사건 " + keys.length + "종)");
