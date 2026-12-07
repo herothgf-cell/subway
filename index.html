@@ -154,6 +154,7 @@ h2{font-size:25px;margin:4px 0 12px;letter-spacing:-.02em}
 .evc{position:relative;cursor:default}.evc .hov{display:none;position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:700;white-space:nowrap;z-index:3;text-align:left;line-height:1.45;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .evc .hov b{display:block;font-size:13.5px}.evc:hover .hov{display:block}.evc .hov.hl{left:-10px;transform:none}.evc .hov.hr{left:auto;right:-10px;transform:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.two.wkm{grid-template-columns:1fr 460px}.two.wkm .wkl{display:flex;flex-direction:column;gap:10px}.two.wkm .wkl .ptile{flex:1}.wmap{padding-bottom:4px}.wmap svg{display:block;margin:0 auto}   /* 주간 일정: 왼쪽에 피로·압박, 오른쪽에 타원 노선도 (7단계) */
 .ptile{background:var(--card);border:2px solid #e2ddd0;border-radius:12px;padding:10px 14px}
 .pth{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#3d4348}.pth .pv{margin-left:auto;font-size:20px;font-weight:900;color:var(--ink)}.pth .pv small{font-size:13px;color:#565b60;font-weight:800}
 .press{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
@@ -3694,6 +3695,37 @@ function introDone(){
 }
 addEventListener("keydown",e=>{if(mode!=="intro"||!IN||e.repeat)return;e.preventDefault();if(e.code==="Escape")introDone();else introNext();});
 $("intro").addEventListener("click",()=>{if(mode==="intro"&&IN)introNext();});
+/* 타원 노선도 (03 6장, 다음 개발 목록 7단계, 2026-12-07 기획자 결정): 실제 2호선 노선도처럼 가로로 긴 둥근 고리. 위가 강북(시청~왕십리), 오른쪽이 동부(성수~잠실),
+   아래가 강남(잠실~신림), 왼쪽이 서부(신도림~홍대). 고리 둘레를 길이로 재고(위 가운데에서 시계 방향, 0~1), 주요 역을 실제와 비슷한 자리에 박은 뒤 그 사이 역은 고르게 나눈다 */
+const LMAP_AT={"시청":.925,"왕십리":.18,"건대입구":.255,"잠실":.33,"종합운동장":.395,"강남":.485,"사당":.585,"신림":.665,"신도림":.745,"당산":.785,"홍대입구":.835,"아현":.885};
+const LMAP_U=(()=>{const L=LINE2.length,ks=Object.keys(LMAP_AT).map(n=>ST[n].i).sort((a,b)=>a-b),u=[];
+  for(let j=0;j<ks.length;j++){const a=ks[j],b=ks[(j+1)%ks.length],ua=LMAP_AT[LINE2[a].n];let ub=LMAP_AT[LINE2[b].n];const n=(b-a+L)%L;if(ub<=ua)ub+=1;
+    for(let k=0;k<n;k++)u[(a+k)%L]=(ua+(ub-ua)*k/n)%1;}return u;})();
+const LMAP_BIG=["시청","왕십리","건대입구","잠실","강남","사당","신림","신도림","홍대입구"];   // 이름을 적는 주요 역 (핀이 있는 역은 따로)
+function lineMap(o){   // o: {w,h,home,work,pins:[{st,t,c}]} → SVG. 핀 이름표는 고리 안쪽, 주요 역 이름은 바깥
+  const w=o.w,h=o.h,pad=o.pad||34,cx=w/2,cy=h/2,hw=w/2-(o.side||62),hh=h/2-pad,r=Math.min(hh*.8,hw*.5),sx=hw-r,sy=hh-r;
+  const P=4*sx+4*sy+2*Math.PI*r;
+  const at=u=>{let d=((u%1)+1)%1*P;const seg=[[sx,(t)=>[cx+t,cy-hh,0,-1]],[Math.PI*r/2,t=>{const a=-Math.PI/2+t/r;return [cx+sx+r*Math.cos(a),cy-sy+r*Math.sin(a),Math.cos(a),Math.sin(a)];}],[2*sy,t=>[cx+hw,cy-sy+t,1,0]],
+      [Math.PI*r/2,t=>{const a=t/r;return [cx+sx+r*Math.cos(a),cy+sy+r*Math.sin(a),Math.cos(a),Math.sin(a)];}],[2*sx,t=>[cx+sx-t,cy+hh,0,1]],[Math.PI*r/2,t=>{const a=Math.PI/2+t/r;return [cx-sx+r*Math.cos(a),cy+sy+r*Math.sin(a),Math.cos(a),Math.sin(a)];}],
+      [2*sy,t=>[cx-hw,cy+sy-t,-1,0]],[Math.PI*r/2,t=>{const a=Math.PI+t/r;return [cx-sx+r*Math.cos(a),cy-sy+r*Math.sin(a),Math.cos(a),Math.sin(a)];}],[sx,t=>[cx-sx+t,cy-hh,0,-1]]];
+    for(const [len,f] of seg){if(d<=len)return f(d);d-=len;}return [cx,cy-hh,0,-1];};
+  const f1=v=>v.toFixed(1),uOf=n=>LMAP_U[ST[n].i];
+  const arc=rt=>{let out="",first=true;for(let k=0;k+1<rt.length;k++){let a=uOf(rt[k]),b=uOf(rt[k+1]);if(ST[rt[k+1]].i===(ST[rt[k]].i+1)%LINE2.length){if(b<a)b+=1;}else{if(a<b)a+=1;}
+      const n=Math.max(2,Math.ceil(Math.abs(b-a)*P/5));for(let j=first?0:1;j<=n;j++){const q=at(a+(b-a)*j/n);out+=(first&&j===0?"M":"L")+f1(q[0])+" "+f1(q[1]);}first=false;}return out;};
+  const rt=o.home&&o.work?routeBetween(o.home,o.work):[],on=new Set(rt);
+  let g=`<path d="${arc([...LINE2.map(x=>x.n),LINE2[0].n])}" fill="none" stroke="var(--track)" stroke-width="7" stroke-linejoin="round"/>`;
+  if(rt.length>1)g+=`<path d="${arc(rt)}" fill="none" stroke="#00A84D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for(const x of LINE2){const q=at(LMAP_U[x.i]),xf=x.tr.length>0;g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${xf?3.2:2.2}" fill="${on.has(x.n)||xf?"#fff":"#8D97AA"}"${xf?' stroke="#14181c" stroke-width="1.2"':""}/>`;}
+  const pins=o.pins||[],pst=new Set(pins.map(p=>p.st));
+  for(const n of LMAP_BIG){if(pst.has(n))continue;const q=at(uOf(n));if(pins.some(p=>{const z=at(uOf(p.st));return Math.hypot(z[0]-q[0],z[1]-q[1])<34;}))continue;const ox=q[0]+q[2]*12,oy=q[1]+q[3]*12,an=Math.abs(q[2])<.35?"middle":q[2]>0?"start":"end";
+    g+=`<text x="${f1(ox)}" y="${f1(oy+(q[3]>.5?4:q[3]<-.5?-1:4))}" font-size="11" font-weight="700" text-anchor="${an}" fill="#8D97AA">${n}</text>`;}
+  const placed=[];let chips="";
+  for(const p of pins){const q=at(uOf(p.st));let k=24;for(const z of placed)if(Math.hypot(z[0]-q[0],z[1]-q[1])<80)k+=24;placed.push(q);
+    const lb=p.t+" "+p.st,tw=lb.length*11.5+14,vy=q[1]>=cy?-1:1,lx=clamp(q[0]-q[2]*(tw/2+6),tw/2+2,w-tw/2-2),ly=q[1]+vy*k;   // 이름표는 고리 안쪽 위아래로. 옆변의 핀은 이름표가 고리 안으로 들어오게 가로로 비켜 둔다   // 이름표가 그림 밖으로 나가지 않게
+    g+=`<line x1="${f1(q[0])}" y1="${f1(q[1])}" x2="${f1(lx)}" y2="${f1(ly)}" stroke="${p.c}" stroke-width="2"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="6.5" fill="#fff" stroke="${p.c}" stroke-width="3.5"/>`;chips+=   // 이름표는 선·핀을 다 그린 뒤에 (겹쳐도 글자가 가리지 않게)
+      `<rect x="${f1(lx-tw/2)}" y="${f1(ly-10)}" width="${f1(tw)}" height="20" rx="10" fill="${p.c}"/><text x="${f1(lx)}" y="${f1(ly+4.5)}" font-size="12" font-weight="800" text-anchor="middle" fill="${p.fg||"#fff"}">${lb}</text>`;}
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="lmap">${g}${chips}</svg>`;
+}
 function loopMap(c,size){   // 원형 노선도: 집·회사 핀과 출퇴근 구간
   const R=size/2-14,cx=size/2,cy=size/2,L=LINE2.length,pt=i=>{const a=-Math.PI/2+i/L*Math.PI*2;return [cx+R*Math.cos(a),cy+R*Math.sin(a)];};
   const rt=routeBetween(c.home,c.work).map(n=>ST[n].i),path=rt.map((i,k)=>(k?"L":"M")+pt(i).map(v=>v.toFixed(1)).join(" ")).join("");
@@ -3854,11 +3886,12 @@ function showWeek(next,done,vw,lbl){   // 주간 일정 (21 시안 B, 2026-12-01
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${w}주차 · ${mdTxt(dayDate(w,0))}~${mdTxt(dayDate(w,6))}${cur?"":" · 지난 주 플래너"}</span>
    <h2>${!cur?w+"주차 돌아보기":done?"이번 주 돌아보기":"이번 주 일정"}<button class="ti t" data-tip="day"><span>?</span>표시 설명</button></h2>
    <div class="week">${sched.map(cell).join("")}</div>${nav}
-   ${done||!cur?weekReviewHTML(weekReview(w),cur):`<div class="two">
+   ${done||!cur?weekReviewHTML(weekReview(w),cur):`<div class="two wkm"><div class="wkl">
     <div class="ptile"><div class="pth">누적 피로 <button class="ti" data-tip="fat">?</button>${fs?`<span class="chip cf">${FAT_STAGE[fs]}</span>`:""}<span class="pv">${f}</span></div>
      <div class="fgw"><i style="width:${fatPct(f)}%"></i>${tk.map(x=>`<u style="left:${x}%"></u>`).join("")}</div>
      <div class="fgl">${tk.map((x,i)=>`<span style="left:${x}%"${fs===i+1?' class="on"':""}>${FAT_STAGE[i+1]}</span>`).join("")}</div></div>
-    <div class="ptile"><div class="pth">이번 주 압박 <button class="ti" data-tip="press">?</button><span class="pv">${pn?pn+"겹":"없음"}</span></div><div class="press">${pch.length?pch.join(""):'<span class="chip cn">평소와 같은 한 주</span>'}</div></div>
+    <div class="ptile"><div class="pth">이번 주 압박 <button class="ti" data-tip="press">?</button><span class="pv">${pn?pn+"겹":"없음"}</span></div><div class="press">${pch.length?pch.join(""):'<span class="chip cn">평소와 같은 한 주</span>'}</div></div></div>
+    <div class="ptile wmap"><div class="pth">이번 주 노선도<span class="pv">${CH().home} → ${CH().work} · ${routeBetween(CH().home,CH().work).length-1}정거장</span></div>${weekMap(sched)}</div>
    </div>`}${DEBUG&&cur?`<p class="sub" style="margin:10px 0 0"><small>개발용: ${CAL_YEAR}년 달력${LUNAR[CAL_YEAR]?"":" (음력 공휴일 표 없음)"} · 개발용 패널(\` 키)의 상황 탭에서 연도·시작 날짜를 바꿉니다 (새 런부터)</small></p>`:""}
    <div class="btns"><button class="btn go" id="b1">${!cur?"이번 주로 돌아가기":lbl||(done?"주말로":"월요일 출근 준비")}</button></div>`);
   $("sheet").classList.add("cc","wksheet");   // 22 UI 컨셉 C 2단계
@@ -3866,6 +3899,11 @@ function showWeek(next,done,vw,lbl){   // 주간 일정 (21 시안 B, 2026-12-01
   if($("bwp"))$("bwp").onclick=()=>{sfx("tick");showWeek(next,done,w-1,lbl);};
   if($("bwn"))$("bwn").onclick=()=>{sfx("tick");showWeek(next,done,w+1===run.week?null:w+1,lbl);};
   document.querySelectorAll(".wd.bk").forEach(b=>b.onclick=()=>{sfx("tick");showDayBook(w,+b.dataset.d,back);});
+}
+function weekMap(sched){   // 주간 일정의 타원 노선도 (03 6장, 7단계): 집·회사 핀, 이번 주 약속 장소 핀(쉬는 날 제안), 통근 구간
+  const c=CH(),pins=[{st:c.home,t:"집",c:"#FFE34D",fg:"#14181c"},{st:c.work,t:"회사",c:"#fff",fg:"#14181c"}],seen=new Set();
+  for(const o of sched||[]){if(!o.offer||seen.has(o.offer.dest))continue;seen.add(o.offer.dest);const a=APP(o.offer.k);pins.push({st:o.offer.dest,t:DAYS[o.d].slice(0,1)+" "+(a?a.n:"약속"),c:"#7d55c7"});}
+  return lineMap({w:440,h:140,pad:22,home:c.home,work:c.work,pins});
 }
 function weekReviewHTML(r,cur){   // 주간 돌아보기 한 장: 숫자는 남색 판, 관찰 메모는 J의 플래너 종이 (22)
   if(!r.legs&&cur)return `<p class="sub">아직 기록한 통근이 없습니다.</p>`;
