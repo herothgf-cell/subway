@@ -568,6 +568,18 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .sheet.cc .pkeys{display:flex;flex-wrap:wrap;gap:8px 16px;background:var(--sign);border-radius:12px;padding:14px 16px;margin:4px 0 6px;color:#fff;font-size:14px;font-weight:700}
 .sheet.cc .pkeys span{display:inline-flex;align-items:center;gap:7px}
 .sheet.cc .pkeys kbd{font:800 12.5px var(--font);background:var(--sign2);border:1px solid #4A5570;border-radius:6px;padding:3px 8px;color:#fff}
+/* 일시정지 설정 묶음 (7단계, 2026-12-07): 남색 판 한 줄에 켬/끔 스위치 */
+.sheet.cc .pset{background:var(--sign);border-radius:12px;padding:10px 16px;margin:8px 0 6px;color:#fff}
+.sheet.cc .pset h4{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--signSub);letter-spacing:.02em}
+.sheet.cc .pset label{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14.5px;font-weight:800}
+.sheet.cc .pset label small{display:block;font-size:12px;font-weight:600;color:var(--signSub);margin-top:1px}
+.sheet.cc .pset input{position:absolute;opacity:0;pointer-events:none}
+.sheet.cc .pset .sw{flex:none;position:relative;width:44px;height:24px;border-radius:12px;background:var(--track);transition:background .15s}
+.sheet.cc .pset .sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sheet.cc .pset input:checked+.sw{background:var(--line)}.sheet.cc .pset input:checked+.sw:after{left:23px}
+.sheet.cc .pset input:focus-visible+.sw{box-shadow:0 0 0 2px var(--hl)}
+.sheet.cc .pset .zsw{flex:none;width:30px;height:22px;border-radius:5px;background:rgba(0,192,96,.35);box-shadow:inset 0 0 0 2px rgba(0,192,96,.7)}
+.sheet.cc .pset .st{margin-left:auto;font-size:12.5px;color:var(--signSub);font-weight:800}
 /* 런 끝: 머리 띠 안에 단계, 남색 안내판 + 정산 종이, 추천 스킬은 노선 판 타일 */
 .sheet.oversheet{width:880px}
 .sheet.cc>.tag .flow{margin:0 0 0 auto;font-size:12.5px;gap:6px}
@@ -1985,6 +1997,13 @@ const AISLE_EDGE=0;   // 문 앞(베이)이 아닌 통로의 가장자리 막기
 /* 손잡이 위치 (개선점): 좌석 앞 손잡이 줄(3D의 손잡이 봉 아래)과 출입문 양옆 기둥에서만 잡을 수 있다 */
 const POLE_Y=[370-85,370+85];
 const brK=()=>G.pl.brace?1:G.pl.grip?.5:0;   // 손잡이 효과: 손잡이 1, 휴대용 손잡이 0.5
+/* 손잡이 영역 표시 (20, 2026-12-07 기획자 결정·다음 개발 목록 7단계): 본 게임에서도 초록 바닥을 늘 옅게 보인다. 일시정지 화면의 설정으로 끈다(기본 켬, 슬롯 프로필 zones).
+   0 안 보임, 1 옅게(늘), 2 진하게. 진하게는 손잡이 키를 누르는 동안·흔들림 예고 때(g.zoneShow), 튜토리얼 손잡이 단계, 개발용 표시 탭 "손잡이 영역"을 켰을 때.
+   개발용 주소에서는 표시 탭의 칸이 우선한다: 켜면 진하게(+ 왼쪽 아래 "영역 안/밖" 글자), 끄면 늘 보이는 옅은 바닥도 끈다(일시정지 설정과 같은 뜻). 키·예고·튜토리얼의 진하게는 설정과 상관없이 보인다 */
+const zonesOn=()=>profile.zones!==false;
+function zoneMode(g){if((DEBUG&&DEV.show.zones)||(g&&g.tut&&g.tut.zones)||(g&&g.zoneShow))return 2;return zonesOn()&&!DEBUG?1:0;}
+const ZONE_A=[0,.1,.3];   // 3D 바닥의 불투명도 (옅게, 진하게). 2D 보기는 ZONE_A2
+const ZONE_A2=[0,.08,.22];
 function nearPole(x,y){for(const d of DOORS)for(const px of[d.x,d.x+DOOR_W])for(const py of POLE_Y)if(Math.abs(x-px)<22&&Math.abs(y-py)<30)return true;return false;}   // 출입문 옆 기둥
 function nearHandle(x,y){
   for(const c of SEAT_SECS){if(x>c.x-4&&x<c.x+c.w+4&&(Math.abs(y-AY0)<26||Math.abs(y-AY1)<26))return true;}   // 노약자석 앞에도 손잡이 줄이 있다
@@ -3133,9 +3152,9 @@ function draw(time){const on3=view==="q"&&G&&typeof draw3D==="function";$("gl").
   for(const s of g.seats)if(s.side==="top")for(const y of[AY0-6,AY1+6]){ctx.beginPath();ctx.arc(s.x,y,4,0,TAU);ctx.stroke();}   // 좌석 한 칸마다 고리 하나 (노약자석 앞 포함)
   if(g.tut&&g.tut.mark){const m=g.tut.mark,r=TUT_R+Math.sin(time*5)*3;ctx.fillStyle="rgba(0,192,96,.18)";ctx.strokeStyle="#00c060";ctx.lineWidth=4;ctx.beginPath();ctx.arc(m.x,m.y,r,0,TAU);ctx.fill();ctx.stroke();}   // 18 튜토리얼 목표 지점
   if(g.tut&&g.tut.hl&&g.tut.hl.seat){const s=g.tut.hl.seat,ty=s.side==="top"?s.y-30:s.y+34;ctx.font="800 12px "+FONT;ctx.textAlign="center";const tx=g.tut.hlF?"과잠 대학생 · F":"과잠 대학생",w=ctx.measureText(tx).width+14;ctx.fillStyle="#00a84d";ctx.fillRect(s.x-w/2,ty-9,w,18);ctx.fillStyle="#fff";ctx.fillText(tx,s.x,ty+1);}
-  if((DEBUG&&DEV.show.zones)||(g.tut&&g.tut.zones)||g.zoneShow){ctx.fillStyle="rgba(0,192,96,.22)";   // 개발용 (?dev=1): 손잡이를 잡을 수 있는 영역 (nearHandle과 같은 범위)
+  {const zm=zoneMode(g);if(zm){ctx.fillStyle="rgba(0,192,96,"+ZONE_A2[zm]+")";   // 손잡이를 잡을 수 있는 영역 (nearHandle과 같은 범위). 본 게임은 늘 옅게, 키·예고·개발용은 진하게 (20, 7단계)
     for(const c of SEAT_SECS)for(const ay of[AY0,AY1])ctx.fillRect(c.x-4,ay-26,c.w+8,52);
-    for(const d of DOORS)for(const px of[d.x,d.x+DOOR_W])for(const py of POLE_Y)ctx.fillRect(px-22,py-30,44,60);}
+    for(const d of DOORS)for(const px of[d.x,d.x+DOOR_W])for(const py of POLE_Y)ctx.fillRect(px-22,py-30,44,60);}}
   drawCone();
   // 사람 (y 정렬)
   if(g.pl.car&&!g.pl.seat){const c=g.pl.car;ctx.fillStyle="#3f63a0";ctx.strokeStyle="#14181c";ctx.lineWidth=1.5;ctx.fillRect(c.x-7,c.y-9,14,18);ctx.strokeRect(c.x-7,c.y-9,14,18);}   // 내 캐리어
@@ -3946,8 +3965,10 @@ function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
   if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보"],["우클릭 / Shift","손잡이"],["R","휴대폰 보기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
+    <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label></div>
     <div class="btns"><button class="btn go" id="b1">계속하기</button><button class="btn ghost" id="bg">가이드</button><button class="btn ghost" id="bshot">화면 찍기 (F2)</button>${G&&G.tut&&!G.tut.skip?`<button class="btn ghost" id="bt">튜토리얼 건너뛰기</button>`:""}<button class="btn ghost" id="b2">이번 주 포기</button></div>`);
     $("sheet").classList.add("cc","pausesheet");   // 22 UI 컨셉 C 4단계
+    $("pzone").onchange=e=>{profile.zones=e.target.checked;saveProfile();$("pzst").textContent=profile.zones?"켬":"끔";sfx("tick");};   // 손잡이 영역 표시 (20, 7단계): 슬롯 프로필에 저장
     $("b1").onclick=()=>setPause(false);if($("bt"))$("bt").onclick=()=>{G.tut.skip=true;G.tut.hold=false;setPause(false);};$("bg").onclick=()=>showGuide(()=>setPause(true));$("bshot").onclick=()=>{$("ov").classList.remove("on");SHOT.resume=false;shotTake().then(()=>{SHOT.resume=true;});};$("b2").onclick=()=>{paused=false;finishRun("quit");};}
   else $("ov").classList.remove("on");
 }

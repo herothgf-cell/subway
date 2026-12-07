@@ -63,8 +63,8 @@ function init(){
     add(C.box(SEAT_W*S-.04,.1,.56,s.pink?"#ffb3cf":s.elder?"#f5c06a":"#9fcbec"),x,.4,z);add(C.box(SEAT_W*S-.04,.5,.09,s.pink?"#ffd0e2":s.elder?"#f9d79a":"#c3e0f5"),x,.74,z+dir*.31);}   // 노약자석은 주황
   for(const c of SEAT_SECS)for(const side of[-1,1]){const cx=X(c.x+c.w/2),z=side*(HW-27*S);add(C.box(c.w*S,.34,.52,c.elder?"#d9a64e":"#7fb0d6"),cx,.17,z);
     for(const ex of[-1,1])add(C.box(.04,.72,.62,"#dfe6ea"),cx+ex*(c.w*S/2+.02),.62,z);}
-  const zoneG=new THREE.Group();zoneG.visible=false;scene.add(zoneG);   // 손잡이를 잡을 수 있는 바닥 영역: 개발용(?debug=1)과 튜토리얼 손잡이 단계에서 보인다
-  {const zm=basic("#00c060",{transparent:true,opacity:.3,depthWrite:false});
+  const zoneG=new THREE.Group();zoneG.visible=false;scene.add(zoneG);   // 손잡이를 잡을 수 있는 바닥 영역: 본 게임은 늘 옅게, 손잡이 키·흔들림 예고·튜토리얼·개발용은 진하게 (index.html zoneMode, 7단계)
+  {const zm=basic("#00c060",{transparent:true,opacity:.3,depthWrite:false});zoneG.userData.m=zm;
     for(const c of SEAT_SECS){const x0=c.x-4,w=c.w+8;for(const ay of[AY0,AY1]){const m=new THREE.Mesh(new THREE.BoxGeometry(w*S,.02,52*S),zm);m.position.set(X(x0+w/2),.03,Z(ay));zoneG.add(m);}}
     for(const d of DOORS)for(const px of[d.x,d.x+DOOR_W])for(const py of POLE_Y){const m=new THREE.Mesh(new THREE.BoxGeometry(44*S,.02,60*S),zm);m.position.set(X(px),.03,Z(py));zoneG.add(m);}}
   const tutM=new THREE.Group();tutM.visible=false;scene.add(tutM);   // 튜토리얼 목표 지점: 큰 초록 원과 옅은 바닥
@@ -348,7 +348,7 @@ function overlay(g,time){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.textBaseline="middle";
   const P=g.pl;
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
-    ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),234,H-96);}   // 왼쪽 아래 손 아이콘과 스킬 칸을 피해서
+    ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),26,H-150);}   // 개발용만. 왼쪽 아래 손·스킬 칸(C·T가 늘어도) 바로 위
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.dest){   // 개발용 하차역 보기 (19 6장, 3-A): 앉은 승객 머리 위에 내릴 역과 남은 정거장. 다음 역에서 내리면 노랑
     ctx.font="800 12px "+FONT;ctx.textAlign="center";
     for(const p of g.ps){if(p.state!=="seated"||!p.seat)continue;const q=proj(X(p.seat.x),1.5,Z(p.seat.y));if(!q)continue;
@@ -436,7 +436,7 @@ window.draw3D=function(time){
   for(const [id,u] of[...R.units])if(!alive.has(id))release(id,u);
   syncMe(g,dt,time);
   for(const o of R.rings)if(o.moved&&o.held!==R.frame&&o!==R.me.ring)restStrap(o);   // 아무도 쥐지 않은 고리는 제자리로
-  R.zoneG.visible=(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones)||!!(g.tut&&g.tut.zones)||!!g.zoneShow;   // 손잡이 키를 누르는 동안과 흔들림 예고 때는 본 게임에서도 보인다
+  {const zm=zoneMode(g);R.zoneG.visible=zm>0;if(zm)R.zoneG.userData.m.opacity=ZONE_A[zm];}   // 손잡이 영역 (20, 7단계): 늘 옅게(일시정지 설정으로 끔), 손잡이 키를 누르는 동안·흔들림 예고·튜토리얼·개발용은 진하게
   {const fovT=P.phone?54:74;if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   R.renderer.render(R.scene,R.cam);

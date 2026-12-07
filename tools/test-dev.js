@@ -216,5 +216,12 @@ test("show_dest_nums",()=>{const c=load({search:"?dev=1"});   // 하차역 보�
   eq(run(load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify(saved(c))}}),"DEV.show.dest+':'+DEV.show.nums"),"true:true","새로고침해도 남는다");
   eq(run(load({store:{"plan-line2-dev":JSON.stringify(saved(c))}}),"DEV.show.dest"),false,"평소 주소에서는 읽지 않는다");});
 
+test("zone_display_setting",()=>{   // 손잡이 영역 표시 (20, 7단계): 본 게임은 늘 옅게(1), 일시정지 설정으로 끔(0, 슬롯 프로필에 저장). 키·예고·튜토리얼은 진하게(2). 개발용 주소에서는 표시 탭 칸이 우선
+  const c=load();eq(run(c,"zoneMode({})"),1,"기본 켬");eq(run(c,"zoneMode({zoneShow:true})"),2,"손잡이 키");eq(run(c,"zoneMode({tut:{zones:true}})"),2,"튜토리얼");
+  run(c,"profile.zones=false;saveProfile()");eq(run(c,"zoneMode({})"),0,"끔");eq(run(c,"zoneMode({zoneShow:true})"),2,"꺼도 키를 누르면 보인다");
+  eq(run(load({store:{"plan-line2-v1":run(c,"localStorage.getItem('plan-line2-v1')")}}),"zoneMode({})"),0,"새로고침해도 끔");
+  const d=load({search:"?dev=1"});eq(run(d,"zoneMode({})"),2,"개발용 칸 켬(기본): 진하게");
+  run(d,"devShowSet('zones',false)");eq(run(d,"zoneMode({})"),0,"개발용 칸 끔: 옅은 바닥도 끔");eq(run(d,"zoneMode({zoneShow:true})"),2);});
+
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
