@@ -1176,34 +1176,34 @@ const HAIR=["#1d1b1a","#2b211c","#3a2a20","#111","#5a4a3a","#c9c5bd"], SKIN=["#f
 /* ========== 출근 일기 (추가 기획서 14) ========== */
 // 통근 중 사건을 기록해 두었다가 정산 때 머리말 + 사건 2~3문장 + 맺음말로 조합한다.
 // 문장 틀의 {st} 역, {arch} 승객, {time} 시각, {n} 횟수 등은 그날의 값으로 채우고, {은}{이}{을}은 앞말의 받침에 맞춘다.
-const DIARY_ARCH={student:"과잠",office:"정장",hiker:"등산복",lawyer:"서류 봉투",transfer:"지도 앱을 보던 사람",sleeper:"잠든 승객",teen:"교복",shopper:"쇼핑백",plain:"통근객",mom:"승객",elder:"어르신"};
+const DIARY_ARCH={student:"과잠",office:"정장",hiker:"등산복",lawyer:"서류 봉투",transfer:"지도 앱을 보던 사람",sleeper:"졸던 승객",teen:"교복",shopper:"쇼핑백",plain:"통근객",mom:"승객",elder:"어르신"};
 const DIARY={
  // 자주 나오는 사건: 10개씩
  planned:{pr:3,t:["{arch}{은} 역시 {st}에서 내렸다. {time} 착석.","{time}, {st}. 찜해 둔 자리가 계획대로 비었다.","{st}에서 앉았다. 낌새가 보이기 전에 정해 둔 자리다.","예측: {arch}, {st} 하차. 결과: 일치. {time} 착석.","{arch}{이} 일어나기 전부터 그 앞에 서 있었다. {st}, {time}.","{st}에서 계획이 그대로 실행되었다. 수정 사항 없음.","{time} 착석. 미리 찜한 자리, 미리 서 있던 위치. 오차 없음.","{arch}{을} 고른 것은 옳았다. {st}에서 자리를 넘겨받았다.","{st} 도착 전에 이미 결론이 나 있었다. {time}에 앉았다.","계획대로 앉은 날은 다리보다 기분이 먼저 편하다. {st}, {time}."]},
  tell:{pr:3,t:["{st} 직전에 {arch}{이} 짐을 챙겼다. 그걸 보고 움직였다. {time} 착석.","{time}, {st}. 계획은 아니었지만 눈치는 빨랐다.","낌새를 보고 나서야 찜했다. {st}에서 앉기는 했다.","{arch}{이} 일어날 자세를 잡는 것을 봤다. 늦지 않았다. {st}, {time}.","{st}에서 앉았다. 예측이라기보다 반응이었다.","계획 반, 눈치 반. {time} 착석으로 기록한다.","{arch}의 움직임을 읽은 것은 {st} 바로 앞이었다. 다음에는 더 일찍 본다.","{st}. 보고 나서 정했으니 계획이라 부르기는 어렵다. 그래도 앉았다.","{time}에 앉았다. 근거는 {arch}의 손이 가방으로 간 것 하나였다.","눈치로 얻은 자리다. {st}, {time}. 플래너에는 별표 없이 적는다."]},
  stood:{pr:5,t:["{n}정거장을 서서 왔다. 다리가 기억하고 있다.","오늘은 한 번도 앉지 못했다. {n}정거장, 기록해 둔다.","앉을 자리는 있었다. 내 앞이 아니었을 뿐이다.","{from}에서 {to}까지 서서 갔다. 손잡이와 많이 친해졌다.","찜한 자리는 끝까지 비지 않았다. {n}정거장을 서 있었다.","서서 가는 것도 계획에 넣어 두었어야 했다.","{to}에 도착했을 때 좌석은 여전히 남의 것이었다.","오늘의 착석 시각: 없음.","{n}정거장 동안 내 앞사람은 한 명도 내리지 않았다. 고르는 눈을 점검한다.","서 있는 동안 노선도를 세 번 읽었다. {n}정거장은 길다."]},
- bump:{pr:5,t:["{n}번 부딪혔다. {n}번 사과했다.","충돌 {n}회. 동선 계획에 사람이 빠져 있었다.","\"죄송합니다\"를 {n}번 말했다. 목표는 0번이었다.","오늘 통로는 예상보다 좁았다. 부딪힌 횟수 {n}.","{n}번의 접촉이 있었다. 급할수록 돌아갔어야 했다.","사람 사이를 지나가다 {n}번 닿았다. 틈은 기다리면 생긴다는 것을 적어 둔다.","충돌 {n}회는 계획에 없던 숫자다.","어깨가 {n}번 닿았다. 다음에는 한 박자 늦게 움직인다.","{st} 근처에서 처음 부딪혔다. 내릴 때는 {n}번이 되어 있었다.","부딪힌 것은 {n}번, 눈총은 그보다 많았다."]},
- planPart:{pr:4,t:["계획표 {total}줄 중 {done}줄에 체크했다. 「{failName}」에는 줄을 그었다.","「{doneName}」{은} 지켰다. 「{failName}」{은} 지키지 못했다.","{total}개 중 {done}개. 나쁘지 않지만 전부는 아니다.","「{failName}」에 줄을 긋는 손이 조금 무거웠다.","체크 {done}, 줄 {fail}. 이번 계획표는 그렇게 닫았다.","「{doneName}」 달성. 나머지는 내일의 나에게 넘긴다.","계획표가 절반쯤 맞았다. 절반쯤 틀렸다는 뜻이기도 하다.","「{failName}」{은} 적을 때부터 조금 불안했다.","{done}줄은 계획대로, {fail}줄은 계획과 다르게 되었다.","오늘 계획표의 성적은 {total}분의 {done}이다."]},
+ bump:{pr:5,t:["{n}번 부딪혔다. {n}번 사과했다.","충돌 {n}회. 동선 계획에 사람이 빠져 있었다.","\"죄송합니다\"를 {n}번 말했다. 목표는 0번이었다.","오늘 통로는 예상보다 좁았다. 부딪힌 횟수 {n}.","{n}번의 접촉이 있었다. 급할수록 돌아갔어야 했다.","사람 사이를 지나가다 {n}번 닿았다. 틈은 기다리면 생긴다는 것을 적어 둔다.","충돌 {n}회. 동선을 다시 짠다.","어깨가 {n}번 닿았다. 다음에는 한 박자 늦게 움직인다.","{st} 근처에서 처음 부딪혔다. 내릴 때는 {n}번이 되어 있었다.","부딪힌 것은 {n}번, 눈총은 그보다 많았다."]},
+ planPart:{pr:4,t:["계획표 {total}줄 중 {done}줄에 체크했다. 「{failName}」에는 줄을 그었다.","「{doneName}」{은} 지켰다. 「{failName}」{은} 지키지 못했다.","{total}줄 중 {done}줄. 나쁘지 않지만 전부는 아니다.","「{failName}」에 줄을 긋는 손이 조금 무거웠다.","체크 {done}, 줄 {fail}. 이번 계획표는 그렇게 닫았다.","「{doneName}」 달성. 나머지는 내일의 나에게 넘긴다.","계획표가 절반쯤 맞았다. 절반쯤 틀렸다는 뜻이기도 하다.","「{failName}」{은} 적을 때부터 조금 불안했다.","{done}줄은 계획대로, {fail}줄은 계획과 다르게 되었다.","오늘 계획표의 성적은 {total}분의 {done}이다."]},
  // 드문 사건: 3개씩
  exhaust:{pr:1,t:["{st}에서 더는 버티지 못했다. 이번 주 계획은 여기까지.","{st}에서 다리가 먼저 결정을 내렸다.","체력이 {st}에서 바닥났다. 다음 주 계획표 첫 줄은 정해졌다."]},
- nuis:{pr:1,t:["{st}에서 내렸다. 시선을 견딜 계획은 세우지 않았었다.","오늘은 내가 민폐였다. {st}에서 스스로 내렸다.","사과를 너무 많이 했다. {st}에서 통근을 멈췄다."]},
+ nuis:{pr:1,t:["{st}에서 내렸다. 시선을 견딜 계획은 세우지 않았다.","오늘은 내가 민폐였다. {st}에서 스스로 내렸다.","눈총을 너무 많이 받았다. {st}에서 통근을 멈췄다."]},
  swept:{pr:1,t:["{st}에서 쓸려 내렸다. 계획에 없던 하차다.","{st}에서 문 앞에 서 있었다. 정신을 차리니 승강장이었다.","{st}의 인파는 손잡이로 막을 수 없었다. 다시 탔다."]},
  planAll:{pr:2,t:["계획표 {total}줄 모두 체크. 오늘은 나무랄 데가 없다.","적은 대로 되었다. {total}줄 전부.","계획표에 줄을 그을 일이 없었다. 이런 날을 위해 적는다."]},
- planNone:{pr:2,t:["계획표 {total}줄에 전부 줄을 그었다.","적은 것 중 지킨 것이 없다. 종이는 죄가 없다.","오늘 계획표는 희망 사항 목록이 되었다."]},
+ planNone:{pr:2,t:[e=>e.total===1?"계획표 한 줄에 줄을 그었다.":"적은 {total}줄에 모두 줄을 그었다.","적은 것 중 지킨 것이 없다. 종이는 죄가 없다.","오늘 계획표는 희망 사항 목록이 되었다."]},
  stolen:{pr:2,t:["{st}에서 찜해 둔 자리를 눈앞에서 놓쳤다.","{st}. 내 계획과 같은 계획을 가진 사람이 한 명 더 있었다.","찜한 자리에 다른 사람이 먼저 앉았다. {st}에서의 일이다."]},
  melt:{pr:2,t:["또 틀어졌을 때 3초간 아무 생각도 나지 않았다.","계획이 연달아 무너졌다. 심호흡을 했다. 효과가 있었다.","잠깐 플랜 B와 C가 구분되지 않았다. 지금은 괜찮다."]},
  xferPlanned:{pr:3,t:["{st} 두 정거장 전부터 정해 둔 자리였다. {time} 착석.","환승역은 예측한 사람에게 자리를 준다. {st}, {time}.","{st}에서 사람들이 내릴 때 나는 앉았다. 계획대로."]},
  yield:{pr:3,t:["{st}에서 자리를 내어 드렸다. 계획에는 없었지만 수정하지 않겠다.","{time}에 일어났다. 앉아 있던 시간보다 그 순간이 더 오래 남는다.","{st}에서 양보했다. 다리는 손해, 기록은 이득."]},
- fake:{pr:4,t:["{arch}{이} 가방을 챙기길래 찜했다. 립밤을 꺼낸 것이었다.","{st} 앞에서 {arch}의 몸짓에 속았다. 내리지 않았다.","짐을 챙기는 것과 내리는 것은 다른 일이다. 오늘 배웠다."]},
- surf:{pr:4,t:["{st}의 인파를 부딪히지 않고 지나 보냈다.","{st}에서는 통로 안쪽에 서 있었다. 아무 일도 없었다.","{st} 물갈이를 서서 넘겼다. 한 번도 닿지 않았다."]},
- sat:{pr:4,t:["{st}에서 빈자리가 났다. 계획은 아니었지만 앉았다. {time}.","{time}, {st}. 찜하지 않은 자리에 앉았다.","운이 좋았다. {st}에서 앉았다."]},
+ fake:{pr:4,t:["{arch}{이} 가방을 챙기길래 찜했다. 립밤을 꺼낸 것이었다.","{st} 앞에서 {arch}의 몸짓에 속았다. {arch}{은} 내리지 않았다.","짐을 챙기는 것과 내리는 것은 다른 일이다. 오늘 배웠다."]},
+ surf:{pr:4,t:["{st}의 인파를 부딪히지 않고 지나 보냈다.","{st}에서는 서서 버텼다. 아무 일도 없었다.","{st} 물갈이를 서서 넘겼다. 한 번도 닿지 않았다."]},
+ sat:{pr:4,t:["{st}에서 빈자리가 났다. 찜한 자리는 아니었다. {time}.","{time}, {st}. 찜하지 않은 자리에 앉았다.","운이 좋았다. {st}에서 앉았다."]},
  eye:{pr:4,t:["눈이 마주쳤다. 창밖을 본 척했지만 지하였다.","{arch} 쪽을 너무 오래 봤다. {time}, 눈이 마주쳤다.","{st} 가는 길에 눈이 한 번 마주쳤다. 노선도를 보는 척했다."]},
  caught:{pr:4,t:["\"뭘 보세요?\"라는 말을 들었다. 자리를 보고 있었다고는 하지 못했다.","{arch}{이} 나를 봤다. 내가 먼저 보고 있었기 때문이다.","{time}, 관찰이 관찰당했다. 계획에 없던 대화였다."]},
  metBackpack:{pr:4,t:["백팩의 등 뒤는 사각지대라는 것을 배웠다.","큰 가방을 뒤로 멘 승객을 처음 봤다. 돌 때마다 반경이 생긴다.","오늘 처음 본 것: 뒤로 멘 큰 가방. 대응: 등 뒤를 피한다."]},
  metSprawl:{pr:4,t:["넓게 앉은 승객 옆은 반쪽짜리 자리라는 것을 알았다.","옆자리에 짐을 올려 둔 승객을 처음 봤다. 빈자리가 빈자리가 아니었다.","오늘 처음 본 것: 넓게 앉기. 대응: 실례합니다."]},
  packhit:{pr:4,t:["{st} 근처에서 큰 가방에 밀렸다. 사람이 아니라 가방과 부딪힌 것으로 적는다.","등 뒤에 서 있다가 가방에 밀렸다. 서 있을 자리를 잘못 골랐다.","가방이 돌았고 나는 밀렸다. {time}의 일이다."]},
  roomOk:{pr:4,t:["\"실례합니다\"가 통했다. 좁은 자리가 보통 자리가 되었다.","{time}, 한마디로 자리 반 칸을 되찾았다.","부탁했고, 비켜 주었다. 계획보다 쉬웠다."]},
- roomNo:{pr:4,t:["\"실례합니다\"는 통하지 않았다. 반쪽 자리에 끝까지 앉아 있었다.","부탁했지만 못 들은 척했다. 다시 말하지는 않았다.","좁은 자리에서 {to}까지 왔다. 앉았는데 앉은 것 같지 않았다."]},
+ roomNo:{pr:4,t:["\"실례합니다\"는 통하지 않았다. 반쪽 자리에 끝까지 앉아 있었다.","부탁했지만 못 들은 척했다. 다시 말하지는 않았다.","좁은 자리에 그대로 앉아 있었다. 앉았는데 앉은 것 같지 않았다."]},
  met_vendor:{pr:4,t:["통로로 물건을 팔며 지나가는 사람을 처음 봤다. 오는 쪽을 보고 좌석 앞 줄로 비켜선다.","{st} 근처에서 판매원이 객차를 가로질렀다. 길은 미리 비켜 두는 것이다.","오늘 처음 본 것: 통로 판매. 대응: 오는 방향을 보고 비켜서기."]},
  vendorHit:{pr:4,t:["가운데 통로에 서 있다가 판매원에게 밀렸다. {st} 근처의 일이다.","판매원은 멈추지 않는다. 비켜서지 않은 내가 밀렸다.","{time}, 담요 파는 사람에게 길을 내주지 못했다. 정확히는 빼앗겼다."]},
  vendorOk:{pr:5,t:["판매원이 오기 전에 좌석 앞 줄로 비켜섰다. 아무 일도 없었다.","통로 판매가 지나갈 때 이미 옆에 서 있었다. 계획대로.","{st} 근처, 판매원과 부딪히지 않고 엇갈렸다."]},
@@ -1229,14 +1229,14 @@ const DIARY={
 };
 const DIARY_HEAD={   // 머리말: 요일·출퇴근·출발 시각 뒤에 그날의 변수 한 줄
  normal:["변수 없음.","평소대로.","늘 타던 시각, 늘 타던 열차."],
- rain:["비. 우산만큼 통로가 좁았다.","비. 바닥도 사람 사이도 젖어 있었다.","비 오는 날의 열차는 한 칸이 반 칸 같다."],
+ rain:["비. 우산 때문에 통로가 좁았다.","비. 바닥도 사람 사이도 젖어 있었다.","비 오는 날의 열차는 한 칸이 반 칸 같다."],
  delay:["열차 지연. 승강장의 사람이 한 번에 탔다.","열차가 늦었다. 계획은 늦지 않았다.","지연. 한 대 분량의 사람이 더 탔다."],
  packed:["만원 열차. 발 디딜 틈이 없었다.","만원. 숨을 고를 자리도 없었다.","만원 열차. 계획표가 접힐 만큼 붐볐다."],
  quiet:["한산했다. 통로가 보였다.","사람이 적었다. 이런 날은 계획이 잘 맞는다.","한산한 날. 선택지가 많았다."],
 };
 const DIARY_TAIL={   // 맺음말: 그날 가장 아팠던 일에 대한 내일의 다짐. 없으면 good 또는 plain
  swept:["내일은 {st} 전에 문 앞을 비운다."],bump:["내일은 틈이 생길 때까지 기다린다."],stood:["내일은 찜할 사람을 한 정거장 일찍 정한다."],
- stolen:["내일은 찜한 자리 앞을 먼저 차지한다."],fake:["내일은 손이 아니라 엉덩이가 들리는 것을 본다."],melt:["내일은 지킬 만큼만 적는다."],caught:["내일은 3초 넘게 보지 않는다."],packhit:["내일은 큰 가방의 등 뒤에 서지 않는다."],vendorHit:["내일은 통로 판매가 오는 쪽을 먼저 본다."],runnerHit:["내일은 정차 중에 문 앞을 비운다."],fieldCut:["내일은 줄이 지나갈 때까지 기다린다."],planNone:["내일은 지킬 만큼만 적는다."],
+ stolen:["내일은 찜한 자리 앞을 먼저 차지한다."],fake:["내일은 손이 아니라 엉덩이가 들리는 것을 본다."],melt:["내일은 틀어지면 숨부터 고른다."],caught:["내일은 3초 넘게 보지 않는다."],packhit:["내일은 큰 가방의 등 뒤에 서지 않는다."],vendorHit:["내일은 통로 판매가 오는 쪽을 먼저 본다."],runnerHit:["내일은 정차 중에 문 앞을 비운다."],fieldCut:["내일은 줄이 지나갈 때까지 기다린다."],planNone:["내일은 지킬 만큼만 적는다."],
  exhaust:["다음 주에 다시 적는다."],nuis:["다음 주에 다시 적는다."],
  good:["내일도 같은 문, 같은 시각.","수정할 계획이 없다.","오늘도 계획대로."],plain:["내일의 계획표는 내일 아침에 적는다.","이만하면 계획의 범위 안이다."],
 };
@@ -1245,12 +1245,18 @@ const CLOCK0={am:7*60+14,pm:18*60+32,we:13*60+5};   // 가상 시각: 출근 07:
 function clock(){const g=G,m=Math.round(CLOCK0[g.legKey]+2*(g.st+(g.phase==="run"?Math.min(1,g.t/runT()):0)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
 function ev(k,o){const g=G;if(!g||!g.log)return;g.log.push(Object.assign({k,st:g.route[Math.min(g.N,g.st+(g.phase==="run"&&(k==="exhaust"||k==="nuis")?1:0))],time:clock()},o||{}));}
 function josa(s){return s.replace(/(.)(」?)\{(은|이|을)\}/g,(m,ch,q,j)=>{const c=ch.charCodeAt(0),b=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0;return ch+q+{은:b?"은":"는",이:b?"이":"가",을:b?"을":"를"}[j];});}
-function diaryPick(key,arr){   // 최근에 쓴 틀은 피한다 (틀 수의 절반까지 기억)
+function diaryPick(key,arr,ok){   // 최근에 쓴 틀은 피한다 (틀 수의 절반까지 기억). ok: 그날의 사실과 맞는 틀만 (14의 12장, 2026-12-07)
   const rec=profile.diaryRecent||(profile.diaryRecent={}),used=rec[key]||[];
-  let c=arr.map((_,i)=>i).filter(i=>!used.includes(i));if(!c.length)c=arr.map((_,i)=>i);
+  let base=arr.map((_,i)=>i).filter(i=>!ok||ok(i));if(!base.length)base=arr.map((_,i)=>i);
+  let c=base.filter(i=>!used.includes(i));if(!c.length)c=base;
   const i=pick(c);rec[key]=used.concat(i).slice(-Math.floor(arr.length/2));return arr[i];
 }
-const diaryFill=(t,o)=>josa(t.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m));
+/* 그날의 사실과 어긋나는 틀은 고르지 않는다 (14의 12장 검수, 2026-12-07 기획자 결정). c: makeDiary가 넘기는 그날의 사정 */
+const DIARY_UP=new Set(["신대방","구로디지털단지","대림","신도림","당산","한양대","뚝섬","성수","건대입구","구의","강변","잠실나루"]);   // 2호선 지상 구간의 역. 이 역을 떠나거나 이 역으로 가는 동안은 창밖이 보인다 (16번)
+const DIARY_IF={bump:{8:e=>e.n>=2},planPart:{5:(e,c)=>!c.nextOff,6:e=>e.done*2===e.total},eye:{0:(e,c)=>!c.up(e.st)},roomNo:{0:(e,c)=>c.stay,2:(e,c)=>c.stay}};   // 3번 충돌 1회, 6번 정확히 절반, 8번 다음 날이 쉬는 날, 16번 지상 구간, 19번 좁은 자리를 떠난 날
+const diaryOK=(e,c)=>i=>{const t=DIARY[e.k].t[i],f=DIARY_IF[e.k]&&DIARY_IF[e.k][i];if(typeof t==="string"&&t.includes("{arch}")&&!(e.arch&&DIARY_ARCH[e.arch]&&DIARY_ARCH[e.arch]!=="승객"))return false;return !f||f(e,c);};   // 13번: 유형을 모르면(기본값 "승객") {arch}가 없는 틀만
+const diaryOffTail=s=>s.replace("내일의 계획표는 내일 아침에 적는다.","다음 계획표는 그날 아침에 적는다.").replace(/^내일은 /,"다음 출근에는 ").replace(/^내일도 /,"다음 출근도 ");   // 8번: 다음 날이 쉬는 날(주말·공휴일)이면 맺음말의 "내일"을 다음 출근으로
+const diaryFill=(t,o)=>josa((typeof t==="function"?t(o):t).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m));
 const modKind=m=>!m?"normal":m.radius?"rain":m.packed?"packed":m.crowd>1?"delay":m.crowd<1?"quiet":"normal";
 function makeDiary(fail){
   const g=G,log=g.log.slice(),from=g.route[0],to=g.route[g.N];
@@ -1269,14 +1275,15 @@ function makeDiary(fail){
   const seen=new Set(),uniq=[];for(const e of log)if(DIARY[e.k]&&!seen.has(e.k)){seen.add(e.k);uniq.push(e);}
   uniq.sort((a,b)=>DIARY[a.k].pr-DIARY[b.k].pr);
   const chosen=uniq.slice(0,uniq.length>2&&DIARY[uniq[2].k].pr<=3?3:2).sort((a,b)=>log.indexOf(a)-log.indexOf(b));   // 고른 뒤에는 일어난 순서대로 적는다
-  const lines=chosen.map(e=>diaryFill(diaryPick(e.k,DIARY[e.k].t),Object.assign({from,to,arch:"승객"},e,e.arch?{arch:DIARY_ARCH[e.arch]||"승객"}:{})));
+  const nextOff=run.day<6&&isOffDay(run.day+1),ri=n=>g.route.indexOf(n),cx={nextOff,up:n=>DIARY_UP.has(n)||DIARY_UP.has(g.route[ri(n)+1]),stay:!!(g.pl.seat&&g.pl.seat.narrow&&g.pl.seat.narrow.asked)};   // 그날의 사정 (DIARY_IF)
+  const lines=chosen.map(e=>diaryFill(diaryPick(e.k,DIARY[e.k].t,diaryOK(e,cx)),Object.assign({from,to,arch:"승객"},e,e.arch?{arch:DIARY_ARCH[e.arch]||"승객"}:{})));
   const am=g.legKey==="am",mk=modKind(g.mod);
   const lb=am?"출근":g.legKey==="we"&&run.appt?(run.appt.dir==="go"?"약속 가는 길":"귀갓길"):"퇴근",t0=CLOCK0[g.legKey]||CLOCK0.pm;   // 주말 약속 통근은 약속 시각 기준
   const head=DAYS[run.day]+" "+lb+". "+String(Math.floor(t0/60)).padStart(2,"0")+":"+String(t0%60).padStart(2,"0")+" "+from+" 출발. "+diaryPick("head_"+mk,DIARY_HEAD[mk]);
   const anyGood=DIARY_GOOD.some(k=>seen.has(k)),bad=DIARY_BAD.find(k=>seen.has(k)&&(k==="bump"?g.bumps>=3&&!anyGood:k==="stood"?!anyGood:true)),   // 잘 풀린 날은 충돌 몇 번으로 다짐하지 않는다
     badEv=bad&&uniq.find(e=>e.k===bad);
   const tk=bad&&DIARY_TAIL[bad]?bad:anyGood?"good":"plain";
-  const tail=diaryFill(diaryPick("tail_"+tk,DIARY_TAIL[tk]),badEv||{});
+  let tail=diaryFill(diaryPick("tail_"+tk,DIARY_TAIL[tk]),badEv||{});if(nextOff)tail=diaryOffTail(tail);
   saveProfile();
   const dt=run.date0?dayDate(run.week,run.day):null;   // 04의 실제 달력 날짜 (14, 2026-12-04)
   return {week:run.week,day:DAYS[run.day],md:dt?(dt.getMonth()+1)+"월 "+dt.getDate()+"일":"",am,lb,mod:mk,from,to,head,lines,tail,fail:!!fail,melt:g.meltdowns>0,combo:run.combo||0,gold:!!g.gold,
