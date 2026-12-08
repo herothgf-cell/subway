@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v2 캐릭터 퀄업 목업 · 계획대로, 2호선</title>
+<style>
+body{margin:0;background:#fffdf2;color:#1d2320;font:15px/1.6 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 40px}
+h1{font-size:22px;margin:16px 0 4px}h2{font-size:18px;margin:26px 0 2px}p{margin:4px 0 10px;color:#5d6862}
+canvas{display:block;width:100%;border:2px solid #1d2320;border-radius:10px;background:#fffdf2}
+.lb{display:grid;text-align:center;font-size:13px;margin:4px 0 6px}
+.lb b{color:#00843c}
+.bar{position:sticky;top:0;z-index:5;background:#fffdf2ee;border-bottom:2px solid #1d2320;padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
+.bar .g{display:flex;gap:4px;align-items:center}
+.bar button{font:inherit;border:2px solid #1d2320;background:#fff;border-radius:7px;padding:1px 9px;cursor:pointer}
+.bar button.on{background:#ffe34d;font-weight:700}
+table{border-collapse:collapse;font-size:13px;margin:6px 0}td,th{border:1px solid #c9c4b0;padding:3px 9px;text-align:right}th{background:#f3ecd6}td:first-child,th:first-child{text-align:left}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{background:#fff;border:2px solid #1d2320;border-radius:10px;padding:10px 16px;margin-top:10px}
+.pick li{margin:3px 0}
+</style></head><body><div class="wrap">
+<h1>v2 캐릭터 퀄업 목업</h1>
+<p>게임과 같은 캐릭터 모델(<code>characters.js</code>)에 퀄업 부분만 얹은 시안입니다. 몸 비율(등신, 어깨 폭, 팔다리 길이)은 그대로입니다. 짝으로 놓인 것은 왼쪽(검은 글씨)이 현재, 오른쪽(초록 글씨)이 퀄업안입니다.</p>
+<div class="bar">
+ <div class="g">눈 크기 <button data-k="eye" data-v="s">작게</button><button data-k="eye" data-v="m">보통</button><button data-k="eye" data-v="l">크게</button></div>
+ <div class="g">외곽선 <button data-k="line" data-v="ink">검정 선</button><button data-k="line" data-v="tone">색의 어두운 톤</button></div>
+ <div class="g">비교 보기 <button data-k="turn" data-v="front">정면</button><button data-k="turn" data-v="spin">돌려 보기</button><button data-k="turn" data-v="side">옆</button><button data-k="turn" data-v="back">뒤</button></div>
+</div>
+
+<h2>1. 얼굴</h2>
+<p>얼굴은 머리 곡면에 그대로 감기는 그림 한 장(텍스처)입니다. 눈·눈썹·코·입·볼 터치가 머리 표면에 붙어 있어서 옆으로 돌려도 뜨거나 파묻히지 않고, 표정은 그림만 바꿔 끼웁니다. 안경은 새 눈 위치에 맞춰 다리까지 다시 달았습니다.</p>
+<canvas id="vFace" style="aspect-ratio:1800/430"></canvas>
+<div class="lb" style="grid-template-columns:repeat(6,1fr)"><span>한계획 · 현재</span><b>한계획 · 퀄업안</b><span>유감각 · 현재</span><b>유감각 · 퀄업안</b><span>정부장 · 현재</span><b>정부장 · 퀄업안</b></div>
+<canvas id="vBody" style="aspect-ratio:1800/640"></canvas>
+<div class="lb" style="grid-template-columns:repeat(6,1fr)"><span>현재</span><b>퀄업안 (전부 적용)</b><span>현재</span><b>퀄업안</b><span>현재</span><b>퀄업안</b></div>
+
+<h2>2. 돌려 보기 (앞 · 비스듬히 · 옆 · 뒤 비스듬히 · 뒤)</h2>
+<p>얼굴이 머리 곡면에서 뜨거나 파묻히지 않는지, 앞머리와 눈썹이 겹치지 않는지, 뒷머리 덩어리가 어떻게 보이는지 확인하는 줄입니다. 맨 윗줄만 현재입니다.</p>
+<canvas id="vTurn0" style="aspect-ratio:1800/330;border-bottom:0;border-radius:10px 10px 0 0"></canvas><canvas id="vTurn1" style="aspect-ratio:1800/330;border-top:1px dashed #999;border-bottom:0;border-radius:0"></canvas><canvas id="vTurn2" style="aspect-ratio:1800/330;border-top:0;border-bottom:0;border-radius:0"></canvas><canvas id="vTurn3" style="aspect-ratio:1800/330;border-top:0;border-radius:0 0 10px 10px"></canvas>
+<div class="lb" style="grid-template-columns:repeat(5,1fr)"><span>앞</span><span>비스듬히</span><span>옆</span><span>뒤 비스듬히</span><span>뒤</span></div>
+
+<h2>3. 표정</h2>
+<p>평소, 피곤, 당황, "계획대로"(기쁨), 눈 감음(조는 승객·눈 깜박임). 그림만 바꿔 끼우므로 메시는 늘지 않습니다.</p>
+<canvas id="vExpr0" style="aspect-ratio:1800/360;border-bottom:0;border-radius:10px 10px 0 0"></canvas><canvas id="vExpr1" style="aspect-ratio:1800/360;border-top:0;border-bottom:0;border-radius:0"></canvas><canvas id="vExpr2" style="aspect-ratio:1800/360;border-top:0;border-radius:0 0 10px 10px"></canvas>
+<div class="lb" style="grid-template-columns:repeat(5,1fr)"><span>평소</span><span>피곤</span><span>당황</span><b>계획대로!</b><span>눈 감음</span></div>
+
+<h2>4. 손</h2>
+<p>공 모양 손 대신 손등이 납작한 벙어리장갑 모양과 따로 나온 엄지. 크기는 지금 손과 같게 맞췄고, 손바닥과 엄지를 메시 하나로 합쳐 오히려 메시 수가 줄었습니다.</p>
+<canvas id="vHand" style="aspect-ratio:1800/520"></canvas>
+<div class="lb" style="grid-template-columns:repeat(4,1fr)"><span>현재 · 내린 손</span><b>퀄업안 · 내린 손</b><span>현재 · 손잡이 잡는 손</span><b>퀄업안 · 손잡이 잡는 손</b></div>
+
+<h2>5. 머리카락</h2>
+<p>머리 덮개에 결(머리카락 줄)과 윤기 띠를 그리고, 동글동글한 앞머리 대신 끝이 뾰족한 머리 다발을 이마와 뒷목에 붙였습니다. 다발은 머리 곡면을 따라 휘어 덮개 밑에서 빠져나옵니다. 이마를 조금 더 드러내 눈썹이 앞머리에 덜 가립니다. 다발은 메시 하나로 합쳤습니다.</p>
+<canvas id="vHair" style="aspect-ratio:1800/560"></canvas>
+<div class="lb" style="grid-template-columns:repeat(6,1fr)"><span>한계획 현재</span><b>퀄업안</b><span>유감각 현재</span><b>퀄업안</b><span>뒤 · 현재</span><b>뒤 · 퀄업안</b></div>
+
+<h2>6. 옷 디테일</h2>
+<p>둥글린 옷깃, 테두리가 말린 소매 끝과 단추, 박음질 선(주머니·앞여밈·밑단·등 요크), 허리띠, 바짓단, 둥근 신발 밑창과 끈. 인형 옷 같은 박음질 선이 제일 큰 차이입니다.</p>
+<canvas id="vCloth" style="aspect-ratio:1800/700"></canvas>
+<div class="lb" style="grid-template-columns:repeat(6,1fr)"><span>한계획 현재</span><b>퀄업안</b><span>정부장 현재</span><b>퀄업안</b><span>등 · 현재</span><b>등 · 퀄업안</b></div>
+<canvas id="vShoe" style="aspect-ratio:1800/360"></canvas>
+<div class="lb" style="grid-template-columns:repeat(4,1fr)"><span>로퍼 · 현재</span><b>로퍼 · 퀄업안</b><span>운동화 · 현재</span><b>운동화 · 퀄업안</b></div>
+
+<h2>7. 외곽선</h2>
+<p>왼쪽부터 현재, 퀄업안 + 지금 같은 검정 선, 퀄업안 + 각 색의 어두운 톤 선. 어두운 톤은 부드럽고 인형 같지만, 어두운 객차 안에서 윤곽이 약해질 수 있어 아래 8번 군중 화면에서도 함께 보세요(위 버튼으로 바꿀 수 있습니다).</p>
+<canvas id="vLine" style="aspect-ratio:1800/620"></canvas>
+<div class="lb" style="grid-template-columns:repeat(3,1fr)"><span>현재</span><b>퀄업안 · 검정 선</b><b>퀄업안 · 어두운 톤</b></div>
+
+<h2>8. 앉은 자세</h2>
+<canvas id="vSit" style="aspect-ratio:1800/600"></canvas>
+<div class="lb" style="grid-template-columns:repeat(6,1fr)"><span>한계획 현재</span><b>퀄업안</b><span>유감각 현재</span><b>퀄업안</b><span>정부장 현재</span><b>퀄업안</b></div>
+
+<h2>9. 승객 유형에 얹어 보기</h2>
+<p>윗줄은 현재, 아랫줄은 같은 승객에 새 얼굴·손·머리·옷 디테일을 얹은 것입니다. 모자·배낭·교복 같은 유형 구분 표시는 그대로 둡니다.</p>
+<canvas id="vType" style="aspect-ratio:1800/1180"></canvas>
+<div class="lb" style="grid-template-columns:repeat(6,1fr)"><span>정장 직장인</span><span>교복 학생</span><span>등산복 어르신</span><span>과잠 대학생</span><span>지팡이 어르신</span><span>깊이 잠든 승객</span></div>
+
+<h2>10. 게임 화면 크기에서</h2>
+<p>게임과 같은 원근 카메라(화각 74°, 눈높이 1.7m)와 게임 화면 가로 960픽셀 해상도로 객차 안 15명을 그렸습니다(이 페이지 폭에 맞춰 조금 줄여 보일 수 있습니다). 위가 현재, 아래가 퀄업안입니다.</p>
+<canvas id="vCrowdA" style="aspect-ratio:16/9"></canvas>
+<div class="lb"><span>현재</span></div>
+<canvas id="vCrowdB" style="aspect-ratio:16/9"></canvas>
+<div class="lb"><b>퀄업안</b></div>
+<h2>11. 메시 수</h2>
+<p>캐릭터 한 명을 그릴 때 실제로 그려지는 메시(그리기 호출) 수와 삼각형 수입니다. 소품(가방·지팡이 등)은 빼고 사람만 셌습니다. 바깥 선 메시도 하나로 셉니다.</p>
+<div id="count"></div>
+<p>메시 수는 오히려 줄어듭니다. 지금 얼굴은 눈·하이라이트·눈썹·입·볼이 따로따로인 작은 메시 7~14개(안경·볼·주름 포함 여부에 따라)인데, 새 얼굴은 그림 한 장 + 메시 1개이고, 손(손바닥+엄지)과 머리 다발·안경도 하나로 합쳤기 때문입니다. 늘어난 것은 허리띠·바짓단·소매 단추 같은 옷 디테일입니다. 삼각형은 둥근 옷깃·신발 밑창·다발 때문에 약 9% 늘지만 승객 70명 기준 그리기 부담은 메시 수가 더 큽니다.
+<br>대신 <b>텍스처 메모리</b>가 새로 듭니다. 이 목업은 얼굴 그림을 512×512(밉맵 포함 약 1.4MB)로 만들고 피부·눈·머리색·표정이 같은 캐릭터끼리 나눠 씁니다. 군중 화면 15명은 15장이 모두 달랐습니다. 게임에 넣을 때는 승객 얼굴을 256×256(약 0.35MB)으로 줄이고 표정 조합을 몇 가지로 묶으면 70명이어도 25MB 안쪽입니다.</p>
+<div class="pick" id="pick"><b>골라 주실 것</b><ul>
+<li><b>눈 크기</b>: 작게 / 보통 / 크게 (위 버튼). 안경 쓴 캐릭터는 어느 안이든 조금 더 작게 그립니다.</li>
+<li><b>외곽선</b>: 지금 같은 검정 선 / 색의 어두운 톤.</li>
+<li><b>퀄업 범위</b>: 얼굴만 먼저 / 얼굴 + 손 + 머리카락 / 옷 디테일까지 전부.</li>
+<li><b>박음질 선</b>: 모든 승객 옷에 넣을지, 주인공에게만 넣어 주인공을 더 눈에 띄게 할지.</li>
+</ul></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="characters.js"></script>
+<script>
+"use strict";
+const C=window.Chars,HY=.14,TAU=Math.PI*2,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const OPT={eye:"m",line:"tone",turn:"front"};
+/* ---------- 색 ---------- */
+const hex=k=>"#"+k.getHexString();
+const mul=(c,f)=>{const k=new THREE.Color(c);k.r=Math.min(1,k.r*f);k.g=Math.min(1,k.g*f);k.b=Math.min(1,k.b*f);return hex(k);};
+const mix=(a,b,t)=>hex(new THREE.Color(a).lerp(new THREE.Color(b),t));
+const lum=c=>{const k=new THREE.Color(c);return .3*k.r+.59*k.g+.11*k.b;};
+const tone=c=>{const k=new THREE.Color(c),h={};k.getHSL(h);const skin=h.h>.04&&h.h<.12&&h.l>.7;return hex(new THREE.Color().setHSL(skin?.03:h.h,skin?.38:Math.min(.5,h.s*.9),skin?.4:Math.max(.08,h.l*.4)));};   // 외곽선용 어두운 톤
+const both=(...fs)=>(x,F,B)=>fs.forEach(f=>f&&f(x,F,B));
+/* ---------- 지오메트리 합치기 (메시 수 줄이기) ---------- */
+const MX=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),V(sx||1,sy||1,sz||1));
+function merge(list){const pos=[],nor=[],uv=[];
+  for(const [g0,m] of list){const g=g0.index?g0.toNonIndexed():g0.clone();if(m)g.applyMatrix4(m);
+    const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv&&g.attributes.uv.array;
+    for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(n[i]);}for(let i=0;i<p.length/3;i++)uv.push(u?u[2*i]:0,u?u[2*i+1]:0);}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));return g;}
+const lathe=(prof,seg)=>new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(Math.max(.0006,r),y)),seg||12);
+const toonMat=(map,skin)=>new THREE.MeshToonMaterial({map,gradientMap:skin?C.GTS:C.GT});
+
+/* ---------- 1. 얼굴: 머리 곡면에 감기는 그림 한 장 ---------- */
+const FR=.1314,FS=.118,FN=512;   // 그림을 감는 구의 반지름(머리 .13보다 살짝 밖), 그림이 덮는 반폭, 그림 해상도
+let FGEO=null;
+function faceGeo(){if(FGEO)return FGEO;const rings=12,segs=40,pos=[0,0,FR],uv=[.5,.5],idx=[];
+  for(let i=1;i<=rings;i++){const r=FS*i/rings;for(let j=0;j<segs;j++){const a=j/segs*TAU,x=Math.cos(a)*r,y=Math.sin(a)*r;pos.push(x,y,Math.sqrt(FR*FR-x*x-y*y));uv.push(x/(2*FS)+.5,y/(2*FS)+.5);}}
+  for(let j=0;j<segs;j++)idx.push(0,1+j,1+(j+1)%segs);
+  for(let i=1;i<rings;i++){const a=1+(i-1)*segs,b=1+i*segs;for(let j=0;j<segs;j++){const k=(j+1)%segs;idx.push(a+j,b+j,b+k,a+j,b+k,a+k);}}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return FGEO=g;}
+const EYEK={s:.86,m:1,l:1.15};
+// 얼굴 배치 (머리 중심 기준, 단위는 모델 좌표)
+const FACE={ex:.05,ey:-.017,w:.0232,h:.0285,nose:-.046,mouth:-.066,blx:.082,bly:-.048};
+function eyeDims(o){const k=EYEK[OPT.eye]*(o.glasses?.86:1);return {w:FACE.w*k,h:FACE.h*k};}
+function paintFace(x,o,expr){
+  const {w,h}=eyeDims(o),ec=o.eyeC||"#6b4a32",lid="#2a1a14",hc=o.hair||"#2b2b3a",bc=lum(hc)>.55?mul(hc,.62):lum(hc)>.3?mul(hc,.72):mix(hc,"#000000",.15);
+  const skin=o.skin||"#ffe2c4";x.lineCap="round";x.lineJoin="round";
+  // 볼 터치
+  if(o.blush!==false){const a=expr==="happy"||expr==="panic"?.7:.5;for(const s of[-1,1]){x.save();x.translate(s*FACE.blx,FACE.bly);x.scale(1,.62);const g=x.createRadialGradient(0,0,0,0,0,.024);
+      g.addColorStop(0,`rgba(255,128,150,${a})`);g.addColorStop(.6,`rgba(255,140,160,${a*.6})`);g.addColorStop(1,"rgba(255,150,170,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,.024,0,TAU);x.fill();x.restore();
+      if(expr==="happy"){x.strokeStyle="rgba(230,90,120,.55)";x.lineWidth=.0022;for(const d of[-.007,0,.007]){x.beginPath();x.moveTo(s*FACE.blx+d-.002,FACE.bly-.005);x.lineTo(s*FACE.blx+d+.003,FACE.bly+.005);x.stroke();}}}}
+  // 눈가 주름
+  if(o.wrinkle){x.strokeStyle=mix(skin,"#7a4a32",.55);x.lineWidth=.0022;for(const s of[-1,1])for(const d of[.004,-.006]){x.beginPath();x.moveTo(s*(FACE.ex+w+.006),FACE.ey+d);x.lineTo(s*(FACE.ex+w+.016),FACE.ey+d*1.8);x.stroke();}}
+  // 눈
+  for(const s of[-1,1]){x.save();x.translate(s*FACE.ex,FACE.ey);x.scale(s,1);eye(x,s,expr,w,h,ec,lid);x.restore();}
+  // 눈썹
+  const mood={normal:o.brow||"flat",tired:"sad",panic:"sad",happy:"up",sleep:"flat"}[expr],lift={normal:0,tired:-.002,panic:.008,happy:.006,sleep:-.003}[expr]+(o.brow==="up"?.004:0);
+  const d={sad:.0055,angry:-.006,flat:.0005,up:.001}[mood];
+  x.strokeStyle=bc;x.lineWidth=.0058*(o.glasses?.9:1);
+  for(const s of[-1,1]){x.save();x.translate(s*(FACE.ex+.002),FACE.ey+h+.0165+lift);x.scale(s,1);x.beginPath();x.moveTo(-w*.78,d);x.quadraticCurveTo(0,.0055+(mood==="up"?.003:0),w*.82,-d-.001);x.stroke();x.restore();}
+  // 코
+  x.fillStyle=mix(skin,"#c8705a",.42);x.beginPath();x.ellipse(0,FACE.nose,.0062,.0042,0,0,TAU);x.fill();
+  x.fillStyle="rgba(255,255,255,.55)";x.beginPath();x.ellipse(-.002,FACE.nose+.0016,.0021,.0013,0,0,TAU);x.fill();
+  // 입
+  const mc="#7a3428",my=FACE.mouth;x.strokeStyle=mc;x.lineWidth=.0034;
+  if(expr==="happy"){x.beginPath();x.moveTo(-.017,my+.006);x.quadraticCurveTo(0,my+.009,.017,my+.006);x.quadraticCurveTo(.014,my-.022,0,my-.023);x.quadraticCurveTo(-.014,my-.022,-.017,my+.006);x.closePath();
+    x.fillStyle="#9a3a32";x.fill();x.save();x.clip();x.fillStyle="#f08a8a";x.beginPath();x.ellipse(0,my-.022,.011,.008,0,0,TAU);x.fill();x.restore();x.lineWidth=.0026;x.stroke();}
+  else if(expr==="panic"){x.lineWidth=.003;x.beginPath();for(let i=0;i<=16;i++){const t=i/16,xx=-.016+t*.032,yy=my+.001+Math.sin(t*TAU*1.5)*.0035;i?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();
+    // 식은땀
+    x.save();x.translate(.103,.004);x.fillStyle="#8fd0ff";x.strokeStyle="#3b7fb8";x.lineWidth=.0018;x.beginPath();x.moveTo(0,.012);x.quadraticCurveTo(.009,-.004,0,-.008);x.quadraticCurveTo(-.009,-.004,0,.012);x.fill();x.stroke();
+    x.fillStyle="#fff";x.beginPath();x.arc(-.0025,-.003,.0018,0,TAU);x.fill();x.restore();}
+  else if(expr==="tired"){x.lineWidth=.003;x.beginPath();x.moveTo(-.011,my-.001);x.quadraticCurveTo(-.004,my+.003,.002,my);x.quadraticCurveTo(.007,my-.003,.011,my+.001);x.stroke();}
+  else if(expr==="sleep"){x.fillStyle="#9a3a32";x.lineWidth=.0024;x.beginPath();x.ellipse(0,my-.001,.0055,.0045,0,0,TAU);x.fill();x.stroke();}
+  else if(o.mouth==="flat"){x.beginPath();x.moveTo(-.012,my);x.quadraticCurveTo(0,my-.003,.012,my);x.stroke();}
+  else{x.beginPath();x.moveTo(-.013,my+.003);x.quadraticCurveTo(0,my-.0075,.013,my+.003);x.stroke();}
+}
+function eye(x,s,expr,w,h,ec,lid){   // 거울로 뒤집어 그리므로 눈꼬리 쪽이 늘 +x
+  x.strokeStyle=lid;x.fillStyle=lid;
+  if(expr==="happy"){x.lineWidth=.0066;x.beginPath();x.moveTo(-w*.98,-h*.3);x.quadraticCurveTo(-w*.1,h*.78,w*1.02,-h*.3);x.stroke();return;}
+  if(expr==="sleep"){x.lineWidth=.006;x.beginPath();x.moveTo(-w*.98,h*.02);x.quadraticCurveTo(0,-h*.62,w*1.02,h*.02);x.stroke();
+    x.lineWidth=.003;x.beginPath();x.moveTo(w*.62,-h*.2);x.lineTo(w*.84,-h*.5);x.moveTo(w*.22,-h*.3);x.lineTo(w*.3,-h*.62);x.stroke();return;}
+  const pan=expr==="panic",W=pan?w*1.06:w,H=pan?h*1.06:h;
+  x.save();
+  if(expr==="tired"){x.beginPath();x.moveTo(-W*1.4,H*.36);x.lineTo(W*1.4,H*.02);x.lineTo(W*1.4,-H*1.6);x.lineTo(-W*1.4,-H*1.6);x.closePath();x.clip();}
+  x.beginPath();x.ellipse(0,0,W,H,0,0,TAU);x.fillStyle="#ffffff";x.fill();x.clip();
+  if(pan){x.fillStyle="#1a110d";x.beginPath();x.ellipse(-W*.05,-H*.06,W*.36,H*.34,0,0,TAU);x.fill();}
+  else{const g=x.createLinearGradient(0,H,0,-H);g.addColorStop(0,mul(ec,.38));g.addColorStop(.5,ec);g.addColorStop(1,mix(ec,"#ffffff",.32));
+    x.fillStyle=g;x.beginPath();x.ellipse(-W*.05,-H*.05,W*.86,H*.9,0,0,TAU);x.fill();
+    x.fillStyle="#1a110d";x.beginPath();x.ellipse(-W*.05,-H*.08,W*.42,H*.46,0,0,TAU);x.fill();
+    x.fillStyle=mix(ec,"#ffffff",.55);x.globalAlpha=.5;x.beginPath();x.ellipse(-W*.05,-H*.64,W*.46,H*.17,0,0,TAU);x.fill();x.globalAlpha=1;}
+  x.restore();
+  // 하이라이트는 두 눈 모두 왼쪽 위 (빛 방향을 맞춘다)
+  x.fillStyle="#ffffff";const hx=-s*W*.34;
+  if(pan){x.beginPath();x.arc(-s*W*.18,H*.06,W*.12,0,TAU);x.fill();}
+  else if(expr==="tired"){x.beginPath();x.arc(hx,-H*.12,W*.2,0,TAU);x.fill();}
+  else{x.beginPath();x.arc(hx,H*.34,W*.31,0,TAU);x.fill();x.beginPath();x.arc(s*W*.36,-H*.38,W*.13,0,TAU);x.fill();}
+  // 눈꺼풀 선
+  x.strokeStyle=lid;
+  if(expr==="tired"){x.lineWidth=.0062;x.beginPath();x.moveTo(-W*1.0,H*.33);x.quadraticCurveTo(0,H*.34,W*1.1,H*.02);x.stroke();
+    x.lineWidth=.0022;x.globalAlpha=.55;x.beginPath();x.moveTo(-W*.7,H*.78);x.quadraticCurveTo(0,H*.95,W*.85,H*.55);x.stroke();
+    x.strokeStyle="#7d6fa8";x.globalAlpha=.4;x.lineWidth=.0034;x.beginPath();x.moveTo(-W*.6,-H*1.18);x.quadraticCurveTo(0,-H*1.42,W*.7,-H*1.12);x.stroke();x.globalAlpha=1;return;}
+  x.lineWidth=pan?.0042:.0064;x.beginPath();x.moveTo(-W*.97,H*.12);x.bezierCurveTo(-W*.86,H*1.08,W*.7,H*1.16,W*1.02,H*.16);if(!pan)x.quadraticCurveTo(W*1.12,H*.04,W*1.24,H*.2);x.stroke();
+  x.lineWidth=.0022;x.globalAlpha=pan?.8:.45;x.beginPath();x.ellipse(0,0,W,H,0,pan?-Math.PI*.95:-Math.PI*.42,pan?-Math.PI*.05:-Math.PI*.08);x.stroke();x.globalAlpha=1;
+}
+const FTEX={};
+function faceTex(o,expr){
+  const key=[o.skin,o.eyeC,o.hair,o.brow,o.blush,o.glasses,o.mouth,o.wrinkle,expr,OPT.eye].join("|");if(FTEX[key])return FTEX[key];
+  const cv=document.createElement("canvas");cv.width=cv.height=FN;const x=cv.getContext("2d"),sc=FN/(2*FS);x.setTransform(sc,0,0,-sc,FN/2,FN/2);paintFace(x,o,expr);
+  // 투명한 곳의 색을 피부색으로 채워, 가장자리에 검은 테두리가 생기지 않게 한다
+  const id=x.getImageData(0,0,FN,FN).data,out=new Uint8Array(FN*FN*4),sk=new THREE.Color(o.skin||"#ffe2c4"),sr=sk.r*255,sg=sk.g*255,sb=sk.b*255;
+  for(let yy=0;yy<FN;yy++){const a0=yy*FN*4,b0=(FN-1-yy)*FN*4;for(let i=0;i<FN*4;i+=4){const a=id[a0+i+3];
+    if(a===0){out[b0+i]=sr;out[b0+i+1]=sg;out[b0+i+2]=sb;out[b0+i+3]=0;}else{out[b0+i]=id[a0+i];out[b0+i+1]=id[a0+i+1];out[b0+i+2]=id[a0+i+2];out[b0+i+3]=a;}}}
+  const t=new THREE.DataTexture(out,FN,FN,THREE.RGBAFormat);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;t.needsUpdate=true;
+  return FTEX[key]=t;}
+function upgradeFace(p,o){
+  const neck=p.neck;
+  for(const m of[...neck.children])if(m.isMesh&&m.material.isMeshBasicMaterial)neck.remove(m);   // 기존 눈·눈썹·입·볼·주름·안경
+  const mat=new THREE.MeshToonMaterial({map:faceTex(o,"normal"),gradientMap:C.GTS,transparent:true,depthWrite:false});
+  const face=new THREE.Mesh(faceGeo(),mat);face.position.y=HY;face.renderOrder=1;neck.add(face);
+  p.face=e=>{mat.map=faceTex(o,e);};p.eyes=n=>p.face(n==="closed"?"sleep":n==="wide"?"panic":"normal");
+  p.face(o.eyes==="closed"?"sleep":o.eyes==="wide"?"panic":"normal");
+  if(o.glasses){const {w}=eyeDims(o),r=w*1.5,list=[];
+    for(const s of[-1,1]){const cx=s*FACE.ex,cy=HY+FACE.ey+.002,cz=Math.sqrt(.0169-FACE.ex*FACE.ex-FACE.ey*FACE.ey)+.0085;
+      list.push([new THREE.TorusGeometry(r,.0042,6,26),MX(cx,cy,cz,0,s*.3,0)]);
+      const ox=cx+s*r*Math.cos(.3),oz=cz-r*Math.sin(.3);
+      const cur=new THREE.CatmullRomCurve3([V(ox,cy+.003,oz),V(s*.112,cy+.006,.078),V(s*.134,cy+.005,.01),V(s*.134,cy-.004,-.018)]);
+      list.push([new THREE.TubeGeometry(cur,12,.0028,5),null]);}
+    list.push([new THREE.CylinderGeometry(.0034,.0034,2*(FACE.ex-r*Math.cos(.3))+.004,6),MX(0,HY+FACE.ey+.008,.1245,0,0,Math.PI/2)]);
+    const g=new THREE.Mesh(merge(list),new THREE.MeshBasicMaterial({color:o.glassC||"#2a2320"}));neck.add(g);}
+}
+
+/* ---------- 2. 머리카락: 결과 윤기 띠, 끝이 뾰족한 다발 ---------- */
+const HTEX={};
+function hairTex(hc,band){const key=hc+band;if(HTEX[key])return HTEX[key];
+  const t=C.canvasTex(256,256,(x,W,H)=>{x.fillStyle=hc;x.fillRect(0,0,W,H);const dk=mix(hc,"#000000",lum(hc)<.2?.5:.3),lt=mix(hc,lum(hc)<.2?"#8fa3c8":"#ffffff",lum(hc)<.2?.32:.28);
+    x.lineCap="round";for(let i=0;i<34;i++){const x0=i/34*W+(i*37%11)-5;x.strokeStyle=i%3?dk:lt;x.globalAlpha=i%3?.55:.45;x.lineWidth=i%3?2.6:1.6;x.beginPath();
+      for(let yy=0;yy<=H;yy+=16){const xx=x0+Math.sin(yy*.03+i)*3;yy?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();}
+    x.globalAlpha=1;
+    if(band){x.fillStyle=mix(hc,lum(hc)<.2?"#b4c6e6":"#ffffff",.45);   // 빛 쪽(오른쪽 앞)에만 짧은 윤기 띠
+      for(const [u0,u1] of[[.2,.5]]){x.save();x.beginPath();x.moveTo(u0*W,104);for(let xx=u0*W;xx<=u1*W;xx+=4){const k=(xx-u0*W)/((u1-u0)*W),th=Math.sin(k*Math.PI)*9;x.lineTo(xx,104-th);}
+        for(let xx=u1*W;xx>=u0*W;xx-=6){const k=(xx-u0*W)/((u1-u0)*W),th=Math.sin(k*Math.PI)*(10+((xx/6)%2?5:0));x.lineTo(xx,104+th);}x.closePath();x.globalAlpha=.55;x.fill();x.restore();}}});
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;return HTEX[key]=t;}
+// 다발 하나: 위는 둥글고 끝은 뾰족한 회전체 (아래 끝 v=0)
+const LOCK=lathe([[0,-.5],[.3,-.4],[.62,-.22],[.9,0],[1,.18],[.9,.34],[.6,.46],[0,.5]],10);
+// 머리 곡면을 따라 휘는 다발: 윗부분은 머리 덮개 안쪽(r0)에서 시작해 끝으로 갈수록 밖(r1)으로 나온다
+function lockGeo(x,y,len,wid,sweep,r0,r1,back,thick){
+  const R=(r0+r1)/2,z=Math.sqrt(Math.max(1e-6,R*R-x*x-y*y))*(back?-1:1),n=V(x,y,z).normalize(),up=V(0,1,0).sub(n.clone().multiplyScalar(n.y)).normalize();
+  up.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(n,sweep));const X=new THREE.Vector3().crossVectors(up,n).normalize();
+  const g=LOCK.clone(),p=g.attributes.position,q=V(0,0,0);
+  for(let i=0;i<p.count;i++){const lx=p.getX(i)*wid,ly=p.getY(i)*len,lz=p.getZ(i)*wid*(thick||.3),t=p.getY(i)+.5,r=r1+(r0-r1)*t;
+    q.copy(n).multiplyScalar(R).addScaledVector(up,ly).addScaledVector(X,lx).normalize().multiplyScalar(r+lz);p.setXYZ(i,q.x,q.y+HY,q.z);}
+  g.computeVertexNormals();return g;}
+const LOCKS={
+  short:{front:[[-.082,.074,.06,.026,.42],[-.044,.084,.068,.028,.18],[-.004,.087,.07,.029,-.02],[.038,.084,.068,.028,-.2],[.078,.074,.06,.026,-.42]],side:true,nape:true},
+  side:{front:[[-.088,.072,.05,.022,.38],[-.06,.086,.054,.024,.22],[-.016,.09,.074,.03,-.34],[.028,.086,.076,.03,-.46],[.068,.074,.07,.028,-.58]],side:true,nape:true},
+  bob:{front:[],nape:false},   // 단발은 덮개 끝이 곧 앞머리
+  pony:{front:[[-.07,.08,.06,.026,.3],[-.03,.088,.066,.028,.1],[.012,.088,.066,.028,-.1],[.054,.08,.062,.026,-.3]],side:true,nape:false},
+  long:{front:[[-.078,.074,.07,.028,.3],[-.04,.084,.074,.03,.12],[.0,.087,.076,.03,0],[.04,.084,.074,.03,-.12],[.078,.074,.07,.028,-.3]],side:false,nape:false},
+};
+function upgradeHair(p,o){
+  const neck=p.neck,hc=new THREE.Color(o.hair||"#2b2b3a").getHexString(),st=o.hairStyle||"short";
+  const noBang=["brim","beanie","flat"].includes(o.hat);
+  for(const m of[...neck.children]){if(!m.isMesh||!m.material.isMeshToonMaterial||m.material.color.getHexString()!==hc)continue;
+    if(m.scale.z===.5&&m.scale.x===1.15){neck.remove(m);continue;}   // 동글동글한 앞머리
+    const cap=m.geometry.type==="SphereGeometry"&&Math.abs(m.geometry.parameters.radius-.137)<1e-4;
+    if(cap&&(st==="short"||st==="side")&&!noBang)m.rotation.x=-.42;
+    if(cap&&st==="bob")m.rotation.x=-.56;   // 이마를 조금 더 드러낸다
+    m.material=toonMat(hairTex(o.hair||"#2b2b3a",cap));m.userData.base=o.hair||"#2b2b3a";}
+  const L=LOCKS[st];if(!L)return;const list=[];
+  if(!noBang)for(const [x,y,len,wid,sw] of L.front)list.push([lockGeo(x,y-.008,len*1.15,wid*1.1,sw,.128,.1372),null]);   // 덮개 밑에서 나와 눈썹 바로 위까지
+    if(L.nape)for(const [x,y,len,sw] of[[-.06,-.04,.07,.25],[-.02,-.05,.074,.08],[.022,-.05,.074,-.08],[.062,-.04,.07,-.25]])list.push([lockGeo(x,y,len,.03,sw,.128,.1385,true),null]);   // 뒷목 쪽 머리 끝
+  if(!list.length)return;
+  const m=C.mk(merge(list),o.hair||"#2b2b3a",null,{thin:true});m.userData.base=o.hair||"#2b2b3a";neck.add(m);}
+
+/* ---------- 3. 손: 벙어리장갑 손바닥 + 엄지, 메시 하나 ---------- */
+const HANDG={};
+function handGeo(sx){if(HANDG[sx])return HANDG[sx];
+  const palm=lathe([[0,-.336],[.03,-.331],[.047,-.317],[.057,-.296],[.06,-.272],[.057,-.247],[.048,-.225],[.04,-.207],[.036,-.192],[0,-.186]],16);
+  const thumb=lathe([[0,-.036],[.015,-.032],[.021,-.018],[.022,0],[.02,.018],[.014,.03],[0,.036]],10);
+  const g=merge([[palm,MX(0,0,0,0,0,0,.68,1,1)],[thumb,MX(-sx*.02,-.236,.05,-.75,0,sx*.42)]]);
+  g.translate(0,.25,0);g.applyMatrix4(MX(0,0,0,.12,sx*.42,0));g.translate(0,-.25,0);return HANDG[sx]=g;}
+function upgradeHands(p,o){const skin=o.skin||"#ffe2c4",sc=new THREE.Color(skin).getHexString();
+  for(const sx of[-1,1]){const el=p.arms[sx].el;
+    for(const m of[...el.children])if(m.isMesh&&m.geometry.type==="SphereGeometry"&&m.material.color.getHexString()===sc&&m.position.y<-.2)el.remove(m);
+    el.add(C.mk(handGeo(sx),skin,null,{skin:true,thin:true}));}}
+
+/* ---------- 4. 옷: 옷깃, 소매 끝, 박음질, 허리띠, 바짓단, 신발 ---------- */
+const PRF={def:.1863,v:.1705,a:.211,puffy:.21};
+const stitch=o=>(x,F,B)=>{const c=mix(o.shirt,lum(o.shirt)>.6?"#000000":"#ffffff",lum(o.shirt)>.6?.3:.42);
+  x.save();x.strokeStyle=c;x.lineWidth=3;x.setLineDash([9,7]);x.lineCap="butt";
+  const L=(pts)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();};
+  if(!o.belt)L([[0,240],[512,240]]);                                          // 밑단 (허리띠를 매면 셔츠를 넣어 입은 것)
+  x.beginPath();x.moveTo(B-120,66);x.quadraticCurveTo(B,84,B+120,66);x.stroke();   // 등 요크
+  for(const s of[-1,1])L([[F+s*104,44],[F+s*112,250]]);                          // 옆선
+  if(o.placket){L([[F-13,62],[F-13,236]]);L([[F+13,62],[F+13,236]]);x.setLineDash([]);for(const y of[92,132,172,212])dot(x,F,y,4.5,mix(o.shirt,"#ffffff",.75),c);x.setLineDash([9,7]);}
+  if(o.pocket){const px=F+o.pocket;x.setLineDash([]);x.fillStyle=mul(o.shirt,.93);x.beginPath();x.moveTo(px-24,82);x.lineTo(px+24,82);x.lineTo(px+24,122);x.lineTo(px,130);x.lineTo(px-24,122);x.closePath();x.fill();
+    x.setLineDash([7,6]);x.stroke();x.setLineDash([]);x.strokeStyle=mul(o.shirt,.7);x.lineWidth=3;L([[px-24,82],[px+24,82]]);
+    if(o.pocketSq){x.fillStyle=o.pocketSq;x.beginPath();x.moveTo(px-16,82);x.lineTo(px-8,68);x.lineTo(px,80);x.lineTo(px+9,66);x.lineTo(px+16,82);x.closePath();x.fill();}}
+  x.restore();};
+function dot(x,cx,cy,r,c,ring){x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();if(ring){x.strokeStyle=ring;x.lineWidth=1.5;x.stroke();}}
+const STEX={};
+function shoeTex(c,kind){const key=c+kind;if(STEX[key])return STEX[key];
+  return STEX[key]=C.canvasTex(256,128,(x,W,H)=>{x.fillStyle=c;x.fillRect(0,0,W,H);const d=mix(c,"#000000",.35);x.lineCap="round";
+    if(kind==="sneaker"){x.fillStyle=mix(c,"#000000",.08);x.fillRect(40,8,48,46);x.strokeStyle="#8a8f98";x.lineWidth=4;for(let i=0;i<3;i++){const y=18+i*11;x.beginPath();x.moveTo(50,y);x.lineTo(78,y+7);x.moveTo(78,y);x.lineTo(50,y+7);x.stroke();}
+      x.fillStyle="#00a84d";x.fillRect(0,70,W,6);}
+    else{x.strokeStyle=d;x.lineWidth=4;x.beginPath();x.moveTo(36,30);x.quadraticCurveTo(64,44,92,30);x.stroke();x.fillStyle=d;x.fillRect(56,30,16,9);
+      x.strokeStyle=mix(c,"#ffffff",.25);x.lineWidth=2;x.setLineDash([5,5]);x.beginPath();x.ellipse(64,14,40,26,0,0,Math.PI);x.stroke();}});}
+let SOLEG=null;
+function soleGeo(){if(SOLEG)return SOLEG;const s=new THREE.Shape(),w=.066,f=.15,b=-.115;
+  s.moveTo(-w,b+.04);s.lineTo(-w,f-.06);s.quadraticCurveTo(-w,f,0,f);s.quadraticCurveTo(w,f,w,f-.06);s.lineTo(w,b+.04);s.quadraticCurveTo(w,b,0,b);s.quadraticCurveTo(-w,b,-w,b+.04);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.016,bevelEnabled:true,bevelThickness:.005,bevelSize:.005,bevelSegments:2,curveSegments:8});g.rotateX(Math.PI/2);g.computeVertexNormals();return SOLEG=g;}
+let COLG=null;
+function collarGeo(){if(COLG)return COLG;const s=new THREE.Shape();   // 끝이 둥근 셔츠 깃 (상자 .1 x .066 자리에)
+  s.moveTo(-.05,-.033);s.lineTo(.044,-.033);s.quadraticCurveTo(.052,-.033,.05,-.022);s.lineTo(.012,.03);s.quadraticCurveTo(.004,.04,-.008,.034);s.lineTo(-.046,.008);s.quadraticCurveTo(-.052,.002,-.05,-.008);s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:.008,bevelEnabled:true,bevelThickness:.005,bevelSize:.004,bevelSegments:2,curveSegments:6});g.translate(0,0,-.004);g.rotateX(Math.PI/2);g.computeVertexNormals();return COLG=g;}
+const CUFF=lathe([[.041,-.024],[.05,-.026],[.055,-.019],[.0565,0],[.055,.019],[.05,.026],[.041,.024]],16);   // 아래에서 위로 (법선이 바깥)
+function upgradeClothes(p,o){
+  const tm=p.torso.children[0];tm.userData.base=o.shirt;
+  for(const m of[...p.torso.children])if(m.isMesh&&m.geometry.type==="BoxGeometry"&&Math.abs(m.position.y-.508)<.001){const g=collarGeo();m.geometry=g;m.children[0].geometry=g;}
+  const wx=o.wx||1,wz=o.wz||1;
+  if(o.belt){const r=PRF[o.shape||"def"]*wx+.006,b=C.mk(new THREE.TorusGeometry(r,.019,8,30),o.belt,null,{thin:true});b.rotation.x=Math.PI/2;b.scale.y=.64*wz/wx;b.scale.z=.7;b.position.y=.04;p.torso.add(b);
+    const k=C.mk(new THREE.BoxGeometry(.05,.034,.012),"#d9b44a",null,{thin:true});k.position.set(0,.04,r*.64*wz/wx*wx+.012);p.torso.add(k);}
+  for(const sx of[-1,1]){const el=p.arms[sx].el;
+    for(const m of[...el.children])if(m.isMesh&&m.geometry.type==="CylinderGeometry"&&Math.abs(m.position.y+.2)<.001){const c=C.mk(CUFF,m.material.color.getStyle(),null,{thin:true});c.position.y=-.203;el.remove(m);el.add(c);
+      const bt=new THREE.Mesh(new THREE.SphereGeometry(.0075,8,6),new THREE.MeshBasicMaterial({color:mix(o.cuffC||o.shirt,"#ffffff",.7)}));bt.position.set(sx*.03,-.205,.046);el.add(bt);}}
+  const bare=o.skirt&&!o.coat;
+  for(const l of p.legs){const sh=l.shn,shoe=o.shoe||C.INK,light=lum(shoe)>.6;
+    for(const m of[...sh.children]){if(!m.isMesh)continue;
+      if(m.geometry.type==="BoxGeometry"){const s=C.mk(soleGeo(),light?"#d8cfbd":mix(shoe,"#000000",.45),null,{thin:true});s.position.set(0,-.43,.058);sh.remove(m);sh.add(s);}
+      else if(m.geometry.type==="SphereGeometry"&&Math.abs(m.position.y+.405)<.001){m.material=toonMat(shoeTex(shoe,light?"sneaker":"loafer"));m.userData.base=shoe;}}
+    if(!bare&&!o.skirt){const c=C.mk(new THREE.TorusGeometry(.059,.012,6,18),mul(o.pants||"#3b4a6b",.82),null,{thin:true});c.rotation.x=Math.PI/2;c.position.y=-.352;sh.add(c);}}
+}
+/* ---------- 5. 외곽선: 검정 대신 각 색의 어두운 톤 ---------- */
+const OMC={};
+function toneLines(root){root.traverse(m=>{if(!m.isMesh||(m.material!==C.OM&&m.material!==C.OM2))return;const pa=m.parent;if(!pa||!pa.material)return;
+  const base=pa.userData.base||pa.material.color.getStyle(),thin=m.material===C.OM2,c=tone(base),key=c+thin;
+  if(!OMC[key]){const mt=new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide});mt.onBeforeCompile=(thin?C.OM2:C.OM).onBeforeCompile;OMC[key]=mt;}m.material=OMC[key];});}
+
+function upgrade(p,f){f=Object.assign({face:1,hair:1,hand:1,cloth:1},f||{});const o=p.o;
+  if(f.face)upgradeFace(p,o);if(f.hair)upgradeHair(p,o);if(f.hand)upgradeHands(p,o);if(f.cloth)upgradeClothes(p,o);
+  if((f.line||OPT.line)==="tone")toneLines(p.root);return p;}
+function make(o,up,f){const oo=Object.assign({},o);if(up&&(!f||f.cloth!==0))oo.cloth=both(o.cloth,stitch(o));const p=C.person(oo);if(up)upgrade(p,f);return p;}
+
+/* ---------- 캐릭터 ---------- */
+const lanyard=(x,F,B)=>{x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(F-26,34);x.lineTo(F,150);x.lineTo(F+26,34);x.stroke();
+  x.fillStyle="#ffffff";x.fillRect(F-15,150,30,38);x.lineWidth=4;x.strokeStyle=C.INK;x.strokeRect(F-15,150,30,38);x.fillStyle="#00A84D";x.fillRect(F-10,156,20,6);
+  x.strokeStyle="#ffffff";x.lineWidth=7;x.beginPath();x.moveTo(B-40,30);x.quadraticCurveTo(B,46,B+40,30);x.stroke();};
+const suitTie=t=>(x,F)=>{x.fillStyle="#ffffff";x.beginPath();x.moveTo(F-34,22);x.lineTo(F+34,22);x.lineTo(F,150);x.fill();x.fillStyle=t;x.beginPath();x.moveTo(F-9,40);x.lineTo(F+9,40);x.lineTo(F+12,120);x.lineTo(F,142);x.lineTo(F-12,120);x.fill();
+  x.strokeStyle=C.INK;x.lineWidth=4;x.beginPath();x.moveTo(F-34,22);x.lineTo(F,150);x.lineTo(F+34,22);x.stroke();};
+const LOOKS=[
+ {shirt:"#a9c8e8",collar:"shirt",collarC:"same",cuffC:"shade",pants:"#26304a",hair:"#1d1b1a",hairStyle:"side",shoe:"#5a3d2b",h:1,cloth:lanyard,placket:1,pocket:46,belt:"#4a3324"},
+ {shirt:"#e8843c",collar:"shirt",collarC:"same",cuffC:"shade",pants:"#2b2f36",hair:"#2b211c",hairStyle:"bob",shoe:"#fffdf5",h:.95,wx:1.06,eyeC:"#3f5a4a",cloth:lanyard,placket:1,pocket:46},
+ {shirt:"#3b3f46",shape:"v",collar:"shirt",collarC:"#ffffff",cuffC:"#ffffff",pants:"#2b2f36",hair:"#9a9ea6",hairStyle:"short",glasses:true,shoe:"#15151c",h:1.02,wx:1.1,mouth:"flat",blush:false,eyeC:"#3a3a44",cloth:both(suitTie("#c0392b"),lanyard),pocket:50,pocketSq:"#e5484d",wrinkle:true},
+];
+const TY=k=>C.TYPES.find(t=>t.key===k);
+function passenger(k,v,up,f){const T=TY(k),o=Object.assign({},T.o,v?T.vars[v-1]:{});const p=make(o,up,f);T.build(p);return {p,T};}
+
+/* ---------- 그리기: 렌더러 하나로 여러 캔버스에 ---------- */
+const RR=new THREE.WebGLRenderer({antialias:true});RR.setPixelRatio(1);RR.setClearColor(0xfffdf2,1);let RW=1,RH=1;
+const VIEWS=[];
+function lights(sc){sc.add(new THREE.AmbientLight(0xffffff,.68));const dl=new THREE.DirectionalLight(0xffffff,.42);dl.position.set(1.2,3,2.5);sc.add(dl);}
+function view(id,o){const v=Object.assign({cv:document.getElementById(id),dirty:true},o);v.ctx=v.cv.getContext("2d");
+  v.rebuild=()=>{v.sc=new THREE.Scene();lights(v.sc);v.units=[];v.make(v);v.dirty=true;};
+  v.cam=v.persp?new THREE.PerspectiveCamera(74,1,.1,40):new THREE.OrthographicCamera(-1,1,1,-1,.1,40);if(!v.persp){v.cam.position.set(0,0,20);v.cam.lookAt(0,0,0);}
+  v.rebuild();VIEWS.push(v);return v;}
+function place(v,p,x,z,ry,sit,y){const hold=new THREE.Group();hold.add(p.root);p.root.position.y=(sit?.5:.86)*(p.o.h||1)+(y||0);hold.position.set(x,0,z||0);hold.rotation.y=ry||0;if(sit)C.setSit(p,true);v.sc.add(hold);v.units.push({p,hold});return hold;}
+function draw(v,t){const pr=v.pr==="game"?960/v.cv.clientWidth:v.pr||Math.min(devicePixelRatio||1,2),w=Math.round(v.cv.clientWidth*pr),h=Math.round(v.cv.clientHeight*pr);if(!w||!h)return;
+  if(v.cv.width!==w||v.cv.height!==h){v.cv.width=w;v.cv.height=h;}
+  if(w>RW||h>RH){RW=Math.max(RW,w);RH=Math.max(RH,h);RR.setSize(RW,RH,false);}
+  const a=w/h;if(v.persp){v.cam.aspect=a;v.cam.updateProjectionMatrix();}
+  else{const vw=Math.max(v.vw||0,v.vh*a),vh=vw/a;v.cam.left=v.cx-vw/2;v.cam.right=v.cx+vw/2;v.cam.top=v.cy+vh/2;v.cam.bottom=v.cy-vh/2;v.cam.updateProjectionMatrix();}
+  if(v.tick)v.tick(v,t);
+  RR.setScissorTest(true);RR.setViewport(0,0,w,h);RR.setScissor(0,0,w,h);RR.render(v.sc,v.cam);
+  v.ctx.clearRect(0,0,w,h);v.ctx.drawImage(RR.domElement,0,RH-h,w,h,0,0,w,h);}
+const turnY=t=>({front:.22,spin:t*.7,side:Math.PI/2,back:Math.PI}[OPT.turn]);
+
+// 1. 얼굴 비교
+view("vFace",{cx:1.375,cy:1.6,vh:.43,vw:3.3,make(v){LOOKS.forEach((o,k)=>{for(const up of[0,1])place(v,make(o,up),k*1.1+up*.55,0,0);});},
+  tick(v,t){for(const u of v.units)u.hold.rotation.y=turnY(t);},anim:()=>OPT.turn==="spin"});
+view("vBody",{cx:2.625,cy:.9,vh:2.0,vw:6.3,make(v){LOOKS.forEach((o,k)=>{for(const up of[0,1])place(v,make(o,up),k*2.1+up*1.05,0,0);});},
+  tick(v,t){for(const u of v.units)u.hold.rotation.y=turnY(t);},anim:()=>OPT.turn==="spin"});
+// 2. 돌려 보기
+const ANG=[0,Math.PI/4,Math.PI/2,Math.PI*.75,Math.PI];
+[[LOOKS[0],0],[LOOKS[0],1],[LOOKS[1],1],[LOOKS[2],1]].forEach(([o,up],r)=>view("vTurn"+r,{cx:1.2,cy:1.6*(o.h||1)-.01,vh:.55,vw:3.0,make(v){ANG.forEach((a,i)=>place(v,make(o,up),i*.6,0,a));}}));
+// 3. 표정
+const EX=["normal","tired","panic","happy","sleep"];
+LOOKS.forEach((o,r)=>view("vExpr"+r,{cx:1.2,cy:1.6*(o.h||1)-.02,vh:.6,vw:3.0,make(v){EX.forEach((e,i)=>{const p=make(o,1);p.face(e);
+  p.neck.rotation.set({tired:.16,panic:-.06,happy:-.05,sleep:.22}[e]||0,0,{happy:.12,tired:-.05}[e]||0);place(v,p,i*.6,0,.18);});}}));
+// 4. 손
+const ring=()=>{const g=new THREE.Group(),r=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,24),new THREE.MeshBasicMaterial({color:0xf2f2ee}));g.add(r);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.035,.5,.012),new THREE.MeshBasicMaterial({color:0x5c6b7a}));b.position.y=.32;g.add(b);return g;};
+view("vHand",{cx:.75,cy:.7,vh:.62,vw:2.0,make(v){
+  for(const up of[0,1]){const p=make(LOOKS[0],up,{face:0,hair:0,cloth:0});place(v,p,up*.5-.08,0,-.95);}
+  for(const up of[0,1]){const p=make(LOOKS[0],up,{face:0,hair:0,cloth:0});C.R(p,1,[.26,.92,.12]);const hd=place(v,p,1.1+up*.5,0,-.6);hd.position.y=-1.15;
+    const r=ring();r.position.set(1.1+up*.5+.1,1.98-1.15-.17,.1);r.rotation.y=-.6;v.sc.add(r);}}});
+// 5. 머리카락
+view("vHair",{cx:1.375,cy:1.62,vh:.46,vw:3.3,make(v){
+  [[LOOKS[0],0],[LOOKS[1],1.1]].forEach(([o,x])=>{for(const up of[0,1])place(v,make(o,up,{face:up,hand:0,cloth:0}),x+up*.55,0,.25);});
+  for(const up of[0,1])place(v,make(LOOKS[0],up,{face:up,hand:0,cloth:0}),2.2+up*.55,0,Math.PI-.35);}});
+// 6. 옷
+view("vCloth",{cx:1.375,cy:1.05,vh:.92,vw:3.3,make(v){
+  [[LOOKS[0],0],[LOOKS[2],1.1]].forEach(([o,x])=>{for(const up of[0,1])place(v,make(o,up,{face:up,hair:up,hand:up}),x+up*.55,0,.3);});
+  for(const up of[0,1])place(v,make(LOOKS[0],up,{face:up,hair:up,hand:up}),2.2+up*.55,0,Math.PI+.3);}});
+view("vShoe",{cx:.82,cy:.06,vh:.36,vw:2.0,make(v){
+  [[LOOKS[0],0],[LOOKS[1],1.0]].forEach(([o,x])=>{for(const up of[0,1]){const hd=place(v,make(o,up),x+up*.45,0,.7);hd.rotation.x=.5;}});}});
+// 7. 외곽선
+view("vLine",{cx:1.0,cy:1.25,vh:.95,vw:2.6,make(v){
+  place(v,make(LOOKS[1],0),0,0,.3);place(v,make(LOOKS[1],1,{line:"ink"}),1.0,0,.3);place(v,make(LOOKS[1],1,{line:"tone"}),2.0,0,.3);}});
+// 8. 앉은 자세
+view("vSit",{cx:2.625,cy:.62,vh:1.5,vw:6.3,make(v){const bench=new THREE.MeshBasicMaterial({color:0xcfd8c8});
+  LOOKS.forEach((o,k)=>{for(const up of[0,1]){const p=make(o,up);for(const s of[-1,1])C.R(p,s,[s*.13,.07,.3]);p.torso.rotation.x=.05;place(v,p,k*2.1+up*1.05,0,.55,true);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,.5),bench);b.position.set(k*2.1+up*1.05,.4*(o.h||1),-.05);b.rotation.y=.55;v.sc.add(b);}});}});
+// 9. 승객 유형
+const PT=[["office",0],["teen",0],["hiker",0],["student",0],["elder",0],["sleeper",0]];
+view("vType",{cx:2.75,cy:.95-1.05,vh:4.0,vw:6.6,make(v){
+  for(const up of[0,1])PT.forEach(([k,vr],i)=>{const {p,T}=passenger(k,vr,up);T.stand(p,1.2);const hd=place(v,p,i*1.1,0,.25);hd.position.y=-up*2.1;});}});
+// 10. 군중
+function crowd(v,up){const sc=v.sc;sc.background=new THREE.Color("#3a4048");
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(4,16),new THREE.MeshBasicMaterial({color:0xefe6cf}));fl.rotation.x=-Math.PI/2;fl.position.z=-6;sc.add(fl);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(4,16),new THREE.MeshBasicMaterial({color:0xfbf6e8}));ce.rotation.x=Math.PI/2;ce.position.set(0,2.42,-6);sc.add(ce);
+  for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(16,2.5),new THREE.MeshBasicMaterial({color:0xf3eddc}));w.rotation.y=-s*Math.PI/2;w.position.set(s*1.7,1.21,-6);sc.add(w);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.43,7),new THREE.MeshBasicMaterial({color:0x6f9a7f}));b.position.set(s*1.42,.215,-4.5);sc.add(b);
+    for(const z of[-2,-4.2,-6.4]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.4,8),new THREE.MeshBasicMaterial({color:0xb8bcc4}));pl.position.set(s*.95,1.2,z);sc.add(pl);}}
+  const me=make(LOOKS[0],up);C.hang(me,-1);C.hang(me,1);place(v,me,.32,-1.0,Math.PI+.25);
+  const stand=[["office",0,-.5,-2.0,.15],["teen",0,.62,-2.4,-.3],["student",0,-.1,-3.1,.1],["shopper",0,.8,-3.6,-.4],["transfer",0,-.8,-3.9,.5],["plain",0,.3,-4.6,0],["office",1,-.45,-5.3,.3],["hiker",0,.9,-5.8,-.5]];
+  for(const [k,vr,x,z,ry] of stand){const {p,T}=passenger(k,vr,up);T.stand(p,1.3+x);place(v,p,x,z,ry);}
+  const sit=[["elder",0,-1.3,-2.0,Math.PI/2],["mom",0,-1.3,-2.9,Math.PI/2],["sleeper",0,-1.3,-3.8,Math.PI/2],["lawyer",0,1.3,-2.2,-Math.PI/2],["plain",1,1.3,-3.2,-Math.PI/2],["student",2,1.3,-4.2,-Math.PI/2]];
+  for(const [k,vr,x,z,ry] of sit){const {p,T}=passenger(k,vr,up);C.setSit(p,true);T.sit(p,0,1.1);place(v,p,x,z,ry,true);}
+  v.cam.position.set(.05,1.7,.3);v.cam.lookAt(0,1.2,-4);}
+view("vCrowdA",{persp:true,pr:"game",make(v){crowd(v,0);}});
+view("vCrowdB",{persp:true,pr:"game",make(v){crowd(v,1);}});
+
+/* ---------- 메시 수 ---------- */
+function count(root){let m=0,t=0;root.updateMatrixWorld(true);root.traverseVisible(o=>{if(o.isMesh){m++;const g=o.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3;}});return {m,t:Math.round(t)};}
+function countTable(){const rows=[];
+  LOOKS.forEach((o,i)=>rows.push([["한계획","유감각","정부장"][i],count(make(o,0).root),count(make(o,1).root)]));
+  for(const [k,vr] of PT)rows.push([TY(k).name,count(C.person(Object.assign({},TY(k).o)).root),count(make(TY(k).o,1).root)]);
+  const avg=f=>Math.round(rows.reduce((s,r)=>s+f(r),0)/rows.length);
+  const am=avg(r=>r[1].m),bm=avg(r=>r[2].m),at=avg(r=>r[1].t),bt=avg(r=>r[2].t);
+  document.getElementById("count").innerHTML=`<table><tr><th>캐릭터</th><th>메시 · 현재</th><th>메시 · 퀄업안</th><th>차이</th><th>삼각형 · 현재</th><th>삼각형 · 퀄업안</th></tr>`+
+    rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1].m}</td><td>${r[2].m}</td><td>${r[2].m-r[1].m>0?"+":""}${r[2].m-r[1].m}</td><td>${r[1].t.toLocaleString()}</td><td>${r[2].t.toLocaleString()}</td></tr>`).join("")+
+    `<tr><th>평균</th><th>${am}</th><th>${bm}</th><th>${bm-am>0?"+":""}${bm-am}</th><th>${at.toLocaleString()}</th><th>${bt.toLocaleString()}</th></tr>`+
+    `<tr><th>승객 70명</th><th>${(am*70).toLocaleString()}</th><th>${(bm*70).toLocaleString()}</th><th>${(bm-am)*70>0?"+":""}${((bm-am)*70).toLocaleString()}</th><th>${(at*70).toLocaleString()}</th><th>${(bt*70).toLocaleString()}</th></tr></table>`;
+  window.__count=rows;}
+countTable();
+
+/* ---------- 버튼, 그리기 ---------- */
+function syncBar(){document.querySelectorAll(".bar button").forEach(b=>b.classList.toggle("on",OPT[b.dataset.k]===b.dataset.v));}
+document.querySelectorAll(".bar button").forEach(b=>b.onclick=()=>{OPT[b.dataset.k]=b.dataset.v;syncBar();
+  if(b.dataset.k==="turn")VIEWS.forEach(v=>v.dirty=true);else{VIEWS.forEach(v=>v.rebuild());countTable();}});
+syncBar();
+addEventListener("resize",()=>VIEWS.forEach(v=>v.dirty=true));
+function loop(now){const t=now/1000;for(const v of VIEWS)if(v.dirty||(v.anim&&v.anim())){draw(v,t);v.dirty=false;}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+window.__mock={VIEWS,OPT,make,LOOKS,draw,passenger};
+</script></body></html>
