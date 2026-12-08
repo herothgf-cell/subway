@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 도감과 업적 v2 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">04</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v2</span><span class="tag">v1 제외 항목 검토</span><span class="tag">초안 2026-12-08</span></div>
+<h1>도감과 업적</h1><p>쌓아 둔 기록을 보여 주는 도감 화면, 주간 목표와 업적</p></header>
+<p class="status">v1 <a href="../v1/06_special_passenger_v1.html">06 특수 승객</a>의 도감 화면, v1 <a href="../v1/10_item_v1.html">10 아이템</a>의 도감·업적 입수, v1 <a href="../v1/99_misc_ideas_v1.html">99</a>의 8장 "주간 목표와 업적"에서 이어진다. 넣을지는 아직 정하지 않았다(<a href="00_v1_carryover.html">00</a> 검토표).</p>
+
+<h2>구현 현황 (2026-12-08 기준)</h2>
+<div class="tw"><table>
+<tr><th>장</th><th>내용</th><th>상태</th><th>비고</th></tr>
+<tr><td>1</td><td>도감 화면</td><td><span class="st wait">보류</span></td><td>기록(<code>dex</code>: 만난 횟수, 대응 성공 횟수)은 v1에서 쌓고 있다. 화면만 없다</td></tr>
+<tr><td>2</td><td>주간 목표</td><td><span class="st wait">보류</span></td><td>코드에 없다</td></tr>
+<tr><td>3</td><td>업적과 보상</td><td><span class="st wait">보류</span></td><td>코드에 없다</td></tr>
+</table></div>
+
+<h2>1. 도감 화면 <span class="st wait">보류</span></h2>
+<ul>
+<li>플래너(v1 <a href="../v1/14_diary_v1.html">14</a>의 플래너 보관) 안의 한 장으로 둔다. 따로 메뉴를 만들지 않는다. J가 적어 둔 "승객 관찰 노트"라는 설정이다.</li>
+<li>항목: 특수 승객 10종과 양심 승객 4종(v1 06), 승객 유형 11종. 만나기 전에는 실루엣만 보인다.</li>
+<li>항목마다 보여 주는 것: 그림, 만난 횟수, 대응 성공 횟수, 한 줄 대응법(처음 대응에 성공하면 열린다), J의 한마디(v1 14의 관찰 메모 문장을 쓴다).</li>
+<li><a href="02_passenger_variety_v2.html">02</a>가 들어가면 변형과 단골 승객 메모도 여기에 모인다.</li>
+</ul>
+
+<h2>2. 주간 목표 <span class="st wait">보류</span></h2>
+<ul>
+<li>월요일 주간 일정 화면에서 그 주의 목표 1개가 정해진다. 예: "이번 주 계획대로 5회", "이번 주 민폐 0으로 3일", "캐리어 한 번 잡아 주기".</li>
+<li>오늘의 계획표(v1 <a href="../v1/12_daily_plan_v1.html">12</a>)가 통근 한 번의 목표라면, 주간 목표는 닷새에 걸친 목표다. 계획표와 같은 조건을 세지 않도록 종류를 나눈다.</li>
+<li>보상은 포인트로 준다. 수치는 v1 밸런스(8단계)가 끝난 뒤 정한다.</li>
+</ul>
+
+<h2>3. 업적과 보상 <span class="st wait">보류</span></h2>
+<div class="tw"><table>
+<tr><th>종류</th><th>예</th><th>보상 후보</th></tr>
+<tr><td>개근</td><td>한 달 개근, 캐릭터 4명으로 4주차 도달</td><td>플래너 스티커(꾸밈)</td></tr>
+<tr><td>도감</td><td>특수 승객 유형별 대응 10회, 도감 완성</td><td>소지품 1개 (v1 10에서 뺀 "도감·업적" 입수 경로)</td></tr>
+<tr><td>계획</td><td>루틴 콤보 최고 단계, 계획 미리 적기 10회 달성</td><td>플래너 스티커</td></tr>
+<tr><td>매너</td><td>양보 20회, 캐리어 잡아 주기 5회</td><td>플래너 스티커. 매너 점수(<a href="99_misc_ideas_v2.html">99</a>의 6장)를 넣으면 거기에 묶는다</td></tr>
+</table></div>
+<ul>
+<li>업적은 런이 끝나도 남는다. 보상은 난이도를 바꾸지 않는 꾸밈을 기본으로 하고, 소지품을 주는 것은 도감 업적 하나로 좁힌다(추천).</li>
+</ul>
+
+<h2>4. v1을 바꾸는 곳</h2>
+<p><a href="00_v1_carryover.html">00</a>의 2장 표에 적었다: v1 06의 기록, v1 14의 플래너 보관, v1 10의 입수 경로.</p>
+
+<h2>5. 미결 사항</h2>
+<ul>
+<li>도감을 플래너 안에 둘지, 타이틀 화면에서도 열 수 있게 할지.</li>
+<li>대응법을 도감에 적어 주는 것이 "직접 읽어 내는 재미"를 줄이지 않는지. 처음 성공한 뒤에만 여는 것으로 충분한지.</li>
+<li>주간 목표를 고르게 할지(셋 중 하나), 정해 줄지.</li>
+<li>업적 보상으로 소지품을 줄지. 주면 v1 10의 입수 경로 표가 바뀐다.</li>
+</ul>
+
+<nav class="foot"><a href="03_season_last_train_v2.html">← 03 계절과 막차</a><a href="index.html">목록</a><a href="05_character_design_v2.html">05 캐릭터·디자인 퀄업 →</a></nav>
+</div></body></html>

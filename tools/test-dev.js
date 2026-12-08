@@ -26,8 +26,8 @@ let pass=0,fail=0;
 function eq(a,b,label){if(!Object.is(a,b))throw new Error((label?label+": ":"")+"기대 "+JSON.stringify(b)+", 실제 "+JSON.stringify(a));}
 function test(name,fn){try{fn();pass++;console.log("  통과  "+name);}catch(e){fail++;console.log("  실패  "+name+" — "+e.message);}}
 
-const WANT={standBase:.22,standNear:.015,seatRec:.8,endRec:1.3,leanK:.6,workBase:0,homeBase:35,
-  fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,
+const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.6,workBase:0,homeBase:35,
+  fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,hardCurve:0,hardCap:170,
   pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pBadge:.15,pStroller:.15,pHurt:.15,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,spMonMax:1,spMonK:.6,spBusyK:1.4,spZoneK:1.5,bSindorim:1.5,bGangnamPm:1.4,bHongdae:1.5,bDosim:1.2,gapDosim:.75,pZoneArch:.25,pGame:.4,xferApp:.4,xferAppFake:.2,rushFast:.5,rushSeat:.15,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
   bonusDay:15,bonusWk:.1,paydayPts:30,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3};
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
@@ -222,6 +222,65 @@ test("zone_display_setting",()=>{   // 손잡이 영역 표시 (20, 7단계): �
   eq(run(load({store:{"plan-line2-v1":run(c,"localStorage.getItem('plan-line2-v1')")}}),"zoneMode({})"),0,"새로고침해도 끔");
   const d=load({search:"?dev=1"});eq(run(d,"zoneMode({})"),2,"개발용 칸 켬(기본): 진하게");
   run(d,"devShowSet('zones',false)");eq(run(d,"zoneMode({})"),0,"개발용 칸 끔: 옅은 바닥도 끔");eq(run(d,"zoneMode({zoneShow:true})"),2);});
+
+test("import_message_details",()=>{const c=load({search:"?dev=1"});   // 불러오기 알림: 못 읽은 프리셋 수, 범위에 맞춘 수치, 목록에 없는 이름은 5개까지 (3-A에서 미룬 점)
+  const r=JSON.parse(run(c,"JSON.stringify(devImport({tune:{homeBase:99,seatRec:.7,a1:1,a2:1,a3:1,a4:1,a5:1,a6:1,a7:1},presets:[{n:'좋음',sc:{}},{nope:1},5,{n:''}]}))"));
+  eq(r.ok,true);eq(r.presets,1);eq(r.skipped,3,"못 읽은 프리셋");
+  eq(r.msg.includes("못 읽은 프리셋 3개"),true,r.msg);eq(r.msg.includes("범위에 맞춘 수치 1개 (집 기준 회복 60)"),true,r.msg);
+  eq(r.msg.includes("a1, a2, a3, a4, a5 외 2개"),true,r.msg);eq(r.msg.includes("a6"),false,"6번째 이름부터는 적지 않는다");});
+/* ---------- 3-B단계: 승객 배치 고정 (같은 시드면 승강장 혼잡도, 시작 때 배치·하차역·특수 승객, 역마다 처음 타는 승객이 같다) ---------- */
+const FIX_SNAP="JSON.stringify({crowd:run.crowd.map(c=>+c.w.toFixed(6)),mod:MODS.indexOf(run.mod),ps:G.ps.map(p=>[p.arch,p.state,Math.round(p.x),Math.round(p.y),p.dest,p.sp||'',p.seat?G.seats.indexOf(p.seat):-1].join()).join(';')})";
+const fixStart=(seed,skew)=>{const c=load({search:"?dev=1",store:realStore()});   // skew: 시작 전에 무작위를 몇 번 더 뽑아, 두 실행의 무작위 흐름을 어긋나게 한다
+  run(c,"for(let i=0;i<"+(skew||0)+";i++)Math.random()");run(c,"devStartScene({week:3,day:2,leg:'pm',door:1,fix:"+seed+"})");return c;};
+test("fix_scene_field",()=>{const c=load({search:"?dev=1"});
+  eq(run(c,"devSceneFix({fix:'42'}).fix"),42);eq(run(c,"devSceneFix({fix:-3}).fix"),0);eq(run(c,"devSceneFix({fix:'abc'}).fix"),0);
+  eq(run(c,"devSceneFix({}).fix"),0,"기본은 끔");eq(run(c,"devSceneFix({fix:123456}).fix"),99999);
+  run(c,"DEV.scene=devSceneFix({fix:7});devPresetSave('고정',false)");eq(run(c,"DEV.presets[0].sc.fix"),7,"프리셋에 남는다");});
+test("fix_same_seed_same_start",()=>{const a=fixStart(42,0),b=fixStart(42,37);
+  eq(run(a,"run.devSeed"),42);eq(run(a,"mode"),"play");eq(run(b,"mode"),"play");
+  eq(run(a,FIX_SNAP),run(b,FIX_SNAP),"같은 시드면 승강장 혼잡도·지연, 시작 때 승객 배치·하차역·특수 승객이 같다");});
+test("fix_seed_matters",()=>{
+  eq(run(fixStart(42,0),FIX_SNAP)!==run(fixStart(43,0),FIX_SNAP),true,"시드가 다르면 다르다");
+  eq(run(fixStart(0,0),FIX_SNAP)!==run(fixStart(0,37),FIX_SNAP),true,"끄면 지금처럼 그때그때 다르다");
+  eq(run(fixStart(0,0),"run.devSeed"),0);});
+test("fix_station_boarders",()=>{   // 역마다 처음 타는 승객: 서 있는 사람 수에 따라 타는 수는 한두 명 달라질 수 있어 짧은 쪽 길이까지 견준다
+  const board=c=>{run(c,"var __ids=new Set(G.ps.map(p=>p.id));for(let i=0;i<3000&&G.st<1&&mode==='play';i++)update(1/30)");
+    return JSON.parse(run(c,"JSON.stringify(G.ps.filter(p=>p.state==='boarding'&&!__ids.has(p.id)).map(p=>[p.arch,p.dest,p.door.i].join()))"));};
+  const a=board(fixStart(42,0)),b=board(fixStart(42,37)),n=Math.min(a.length,b.length);
+  eq(n>=1,true,"1번째 역에서 탄 사람이 있다");eq(JSON.stringify(a.slice(0,n)),JSON.stringify(b.slice(0,n)));});
+test("fix_later_stations",()=>{   // 최종 검토 1: 2번째 역부터도 처음 타는 승객과 덜컹 시각이 같다 (아무것도 하지 않아도 앉는 승객이 하차역을 다시 뽑는 등 앞선 뽑기 횟수가 달라지던 것)
+  const trace=skew=>{const c=fixStart(42,skew);
+    run(c,"{let s=G.seats.find(x=>!x.occ&&!x.pink&&!x.elder&&!x.exiting);if(!s){s=G.seats.find(x=>!x.pink&&!x.elder&&x.occ&&x.occ!=='player');const q=s.occ;G.ps=G.ps.filter(p=>p!==q);s.occ=null;}G.pl.x=s.fx;G.pl.y=s.fy;trySit(s);}");   // 일반석에 앉아 있으면 쓸려 내리지 않고 민폐도 오르지 않는다
+    return JSON.parse(run(c,"(()=>{const out=[],known=new Set(G.ps.map(p=>p.id));let st=G.st,ph=G.phase;for(let i=0;i<20000&&G.st<5&&mode==='play';i++){update(1/30);"
+      +"if(G.phase==='run'&&ph!=='run')out.push('j'+G.st+':'+G.jolts.map(j=>j.at.toFixed(3)).join('/'));ph=G.phase;"
+      +"if(G.st!==st){st=G.st;const nb=G.ps.filter(p=>p.state==='boarding'&&!known.has(p.id));out.push('b'+st+':'+(nb[0]?[nb[0].arch,nb[0].dest,nb[0].door.i].join():'-'));for(const p of G.ps)known.add(p.id);}}return JSON.stringify(out);})()"));};
+  const a=trace(0),b=trace(37);eq(a.length>=9,true,"5개 역까지 갔다 ("+a.length+")");eq(JSON.stringify(a),JSON.stringify(b));});
+test("fix_week_and_preset",()=>{   // 최종 검토 3·4: 시작 때 만드는 주간 일정도 같고, 기본 프리셋을 눌러도 시드가 꺼지지 않는다
+  const wk=c=>run(c,"JSON.stringify(run.sched.map(o=>[!!o.rain,!!o.quiet,!!o.packed,o.event?o.event.st:'',o.hol||''].join()))");
+  eq(wk(fixStart(42,0)),wk(fixStart(42,37)),"그 주의 일정이 같다");
+  const c=load({search:"?dev=1"});run(c,"DEV.scene=devSceneFix({fix:42});devPresetApply(DEV_PRESETS[0])");eq(run(c,"DEV.scene.fix"),42,"기본 프리셋은 시드를 그대로 둔다");
+  run(c,"devPresetApply({n:'내것',sc:{fix:7}})");eq(run(c,"DEV.scene.fix"),7,"시드를 적은 프리셋은 그 시드로");
+  run(c,"devPresetApply({n:'끔',sc:{fix:0}})");eq(run(c,"DEV.scene.fix"),0,"끔으로 저장한 프리셋은 끈다");});
+test("fix_skip_train_and_again",()=>{   // 열차 한 대 보내기 뒤에도, 같은 상황 다시도 같다
+  const viaSkip=skew=>{const c=load({search:"?dev=1",store:realStore()});run(c,"for(let i=0;i<"+skew+";i++)Math.random()");
+    run(c,"devStartScene({week:3,day:2,leg:'pm',door:-1,fix:42});skipTrain();startLeg(1)");return run(c,FIX_SNAP);};
+  const s1=viaSkip(0);eq(s1,viaSkip(37),"보낸 다음 열차도 같다");eq(s1!==run(fixStart(42,0),FIX_SNAP),true,"보낸 열차는 처음 열차와 다르다");
+  const c=fixStart(42,0),first=run(c,FIX_SNAP);run(c,"for(let i=0;i<50;i++)Math.random();devStartScene(DEV.last)");eq(run(c,FIX_SNAP),first,"같은 상황 다시");});
+test("fix_random_restored",()=>{const c=load({search:"?dev=1",store:realStore()});   // 고정 구역을 나오면 원래 무작위로 돌아온다
+  run(c,"var __o=Math.random;devStartScene({week:3,day:2,leg:'pm',door:1,fix:42})");eq(run(c,"Math.random===__o"),true,"시작 뒤");
+  run(c,"for(let i=0;i<3000&&G.st<2&&mode==='play';i++)update(1/30)");eq(run(c,"Math.random===__o"),true,"출발·도착 뒤");
+  run(c,"run.devSeed=0");eq(run(c,"devFixWrap('s',()=>{throw 1})"),false,"시드가 없으면 아무것도 하지 않는다");
+  run(c,"run.devSeed=5;try{devFixWrap('t',()=>{throw new Error('x')})}catch(e){}");eq(run(c,"Math.random===__o"),true,"예외가 나도 돌아온다");});
+
+/* ---------- 미룬 점: 배속의 한 화면 계산 시간 한도 ---------- */
+test("dev_speed_budget",()=>{const c=load({search:"?dev=1"});   // 배속으로 더 돌리는 계산이 한 화면 12ms를 넘으면 그 화면에서는 멈춘다. 기본 횟수(1, 앉은 채 건너뛰기 6)는 늘 다 돈다
+  run(c,"var __n=0;var __clk=0;var step=()=>{__n++;return true;};var slow=()=>(__clk+=5);var fast=()=>0");
+  eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},false,step,slow)"),3,"5ms씩 걸리면 3번에서 멈춘다");
+  eq(run(c,"__n=0;devRunTicks({n:24},false,step,fast)"),24,"빠르면 다 돈다");
+  eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},true,step,()=>(__clk+=50))"),6,"아주 느려도 앉은 채 건너뛰기 6번은 늘 다 돈다");
+  eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},false,step,()=>(__clk+=50))"),1,"아주 느려도 기본 1번은 돈다");
+  eq(run(c,"var k=0;devRunTicks({n:24},false,()=>++k<3,fast)"),2,"통근이 끝나면 멈춘다");
+  run(c,"DEV_RT.speed=4;devSpeedEff(2,false)");eq(run(c,"DEV_RT.eff"),2,"실제 배속");run(c,"devSpeedEff(4,false)");eq(run(c,"DEV_RT.eff>2&&DEV_RT.eff<4"),true,"부드럽게 따라간다");});
 
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
