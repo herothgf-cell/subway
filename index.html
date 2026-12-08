@@ -822,16 +822,17 @@ function tuneLoad(t){   // 수치를 통째로 넣는다(내보낸 파일 불러
   devSave();return r;}
 function devChangedText(){return TUNE_DEF.filter(d=>TUNE[d.k]!==d.v).map(d=>d.n+" "+d.v+" → "+TUNE[d.k]).join(", ");}   // 바뀐 값 복사 (19 4-3): 의견이나 결정 요청에 그대로 붙이는 문장
 function devShowSet(k,v){if(!(k in DEV_SHOW_DEF))return;DEV.show[k]=!!v;devSave();}
-const DEV_FIX={inner:null};   // 19 3-B 승객 배치 고정: 지금 시드 흐름으로 도는 일 (fn이 다시 부른 본문을 알아본다)
+const DEV_FIX={inner:null,key:null};   // 19 3-B 승객 배치 고정: 지금 시드 흐름으로 도는 일 (fn이 다시 부른 본문을 알아본다), 그 흐름의 열쇠
 function devRng(key){let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619);}let a=h>>>0;   // FNV-1a로 씨앗을 만들고 mulberry32로 뽑는다 (시뮬레이터와 같은 방식)
   return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function devFixWrap(tag,fn){   // 시드를 정한 개발용 런이면, 승객을 만드는 일(p 승강장, s 통근 시작, d 출발, a 도착, t 열차 보내기)을 하는 동안 무작위를 시드로 정한 흐름으로 바꾼다. 그 안에서 불리는 모든 뽑기가 따라온다. 평소에는 false (아무것도 하지 않는다)
   if(DEV_FIX.inner===tag){DEV_FIX.inner=null;return false;}   // fn이 다시 부른 본문: 그대로 돈다
   if(!(DEBUG&&run&&run.devSeed))return false;
   const st=(tag==="a"||tag==="d")&&G?G.st:0,key=[run.devSeed,run.week,run.day,run.leg,tag==="p"?0:run.trains||0,tag,st].join("|");   // 일·역마다 따로: 한 역에서 달라진 것이 다음 역으로 번지지 않는다
-  const saved=Math.random,outer=DEV_FIX.inner;Math.random=devRng(key);DEV_FIX.inner=tag;
-  try{fn();}finally{Math.random=saved;DEV_FIX.inner=outer;}
+  const saved=Math.random,outer=DEV_FIX.inner,outerKey=DEV_FIX.key;Math.random=devRng(key);DEV_FIX.inner=tag;DEV_FIX.key=key;
+  try{fn();}finally{Math.random=saved;DEV_FIX.inner=outer;DEV_FIX.key=outerKey;}
   return true;}
+function devFixSub(s){if(DEV_FIX.key)Math.random=devRng(DEV_FIX.key+"|"+s);}   // 고정 중이면 그 자리 이름으로 흐름을 다시 정한다: 앞에서 무작위를 몇 번 썼든(내리는 사람 수 등) 그다음 뽑기가 같다. 평소에는 아무것도 하지 않는다
 const DEV_RT={speed:1,staLock:false};   // 19 3-A: 배속과 체력 고정. 저장하지 않는다(새로고침하면 꺼진다). 켜 있는 동안은 구석 표시에 센다 (2026-12-04 결정)
 function devTicks(dt,ff){const s=DEBUG?DEV_RT.speed:1;return {n:(ff?6:1)*(s>1?s:1),dt:s<1?dt*s:dt};}   // 배속: 시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(앉으면 이미 ×3이라 시간만 키우면 부딪힘·밀림이 틀어진다). ×0.5만 시간 절반
 function devChanged(){const t=Object.keys(DEV.tune).length,s=Object.keys(DEV_SHOW_DEF).filter(k=>DEV.show[k]!==DEV_SHOW_DEF[k]).length,r=DEBUG?(DEV_RT.speed!==1?1:0)+(DEV_RT.staLock?1:0):0;return {tune:t,show:s,rt:r,total:t+s+r};}   // 기본값과 다른 항목 수 (rt: 배속·체력 고정)
@@ -2355,6 +2356,7 @@ function depart(){
   g.ps=g.ps.filter(p=>p.state!=="gone");
   for(const p of g.ps)if(p.state==="seated"&&p.dest!==g.st+1&&p.arch!=="sleeper"&&Math.random()<.04+g.fakeRate*.4)p.fg=g.st;
   if(g.st>=3)dpSet("early",false,"3정거장이 지남");
+  devFixSub("j");   // 개발용 배치 고정: 덜컹 시각과 환승역 하차 정하기는 여기부터 같은 흐름 (19 3-B)
   g.tRun=TUNE.tRun*runGap(g.route[g.st],g.route[g.st+1]);const river=isRiver(g.route[g.st],g.route[g.st+1]);
   g.jolts=[{at:1.3,dir:-1,warn:1.05,msg:"출발합니다. 손잡이!",dep:true}];   // 출발 직후 흔들림에도 예고를 띄운다 (2026-11-30: 예고 없이 밀려 이유를 알 수 없었다)
   if(river)toast("한강을 건넙니다. 덜컹거림 없이 길게 달리는 구간입니다.");
@@ -2381,7 +2383,7 @@ function arrive(){
   for(const p of g.ps){
     if(p.dest===g.st){out++;p.delay=p.rush?rand(2.4,4.2):p.state==="seated"?rand(.1,1.4)*(ARCH[p.arch].late?1.6:1):rand(0,xg?2.4:.8);}
   }
-  const hub=0;
+  const hub=0;devFixSub("b");   // 개발용 배치 고정: 타는 승객은 여기부터 같은 흐름 (19 3-B)
   const cur=g.ps.filter(p=>p.state!=="seated").length-g.ps.filter(p=>p.state!=="seated"&&p.dest===g.st).length;
   let n=clamp(Math.round(out*.8+hub+(g.target-cur)*.6+rand(-1,2)),1,18);if(cur>g.target+6)n=Math.min(n,2);
   if(xg)n=Math.round(out*xg.board);   // 환승역: 내린 만큼 다시 탄다 (승차 러시는 정차 뒤쪽)
@@ -2390,6 +2392,7 @@ function arrive(){
   if(g.tut)n=Math.min(n,2,Math.max(0,14-cur));   // 18 튜토리얼 통근은 끝까지 한산하게: 역마다 2명까지, 서 있는 승객 14명까지
   for(let i=0;i<n;i++){const q=spawnBoarder(xg?xg.dwell-7.5+rand(0,3.4):1.7+rand(0,2.4),null);if(xg&&!g.tut&&Math.random()<TUNE.rushFast){q.rx=.55;q.rushB=true;}}   // 05 승차 러시: 환승역에서 타는 사람 중 일부는 반응이 빠른 경쟁자 (빈자리 반응 '빠름', 빈자리로 더 자주·더 멀리서 직행)
   // 양보 이벤트
+  devFixSub("c");   // 개발용 배치 고정: 양보·양심 승객은 여기부터 같은 흐름 (타는 수가 달라도 번지지 않게)
   const devY=DEBUG&&!!g.devYield&&!g.yieldEv;if(g.devYield)g.devYield=false;   // 개발용(19 3-A): 다음 역에서 어르신 양보. 확률과 "그 통근에 한 번"을 건너뛴다 (평소에는 확률을 부르는 경우가 지금과 같다)
   if(g.pl.seat&&!g.pl.seat.pink&&g.st<g.N-1&&(devY||!g.yieldDone&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.12))))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 12%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)
     g.yieldDone=true;g.yieldSeen=true;
@@ -4387,7 +4390,8 @@ function devPresetFix(p){   // 저장값·불러온 파일의 프리셋 하나�
   const o={n:p.n.trim().slice(0,24),sc:devSceneFix(p.sc)};
   if(p.tune&&typeof p.tune==="object"){o.tune={};for(const k in p.tune){const d=tuneDef(k);if(!d)continue;const v=tuneClamp(d,p.tune[k]);if(!isNaN(v)&&v!==d.v)o.tune[k]=v;}}return o;}
 function devPresetApply(p){   // 프리셋을 칸에 채운다. 수치도 함께 저장한 프리셋이면 수치도 그 값으로 (적히지 않은 수치는 기본값)
-  DEV.scene=devSceneFix(p.sc);
+  const keep=DEV.scene&&DEV.scene.fix||0;DEV.scene=devSceneFix(p.sc);
+  if(!(p.sc&&"fix" in p.sc))DEV.scene.fix=keep;   // 배치 고정 칸이 없는 프리셋(처음부터 든 6개)은 지금 시드를 그대로 둔다
   if(p.tune)tuneLoad(p.tune);
   devSave();return DEV.scene;
 }
@@ -4443,7 +4447,7 @@ function devStartScene(sc0){   // 이 상황으로 시작: 개발용 슬롯에 �
   {const w=sc.week,base={special:w>=2?1:0,event:w>=3?1:0,rival:w>=4?1:0};run.pressAdj={};run.extraPressWk=w;   // 칸에 보이는 겹 수가 그대로 들어간다: 주차 기본보다 많으면 더하고, 적으면 뺀다
     for(const k in base){const dlt=sc.press[k]-base[k];for(let i=0;i<dlt;i++)run.extraPress.push(k);if(dlt<0)run.pressAdj[k]=dlt;}}
   run.stamina=run.arrSta=sc.sta==="full"?maxSta():Math.min(sc.sta,maxSta());
-  makeWeek();
+  if(!devFixWrap("w",makeWeek))makeWeek();   // 배치 고정이면 그 주의 일정(비·한산·만원·행사)도 시드로 (19 3-B)
   {const o=run.sched[sc.day];o.hol=null;o.rain=o.fc=sc.mod==="rain";o.quiet=sc.mod==="quiet";o.packed=sc.mod==="packed";o.event=null;   // 그날은 고른 대로 (공휴일이어도 출근)
     if(sc.mod==="event"){const r=routeBetween(workSt(),homeSt()),evs=EVENTS.filter(e=>r.indexOf(e.st)>0&&r.indexOf(e.st)<r.length-1);o.event=evs.length?pick(evs):{st:r[Math.max(1,Math.floor((r.length-1)/2))],n:"행사"};}}   // 퇴근 구간에 행사 역이 없는 캐릭터는 구간 가운데 역에서
   run.dev1={mod:sc.mod,sp:sc.sp,plan:sc.plan,door:sc.door};

@@ -138,12 +138,12 @@ addEventListener("keydown",e=>{   // 캡처 단계: 게임의 키 처리보다 �
 /* ---------- 수치 탭: 조정값(TUNE_DEF)을 묶음별로. 바꾸면 바로 TUNE에 들어가고 브라우저에 저장된다 ---------- */
 const tuneName=(d,ch)=>`${ch?"<i>●</i> ":""}${d.n}<small>${TUNE_WHEN[d.when]}${d.doc!=="-"?" · 문서 "+d.doc:""}${ch?` · 기본 ${d.v}`:""}</small>`;
 function rowSync(row,d){   // 줄을 바꿔 끼우지 않고 그 자리에서 고친다: 입력 직후 같은 줄의 −/+를 눌러도 그 버튼이 남아 있어 클릭이 들어간다 (3-A에서 미룬 점)
-  const ch=TUNE[d.k]!==d.v,v=row.querySelector(".dvv"),re=v.querySelector(".dvre");
+  const ch=TUNE[d.k]!==d.v,re=row.querySelector(".dvre");
   row.classList.toggle("ch",ch);row.querySelector(".dvn").innerHTML=tuneName(d,ch);row.querySelector(".dvi").value=TUNE[d.k];
-  if(ch&&!re)v.insertAdjacentHTML("beforeend",`<button class="dvre" title="기본값 ${d.v}으로">↺</button>`);else if(!ch&&re)re.remove();}
+  re.style.visibility=ch?"":"hidden";}   // ↺는 늘 자리를 차지하고 보이기만 바꾼다: 새로 생기거나 사라지면 −/+가 옆으로 밀려 누르던 클릭이 다른 데 떨어진다 (3-B 검토)
 function tuneRow(d){const ch=TUNE[d.k]!==d.v;
   return `<div class="dvr${ch?" ch":""}" data-k="${d.k}"><div class="dvn">${tuneName(d,ch)}</div>
-   <div class="dvv"><button class="dvm" title="${d.step}만큼 내리기">−</button><input class="dvi" value="${TUNE[d.k]}" inputmode="decimal"><button class="dvp" title="${d.step}만큼 올리기">+</button>${ch?`<button class="dvre" title="기본값 ${d.v}으로">↺</button>`:""}</div></div>`;}
+   <div class="dvv"><button class="dvm" title="${d.step}만큼 내리기">−</button><input class="dvi" value="${TUNE[d.k]}" inputmode="decimal"><button class="dvp" title="${d.step}만큼 올리기">+</button><button class="dvre" title="기본값 ${d.v}으로"${ch?"":' style="visibility:hidden"'}>↺</button></div></div>`;}
 function groupHead(g){const ch=TUNE_DEF.filter(d=>d.g===g&&TUNE[d.k]!==d.v).length,fold=!!DEV.ui.fold[g];
   return `<button class="dvfold">${fold?"▸":"▾"} ${g}${ch?` <i>${ch}</i>`:""}</button><button class="dvgr"${ch?"":" disabled"}>기본값</button>`;}
 function copyText(t){   // 클립보드에 넣는다. 되면 true. 클립보드를 못 쓰는 주소(보안 연결이 아님)나 권한 거부면 숨긴 글 상자로 한 번 더

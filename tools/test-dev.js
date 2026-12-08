@@ -248,6 +248,19 @@ test("fix_station_boarders",()=>{   // 역마다 처음 타는 승객: 서 있�
     return JSON.parse(run(c,"JSON.stringify(G.ps.filter(p=>p.state==='boarding'&&!__ids.has(p.id)).map(p=>[p.arch,p.dest,p.door.i].join()))"));};
   const a=board(fixStart(42,0)),b=board(fixStart(42,37)),n=Math.min(a.length,b.length);
   eq(n>=1,true,"1번째 역에서 탄 사람이 있다");eq(JSON.stringify(a.slice(0,n)),JSON.stringify(b.slice(0,n)));});
+test("fix_later_stations",()=>{   // 최종 검토 1: 2번째 역부터도 처음 타는 승객과 덜컹 시각이 같다 (아무것도 하지 않아도 앉는 승객이 하차역을 다시 뽑는 등 앞선 뽑기 횟수가 달라지던 것)
+  const trace=skew=>{const c=fixStart(42,skew);
+    run(c,"{let s=G.seats.find(x=>!x.occ&&!x.pink&&!x.elder&&!x.exiting);if(!s){s=G.seats.find(x=>!x.pink&&!x.elder&&x.occ&&x.occ!=='player');const q=s.occ;G.ps=G.ps.filter(p=>p!==q);s.occ=null;}G.pl.x=s.fx;G.pl.y=s.fy;trySit(s);}");   // 일반석에 앉아 있으면 쓸려 내리지 않고 민폐도 오르지 않는다
+    return JSON.parse(run(c,"(()=>{const out=[],known=new Set(G.ps.map(p=>p.id));let st=G.st,ph=G.phase;for(let i=0;i<20000&&G.st<5&&mode==='play';i++){update(1/30);"
+      +"if(G.phase==='run'&&ph!=='run')out.push('j'+G.st+':'+G.jolts.map(j=>j.at.toFixed(3)).join('/'));ph=G.phase;"
+      +"if(G.st!==st){st=G.st;const nb=G.ps.filter(p=>p.state==='boarding'&&!known.has(p.id));out.push('b'+st+':'+(nb[0]?[nb[0].arch,nb[0].dest,nb[0].door.i].join():'-'));for(const p of G.ps)known.add(p.id);}}return JSON.stringify(out);})()"));};
+  const a=trace(0),b=trace(37);eq(a.length>=9,true,"5개 역까지 갔다 ("+a.length+")");eq(JSON.stringify(a),JSON.stringify(b));});
+test("fix_week_and_preset",()=>{   // 최종 검토 3·4: 시작 때 만드는 주간 일정도 같고, 기본 프리셋을 눌러도 시드가 꺼지지 않는다
+  const wk=c=>run(c,"JSON.stringify(run.sched.map(o=>[!!o.rain,!!o.quiet,!!o.packed,o.event?o.event.st:'',o.hol||''].join()))");
+  eq(wk(fixStart(42,0)),wk(fixStart(42,37)),"그 주의 일정이 같다");
+  const c=load({search:"?dev=1"});run(c,"DEV.scene=devSceneFix({fix:42});devPresetApply(DEV_PRESETS[0])");eq(run(c,"DEV.scene.fix"),42,"기본 프리셋은 시드를 그대로 둔다");
+  run(c,"devPresetApply({n:'내것',sc:{fix:7}})");eq(run(c,"DEV.scene.fix"),7,"시드를 적은 프리셋은 그 시드로");
+  run(c,"devPresetApply({n:'끔',sc:{fix:0}})");eq(run(c,"DEV.scene.fix"),0,"끔으로 저장한 프리셋은 끈다");});
 test("fix_skip_train_and_again",()=>{   // 열차 한 대 보내기 뒤에도, 같은 상황 다시도 같다
   const viaSkip=skew=>{const c=load({search:"?dev=1",store:realStore()});run(c,"for(let i=0;i<"+skew+";i++)Math.random()");
     run(c,"devStartScene({week:3,day:2,leg:'pm',door:-1,fix:42});skipTrain();startLeg(1)");return run(c,FIX_SNAP);};
