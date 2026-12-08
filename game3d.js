@@ -413,11 +413,15 @@ window.draw3D=function(time){
   let cx,cy,cz,tx,ty,tz;
   if(P.seat){cx=X(P.seat.x)+fx*.02;cy=1.3;cz=Z(P.seat.y)+fz*.02;tx=cx+fx*2;ty=1.22-pt*2;tz=cz+fz*2;}   // 앉은 시점: 등받이 쪽으로 물러나고 조금 높게 (개선점: 앞사람이 너무 가까움)
   else{const front=Math.abs(pz)>HW-1.3&&fz*pz>0&&Math.abs(fz)>.45;R.fr+=((front?1:0)-R.fr)*.12;   // 좌석 앞에서 좌석을 볼 때는 조금 다가간다
-    const cd=lerp(1.95,1.3,R.fr);cx=px-fx*cd+rx*.42;cy=lerp(2.02,1.84,R.fr);cz=pz-fz*cd+rz*.42;tx=px+fx*1.7+rx*.22;ty=1.05-pt*2.6;tz=pz+fz*1.7+rz*.22;
+    // 붐빌 때 카메라 당겨 올리기 (2026-12-08 플레이 의견: 사람이 많아지니 시점을 바꿔야 할 수도. A안). 평소 카메라 자리와 나 사이에 선 승객 수를 세어(1명 0.6, 2명부터 1) 카메라를 내 머리 위쪽으로 당기고 조금 내려다본다. 거리 1.1m·높이 2.28m·내려다보는 양은 가정값
+    let bn=0;for(const q of g.ps){if(q.state==="seated"||q.state==="gone"||(q.state==="boarding"&&q.step===0))continue;const qx=X(q.x)-px,qz=Z(visY(q.x,q.y))-pz,b=-(qx*fx+qz*fz);if(b<.25||b>2.1)continue;if(Math.abs(qx*rx+qz*rz-.42*b/1.95)<.42)bn++;}
+    R.crowd=(R.crowd||0)+((bn>=2?1:bn?.6:0)-(R.crowd||0))*Math.min(1,dt*2.5);const cr=R.crowd;
+    const cd=lerp(lerp(1.95,1.3,R.fr),1.1,cr);cx=px-fx*cd+rx*.42;cy=lerp(lerp(2.02,1.84,R.fr),2.28,cr);cz=pz-fz*cd+rz*.42;tx=px+fx*1.7+rx*.22;ty=1.05-pt*2.6-.35*cr;tz=pz+fz*1.7+rz*.22;
     // 뒤에 벽이 있어 카메라가 물러날 자리가 없으면 1인칭으로 바꾼다
     const lim=HW-.16;let room=1;if(Math.abs(cz)>lim)room=clamp((lim-Math.abs(pz))/Math.max(.001,Math.abs(cz)-Math.abs(pz)),0,1);
     if(Math.abs(cx)>HL-.2)room=Math.min(room,clamp((HL-.2-Math.abs(px))/Math.max(.001,Math.abs(cx)-Math.abs(px)),0,1));
-    R.fp+=((room<.42?1:0)-R.fp)*.2;
+    const fpv=typeof DEV!=="undefined"&&DEV.show.fp;   // 개발용 설정 "1인칭 시점"(V 키): 시험용. 서 있을 때도 늘 1인칭
+    R.fp+=((room<.42||fpv?1:0)-R.fp)*.2;
     if(R.fp>.5){cx=px+fx*.1;cy=1.6;cz=pz+fz*.1;tx=px+fx*2;ty=1.45-pt*2.4;tz=pz+fz*2;}
     else{cx=px+(cx-px)*room;cz=pz+(cz-pz)*room;cy=lerp(1.8,cy,room);}}
   R.camPos.lerp(V(cx,cy,cz),P.seat?.35:.3);R.me.hide=!P.seat&&R.fp>.5;

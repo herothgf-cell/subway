@@ -793,7 +793,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"시간",k:"seatSpeed",n:"앉았을 때 시간 배속 (게임에서 고르기 전 기본)",v:3,min:1,max:8,step:.5,when:"now",doc:"-"},
 ];
 const TUNE=Object.fromEntries(TUNE_DEF.map(d=>[d.k,d.v]));   // 지금 값. 게임은 이 값을 읽는다
-const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false,dest:false,nums:false};   // dest: 앉은 승객의 하차역, nums: 수치 보기 (19 3-A)   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
+const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false,dest:false,nums:false,fp:false};   // fp: 1인칭 시점 시험 (2026-12-08, V 키)   // dest: 앉은 승객의 하차역, nums: 수치 보기 (19 3-A)   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
 const tuneDef=k=>TUNE_DEF.find(d=>d.k===k);
 function tuneClamp(d,x){   // 범위로 자르고 한 칸에 맞춘다. 빈 글자·null·숫자가 아닌 값은 NaN (Number("")는 0이라 따로 막는다)
   if(x==null||(typeof x==="string"&&!x.trim()))return NaN;
@@ -4532,6 +4532,7 @@ addEventListener("keydown",e=>{
   if(ga!=null&&G&&view!=="q"){G.pl.gazeT=ga;G.pl.gazeHold=2;}   // 탑뷰: 짧게 눌러도 바로 돌아보게
   if(e.code==="KeyF"&&focus&&focus.state==="seated")togglePlan(focus.seat);
   if(e.code==="KeyQ")excuse();
+  if(e.code==="KeyV"&&DEBUG){DEV.show.fp=!DEV.show.fp;devSave();toast(DEV.show.fp?"[개발] 1인칭 시점 (V로 되돌림)":"[개발] 어깨 너머 시점");}   // 시험용 1인칭 전환 (2026-12-08 플레이 의견). 개발용 주소(?dev=1)에서만
   if(e.code==="KeyB"&&G&&CH().k==="oh"&&!G.jumped&&G.st===0&&G.phase==="dwell"&&!G.pl.seat){G.jumped=true;jumpBoard();}
   if((e.code==="Equal"||e.code==="NumpadAdd"||e.code==="Minus"||e.code==="NumpadSubtract")&&G&&G.pl.seat){seatSpdStep(e.code==="Equal"||e.code==="NumpadAdd"?1:-1);return;}   // 앉아 있을 때 배속 (= 빠르게, − 느리게)
   if(e.code==="KeyX"&&G&&G.pl.seat&&!G.yieldEv&&G.st<G.N-1){G.ff=!G.ff;toast(G.ff?"앉은 채 도착까지 건너뜁니다 (X로 멈춤). 양보할 일이 생기면 멈춥니다.":"건너뛰기를 멈췄습니다.");}
