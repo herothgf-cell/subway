@@ -55,7 +55,7 @@ button{font-family:inherit;cursor:pointer}
 .meter span{width:34px}.meter em{font-style:normal;width:30px;text-align:right;font-variant-numeric:tabular-nums}
 .bar{flex:1;height:11px;background:#e3dfd3;border-radius:6px;overflow:hidden}
 .bar div{height:100%;width:50%;border-radius:6px;transition:width .15s linear}
-#sbar{background:var(--line)}#sfat{position:absolute;right:0;top:0;bottom:0;width:0;background:var(--fat);opacity:.55;box-shadow:-2px 0 0 var(--card)}   /* 21 시안 B: 피로로 잠긴 최대 체력은 피로 색(보라). 전에는 회색 줄무늬 */#nbar{background:var(--bad)}
+#sbar{background:var(--line)}#scap{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:currentColor;opacity:.55;display:none}   /* 실험 seatCap: 앉아서 찰 수 있는 끝 */#sfat{position:absolute;right:0;top:0;bottom:0;width:0;background:var(--fat);opacity:.55;box-shadow:-2px 0 0 var(--card)}   /* 21 시안 B: 피로로 잠긴 최대 체력은 피로 색(보라). 전에는 회색 줄무늬 */#nbar{background:var(--bad)}
 #fbar{background:var(--fat);width:0}#fpend{position:absolute;top:0;bottom:0;left:0;width:0;background:repeating-linear-gradient(135deg,rgba(107,91,210,.6) 0 4px,rgba(107,91,210,.22) 4px 8px)}   /* 16 누적 피로 게이지: 채운 막대 + 이번 통근에서 쌓일 만큼 줄무늬 */
 .fg{display:inline-block;position:relative;width:110px;height:8px;margin:0 6px 1px;background:#e3dfd3;border-radius:4px;overflow:hidden;vertical-align:middle}.fg i{position:absolute;top:0;bottom:0;left:0;background:var(--fat)}.fg u{position:absolute;top:0;bottom:0}.fg u.up{background:repeating-linear-gradient(135deg,var(--fat) 0 3px,rgba(107,91,210,.45) 3px 6px)}.fg u.dn{background:repeating-linear-gradient(135deg,rgba(107,91,210,.35) 0 3px,rgba(107,91,210,.1) 3px 6px)}
 #ptplate{min-width:96px;text-align:right}
@@ -685,7 +685,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
       <div class="plate" id="dayplate"><div id="roundel">2</div><div><b id="daytxt">월요일 출근</b><small id="weektxt">1주차</small></div></div>
       <div class="plate" id="routeplate"><div id="led"></div><div id="routewin"><div id="route"></div><span class="rtm l" id="rtL"><b></b></span><span class="rtm r" id="rtR"><b></b></span></div></div>
       <div class="plate" id="meters">
-        <div class="meter"><span>체력</span><div class="bar" style="position:relative"><div id="sbar"></div><i id="sfat"></i></div><em id="sval">100</em></div>
+        <div class="meter"><span>체력</span><div class="bar" style="position:relative"><div id="sbar"></div><i id="sfat"></i><i id="scap"></i></div><em id="sval">100</em></div>
         <div class="meter" id="fmeter"><span id="fname">피로</span><div class="bar" style="position:relative"><div id="fbar"></div><i id="fpend"></i><b class="ftk" style="left:25%"></b><b class="ftk" style="left:50%"></b><b class="ftk" style="left:75%"></b></div><em id="fval">0</em></div>
         <div class="meter"><span>민폐</span><div class="bar"><div id="nbar"></div></div><em id="nval">0</em></div>
       </div>
@@ -729,6 +729,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"체력·회복",k:"standBase",n:"서 있을 때 기본 소모 (초당)",v:.22,min:.05,max:.6,step:.01,when:"now",doc:"16"},
  {g:"체력·회복",k:"standNear",n:"주변 승객 1명당 더하는 소모 (6명까지)",v:.015,min:0,max:.05,step:.001,when:"now",doc:"16"},
  {g:"체력·회복",k:"seatRec",n:"앉은 회복 (초당)",v:.8,min:.2,max:2,step:.05,when:"now",doc:"16"},
+ {g:"체력·회복",k:"seatCap",n:"실험: 앉아서 차는 체력 상한 (최대 체력 비율, 1이면 없음)",v:1,min:.4,max:1,step:.05,when:"now",doc:"16"},
  {g:"체력·회복",k:"endRec",n:"끝자리 회복 배수",v:1.3,min:1,max:2,step:.05,when:"now",doc:"11"},
  {g:"체력·회복",k:"leanK",n:"문 옆 기대기 소모 배수",v:.6,min:.2,max:1,step:.05,when:"now",doc:"11"},
  {g:"체력·회복",k:"workBase",n:"회사 기준 회복",v:0,min:0,max:50,step:1,when:"card",doc:"17"},
@@ -747,6 +748,8 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"혼잡",k:"capNormal",n:"서 있는 승객 상한 (평소)",v:104,min:40,max:200,step:4,when:"leg",doc:"16"},
  {g:"혼잡",k:"capPacked",n:"서 있는 승객 상한 (만원)",v:128,min:40,max:240,step:4,when:"leg",doc:"16"},
  {g:"혼잡",k:"pressCrowd",n:"5주차부터 주마다 혼잡 더하기",v:.08,min:0,max:.3,step:.01,when:"leg",doc:"16"},
+ {g:"혼잡",k:"hardCurve",n:"실험: 1주차 하드 곡선 (1이면 켬. 월 30명 → 금 퇴근 120명, 2주차는 80명부터)",v:0,min:0,max:1,step:1,when:"leg",doc:"16"},
+ {g:"혼잡",k:"hardCap",n:"실험: 하드 곡선의 서 있는 승객 상한 (만원 +30)",v:170,min:104,max:240,step:2,when:"leg",doc:"16"},
  {g:"특수 승객",k:"pCarrier",n:"캐리어 등장 확률 (강변·홍대입구를 지나는 통근·주말·공휴일)",v:.3,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pCall",n:"큰 소리 통화 등장 확률",v:.35,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pRunner",n:"뛰어 타는 승객 등장 확률 (모든 통근)",v:.2,min:0,max:1,step:.05,when:"leg",doc:"06"},
@@ -2187,6 +2190,14 @@ const seatSpd=()=>clamp(profile.seatSpeed||TUNE.seatSpeed,1,8);   // 고른 배�
 function seatSpdStep(d){const cur=seatSpd();let i=SEAT_SPDS.findIndex(v=>v>=cur-.01);if(i<0)i=SEAT_SPDS.length-1;if(SEAT_SPDS[i]>cur+.01&&d<0)i++;i=clamp(i+d,0,SEAT_SPDS.length-1);
   profile.seatSpeed=SEAT_SPDS[i];saveProfile();toast("앉아 있을 때 시간 배속 ×"+SEAT_SPDS[i]);sfx("tick");}
 
+/* 실험 (2026-12-08 기획자 요청, 8단계): 1주차 하드 곡선. 월요일은 튜토리얼처럼 비어 있다가 목·금은 매일 앉기 어려울 만큼 붐빈다. 2주차는 80명에서 다시 오른다.
+   상한은 하드 곡선에서 170명(만원 +30): 칸에 실제로 서는 수는 190명 안팎에서 차고, 판정 계산이 1프레임 3~4ms가 된다. 조정값 hardCurve·hardCap (기본 꺼짐) */
+const HARD_W1=[[30,40],[55,65],[75,85],[95,105],[110,120]];   // 1주차 월~금 [출근, 퇴근] 서 있는 승객
+function crowdTarget(L,am){
+  if(!TUNE.hardCurve)return TUNE.crowdBase+TUNE.crowdLv*L+(am?0:TUNE.crowdPm);
+  if(run.week===1&&run.leg!=="we")return HARD_W1[Math.min(4,run.day)][am?0:1];
+  return 80+TUNE.crowdLv*Math.max(0,L-4)+(am?0:TUNE.crowdPm);}
+const crowdCap=packed=>TUNE.hardCurve?TUNE.hardCap+(packed?30:0):packed?TUNE.capPacked:TUNE.capNormal;
 function level(){return (run.week-1)*4+Math.min(4,run.day)+(run.leg!=="am"?.5:0);}
 function newRun(){
   return {week:1,day:0,leg:"am",stamina:100,points:0,legs:0,seats:0,plans:0,yields:0,combo:0,cand:[],picks:[],collapseNext:0,planPts:0,weekPts:0,
@@ -2295,7 +2306,7 @@ function startLeg(doorIdx){
     while(soon.length<want&&rest.length){const p=rest.splice(irand(0,rest.length-1),1)[0];p.dest=irand(1,2);assignHints(p);soon.push(p);}
   }
   // 서 있는 승객
-  const standing=g.tut?12:Math.round(Math.min((g.mod.packed?TUNE.capPacked:TUNE.capNormal)*pressCrowd(),pressCrowd()*(TUNE.crowdBase+TUNE.crowdLv*L+(am?0:TUNE.crowdPm))*(g.mod.crowd||1)*(g.cfx.crowd||1)*(am&&CH().crowdAm||1)*(run.leg==="pm"&&isPayday(run.day)?1.25:1)*(run.leg==="we"&&run.appt.crowd||1)*(run.trainMul||1)));   // 월급날 퇴근, 약속 인파, 한 대 보낸 열차   // 오신입 출근: 신도림 쪽 인파가 이미 타 있다   // 회사·집 카드에 따라 승객 수가 달라진다
+  const standing=g.tut?12:Math.round(Math.min(crowdCap(g.mod.packed)*pressCrowd(),pressCrowd()*crowdTarget(L,am)*(g.mod.crowd||1)*(g.cfx.crowd||1)*(am&&CH().crowdAm||1)*(run.leg==="pm"&&isPayday(run.day)?1.25:1)*(run.leg==="we"&&run.appt.crowd||1)*(run.trainMul||1)));   // 월급날 퇴근, 약속 인파, 한 대 보낸 열차   // 오신입 출근: 신도림 쪽 인파가 이미 타 있다   // 회사·집 카드에 따라 승객 수가 달라진다
   g.target=standing;
   const zw=g.crowd.map(c=>c.w),zt=zw.reduce((a,b)=>a+b,0);
   // 좌석 앞(손잡이 자리)부터 채운다. 혼잡한 칸일수록 빈틈이 없다
@@ -3090,7 +3101,7 @@ function update(rdt){
     myPush=touching&&!!(ix||iy||Math.abs(pl.vx)>20)&&!(g.squeeze>0);   // 내가 움직여 사람을 미는 중 (가만히 있는데 남이 와서 닿는 것은 내 민폐가 아니다)
     if(myPush){g.touch+=rdt;if(g.touch>1.2)g.nuis+=3.5*(1-.2*sk("face"))*rdt;}else g.touch=0;
   }else{
-    g.stamina=Math.min(maxSta(),g.stamina+TUNE.seatRec*(spSeat(pl.seat)?.6:pl.seat.narrow&&!eq("brief")?.5:isEndSeat(pl.seat)?TUNE.endRec:1)*(eq("padding")?1.15:1)*(eq("pillow")?1.2:1)*(!eq("earphone")&&callNear(pl.seat)?.7:1)*(drunkNear(pl.seat)?.7:1)*(leanOn(pl.seat)?0:1)*dt);   // 앉은 취객 옆자리: 회복 -30%   // 큰 소리 통화 옆자리: 회복 -30% (이어폰이면 무시)   // 좁은 자리는 회복이 절반
+    g.stamina=Math.min(Math.min(maxSta(),Math.max(g.stamina,maxSta()*TUNE.seatCap)),g.stamina+TUNE.seatRec*(spSeat(pl.seat)?.6:pl.seat.narrow&&!eq("brief")?.5:isEndSeat(pl.seat)?TUNE.endRec:1)*(eq("padding")?1.15:1)*(eq("pillow")?1.2:1)*(!eq("earphone")&&callNear(pl.seat)?.7:1)*(drunkNear(pl.seat)?.7:1)*(leanOn(pl.seat)?0:1)*dt);   // 앉은 취객 옆자리: 회복 -30%   // 큰 소리 통화 옆자리: 회복 -30% (이어폰이면 무시)   // 좁은 자리는 회복이 절반
     if(spSeat(pl.seat))g.nuis+=(pl.seat.elder?4.8:3.2)*(1-.2*sk("face"))*dt;   // 노약자석은 배려석의 1.5배 (2026-11-30)
   }
   if(pl.turn){const s=pl.turn.s;if(pl.seat||s.occ||Math.abs(pl.x-s.fx)>30||Math.abs(pl.y-s.fy)>30){pl.turn=null;}}
@@ -3656,7 +3667,7 @@ function toast(t,c){
 }
 function hud(){
   const g=G;if(!g)return;
-  {const raw=maxStaRaw();$("sbar").style.width=Math.min(100,g.stamina/raw*100)+"%";$("sfat").style.width=(fatLoss()/raw*100)+"%";}   // 16: 피로만큼 오른쪽 끝이 보라색으로 잠긴다
+  {const raw=maxStaRaw();$("sbar").style.width=Math.min(100,g.stamina/raw*100)+"%";$("sfat").style.width=(fatLoss()/raw*100)+"%";const sc=$("scap");sc.style.display=TUNE.seatCap<1?"block":"none";sc.style.left=(maxSta()*TUNE.seatCap/raw*100)+"%";}   // 16: 피로만큼 오른쪽 끝이 보라색으로 잠긴다
   $("sbar").style.background=g.stamina<25?"#E5484D":g.stamina<50?"#d99a00":"#00A84D";
   $("nbar").style.width=g.nuis+"%";$("sval").textContent=Math.ceil(g.stamina)+(fatLoss()?" / "+maxSta():"");
   {const f=run&&run.fatigue||0,pend=g.fatGain!=null?0:fatPend(g),fp=$("fpend");$("fbar").style.width=fatPct(f)+"%";fp.style.left=fatPct(f)+"%";fp.style.width=(fatPct(f+pend)-fatPct(f))+"%";
