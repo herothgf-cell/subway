@@ -16,6 +16,7 @@ table{border-collapse:collapse;font-size:13px;margin:6px 0}td,th{border:1px soli
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{background:#fff;border:2px solid #1d2320;border-radius:10px;padding:10px 16px;margin-top:10px}
 .pick li{margin:3px 0}
+.pbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;margin:4px 0 8px}.pbar button{font:inherit;border:2px solid #1d2320;background:#fff;border-radius:7px;padding:1px 9px;cursor:pointer}.pbar button.on{background:#ffe34d;font-weight:700}
 </style></head><body><div class="wrap">
 <h1>v2 캐릭터 퀄업 목업</h1>
 <p>게임과 같은 캐릭터 모델(<code>characters.js</code>)에 퀄업 부분만 얹은 시안입니다. 몸 비율(등신, 어깨 폭, 팔다리 길이)은 그대로입니다. 짝으로 놓인 것은 왼쪽(검은 글씨)이 현재, 오른쪽(초록 글씨)이 퀄업안입니다.</p>
@@ -24,6 +25,16 @@ table{border-collapse:collapse;font-size:13px;margin:6px 0}td,th{border:1px soli
  <div class="g">외곽선 <button data-k="line" data-v="ink">검정 선</button><button data-k="line" data-v="tone">색의 어두운 톤</button></div>
  <div class="g">비교 보기 <button data-k="turn" data-v="front">정면</button><button data-k="turn" data-v="spin">돌려 보기</button><button data-k="turn" data-v="side">옆</button><button data-k="turn" data-v="back">뒤</button></div>
 </div>
+
+<h2>0. 에셋 시제품: 한계획 (블렌더로 만든 모델 + 뼈대 + 동작)</h2>
+<p>왼쪽은 지금 게임 캐릭터, 오른쪽은 블렌더에서 한 덩어리로 만든 새 모델입니다. 비율은 지금과 같고, 뼈대가 있어 어깨·팔꿈치·무릎이 끊기지 않고 휘어집니다. 동작은 숨쉬기와 무게 이동이 들어간 서기, 걷기, 손잡이 잡기, 앉기 네 가지이고, 바꿀 때 0.4초 동안 부드럽게 섞입니다. 얼굴은 1번의 새 얼굴을 그대로 붙였습니다.</p>
+<div class="pbar"><span>동작</span><button data-p="act" data-v="Idle">서기</button><button data-p="act" data-v="Walk">걷기</button><button data-p="act" data-v="HoldStrap">손잡이</button><button data-p="act" data-v="Sit">앉기</button>
+ <span style="margin-left:10px">보기</span><button data-p="turn" data-v="front">정면</button><button data-p="turn" data-v="spin">돌려 보기</button><button data-p="turn" data-v="side">옆</button><button data-p="turn" data-v="back">뒤</button></div>
+<canvas id="vProto" style="aspect-ratio:1800/1000"></canvas>
+<div class="lb" style="grid-template-columns:1fr 1fr"><span>지금 게임 캐릭터</span><b>새 에셋 시제품</b></div>
+<canvas id="vProtoHead" style="aspect-ratio:1800/420"></canvas>
+<div class="lb" style="grid-template-columns:repeat(5,1fr)"><span>지금 · 머리</span><b>새 · 앞</b><b>새 · 비스듬히</b><b>새 · 옆</b><b>새 · 뒤</b></div>
+<p id="protoInfo"></p>
 
 <h2>1. 얼굴</h2>
 <p>얼굴은 머리 곡면에 그대로 감기는 그림 한 장(텍스처)입니다. 눈·눈썹·코·입·볼 터치가 머리 표면에 붙어 있어서 옆으로 돌려도 뜨거나 파묻히지 않고, 표정은 그림만 바꿔 끼웁니다. 안경은 새 눈 위치에 맞춰 다리까지 다시 달았습니다.</p>
@@ -92,6 +103,8 @@ table{border-collapse:collapse;font-size:13px;margin:6px 0}td,th{border:1px soli
 </ul></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="characters.js"></script>
 <script>
 "use strict";
@@ -414,6 +427,64 @@ function crowd(v,up){const sc=v.sc;sc.background=new THREE.Color("#3a4048");
 view("vCrowdA",{persp:true,pr:"game",make(v){crowd(v,0);}});
 view("vCrowdB",{persp:true,pr:"game",make(v){crowd(v,1);}});
 
+/* ---------- 0. 에셋 시제품 ---------- */
+const PROTO={act:"Idle",turn:"front"};
+let GLB=null;const glbReady=new Promise(res=>new THREE.GLTFLoader().load("v2-assets/han-proto.glb",g=>{GLB=g;res(g);},undefined,e=>console.error("GLB",e)));
+function palTex(cols){const d=new Uint8Array(16*4);cols.forEach((c,i)=>{const k=new THREE.Color(c);d[i*4]=k.r*255;d[i*4+1]=k.g*255;d[i*4+2]=k.b*255;d[i*4+3]=255;});
+  const t=new THREE.DataTexture(d,16,1,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;return t;}
+function lineMat(tex,w){const m=new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,skinning:true});
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace("#include <begin_vertex>",`vec3 transformed = vec3(position) + normalize(normal)*(${w.toFixed(4)}+0.0025*sin(position.y*41.0+position.x*29.0+position.z*33.0));`);};
+  m.customProgramCacheKey=()=>"skinOutline"+w;return m;}
+// 팔레트 칸: 피부, 셔츠, 소매 끝, 바지, 허리띠, 버클, 신발, 밑창, 옷깃, 머리카락, 사원증 줄, 카드
+function lookCols(o){const shirt=o.shirt,shoe=o.shoe||C.INK;return [o.skin||"#ffe2c4",shirt,mul(shirt,.82),o.pants||"#3b4a6b",o.belt||"#4a3324","#d9b44a",shoe,lum(shoe)>.6?"#d8cfbd":mix(shoe,"#000000",.45),mix(shirt,"#ffffff",.32),o.hair||"#2b2b3a","#ffffff","#f4f4ee"];}
+function makeAsset(o){
+  const root=THREE.SkeletonUtils.clone(GLB.scene),cols=lookCols(o),pal=palTex(cols),palD=palTex(cols.map(c=>OPT.line==="tone"?tone(c):C.INK));
+  const meshes=[];root.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m);});
+  for(const m of meshes){const isHead=m.name.startsWith("Head");m.material=new THREE.MeshToonMaterial({map:pal,gradientMap:isHead?C.GTS:C.GT,skinning:true});m.frustumCulled=false;
+    const w=/Strap|Card/.test(m.name)?0:isHead?.015:/Hair/.test(m.name)?.013:.012;if(!w)continue;
+    const ol=new THREE.SkinnedMesh(m.geometry,lineMat(palD,w));ol.frustumCulled=false;ol.position.copy(m.position);ol.quaternion.copy(m.quaternion);ol.scale.copy(m.scale);m.parent.add(ol);ol.bind(m.skeleton,m.bindMatrix);}
+  const hm=meshes.find(m=>m.name.startsWith("Head")),sk=hm.skeleton,bi=sk.bones.findIndex(b=>b.name==="Head");
+  const fo=Object.assign({},o),mat=new THREE.MeshToonMaterial({map:faceTex(fo,"normal"),gradientMap:C.GTS,transparent:true,depthWrite:false});
+  const face=new THREE.Mesh(faceGeo(),mat);face.matrixAutoUpdate=false;face.renderOrder=1;
+  face.matrix.copy(sk.boneInverses[bi]).multiply(hm.bindMatrix).multiply(new THREE.Matrix4().compose(V(0,1.584,0),new THREE.Quaternion(),V(1.4,1.4,1.4)));sk.bones[bi].add(face);
+  const mixer=new THREE.AnimationMixer(root),acts={};for(const c of GLB.animations)acts[c.name]=mixer.clipAction(c);
+  let cur=null;const play=(n,fade)=>{const a=acts[n];if(!a||a===cur)return;a.reset().play();if(cur&&fade)a.crossFadeFrom(cur,fade,true);else if(cur)cur.stop();cur=a;};
+  return {root,mixer,play,face:e=>{mat.map=faceTex(fo,e);},meshes};}
+function protoCount(){if(!GLB)return;const a=makeAsset(LOOKS[0]);let m=0,t=0;a.root.traverseVisible(o=>{if(o.isMesh){m++;const g=o.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3;}});
+  const c=count(make(LOOKS[0],0).root);
+  document.getElementById("protoInfo").innerHTML=`그리기 메시 <b>${m}개</b>(지금 ${c.m}개), 삼각형 <b>${Math.round(t).toLocaleString()}개</b>(지금 ${c.t.toLocaleString()}개). 몸·머리·머리카락이 각각 한 덩어리이고, 여기에 바깥 선 3개, 얼굴 그림 1개, 사원증 2개가 붙습니다.`;}
+const protoRing=()=>{const g=new THREE.Group(),r=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,24),new THREE.MeshBasicMaterial({color:0xf2f2ee}));g.add(r);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.035,.5,.012),new THREE.MeshBasicMaterial({color:0x5c6b7a}));b.position.y=.32;g.add(b);return g;};
+const protoTurn=t=>({front:.25,spin:t*.7,side:Math.PI/2,back:Math.PI}[PROTO.turn]);
+const protoBench=(h)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.6,h,.5),new THREE.MeshBasicMaterial({color:0x9fc3a8}));b.position.set(0,h/2,-.1);return b;};
+view("vProto",{cx:0,cy:.98,vh:2.05,vw:2.4,anim:()=>true,make(v){
+  v.cur=make(LOOKS[0],0);v.curHold=place(v,v.cur,-.6,0,0);v.wk=0;v.last=null;v.asset=null;
+  v.curRing=protoRing();v.curHold.add(v.curRing);v.curRing.position.set(-.27,1.68,.14);
+  v.curBench=protoBench(.43);v.curHold.add(v.curBench);
+  const tok=v.tok=Math.random();
+  const addA=()=>{if(v.tok!==tok)return;const a=makeAsset(LOOKS[0]);v.asset=a;const h=new THREE.Group();h.add(a.root);h.position.x=.6;v.sc.add(h);v.aHold=h;
+    v.aRing=protoRing();v.aRing.position.set(-.27,1.77,.13);h.add(v.aRing);v.aBench=protoBench(.45);h.add(v.aBench);a.play(PROTO.act,0);protoCount();};
+  if(GLB)addA();else glbReady.then(addA);},
+  tick(v,t){const dt=v.last==null?0:Math.min(.1,t-v.last);v.last=t;const act=PROTO.act,cur=v.cur;
+    const sit=act==="Sit";C.setSit(cur,sit);cur.root.position.y=sit?.5:.86;
+    if(!sit)for(const l of cur.legs){l.th.rotation.x=0;l.shn.rotation.x=0;}
+    C.hang(cur,1);C.hang(cur,-1);
+    if(act==="Walk"){v.wk+=dt*11;const w=v.wk;cur.legs[0].th.rotation.x=Math.sin(w)*.5;cur.legs[1].th.rotation.x=-Math.sin(w)*.5;cur.legs[0].shn.rotation.x=Math.max(0,-Math.sin(w))*.5;cur.legs[1].shn.rotation.x=Math.max(0,Math.sin(w))*.5;}
+    if(act==="HoldStrap")C.R(cur,-1,[-.24,.78,.12]);
+    if(sit)for(const s of[-1,1])C.R(cur,s,[s*.13,.07,.3]);
+    v.curRing.visible=act==="HoldStrap";v.curBench.visible=sit;
+    v.curHold.rotation.y=protoTurn(t);
+    if(v.asset){v.asset.mixer.update(dt);v.aHold.rotation.y=protoTurn(t);v.aRing.visible=act==="HoldStrap";v.aBench.visible=sit;}}});
+view("vProtoHead",{cx:1.2,cy:1.6,vh:.5,vw:3.0,anim:()=>true,make(v){
+  place(v,make(LOOKS[0],0),0,0,.25);v.as=[];v.last=null;const tok=v.tok=Math.random();
+  const addA=()=>{if(v.tok!==tok)return;[.25,.8,Math.PI/2,Math.PI].forEach((a,i)=>{const A=makeAsset(LOOKS[0]);const h=new THREE.Group();h.add(A.root);h.position.x=(i+1)*.6;h.rotation.y=a;v.sc.add(h);A.play("Idle",0);v.as.push(A);});};
+  if(GLB)addA();else glbReady.then(addA);},
+  tick(v,t){const dt=v.last==null?0:Math.min(.1,t-v.last);v.last=t;for(const A of v.as)A.mixer.update(dt);}});
+function syncP(){document.querySelectorAll(".pbar button").forEach(b=>b.classList.toggle("on",PROTO[b.dataset.p]===b.dataset.v));}
+document.querySelectorAll(".pbar button").forEach(b=>b.onclick=()=>{PROTO[b.dataset.p]=b.dataset.v;syncP();
+  if(b.dataset.p==="act"){const v=VIEWS.find(v=>v.cv.id==="vProto");if(v.asset)v.asset.play(PROTO.act,.4);}});
+syncP();
+
 /* ---------- 메시 수 ---------- */
 function count(root){let m=0,t=0;root.updateMatrixWorld(true);root.traverseVisible(o=>{if(o.isMesh){m++;const g=o.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3;}});return {m,t:Math.round(t)};}
 function countTable(){const rows=[];
@@ -436,5 +507,5 @@ syncBar();
 addEventListener("resize",()=>VIEWS.forEach(v=>v.dirty=true));
 function loop(now){const t=now/1000;for(const v of VIEWS)if(v.dirty||(v.anim&&v.anim())){draw(v,t);v.dirty=false;}requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-window.__mock={VIEWS,OPT,make,LOOKS,draw,passenger};
+window.__mock={VIEWS,OPT,make,LOOKS,draw,passenger,makeAsset,PROTO,glbReady};
 </script></body></html>
