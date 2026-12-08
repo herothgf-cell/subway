@@ -834,7 +834,14 @@ function devFixWrap(tag,fn){   // 시드를 정한 개발용 런이면, 승객�
   return true;}
 function devFixSub(s){if(DEV_FIX.key)Math.random=devRng(DEV_FIX.key+"|"+s);}   // 고정 중이면 그 자리 이름으로 흐름을 다시 정한다: 앞에서 무작위를 몇 번 썼든(내리는 사람 수 등) 그다음 뽑기가 같다. 평소에는 아무것도 하지 않는다
 const DEV_RT={speed:1,staLock:false};   // 19 3-A: 배속과 체력 고정. 저장하지 않는다(새로고침하면 꺼진다). 켜 있는 동안은 구석 표시에 센다 (2026-12-04 결정)
-function devTicks(dt,ff){const s=DEBUG?DEV_RT.speed:1;return {n:(ff?6:1)*(s>1?s:1),dt:s<1?dt*s:dt};}   // 배속: 시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(앉으면 이미 ×3이라 시간만 키우면 부딪힘·밀림이 틀어진다). ×0.5만 시간 절반
+function devTicks(dt,ff){const s=DEBUG?DEV_RT.speed:1;return {n:(ff?6:1)*(s>1?s:1),dt:s<1?dt*s:dt};}
+const DEV_BUDGET_MS=12;   // 개발용 배속: 한 화면에 더 돌리는 계산이 이 시간을 넘으면 그 화면에서는 멈춘다 (붐비는 장면에서 버벅이지 않게. 대신 실제 배속이 낮아진다)
+function devRunTicks(tk,ff,step,clock){   // tk.n번 step()을 돌린다. 기본 횟수(1, 앉은 채 건너뛰기 6)는 늘 다 돌고, 배속으로 더 도는 몫만 시간 한도를 본다. step()이 false면(통근이 끝남) 멈춘다. 돈 횟수를 돌려준다
+  const base=ff?6:1,t0=clock();let i=0;
+  for(;i<tk.n;i++){if(i>=base&&clock()-t0>DEV_BUDGET_MS)break;if(!step())break;}
+  return i;}
+function devSpeedEff(done,ff){const x=done/(ff?6:1),s=DEV_RT.speed;   // 실제 배속 (수치 보기): 부드럽게 따라간다. 배속을 바꾸면 새로 잰다
+  DEV_RT.eff=DEV_RT.effFor===s&&DEV_RT.eff!=null?DEV_RT.eff+(x-DEV_RT.eff)*.2:x;DEV_RT.effFor=s;}   // 배속: 시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(앉으면 이미 ×3이라 시간만 키우면 부딪힘·밀림이 틀어진다). ×0.5만 시간 절반
 function devChanged(){const t=Object.keys(DEV.tune).length,s=Object.keys(DEV_SHOW_DEF).filter(k=>DEV.show[k]!==DEV_SHOW_DEF[k]).length,r=DEBUG?(DEV_RT.speed!==1?1:0)+(DEV_RT.staLock?1:0):0;return {tune:t,show:s,rt:r,total:t+s+r};}   // 기본값과 다른 항목 수 (rt: 배속·체력 고정)
 const rand=(a,b)=>a+Math.random()*(b-a), irand=(a,b)=>Math.floor(rand(a,b+1));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -4559,7 +4566,8 @@ function loop(now){
   try{
   if(mode==="play"&&!paused&&G){
     if(G.ff&&(!G.pl.seat||G.yieldEv||G.st>=G.N)){G.ff=false;if(G.yieldEv)toast("건너뛰기를 멈췄습니다. 앞에 양보할 분이 있습니다.");}
-    {const tk=devTicks(dt,G.ff);for(let i=0;i<tk.n&&mode==="play"&&G;i++)update(tk.dt);}}   // 앉은 채 도착 건너뛰기: 6배로 감는다 (앉으면 원래 3배). 개발용 배속(19 3-A)도 계산 횟수로
+    {const ff=G.ff,tk=devTicks(dt,ff),done=devRunTicks(tk,ff,()=>{if(!(mode==="play"&&G))return false;update(tk.dt);return true;},()=>performance.now());
+     if(DEBUG&&DEV_RT.speed>1)devSpeedEff(done,ff);}}   // 앉은 채 도착 건너뛰기: 6배로 감는다 (앉으면 원래 3배). 개발용 배속(19 3-A)도 계산 횟수로
   draw(now/1000);hud();
   }catch(e){if(loopErr++<3)console.error(e);if(DEBUG&&loopErr===1)toast("[개발] 오류: "+e.message,"bad");}   // 같은 오류가 매 프레임 쌓이지 않게 처음 몇 번만 남긴다
 }

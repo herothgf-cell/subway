@@ -272,5 +272,15 @@ test("fix_random_restored",()=>{const c=load({search:"?dev=1",store:realStore()}
   run(c,"run.devSeed=0");eq(run(c,"devFixWrap('s',()=>{throw 1})"),false,"시드가 없으면 아무것도 하지 않는다");
   run(c,"run.devSeed=5;try{devFixWrap('t',()=>{throw new Error('x')})}catch(e){}");eq(run(c,"Math.random===__o"),true,"예외가 나도 돌아온다");});
 
+/* ---------- 미룬 점: 배속의 한 화면 계산 시간 한도 ---------- */
+test("dev_speed_budget",()=>{const c=load({search:"?dev=1"});   // 배속으로 더 돌리는 계산이 한 화면 12ms를 넘으면 그 화면에서는 멈춘다. 기본 횟수(1, 앉은 채 건너뛰기 6)는 늘 다 돈다
+  run(c,"var __n=0;var __clk=0;var step=()=>{__n++;return true;};var slow=()=>(__clk+=5);var fast=()=>0");
+  eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},false,step,slow)"),3,"5ms씩 걸리면 3번에서 멈춘다");
+  eq(run(c,"__n=0;devRunTicks({n:24},false,step,fast)"),24,"빠르면 다 돈다");
+  eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},true,step,()=>(__clk+=50))"),6,"아주 느려도 앉은 채 건너뛰기 6번은 늘 다 돈다");
+  eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},false,step,()=>(__clk+=50))"),1,"아주 느려도 기본 1번은 돈다");
+  eq(run(c,"var k=0;devRunTicks({n:24},false,()=>++k<3,fast)"),2,"통근이 끝나면 멈춘다");
+  run(c,"DEV_RT.speed=4;devSpeedEff(2,false)");eq(run(c,"DEV_RT.eff"),2,"실제 배속");run(c,"devSpeedEff(4,false)");eq(run(c,"DEV_RT.eff>2&&DEV_RT.eff<4"),true,"부드럽게 따라간다");});
+
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);

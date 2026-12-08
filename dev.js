@@ -57,6 +57,7 @@ st.textContent=`
 #devpanel .dvsv input[type=text]{flex:1;min-width:90px;font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:2px 6px;user-select:text}
 #devchip{position:absolute;right:6px;top:2px;z-index:41;font:800 11px var(--font);color:#fff;background:rgba(20,24,28,.82);border:0;border-radius:999px;padding:2px 9px;cursor:pointer}   /* 2026-12-01: 패널을 여는 버튼을 늘 보이게 (백틱 키를 몰라도) */
 #devnum{position:absolute;right:24px;top:140px;z-index:39;display:none;pointer-events:none;background:rgba(20,24,28,.8);color:#f3f5f6;font:700 12px/1.55 var(--font);padding:6px 10px;border-radius:8px;white-space:pre;font-variant-numeric:tabular-nums}   /* 19 3-A 수치 보기 */
+#devmsg{position:absolute;right:0;bottom:0;width:360px;z-index:42;display:none;pointer-events:none;background:#14181c;color:#fff;font:700 12.5px/1.45 var(--font);padding:8px 12px;border-top:3px solid #F2B705;white-space:pre-wrap;text-align:left}#devmsg.bad{border-top-color:#E5484D}
 #devbadge{position:absolute;right:104px;top:2px;z-index:40;display:none;pointer-events:none;background:rgba(229,72,77,.92);color:#fff;font:800 11px var(--font);padding:2px 9px;border-radius:999px;white-space:nowrap}
 `;
 document.head.appendChild(st);
@@ -64,6 +65,9 @@ const panel=document.createElement("div");panel.id="devpanel";
 const badge=document.createElement("div");badge.id="devbadge";
 const chip=document.createElement("button");chip.id="devchip";chip.textContent="개발용 설정 `";chip.title="개발용 패널 열기·닫기 (` 키)";
 const nums=document.createElement("div");nums.id="devnum";
+const msg=document.createElement("div");msg.id="devmsg";frame.appendChild(msg);let msgT=0;
+function devToast(t,c){   // 패널 알림은 패널 아래쪽에 띄운다: 게임 알림은 타이틀·카드·주간 일정 같은 화면에서는 가려져 보이지 않았다 (1단계에서 미룬 점)
+  msg.textContent=t;msg.className=c==="bad"?"bad":"";msg.style.display="block";clearTimeout(msgT);msgT=setTimeout(()=>{msg.style.display="none";},4500);}
 frame.appendChild(panel);frame.appendChild(badge);frame.appendChild(chip);frame.appendChild(nums);
 for(const ev of ["mousedown","mouseup","contextmenu"])chip.addEventListener(ev,e=>e.stopPropagation());   // 누른 것이 게임(마우스 잠금)으로 가지 않게
 chip.addEventListener("click",e=>{e.stopPropagation();toggle();});
@@ -91,8 +95,9 @@ function badgeDraw(){   // 구석 표시: 바뀐 값 개수, 개발용 슬롯에
   const n=devChanged().total,t=[SLOT===0?"개발용 슬롯":"",SLOT===0&&run&&run.devSeed?"배치 고정 #"+run.devSeed:"",n?`개발용 값 ${n}개`:"",DEV_RT.staLock?"체력 고정":"",DEV_RT.speed!==1?"배속 ×"+DEV_RT.speed:""].filter(Boolean).join(" · ");
   const k=(isOpen?"open|":"")+t;if(k===badgeTxt)return;badgeTxt=k;badge.textContent=t;badge.style.display=t&&!isOpen?"block":"none";   // 패널이 열려 있으면 숨긴다 (탭 머리의 개수와 겹치고 탭 버튼을 가린다)
 }
+let tuneAtOpen="";
 function open(){
-  if(isOpen)return;isOpen=true;
+  if(isOpen)return;isOpen=true;tuneAtOpen=JSON.stringify(DEV.tune);
   if(mode==="play"&&!paused){paused=true;annPause(true);pausedByPanel=true;}   // 잠금 해제보다 먼저 멈춰야 일시정지 화면이 뜨지 않는다
   for(const k in keys)keys[k]=false;   // 누르고 있던 이동·손잡이 키가 닫은 뒤에 남지 않게
   if(document.pointerLockElement)document.exitPointerLock();
@@ -102,6 +107,7 @@ function close(){
   if(!isOpen)return;isOpen=false;
   if(document.activeElement&&panel.contains(document.activeElement))document.activeElement.blur();
   panel.classList.remove("on");panel.innerHTML="";chip.style.display="";
+  if(mode==="card"&&JSON.stringify(DEV.tune)!==tuneAtOpen)showCard();   // 카드 화면에서 수치를 바꿨으면 카드의 체력 숫자를 다시 그린다 (1단계에서 미룬 점: 예전 숫자가 남았다. 고른 카드들은 그대로)
   if(pausedByPanel){pausedByPanel=false;if(paused){paused=false;annPause(false);}}   // 패널이 건 멈춤은 그사이 화면이 바뀌었어도(다음 역으로 도중 쓸려 내려 문 고르기 등) 푼다. 열기 전부터 떠 있던 일시정지 화면은 그대로 둔다
 }
 const toggle=()=>isOpen?close():open();
@@ -111,7 +117,7 @@ let numsTxt=null;
 function numsDraw(){   // 수치 보기 (19 6장, 3-A): 체력·민폐의 게임 초당 변화, 보고 있는 승객의 시선 게이지, 구간 시간
   const on=DEV.show.nums&&mode==="play"&&!!G;let t="";
   if(on){const g=G,r=g.devRate,f=v=>v==null?"-":(v>=0?"+":"−")+Math.abs(v).toFixed(2),fo=typeof focus!=="undefined"&&focus&&g.ps.includes(focus)?focus:null;
-    t=`체력 ${g.stamina.toFixed(1)} / ${maxSta()} · 게임 초당 ${f(r&&r.sta)}${DEV_RT.staLock?" (고정)":""}\n민폐 ${g.nuis.toFixed(1)} · 게임 초당 ${f(r&&r.nuis)}\n시선(보는 승객) ${fo?fo.gz.toFixed(1):"-"} · 3 눈 마주침 · 4.5 예민\n구간 ${g.st}/${g.N} · ${g.phase==="run"?`달리는 중 ${g.t.toFixed(1)} / ${runT().toFixed(1)}초`:`정차 중 ${g.t.toFixed(1)}초`}${DEV_RT.speed!==1?" · 배속 ×"+DEV_RT.speed:""}`;}
+    t=`체력 ${g.stamina.toFixed(1)} / ${maxSta()} · 게임 초당 ${f(r&&r.sta)}${DEV_RT.staLock?" (고정)":""}\n민폐 ${g.nuis.toFixed(1)} · 게임 초당 ${f(r&&r.nuis)}\n시선(보는 승객) ${fo?fo.gz.toFixed(1):"-"} · 3 눈 마주침 · 4.5 예민\n구간 ${g.st}/${g.N} · ${g.phase==="run"?`달리는 중 ${g.t.toFixed(1)} / ${runT().toFixed(1)}초`:`정차 중 ${g.t.toFixed(1)}초`}${DEV_RT.speed!==1?" · 배속 ×"+DEV_RT.speed+(DEV_RT.speed>1&&DEV_RT.eff!=null&&DEV_RT.effFor===DEV_RT.speed&&DEV_RT.eff<DEV_RT.speed-.1?" (실제 ×"+DEV_RT.eff.toFixed(1)+")":""):""}`;}
   if(t===numsTxt)return;numsTxt=t;nums.textContent=t;nums.style.display=t?"block":"none";}
 function tick(){   // 매 프레임: 패널이 열린 채 통근이 시작되거나 이어지면(문 고르기, 계속하기 등) 바로 멈춘다. 패널이 열린 동안 게임은 진행되지 않는다
   badgeDraw();numsDraw();
@@ -166,16 +172,16 @@ tabs.tune=el=>{
     else if(d&&b.classList.contains("dvp"))tuneSet(k,TUNE[k]+d.step),again();
     else if(d&&b.classList.contains("dvre"))tuneReset(k),again();
     else if(b.classList.contains("dvcopy")){const t=devChangedText(),cnt=devChanged().tune,box=el.querySelector(".dvcp");if(!t)return;
-      copyText(t).then(ok=>{if(ok){box.style.display="none";toast("[개발] 바뀐 값 "+cnt+"개를 복사했습니다.");}
+      copyText(t).then(ok=>{if(ok){box.style.display="none";devToast("[개발] 바뀐 값 "+cnt+"개를 복사했습니다.");}
         else{box.style.display="block";box.textContent="복사하지 못했습니다(브라우저가 막음). 아래 글을 직접 골라 복사하세요: "+t;}});}
     else if(b.classList.contains("dvexp")){const o=devExport();download("plan-line2-dev-"+o.at.slice(0,10).replace(/-/g,"")+"-"+o.at.slice(11).replace(":","")+".json",JSON.stringify(o,null,1));
-      toast("[개발] 내보냈습니다: 수치 "+Object.keys(o.tune).length+"개, 내 프리셋 "+o.presets.length+"개");}
+      devToast("[개발] 내보냈습니다: 수치 "+Object.keys(o.tune).length+"개, 내 프리셋 "+o.presets.length+"개");}
     else if(b.classList.contains("dvimp"))el.querySelector(".dvfile").click();};
   el.onchange=e=>{const t=e.target;
     if(t.classList.contains("dvfile")){const f=t.files&&t.files[0];t.value="";if(!f)return;   // 같은 파일을 다시 고를 수 있게 비운다
-      if(f.size>1e6){toast("[개발] 1MB가 넘는 파일은 불러오지 않습니다.","bad");return;}
-      f.text().then(s=>{let o;try{o=JSON.parse(s);}catch(x){toast("[개발] JSON 파일이 아닙니다: "+f.name,"bad");return;}
-        const r=devImport(o);toast("[개발] "+r.msg,r.ok?undefined:"bad");if(r.ok)again();});return;}
+      if(f.size>1e6){devToast("[개발] 1MB가 넘는 파일은 불러오지 않습니다.","bad");return;}
+      f.text().then(s=>{let o;try{o=JSON.parse(s);}catch(x){devToast("[개발] JSON 파일이 아닙니다: "+f.name,"bad");return;}
+        const r=devImport(o);devToast("[개발] "+r.msg,r.ok?undefined:"bad");if(r.ok)again();});return;}
     const i=t.closest(".dvi");if(!i)return;const row=i.closest(".dvr"),sec=row.closest(".dvg"),d=tuneDef(row.dataset.k);
     tuneSet(d.k,i.value);   // 잘못된 값이면 지금 값으로 돌아간다
     // 그 줄과 묶음 머리, 아래 버튼만 고친다. 탭 전체나 줄을 다시 그리면 입력 직후 누른 −/+가 사라져 눌리지 않는다 (1단계·3-A에서 미룬 점)
@@ -252,6 +258,12 @@ tabs.scene=el=>{
   el.onchange=ev=>{const t=ev.target,f=t.dataset.f,v=t.value,s=DEV.scene;
     if(t.dataset.kit){const k=t.dataset.kit,kit=s.equip.kit;if(t.checked)kit.push(k);else kit.splice(kit.indexOf(k),1);again();return;}
     if(!f)return;
+    if(t.type==="text"&&["sta","fat","pts","fix"].includes(f)){   // 글자 칸은 탭을 다시 그리지 않고 그 자리에서 고친다: 적은 직후 [이 상황으로 시작] 등을 눌러도 그 버튼이 남아 클릭이 들어간다 (3-B에서 미룬 점)
+      s[f]=v;DEV.scene=devSceneFix(DEV.scene);devSave();const sc=DEV.scene;
+      t.value=f==="sta"?(sc.sta==="full"?"":sc.sta):sc[f];   // 맞춘 값 (범위 밖이면 끝으로, 숫자가 아니면 기본)
+      if(f==="fat"){const sm=t.parentNode.querySelector("small");if(sm)sm.textContent=FAT_STAGE[fatStage(sc.fat)];}
+      if(f==="fix"&&!sc.fix)again();   // 0을 적으면 끔: 칸 모양이 바뀐다
+      else refresh();return;}
     if(f==="char")s.char=v||null;
     else if(f==="week"){s.week=+v;s.press=devPressFor(s.week);}
     else if(f==="day"||f==="door")s[f]=+v;
@@ -268,17 +280,17 @@ tabs.scene=el=>{
     else if(f.startsWith("pl.")){const a=[0,1,2].map(i=>{const q=el.querySelector(`[data-f="pl.${i}"]`);return q?q.value:"";});s.plan=a.filter(Boolean);}
     again();};
   el.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;
-    if(b.dataset.pre){const u=b.dataset.pre[0]==="u",p=(u?DEV.presets:DEV_PRESETS)[+b.dataset.pre.slice(1)];if(!p)return;devPresetApply(p);toast("[개발] 프리셋 ‘"+p.n+"’을 칸에 채웠습니다."+(p.tune?" 수치도 바꿨습니다.":""));again();}
+    if(b.dataset.pre){const u=b.dataset.pre[0]==="u",p=(u?DEV.presets:DEV_PRESETS)[+b.dataset.pre.slice(1)];if(!p)return;devPresetApply(p);devToast("[개발] 프리셋 ‘"+p.n+"’을 칸에 채웠습니다."+(p.tune?" 수치도 바꿨습니다.":""));again();}
     else if(b.dataset.del!=null){const p=DEV.presets[+b.dataset.del];if(p){devPresetDel(p.n);again();}}
-    else if(b.classList.contains("dvps")){const n=el.querySelector(".dvpn").value;if(devPresetSave(n,el.querySelector(".dvpt").checked)){toast("[개발] 프리셋 ‘"+n.trim()+"’을 저장했습니다.");again();}else toast("프리셋 이름을 적어 주세요.");}
+    else if(b.classList.contains("dvps")){const n=el.querySelector(".dvpn").value;if(devPresetSave(n,el.querySelector(".dvpt").checked)){devToast("[개발] 프리셋 ‘"+n.trim()+"’을 저장했습니다.");again();}else devToast("프리셋 이름을 적어 주세요.");}
     else if(b.classList.contains("dvpress")){DEV.scene.press=devPressFor(DEV.scene.week);again();}
-    else if(b.classList.contains("dvfrom")){if(devSceneFromRun()){toast("[개발] 지금 상황을 칸에 채웠습니다.");again();}}
+    else if(b.classList.contains("dvfrom")){if(devSceneFromRun()){devToast("[개발] 지금 상황을 칸에 채웠습니다.");again();}}
     else if(b.classList.contains("dvgo")){const s=DEV.scene;close();devStartScene(s);badgeDraw();}};
   const note=()=>{el.querySelector(".dvN").textContent=`1주차 ${ymd(calStart()).slice(5)} (월)부터${LUNAR[CAL_YEAR]?"":" · 음력 공휴일 표 없음"} · 새 런부터 적용. 주소에 남아 새로고침해도 유지됩니다`;};
   const sync=()=>{try{const u=new URL(location.href);u.searchParams.set("year",CAL_YEAR);if(CAL_START)u.searchParams.set("start",CAL_START);else u.searchParams.delete("start");history.replaceState(null,"",u);}catch(e){}note();};
   note();
   el.querySelector(".dvY").onchange=e=>{e.stopPropagation();CAL_YEAR=+e.target.value;sync();};
-  el.querySelector(".dvS").onchange=e=>{e.stopPropagation();const v=e.target.value.trim();if(!v)CAL_START=null;else if(/^\d{1,2}-\d{1,2}$/.test(v))CAL_START=v;else{e.target.value=CAL_START||"";toast("시작 날짜는 05-04처럼 월-일로 적습니다.");return;}sync();};
+  el.querySelector(".dvS").onchange=e=>{e.stopPropagation();const v=e.target.value.trim();if(!v)CAL_START=null;else if(/^\d{1,2}-\d{1,2}$/.test(v))CAL_START=v;else{e.target.value=CAL_START||"";devToast("시작 날짜는 05-04처럼 월-일로 적습니다.");return;}sync();};
   el.querySelector(".dvT").onclick=e=>{e.stopPropagation();CAL_START=null;el.querySelector(".dvS").value="";sync();};
 };
 
