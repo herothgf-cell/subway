@@ -2690,6 +2690,10 @@ function seatOpen(s){
     const side=Math.abs(q.y-s.fy)<16&&Math.abs(qdx)<46;   // 바로 옆 좌석 앞에 선 사람 (2026-11-30: 양옆 사람이 늦게 앉는 것 같다는 의견)
     q.contend=s;q.ct=Math.max(.1,(q.front===s?rand(.2,.45):side?rand(.15,.4):d<40?rand(.25,.6):rand(.7,1.2))*(q.rx||1)+quick+(behind?.35:0)-(isEndSeat(s)?.12:0));   // 사람마다 반응 속도가 다르다(q.rx: 빠름 ×0.55 · 보통 · 느림 ×1.6)   // 끝자리는 경쟁자가 더 빨리 움직인다 (11)   // 반대편 사람과 눈치 싸움
   }
+  // 2026-12-07 플레이 의견(봇이 자리에 더 잘 앉았으면 좋겠다): 좌석 바로 앞에 눈치 보는 사람이 없어도, 조금 떨어져 서 있던 가장 가까운 사람이 알아채고 걸어온다. 전에는 몇 초 뒤 둘러보기(seek) 때까지 자리가 비어 있었다. 거리 200px, 반응 0.7~1.3초는 가정값
+  if(!g.ps.some(q=>q.contend===s)&&Math.random()<g.rivalP){let best=null,bd=200;
+    for(const q of g.ps){if(q.state!=="standing"||q.elder||q.fixed||q.delay!=null||q.cool>0)continue;const d=hyp(q.x-s.fx,q.y-s.fy);if(d<bd){bd=d;best=q;}}
+    if(best){best.contend=s;best.ct=Math.max(.3,rand(.7,1.3)*(best.rx||1)+quick);}}
 }
 function commitSeat(p,s){
   p.state="toSeat";p.target=s;p.contend=null;p.ct=null;p.stk=0;p.lastD=null;
@@ -2975,7 +2979,7 @@ function update(rdt){
     for(const s of g.seats){
       if(s.occ||spSeat(s)||s.exiting||s===mine||(g.tut&&s.tut)||(s.fresh&&g.st===0&&g.phase==="dwell")||(s.narrow&&Math.random()<.7))continue;
       if(g.ps.some(q=>(q.state==="toSeat"&&q.target===s)||q.contend===s))continue;
-      let best=null,bd=170;
+      let best=null,bd=240;   // 2026-12-07: 170 → 240(가정값). 오래 빈 자리는 더 멀리 선 사람도 보고 온다
       for(const q of g.ps)if(q.state==="standing"&&!q.elder&&!q.fixed&&q.delay==null){const d=hyp(q.x-s.fx,q.y-s.fy);if(d<bd){bd=d;best=q;}}
       if(best&&Math.random()<g.rivalP*(isEndSeat(s)?1:.7)){best.state="toSeat";best.target=s;}
     }
