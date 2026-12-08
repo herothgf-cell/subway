@@ -223,6 +223,11 @@ test("zone_display_setting",()=>{   // 손잡이 영역 표시 (20, 7단계): �
   const d=load({search:"?dev=1"});eq(run(d,"zoneMode({})"),2,"개발용 칸 켬(기본): 진하게");
   run(d,"devShowSet('zones',false)");eq(run(d,"zoneMode({})"),0,"개발용 칸 끔: 옅은 바닥도 끔");eq(run(d,"zoneMode({zoneShow:true})"),2);});
 
+test("import_message_details",()=>{const c=load({search:"?dev=1"});   // 불러오기 알림: 못 읽은 프리셋 수, 범위에 맞춘 수치, 목록에 없는 이름은 5개까지 (3-A에서 미룬 점)
+  const r=JSON.parse(run(c,"JSON.stringify(devImport({tune:{homeBase:99,seatRec:.7,a1:1,a2:1,a3:1,a4:1,a5:1,a6:1,a7:1},presets:[{n:'좋음',sc:{}},{nope:1},5,{n:''}]}))"));
+  eq(r.ok,true);eq(r.presets,1);eq(r.skipped,3,"못 읽은 프리셋");
+  eq(r.msg.includes("못 읽은 프리셋 3개"),true,r.msg);eq(r.msg.includes("범위에 맞춘 수치 1개 (집 기준 회복 60)"),true,r.msg);
+  eq(r.msg.includes("a1, a2, a3, a4, a5 외 2개"),true,r.msg);eq(r.msg.includes("a6"),false,"6번째 이름부터는 적지 않는다");});
 /* ---------- 3-B단계: 승객 배치 고정 (같은 시드면 승강장 혼잡도, 시작 때 배치·하차역·특수 승객, 역마다 처음 타는 승객이 같다) ---------- */
 const FIX_SNAP="JSON.stringify({crowd:run.crowd.map(c=>+c.w.toFixed(6)),mod:MODS.indexOf(run.mod),ps:G.ps.map(p=>[p.arch,p.state,Math.round(p.x),Math.round(p.y),p.dest,p.sp||'',p.seat?G.seats.indexOf(p.seat):-1].join()).join(';')})";
 const fixStart=(seed,skew)=>{const c=load({search:"?dev=1",store:realStore()});   // skew: 시작 전에 무작위를 몇 번 더 뽑아, 두 실행의 무작위 흐름을 어긋나게 한다

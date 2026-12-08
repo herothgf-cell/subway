@@ -817,8 +817,8 @@ function tuneReset(k){const d=tuneDef(k);if(d)tuneSet(k,d.v);}
 function tuneResetGroup(g){for(const d of TUNE_DEF)if(d.g===g){TUNE[d.k]=d.v;delete DEV.tune[d.k];}devSave();}
 function tuneResetAll(){for(const d of TUNE_DEF)TUNE[d.k]=d.v;DEV.tune={};devSave();}
 function tuneLoad(t){   // 수치를 통째로 넣는다(내보낸 파일 불러오기, 수치를 함께 저장한 프리셋, 시뮬레이터 --tune=, 19 3-A): 적히지 않은 값은 기본값, 범위 밖 값은 범위 끝으로
-  const r={set:{},unknown:[],bad:[]};for(const d of TUNE_DEF)TUNE[d.k]=d.v;DEV.tune={};
-  for(const k in t||{}){const d=tuneDef(k);if(!d){r.unknown.push(k);continue;}const v=tuneClamp(d,t[k]);if(isNaN(v)){r.bad.push(k);continue;}TUNE[k]=v;if(v!==d.v){DEV.tune[k]=v;r.set[k]=v;}}
+  const r={set:{},unknown:[],bad:[],clamped:[]};for(const d of TUNE_DEF)TUNE[d.k]=d.v;DEV.tune={};   // clamped: 범위·한 칸에 맞추느라 적힌 값과 달라진 것
+  for(const k in t||{}){const d=tuneDef(k);if(!d){r.unknown.push(k);continue;}const v=tuneClamp(d,t[k]);if(isNaN(v)){r.bad.push(k);continue;}TUNE[k]=v;if(Number(t[k])!==v)r.clamped.push(k);if(v!==d.v){DEV.tune[k]=v;r.set[k]=v;}}
   devSave();return r;}
 function devChangedText(){return TUNE_DEF.filter(d=>TUNE[d.k]!==d.v).map(d=>d.n+" "+d.v+" → "+TUNE[d.k]).join(", ");}   // 바뀐 값 복사 (19 4-3): 의견이나 결정 요청에 그대로 붙이는 문장
 function devShowSet(k,v){if(!(k in DEV_SHOW_DEF))return;DEV.show[k]=!!v;devSave();}
@@ -4401,12 +4401,15 @@ function devImport(o){   // 불러오기: 수치는 통째로(적히지 않은 �
   if(!hasT&&!hasP)return no("수치도 프리셋도 없는 파일입니다.");
   if(hasT&&(typeof o.tune!=="object"||Array.isArray(o.tune)))return no("수치 칸을 읽을 수 없는 파일입니다.");
   if(hasP&&!Array.isArray(o.presets))return no("프리셋 칸을 읽을 수 없는 파일입니다.");
-  const r={ok:true,msg:"",tune:null,presets:0,dropped:0,unknown:[]};
-  if(hasT){const t=tuneLoad(o.tune);r.tune=Object.keys(t.set).length;r.unknown=t.unknown.concat(t.bad);}
-  if(hasP)for(const p0 of o.presets){const p=devPresetFix(p0);if(!p)continue;const i=DEV.presets.findIndex(x=>x.n===p.n);
+  const r={ok:true,msg:"",tune:null,presets:0,dropped:0,skipped:0,unknown:[],clamped:[]};
+  if(hasT){const t=tuneLoad(o.tune);r.tune=Object.keys(t.set).length;r.unknown=t.unknown.concat(t.bad);r.clamped=t.clamped;}
+  if(hasP)for(const p0 of o.presets){const p=devPresetFix(p0);if(!p){r.skipped++;continue;}const i=DEV.presets.findIndex(x=>x.n===p.n);   // skipped: 이름이 없거나 모양이 다른 프리셋
     if(i>=0)DEV.presets[i]=p;else if(DEV.presets.length<30)DEV.presets.push(p);else{r.dropped++;continue;}r.presets++;}
   devSave();
-  const ex=[r.dropped?"30개를 넘는 프리셋 "+r.dropped+"개는 버림":"",r.unknown.length?"목록에 없거나 잘못된 수치 "+r.unknown.length+"개는 건너뜀 ("+r.unknown.join(", ")+")":""].filter(Boolean);
+  const list=(a,f)=>a.slice(0,5).map(f).join(", ")+(a.length>5?" 외 "+(a.length-5)+"개":"");   // 이름은 5개까지 (알림이 화면을 덮지 않게)
+  const ex=[r.dropped?"30개를 넘는 프리셋 "+r.dropped+"개는 버림":"",r.skipped?"못 읽은 프리셋 "+r.skipped+"개는 건너뜀":"",
+    r.clamped.length?"범위에 맞춘 수치 "+r.clamped.length+"개 ("+list(r.clamped,k=>tuneDef(k).n+" "+TUNE[k])+")":"",
+    r.unknown.length?"목록에 없거나 잘못된 수치 "+r.unknown.length+"개는 건너뜀 ("+list(r.unknown,k=>k)+")":""].filter(Boolean);
   r.msg="불러왔습니다: "+[hasT?"수치 "+r.tune+"개 (나머지는 기본값)":"",hasP?"프리셋 "+r.presets+"개":""].filter(Boolean).join(", ")+(ex.length?". "+ex.join(", "):"");
   return r;}
 function devPresetSave(name,withTune){name=String(name||"").trim().slice(0,24);if(!name)return false;

@@ -75,9 +75,12 @@ let isOpen=false,pausedByPanel=false;
 function headHtml(){const c=devChanged();
   return TABS.map(([k,n])=>{const cnt=k==="tune"?c.tune:k==="show"?c.show+c.rt:0;return `<button class="dvtab${DEV.ui.tab===k?" on":""}" data-tab="${k}">${n}${cnt?`<i>${cnt}</i>`:""}</button>`;}).join("");}
 function render(){
+  const ob=panel.querySelector(".dvbody"),keep=ob&&panel.dataset.tab===DEV.ui.tab?ob.scrollTop:0;   // 같은 탭을 다시 그리면 스크롤 위치를 지킨다 (3-A에서 미룬 점: 버튼을 누른 뒤 맨 위로 튐)
   panel.innerHTML=`<div class="dvhd"><b>개발용</b><span class="dvtabs">${headHtml()}</span><button class="dvx" title="닫기 (\` 또는 Esc)">×</button></div><div class="dvbody"></div>`;
+  panel.dataset.tab=DEV.ui.tab;
   const body=panel.querySelector(".dvbody"),f=tabs[DEV.ui.tab];
   if(f)f(body);else body.innerHTML=`<p class="dvnote">준비 중</p>`;
+  body.scrollTop=keep;
 }
 function refresh(){   // 탭 머리의 개수와 구석 표시를 다시 그린다 (값이 바뀔 때마다)
   const t=panel.querySelector(".dvtabs");if(t)t.innerHTML=headHtml();
@@ -133,8 +136,13 @@ addEventListener("keydown",e=>{   // 캡처 단계: 게임의 키 처리보다 �
 },true);
 
 /* ---------- 수치 탭: 조정값(TUNE_DEF)을 묶음별로. 바꾸면 바로 TUNE에 들어가고 브라우저에 저장된다 ---------- */
+const tuneName=(d,ch)=>`${ch?"<i>●</i> ":""}${d.n}<small>${TUNE_WHEN[d.when]}${d.doc!=="-"?" · 문서 "+d.doc:""}${ch?` · 기본 ${d.v}`:""}</small>`;
+function rowSync(row,d){   // 줄을 바꿔 끼우지 않고 그 자리에서 고친다: 입력 직후 같은 줄의 −/+를 눌러도 그 버튼이 남아 있어 클릭이 들어간다 (3-A에서 미룬 점)
+  const ch=TUNE[d.k]!==d.v,v=row.querySelector(".dvv"),re=v.querySelector(".dvre");
+  row.classList.toggle("ch",ch);row.querySelector(".dvn").innerHTML=tuneName(d,ch);row.querySelector(".dvi").value=TUNE[d.k];
+  if(ch&&!re)v.insertAdjacentHTML("beforeend",`<button class="dvre" title="기본값 ${d.v}으로">↺</button>`);else if(!ch&&re)re.remove();}
 function tuneRow(d){const ch=TUNE[d.k]!==d.v;
-  return `<div class="dvr${ch?" ch":""}" data-k="${d.k}"><div class="dvn">${ch?"<i>●</i> ":""}${d.n}<small>${TUNE_WHEN[d.when]}${d.doc!=="-"?" · 문서 "+d.doc:""}${ch?` · 기본 ${d.v}`:""}</small></div>
+  return `<div class="dvr${ch?" ch":""}" data-k="${d.k}"><div class="dvn">${tuneName(d,ch)}</div>
    <div class="dvv"><button class="dvm" title="${d.step}만큼 내리기">−</button><input class="dvi" value="${TUNE[d.k]}" inputmode="decimal"><button class="dvp" title="${d.step}만큼 올리기">+</button>${ch?`<button class="dvre" title="기본값 ${d.v}으로">↺</button>`:""}</div></div>`;}
 function groupHead(g){const ch=TUNE_DEF.filter(d=>d.g===g&&TUNE[d.k]!==d.v).length,fold=!!DEV.ui.fold[g];
   return `<button class="dvfold">${fold?"▸":"▾"} ${g}${ch?` <i>${ch}</i>`:""}</button><button class="dvgr"${ch?"":" disabled"}>기본값</button>`;}
@@ -170,8 +178,8 @@ tabs.tune=el=>{
         const r=devImport(o);toast("[개발] "+r.msg,r.ok?undefined:"bad");if(r.ok)again();});return;}
     const i=t.closest(".dvi");if(!i)return;const row=i.closest(".dvr"),sec=row.closest(".dvg"),d=tuneDef(row.dataset.k);
     tuneSet(d.k,i.value);   // 잘못된 값이면 지금 값으로 돌아간다
-    // 그 줄과 묶음 머리, 아래 버튼만 다시 그린다. 탭 전체를 다시 그리면 입력 직후 누른 다른 줄의 −/+가 사라져 눌리지 않는다 (1단계에서 미룬 점)
-    const tmp=document.createElement("div");tmp.innerHTML=tuneRow(d);row.replaceWith(tmp.firstElementChild);
+    // 그 줄과 묶음 머리, 아래 버튼만 고친다. 탭 전체나 줄을 다시 그리면 입력 직후 누른 −/+가 사라져 눌리지 않는다 (1단계·3-A에서 미룬 점)
+    rowSync(row,d);
     sec.querySelector(".dvgh").innerHTML=groupHead(sec.dataset.g);
     const has=!!devChanged().tune;el.querySelector(".dvall").disabled=!has;el.querySelector(".dvcopy").disabled=!has;
     refresh();};
@@ -198,7 +206,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다
     if(!s)return;devShowSet(s,t.checked);tabs.show(el);refresh();};
   el.onclick=e=>{const sp=e.target.closest("button[data-sp]");if(sp){DEV_RT.speed=+sp.dataset.sp;tabs.show(el);refresh();return;}
-    const b=e.target.closest("button[data-a]");if(b){devAct(b.dataset.a);if(isOpen){const top=el.scrollTop;render();const nb=panel.querySelector(".dvbody");if(nb)nb.scrollTop=top;}refresh();}};   // 누른 뒤 버튼 상태(정차·앉음 등)가 바뀔 수 있어 다시 그린다. 다음 역으로가 통근을 끝내면 정산 화면 위에 패널이 그대로 열려 있다
+    const b=e.target.closest("button[data-a]");if(b){devAct(b.dataset.a);if(isOpen){render();wasPlay=showKey();}refresh();}};   // render()가 스크롤을 지킨다. 다음 프레임에 tick()이 다시 그리지 않게 버튼 상태를 맞춰 둔다   // 누른 뒤 버튼 상태(정차·앉음 등)가 바뀔 수 있어 다시 그린다. 다음 역으로가 통근을 끝내면 정산 화면 위에 패널이 그대로 열려 있다
 };
 
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */
