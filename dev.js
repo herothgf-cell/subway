@@ -85,7 +85,7 @@ function refresh(){   // 탭 머리의 개수와 구석 표시를 다시 그린�
 }
 let badgeTxt=null;
 function badgeDraw(){   // 구석 표시: 바뀐 값 개수, 개발용 슬롯에서 하는 중인지, 켜 둔 체력 고정·배속 (슬롯 1~3의 런과 헷갈리지 않게, 켜 둔 것을 잊지 않게)
-  const n=devChanged().total,t=[SLOT===0?"개발용 슬롯":"",n?`개발용 값 ${n}개`:"",DEV_RT.staLock?"체력 고정":"",DEV_RT.speed!==1?"배속 ×"+DEV_RT.speed:""].filter(Boolean).join(" · ");
+  const n=devChanged().total,t=[SLOT===0?"개발용 슬롯":"",SLOT===0&&run&&run.devSeed?"배치 고정 #"+run.devSeed:"",n?`개발용 값 ${n}개`:"",DEV_RT.staLock?"체력 고정":"",DEV_RT.speed!==1?"배속 ×"+DEV_RT.speed:""].filter(Boolean).join(" · ");
   const k=(isOpen?"open|":"")+t;if(k===badgeTxt)return;badgeTxt=k;badge.textContent=t;badge.style.display=t&&!isOpen?"block":"none";   // 패널이 열려 있으면 숨긴다 (탭 머리의 개수와 겹치고 탭 버튼을 가린다)
 }
 function open(){
@@ -233,6 +233,7 @@ tabs.scene=el=>{
    ${row("특수 승객",DEV_SP.map(k=>`<label>${SP_INFO[k].n} ${sel("sp."+k,k==="drunk"?SP_DRUNK:SP_OPT,sc.sp[k])}</label>`).join(""))}
    ${row("계획표",sel("plmode",[["none","비움"],["auto","자동 3개"],["custom","직접 3개"]],plMode)+(plMode==="custom"?[0,1,2].map(i=>sel("pl."+i,[["","(없음)"]].concat(DPLANS.map(d=>[d.k,"★".repeat(d.star)+" "+d.n])),sc.plan[i]||"")).join("")+`<small>그 통근에서 쓸 수 없는 계획은 빠집니다</small>`:""))}
    ${row("탈 문",sel("door",[[-1,"승강장에서 고르기"]].concat([0,1,2,3].map(i=>[i,(i+1)+"번 문 (바로 탑승)"])),sc.door))}
+   ${row("배치 고정",sel("fixon",[["0","끔"],["1","켬"]],sc.fix?1:0)+(sc.fix?`시드 <input type="text" data-f="fix" value="${sc.fix}" inputmode="numeric" maxlength="5">`:"")+`<small>${sc.fix?"같은 시드면 승강장 혼잡도, 승객 배치·하차역, 역마다 처음 타는 승객이 같다 (내 움직임에 따른 반응은 다를 수 있다)":"끄면 그때그때 다르게 뽑는다"}</small>`)}
    </section>
    <h4>달력</h4>
    <div class="dvrow"><label>연도 <select class="dvY">${(()=>{const ys=[];for(let y=2025;y<=2030;y++)ys.push(y);if(!ys.includes(CAL_YEAR))ys.push(CAL_YEAR);return ys;})().map(y=>`<option${y===CAL_YEAR?" selected":""}>${y}</option>`).join("")}</select></label>
@@ -247,7 +248,8 @@ tabs.scene=el=>{
     else if(f==="week"){s.week=+v;s.press=devPressFor(s.week);}
     else if(f==="day"||f==="door")s[f]=+v;
     else if(f==="leg"){s.leg=v;if(v==="am"&&s.mod==="event")s.mod="normal";}
-    else if(f==="mod"||f==="sta"||f==="fat"||f==="pts")s[f]=v;
+    else if(f==="mod"||f==="sta"||f==="fat"||f==="pts"||f==="fix")s[f]=v;
+    else if(f==="fixon")s.fix=v==="1"?(s.fix||1):0;   // 켜면 시드 1부터 (0은 끔)
     else if(f.startsWith("press."))s.press[f.slice(6)]=+v;
     else if(f==="skmode")s.skills=v==="custom"?Object.assign({},real.skills):v;
     else if(f.startsWith("sk."))s.skills[f.slice(3)]=+v;
