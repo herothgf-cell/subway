@@ -822,6 +822,16 @@ function tuneLoad(t){   // 수치를 통째로 넣는다(내보낸 파일 불러
   devSave();return r;}
 function devChangedText(){return TUNE_DEF.filter(d=>TUNE[d.k]!==d.v).map(d=>d.n+" "+d.v+" → "+TUNE[d.k]).join(", ");}   // 바뀐 값 복사 (19 4-3): 의견이나 결정 요청에 그대로 붙이는 문장
 function devShowSet(k,v){if(!(k in DEV_SHOW_DEF))return;DEV.show[k]=!!v;devSave();}
+const DEV_FIX={inner:null};   // 19 3-B 승객 배치 고정: 지금 시드 흐름으로 도는 일 (fn이 다시 부른 본문을 알아본다)
+function devRng(key){let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619);}let a=h>>>0;   // FNV-1a로 씨앗을 만들고 mulberry32로 뽑는다 (시뮬레이터와 같은 방식)
+  return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function devFixWrap(tag,fn){   // 시드를 정한 개발용 런이면, 승객을 만드는 일(p 승강장, s 통근 시작, d 출발, a 도착, t 열차 보내기)을 하는 동안 무작위를 시드로 정한 흐름으로 바꾼다. 그 안에서 불리는 모든 뽑기가 따라온다. 평소에는 false (아무것도 하지 않는다)
+  if(DEV_FIX.inner===tag){DEV_FIX.inner=null;return false;}   // fn이 다시 부른 본문: 그대로 돈다
+  if(!(DEBUG&&run&&run.devSeed))return false;
+  const st=(tag==="a"||tag==="d")&&G?G.st:0,key=[run.devSeed,run.week,run.day,run.leg,tag==="p"?0:run.trains||0,tag,st].join("|");   // 일·역마다 따로: 한 역에서 달라진 것이 다음 역으로 번지지 않는다
+  const saved=Math.random,outer=DEV_FIX.inner;Math.random=devRng(key);DEV_FIX.inner=tag;
+  try{fn();}finally{Math.random=saved;DEV_FIX.inner=outer;}
+  return true;}
 const DEV_RT={speed:1,staLock:false};   // 19 3-A: 배속과 체력 고정. 저장하지 않는다(새로고침하면 꺼진다). 켜 있는 동안은 구석 표시에 센다 (2026-12-04 결정)
 function devTicks(dt,ff){const s=DEBUG?DEV_RT.speed:1;return {n:(ff?6:1)*(s>1?s:1),dt:s<1?dt*s:dt};}   // 배속: 시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(앉으면 이미 ×3이라 시간만 키우면 부딪힘·밀림이 틀어진다). ×0.5만 시간 절반
 function devChanged(){const t=Object.keys(DEV.tune).length,s=Object.keys(DEV_SHOW_DEF).filter(k=>DEV.show[k]!==DEV_SHOW_DEF[k]).length,r=DEBUG?(DEV_RT.speed!==1?1:0)+(DEV_RT.staLock?1:0):0;return {tune:t,show:s,rt:r,total:t+s+r};}   // 기본값과 다른 항목 수 (rt: 배속·체력 고정)
@@ -2233,6 +2243,7 @@ function freeSpot(zone){
 function legRoute(){const h=homeSt(),w=workSt();if(run.leg==="we"){const d=run.appt.dest;return run.appt.dir==="go"?routeBetween(h,d):routeBetween(d,h);}return run.leg==="am"?routeBetween(h,w):routeBetween(w,h);}
 const homeSt=()=>CH().home,workSt=()=>CH().work;
 function startLeg(doorIdx){
+  if(devFixWrap("s",()=>startLeg(doorIdx)))return;   // 개발용 승객 배치 고정 (19 3-B): 시작 때의 배치·하차역·특수 승객
   const am=run.leg==="am",L=level();
   const route=legRoute();
   const hang=am&&run.hangover||0;   // 회식 숙취 (08, 2026-11-30): 다음 출근을 시작할 때 체력 -8. 상한에 먹히지 않고, 금요일 회식이면 월요일 출근에 붙는다
@@ -2331,6 +2342,7 @@ function spawnBoarder(delay,arch,opt){
 
 /* ========== 구간 진행 ========== */
 function depart(){
+  if(devFixWrap("d",depart))return;   // 개발용 승객 배치 고정 (19 3-B): 환승역 하차 정하기, 덜컹 시각
   const g=G;
   if(XFER[g.route[g.st]]==="S"&&g.st>0&&g.st<g.N&&g.xferStand&&g.bumps===g.xferBumps){addPts(15,"물살 타기");ev("surf");}
   if(!g.route.some((n,i)=>i>g.st&&i<g.N&&XFER[n]))dpSet("xfer",false,"환승역이 지남");
@@ -2357,6 +2369,7 @@ function depart(){
   {const nx=g.route[g.st+1],last=g.st+1>=g.N;g.timers.push({t:.6,fn:()=>{bell();g.timers.push({t:.7,fn:()=>announceNext(nx,last)});}});}
 }
 function arrive(){
+  if(devFixWrap("a",arrive))return;   // 개발용 승객 배치 고정 (19 3-B): 역마다 타는 승객
   const g=G;g.st++;g.phase="dwell";g.t=0;g.doorOpen=true;if(g.st<g.N)bell();   // 종점은 도착 음악이 대신한다
   const xg=xferAt(g.st);g.dwell=xg?xg.dwell:TUNE.tDwell;g.xferStand=!g.pl.seat;g.xferBumps=g.bumps;   // 환승역은 정차 시간이 길다
   buildRoute();
@@ -3894,6 +3907,7 @@ function showChars(){   // 사원증 카드: 앞면 이름·직함, 뒷면 능�
 }
 const MODS=[{name:"평소와 같은 날",crowd:1},{name:"평소와 같은 날",crowd:1},{name:"비 오는 날 · 우산 때문에 더 비좁음",crowd:1,radius:3},{name:"열차 지연 · 혼잡도 상승",crowd:1.3},{name:"한산한 날",crowd:.75},{name:"만원 열차 · 발 디딜 틈이 없음",crowd:1.5,packed:true}];
 function showPlatform(){
+  if(devFixWrap("p",showPlatform))return;   // 개발용 승객 배치 고정 (19 3-B): 칸 혼잡도·지연·계획표 후보
   mode="platform";G=null;
   if(!run.sched)makeWeek();
   if(run.leg==="am"&&run.sched[run.day].hol){if(run.day===0&&!run.weekShown){run.weekShown=true;showWeek(showWeekend);return;}showWeekend();return;}   // 공휴일 (04): 주말처럼 약속 또는 휴무
@@ -4009,6 +4023,7 @@ function showDoors(){   // 21 시안 B (2026-12-01 승인): 목표는 도착지�
   $("bskip").onclick=skipTrain;
 }
 function skipTrain(){   // 열차 한 대 보내기: 다음 열차는 대체로 덜 붐빈다. 도착 시한 여유를 1대 쓴다
+  if(devFixWrap("t",skipTrain))return;   // 개발용 승객 배치 고정 (19 3-B)
   run.trains++;run.crowd=run.nextCrowd;run.nextCrowd=[0,1,2].map(()=>({w:rand(.45,1.55)}));run.trainMul=.9;
   run.dv=[run.crowd[0].w,(run.crowd[0].w+run.crowd[1].w)/2,(run.crowd[1].w+run.crowd[2].w)/2,run.crowd[2].w].map(v=>v+(run.fx&&run.fx.exactBoard||sk("regular")?0:rand(-.18,.18)));
   if(run.doorSeats)run.doorSeats=[0,1,2,3].map(()=>irand(0,2));
@@ -4340,7 +4355,7 @@ const DEV_PRESETS=[   // 처음부터 들어 있는 프리셋 6개 (19 5-3). 적
 function devSceneFix(x){   // 저장값·프리셋을 온전한 상황 칸으로: 빠진 칸은 기본값, 범위 밖 값은 범위 안으로
   x=x&&typeof x==="object"?x:{};const int=(v,a,b,d)=>{const n=Math.round(Number(v));return isFinite(n)&&v!==""&&v!=null?clamp(n,a,b):d;};
   const sc={char:CHARS.some(c=>c.k===x.char)?x.char:null,week:int(x.week,1,12,1),day:int(x.day,0,4,0),leg:x.leg==="pm"?"pm":"am",mod:x.mod in DEV_MODS?x.mod:"normal",
-    press:null,sta:x.sta==="full"||x.sta==null||x.sta===""?"full":int(x.sta,1,200,"full"),fat:int(x.fat,0,300,0),pts:int(x.pts,0,99999,0),skills:"none",items:"profile",equip:null,sp:{},plan:"none",door:int(x.door,-1,3,-1)};
+    press:null,sta:x.sta==="full"||x.sta==null||x.sta===""?"full":int(x.sta,1,200,"full"),fat:int(x.fat,0,300,0),pts:int(x.pts,0,99999,0),skills:"none",items:"profile",equip:null,sp:{},plan:"none",door:int(x.door,-1,3,-1),fix:int(x.fix,0,99999,0)};   // fix: 승객 배치 고정 시드 (0은 끔, 19 3-B)
   if(sc.mod==="event")sc.leg="pm";   // 행사일은 퇴근길에만 있다
   if(x.press&&typeof x.press==="object"){sc.press={};for(const k in PRESS)sc.press[k]=int(x.press[k],0,3,0);}
   if(x.skills&&typeof x.skills==="object"){sc.skills={};for(const s of SKILLS){const v=int(x.skills[s.k],0,s.cost.length,0);if(v)sc.skills[s.k]=v;}}
@@ -4421,6 +4436,7 @@ function devStartScene(sc0){   // 이 상황으로 시작: 개발용 슬롯에 �
   else if(typeof sc.skills==="object")Object.assign(profile.skills,sc.skills);
   fixProfile();
   run=newRun();run.week=sc.week;run.day=sc.day;run.leg=sc.leg;run.tut=false;run.fatigue=sc.fat;run.weekShown=true;
+  run.devSeed=sc.fix||0;   // 승객 배치 고정 (19 3-B): 이 개발용 런의 모든 통근에 건다
   {const w=sc.week,base={special:w>=2?1:0,event:w>=3?1:0,rival:w>=4?1:0};run.pressAdj={};run.extraPressWk=w;   // 칸에 보이는 겹 수가 그대로 들어간다: 주차 기본보다 많으면 더하고, 적으면 뺀다
     for(const k in base){const dlt=sc.press[k]-base[k];for(let i=0;i<dlt;i++)run.extraPress.push(k);if(dlt<0)run.pressAdj[k]=dlt;}}
   run.stamina=run.arrSta=sc.sta==="full"?maxSta():Math.min(sc.sta,maxSta());

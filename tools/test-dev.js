@@ -223,5 +223,36 @@ test("zone_display_setting",()=>{   // 손잡이 영역 표시 (20, 7단계): �
   const d=load({search:"?dev=1"});eq(run(d,"zoneMode({})"),2,"개발용 칸 켬(기본): 진하게");
   run(d,"devShowSet('zones',false)");eq(run(d,"zoneMode({})"),0,"개발용 칸 끔: 옅은 바닥도 끔");eq(run(d,"zoneMode({zoneShow:true})"),2);});
 
+/* ---------- 3-B단계: 승객 배치 고정 (같은 시드면 승강장 혼잡도, 시작 때 배치·하차역·특수 승객, 역마다 처음 타는 승객이 같다) ---------- */
+const FIX_SNAP="JSON.stringify({crowd:run.crowd.map(c=>+c.w.toFixed(6)),mod:MODS.indexOf(run.mod),ps:G.ps.map(p=>[p.arch,p.state,Math.round(p.x),Math.round(p.y),p.dest,p.sp||'',p.seat?G.seats.indexOf(p.seat):-1].join()).join(';')})";
+const fixStart=(seed,skew)=>{const c=load({search:"?dev=1",store:realStore()});   // skew: 시작 전에 무작위를 몇 번 더 뽑아, 두 실행의 무작위 흐름을 어긋나게 한다
+  run(c,"for(let i=0;i<"+(skew||0)+";i++)Math.random()");run(c,"devStartScene({week:3,day:2,leg:'pm',door:1,fix:"+seed+"})");return c;};
+test("fix_scene_field",()=>{const c=load({search:"?dev=1"});
+  eq(run(c,"devSceneFix({fix:'42'}).fix"),42);eq(run(c,"devSceneFix({fix:-3}).fix"),0);eq(run(c,"devSceneFix({fix:'abc'}).fix"),0);
+  eq(run(c,"devSceneFix({}).fix"),0,"기본은 끔");eq(run(c,"devSceneFix({fix:123456}).fix"),99999);
+  run(c,"DEV.scene=devSceneFix({fix:7});devPresetSave('고정',false)");eq(run(c,"DEV.presets[0].sc.fix"),7,"프리셋에 남는다");});
+test("fix_same_seed_same_start",()=>{const a=fixStart(42,0),b=fixStart(42,37);
+  eq(run(a,"run.devSeed"),42);eq(run(a,"mode"),"play");eq(run(b,"mode"),"play");
+  eq(run(a,FIX_SNAP),run(b,FIX_SNAP),"같은 시드면 승강장 혼잡도·지연, 시작 때 승객 배치·하차역·특수 승객이 같다");});
+test("fix_seed_matters",()=>{
+  eq(run(fixStart(42,0),FIX_SNAP)!==run(fixStart(43,0),FIX_SNAP),true,"시드가 다르면 다르다");
+  eq(run(fixStart(0,0),FIX_SNAP)!==run(fixStart(0,37),FIX_SNAP),true,"끄면 지금처럼 그때그때 다르다");
+  eq(run(fixStart(0,0),"run.devSeed"),0);});
+test("fix_station_boarders",()=>{   // 역마다 처음 타는 승객: 서 있는 사람 수에 따라 타는 수는 한두 명 달라질 수 있어 짧은 쪽 길이까지 견준다
+  const board=c=>{run(c,"var __ids=new Set(G.ps.map(p=>p.id));for(let i=0;i<3000&&G.st<1&&mode==='play';i++)update(1/30)");
+    return JSON.parse(run(c,"JSON.stringify(G.ps.filter(p=>p.state==='boarding'&&!__ids.has(p.id)).map(p=>[p.arch,p.dest,p.door.i].join()))"));};
+  const a=board(fixStart(42,0)),b=board(fixStart(42,37)),n=Math.min(a.length,b.length);
+  eq(n>=1,true,"1번째 역에서 탄 사람이 있다");eq(JSON.stringify(a.slice(0,n)),JSON.stringify(b.slice(0,n)));});
+test("fix_skip_train_and_again",()=>{   // 열차 한 대 보내기 뒤에도, 같은 상황 다시도 같다
+  const viaSkip=skew=>{const c=load({search:"?dev=1",store:realStore()});run(c,"for(let i=0;i<"+skew+";i++)Math.random()");
+    run(c,"devStartScene({week:3,day:2,leg:'pm',door:-1,fix:42});skipTrain();startLeg(1)");return run(c,FIX_SNAP);};
+  const s1=viaSkip(0);eq(s1,viaSkip(37),"보낸 다음 열차도 같다");eq(s1!==run(fixStart(42,0),FIX_SNAP),true,"보낸 열차는 처음 열차와 다르다");
+  const c=fixStart(42,0),first=run(c,FIX_SNAP);run(c,"for(let i=0;i<50;i++)Math.random();devStartScene(DEV.last)");eq(run(c,FIX_SNAP),first,"같은 상황 다시");});
+test("fix_random_restored",()=>{const c=load({search:"?dev=1",store:realStore()});   // 고정 구역을 나오면 원래 무작위로 돌아온다
+  run(c,"var __o=Math.random;devStartScene({week:3,day:2,leg:'pm',door:1,fix:42})");eq(run(c,"Math.random===__o"),true,"시작 뒤");
+  run(c,"for(let i=0;i<3000&&G.st<2&&mode==='play';i++)update(1/30)");eq(run(c,"Math.random===__o"),true,"출발·도착 뒤");
+  run(c,"run.devSeed=0");eq(run(c,"devFixWrap('s',()=>{throw 1})"),false,"시드가 없으면 아무것도 하지 않는다");
+  run(c,"run.devSeed=5;try{devFixWrap('t',()=>{throw new Error('x')})}catch(e){}");eq(run(c,"Math.random===__o"),true,"예외가 나도 돌아온다");});
+
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
