@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 캐릭터·디자인 퀄업 v2 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">05</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v2</span><span class="tag">캐릭터 및 디자인 퀄업</span><span class="tag">초안 2026-12-08</span></div>
+<h1>캐릭터·디자인 퀄업</h1><p>얼굴, 손, 머리카락, 옷 디테일, 표정. 몸 비율은 그대로 둔다</p></header>
+<p class="status">v1 <a href="../v1/02_character_v1.html">02 캐릭터</a>의 외형과 게임 코드 <code>characters.js</code>의 캐릭터 모델에서 이어진다. 시안은 다른 세션이 진행 중이고, 고른 안이 나오면 이 문서의 2~3장을 채운다.</p>
+
+<h2>구현 현황 (2026-12-08 기준)</h2>
+<div class="tw"><table>
+<tr><th>장</th><th>내용</th><th>상태</th><th>비고</th></tr>
+<tr><td>1</td><td>방향</td><td><span class="st ok">결정됨</span></td><td>2026-12-07 기획자 의견</td></tr>
+<tr><td>2</td><td>얼굴과 표정</td><td><span class="st part">시안 진행 중</span></td><td><code>v2-character-mock.html</code>에 첫 시안이 있다. 기획자 확인 전</td></tr>
+<tr><td>3</td><td>손, 머리카락, 옷 디테일, 외곽선</td><td><span class="st wait">보류</span></td><td>시안을 만드는 중</td></tr>
+<tr><td>4</td><td>객차·화면 디자인</td><td><span class="st wait">보류</span></td><td>범위를 아직 정하지 않았다</td></tr>
+</table></div>
+
+<h2>1. 방향 <span class="st ok">결정됨</span></h2>
+<ul>
+<li><b>몸 비율은 지금 그대로 둔다</b>(등신, 어깨 폭, 팔다리 길이). 2026-12-07 기획자 의견: "비율은 현재가 괜찮음".</li>
+<li>부드럽고 둥근 인형 같은 캐릭터의 느낌을 참고한다: 큰 눈, 작은 코, 볼 터치, 단순하고 귀여운 얼굴, 옷의 작은 디테일. 특정 게임의 캐릭터 생김새를 그대로 따라 그리지는 않는다.</li>
+<li>시안은 손으로 그린 2D 그림이 아니라 <b>게임과 같은 3D 모델에 얹어서</b> 본다. 2D 스케치는 실제 모델과 비율이 달라 어깨와 팔이 어색하다는 의견을 두 번 받았다(2026-12-07~08).</li>
+</ul>
+
+<h2>2. 얼굴과 표정 <span class="st part">시안 진행 중</span></h2>
+<div class="tw"><table>
+<tr><th>부분</th><th>지금 (v1)</th><th>첫 시안</th></tr>
+<tr><td>눈</td><td>검은 타원과 흰 점. 모양 세 가지(뜸, 감음, 크게 뜸)</td><td>흰자, 눈동자(색 있음), 동공, 흰 점, 윗눈꺼풀 선. 안경을 쓰면 0.78배로 줄인다</td></tr>
+<tr><td>눈썹</td><td>검은 막대. 각도 네 가지</td><td>머리카락 색 막대. 각도는 그대로</td></tr>
+<tr><td>코</td><td>없음</td><td>작은 분홍빛 점</td></tr>
+<tr><td>입</td><td>검은 막대(보통, 웃음은 조금 길게)</td><td>곡선 입. 무표정은 막대</td></tr>
+<tr><td>볼 터치</td><td>일부 유형만</td><td>기본으로 넣고 유형에 따라 뺀다</td></tr>
+</table></div>
+<ul>
+<li>표정 후보: 평소, 피곤, 당황, "계획대로"(기쁨), 눈 감음. 지금은 눈 모양과 눈썹 각도만 바뀐다.</li>
+<li>시선 방향이 보이게 되면 시선 눈치(v1 <a href="../v1/07_gaze_v1.html">07</a>)의 "누가 나를 보는지"를 눈으로도 읽을 수 있다. 규칙을 바꿀지는 따로 정한다.</li>
+</ul>
+
+<h2>3. 손, 머리카락, 옷 디테일, 외곽선 <span class="st wait">보류</span></h2>
+<ul>
+<li>손: 지금은 공 모양이다. 엄지가 있는 벙어리장갑 모양 후보.</li>
+<li>머리카락: 반구에 덩어리를 붙인 모양에서, 윤곽이 있는 덩어리와 밝은 결 한 줄로.</li>
+<li>옷: 옷깃, 소매 끝, 밑단, 신발 밑창. v1에서 뺀 "옷·신발 외형과 색상 변형"(v1 <a href="../v1/10_item_v1.html">10</a>)을 여기서 다시 본다.</li>
+<li>외곽선: 검은 선 대신 각 색의 어두운 톤이 가능한지 본다. 지금은 외곽선 재질 하나를 모든 캐릭터가 함께 쓴다.</li>
+<li>단골 승객(<a href="02_passenger_variety_v2.html">02</a>의 4장)은 얼굴을 알아볼 수 있어야 하므로, 얼굴과 머리 모양의 변주 폭을 여기서 정한다.</li>
+</ul>
+
+<h2>4. 객차·화면 디자인 <span class="st wait">보류</span></h2>
+<ul>
+<li>객차: 좌석·손잡이·바닥 재질, 조명, 광고판. 창밖 연출(<a href="99_misc_ideas_v2.html">99</a>의 1장)과 함께 본다.</li>
+<li>화면: UI 컨셉(v1 <a href="../v1/22_ui_concept_mockup.html">22</a>)과 팝업 가독성(v1 <a href="../v1/21_popup_readability_mockup.html">21</a>)은 v1에 구현됐다. v2에서 더 손볼 곳은 플레이 테스트 의견을 받아 정한다.</li>
+<li>소리: 주행음, 문 여닫힘, 안내방송(<a href="99_misc_ideas_v2.html">99</a>의 3장).</li>
+</ul>
+
+<h2>5. 미결 사항</h2>
+<ul>
+<li>첫 얼굴 시안에 대한 기획자 의견(아직 없음).</li>
+<li>승객이 70명 넘게 타는 화면에서 새 얼굴이 읽히는지, 캐릭터 한 명당 메시가 얼마나 늘고 그리는 비용이 얼마나 드는지.</li>
+<li>위에서 내려다보는 탑뷰와 어깨 너머 시점에서는 주로 뒷모습과 어깨가 보인다. 얼굴보다 머리카락과 옷 쪽의 효과가 클 수 있다.</li>
+<li>4장의 범위(객차, 화면, 소리 가운데 v2에서 할 것).</li>
+</ul>
+
+<nav class="foot"><a href="04_dex_achievement_v2.html">← 04 도감과 업적</a><a href="index.html">목록</a><a href="99_misc_ideas_v2.html">99 기타 아이디어 →</a></nav>
+</div></body></html>

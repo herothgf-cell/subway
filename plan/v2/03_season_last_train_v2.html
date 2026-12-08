@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 계절과 막차 v2 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">03</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v2</span><span class="tag">v1 제외 항목 검토</span><span class="tag">초안 2026-12-08</span></div>
+<h1>계절과 막차</h1><p>달마다 바뀌는 계절 조건, 앉아서 위험한 막차 통근</p></header>
+<p class="status">v1 <a href="../v1/99_misc_ideas_v1.html">99 기타 아이디어</a>의 6장(계절)과 4장(막차)에서 옮겼다. 이 문서가 기준이다. 넣을지는 아직 정하지 않았다(<a href="00_v1_carryover.html">00</a> 검토표).</p>
+
+<h2>구현 현황 (2026-12-08 기준)</h2>
+<div class="tw"><table>
+<tr><th>장</th><th>내용</th><th>상태</th><th>비고</th></tr>
+<tr><td>1</td><td>계절 주기와 수치 보정 (1단계)</td><td><span class="st wait">보류</span></td><td>코드에 없다</td></tr>
+<tr><td>2</td><td>승객 차림과 계절 독백 (2단계)</td><td><span class="st wait">보류</span></td><td>코드에 없다</td></tr>
+<tr><td>3</td><td>약냉방칸, 계절 한정 승객·행사 (3단계)</td><td><span class="st wait">보류</span></td><td>v2에서는 1~2단계까지를 추천한다. 3단계는 그 뒤에 정한다</td></tr>
+<tr><td>4</td><td>막차</td><td><span class="st wait">보류</span></td><td>코드에 없다. 약속 "친구 모임"의 붐비는 귀갓길만 있다</td></tr>
+</table></div>
+
+<h2>1. 계절 주기와 수치 보정 <span class="st wait">보류</span></h2>
+<ul>
+<li>1개월(4주) = 1계절. 봄 → 여름 → 가을 → 겨울 순서로 16주가 1년이다 (v1 <a href="../v1/04_schedule_v1.html">04 일정</a>의 가상 달력).</li>
+<li>새 런은 봄에서 시작한다. 봄은 보정이 없는 기준 계절이다. 겨울이 가장 어렵다.</li>
+<li>계절은 주차별 난이도(v1 <a href="../v1/16_difficulty_fatigue_v1.html">16</a>)와 <b>별개의 축</b>이다. 같은 구간의 조건과 풍경을 바꿔 오래 플레이해도 새롭게 한다.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>계절</th><th>승객 부피</th><th>환경</th><th>유리해지는 아이템 (v1 <a href="../v1/10_item_v1.html">10</a>)</th></tr>
+<tr><td><b>봄</b></td><td>기준</td><td>보정 없음</td><td>-</td></tr>
+<tr><td><b>여름</b></td><td>얇은 옷: 충돌 범위 -5%</td><td>서 있을 때 체력 소모 +10%. 장마 주간에는 비 확률 60%. 휴가철 한 주는 승객 -25%</td><td>손수건, 접이식 우산, 장화</td></tr>
+<tr><td><b>가을</b></td><td>기준. 겉옷을 손에 든 승객이 늘어 짐 정리 낌새의 페이크가 는다</td><td>보정 없음</td><td>이어폰</td></tr>
+<tr><td><b>겨울</b></td><td>두꺼운 옷: 모든 승객 충돌 범위 +12%. 가운데 자리가 "좁은 자리"가 되기 쉽다</td><td>난방으로 앉았을 때 회복 +10%. 눈 오는 날 밀림 +20%</td><td>롱패딩, 목베개, 휴대용 손잡이</td></tr>
+</table></div>
+<ul>
+<li><b>부피</b>가 계절의 핵심 변수다. 승객 수가 같아도 겨울에는 통로가 좁아져 컨트롤 난이도가 오른다.</li>
+<li><b>옷 장착</b>: 계절에 맞지 않는 옷은 벌칙이 있다(여름에 롱패딩: 체력 소모 +15%). 계절이 아이템을 바꿔 입을 이유가 된다.</li>
+<li>v1에서 계절에 걸려 빠졌던 한파·폭염(v1 04), 손수건과 롱패딩의 한파 효과(v1 10)가 여기로 들어온다.</li>
+</ul>
+
+<h2>2. 승객 차림과 계절 독백 <span class="st wait">보류</span></h2>
+<ul>
+<li>승객 옷 색과 종류, 승강장 광고판, 창밖 풍경(<a href="99_misc_ideas_v2.html">99</a>의 1장)이 계절마다 바뀐다.</li>
+<li>계절이 바뀌는 주의 월요일에 플래너 표지가 바뀌고 주인공이 한마디 한다. ("3월. 새 다이어리의 첫 장이다.")</li>
+<li>출근 일기(v1 <a href="../v1/14_diary_v1.html">14</a>)의 머리말에 계절과 날씨가 들어간다. ("첫눈. 바닥이 미끄럽다.")</li>
+<li>차림 변화는 캐릭터 퀄업(<a href="05_character_design_v2.html">05</a>)의 옷 디테일 작업과 같은 모델을 고치므로 함께 계획한다.</li>
+</ul>
+
+<h2>3. 약냉방칸, 계절 한정 승객·행사 <span class="st wait">보류</span></h2>
+<div class="tw"><table>
+<tr><th>계절</th><th>한정 승객·행사</th><th>칸 고르기</th></tr>
+<tr><td>봄</td><td>새 학기: 길을 몰라 문 앞에서 멈칫하는 승객. 주말 꽃놀이 인파(잠실 방면)</td><td>-</td></tr>
+<tr><td>여름</td><td>젖은 우산, 휴대용 선풍기를 든 승객(가까이 서면 체력 소모 완화)</td><td><b>약냉방칸</b>은 한산하지만 소모 +10% 추가, 일반칸은 붐빈다</td></tr>
+<tr><td>가을</td><td>단풍철 등산 단체 증가(사당). 야구 가을 경기 날 종합운동장 최대 혼잡</td><td>-</td></tr>
+<tr><td>겨울</td><td>연말 모임: 퇴근·주말 밤 취객 증가. 큰 쇼핑백을 든 승객</td><td>-</td></tr>
+</table></div>
+<p>칸 고르기는 <a href="99_misc_ideas_v2.html">99</a>의 5장과 함께 정한다. 햇빛 드는 쪽 좌석(v1 <a href="../v1/11_seat_grade_v1.html">11</a>)은 연출로만 쓰고 수치는 두지 않는 것을 추천한다.</p>
+
+<h2>4. 막차 <span class="st wait">보류</span></h2>
+<ul>
+<li>야근·회식·친구 모임 뒤에 타는 특수 통근이다. 승객은 적지만 취객과 잠든 승객 비율이 높다(<a href="02_passenger_variety_v2.html">02</a>의 취객 변형을 쓴다).</li>
+<li>앉으면 <b>졸음</b> 게이지가 찬다. 내릴 역 직전에 타이밍 입력으로 깨어나지 못하면 지나친다(되돌아오며 체력 -15).</li>
+<li>"못 앉아서 힘든 게임"이 이 통근에서만 "앉아서 위험한 게임"으로 뒤집힌다.</li>
+<li>평소 통근의 졸음(<a href="01_seated_activity_v2.html">01</a>의 4장)은 계획형 선택으로 두고, 타이밍 입력은 막차에서만 쓴다(추천).</li>
+<li>창밖은 밤 풍경이다(<a href="99_misc_ideas_v2.html">99</a>의 1장).</li>
+</ul>
+
+<h2>5. v1을 바꾸는 곳</h2>
+<p><a href="00_v1_carryover.html">00</a>의 2장 표에 적었다: v1 04의 달력과 그날의 변수, v1 10의 아이템 효과, v1 16의 난이도, v1 06의 취객 등장 조건, v1 17의 야근 카드.</p>
+
+<h2>6. 미결 사항</h2>
+<ul>
+<li>1개월 = 1계절이 적당한 속도인지. 스킬을 다 찍은 런이 평균 6주 안팎(v1 16의 측정)이라 여름 중반에 끝난다. 가을·겨울을 보려면 계절을 2주로 줄이거나, 런이 끝나도 달력이 이어지게 하는 안을 검토한다.</li>
+<li>겨울 부피 +12%가 지금 최대 승객 수에서 통로를 완전히 막지 않는지. 시뮬레이터와 화면으로 확인한다.</li>
+<li>계절 보정을 넣은 뒤 난이도 곡선을 어디에 맞출지(v1 16의 목표 주차를 봄 기준으로 둘지).</li>
+<li>막차가 생기는 조건과 빈도(야근 카드를 고르면 항상 / 확률).</li>
+<li>막차의 타이밍 입력 방식과 실패했을 때의 대가.</li>
+</ul>
+
+<nav class="foot"><a href="02_passenger_variety_v2.html">← 02 승객 다양화</a><a href="index.html">목록</a><a href="04_dex_achievement_v2.html">04 도감과 업적 →</a></nav>
+</div></body></html>
