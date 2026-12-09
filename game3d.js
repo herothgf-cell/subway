@@ -49,6 +49,8 @@ function init(){
     {const l=SEAT_SECS[0].x-CAR.x,r=SEAT_SECS[4].x+SEAT_SECS[4].w;add(slab(l*S,2.5,.1,wallMat),X(CAR.x+l/2),1.2,zw);add(slab((CAR.x+CAR.w-r)*S,2.5,.1,wallMat),X((r+CAR.x+CAR.w)/2),1.2,zw);}   // 객차 끝 벽
     // 출입문: 아래쪽(+z) 문만 열린다
     for(const d of DOORS){const cx=X(d.cx),dw=DOOR_W*S;add(slab(dw,.38,.1,wallMat),cx,2.21,zw);
+      {const lb=C.canvasTex(256,96,x=>{x.fillStyle="#1f2a44";x.fillRect(0,0,256,96);x.strokeStyle="#fff";x.lineWidth=6;x.strokeRect(7,7,242,82);x.fillStyle="#fff";x.font='800 56px "Pretendard","Malgun Gothic",sans-serif';x.textAlign="center";x.fillText((d.i+1)+"번 문",128,68);});
+        const m=new THREE.Mesh(new THREE.PlaneGeometry(.66,.25),new THREE.MeshBasicMaterial({map:lb}));m.rotation.y=side>0?Math.PI:0;add(m,cx,2.2,side*(HW-.02));}   // 문 번호 표지 (2026-12-09 플레이 의견): 안내 글의 "3·4번 문 사이"가 어디인지 3D 화면에서도 보이게. 양쪽 문 위에 같은 번호
       for(const dir of[-1,1]){const pn=C.box(dw/2-.01,2.02,.05,"#e9eef0");const g=slab(dw/2-.14,.8,.06,win);g.position.y=.42;pn.add(g);add(pn,cx+dir*dw/4,1.01,zi+side*.02);if(side>0)doors.push({m:pn,cx,dir,dw});}
       for(const ex of[d.x,d.x+DOOR_W]){const pole=C.cyl(.022,2.4,"#dfe6ea");add(pole,X(ex),1.2,side*(HW-.78));poles.push(pole);}}
     // 손잡이 봉과 걸린 손잡이: 좌석 한 칸마다 하나(좌석 수만큼). 끈 끝에 고리가 매달려 있고, 잡으면 끈째 손 쪽으로 기울며 조금 당겨진다
