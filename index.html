@@ -749,6 +749,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"혼잡",k:"capPacked",n:"서 있는 승객 상한 (만원)",v:128,min:40,max:240,step:4,when:"leg",doc:"16"},
  {g:"혼잡",k:"pressCrowd",n:"5주차부터 주마다 혼잡 더하기",v:.08,min:0,max:.3,step:.01,when:"leg",doc:"16"},
  {g:"혼잡",k:"hardCurve",n:"실험: 1주차 하드 곡선 (1이면 켬. 월 30명 → 금 퇴근 120명, 2주차는 80명부터)",v:0,min:0,max:1,step:1,when:"leg",doc:"16"},
+ {g:"혼잡",k:"jamFeel",n:"실험: 꽉 낌 (1이면 켬. 주변이 빽빽하면 걸음이 느려지고 통로 승객이 잘 안 비켜 주며, 칸이 꽉 차면 어느 역에서나 쓸려 내린다)",v:0,min:0,max:1,step:1,when:"now",doc:"16"},
  {g:"혼잡",k:"hardCap",n:"실험: 하드 곡선의 서 있는 승객 상한 (만원 +30)",v:170,min:104,max:240,step:2,when:"leg",doc:"16"},
  {g:"특수 승객",k:"pCarrier",n:"캐리어 등장 확률 (강변·홍대입구를 지나는 통근·주말·공휴일)",v:.3,min:0,max:1,step:.05,when:"leg",doc:"06"},
  {g:"특수 승객",k:"pCall",n:"큰 소리 통화 등장 확률",v:.35,min:0,max:1,step:.05,when:"leg",doc:"06"},
@@ -2198,6 +2199,14 @@ function crowdTarget(L,am){
   if(run.week===1&&run.leg!=="we")return HARD_W1[Math.min(4,run.day)][am?0:1];
   return 80+TUNE.crowdLv*Math.max(0,L-4)+(am?0:TUNE.crowdPm);}
 const crowdCap=packed=>TUNE.hardCurve?TUNE.hardCap+(packed?30:0):packed?TUNE.capPacked:TUNE.capNormal;
+/* 실험 jamFeel (2026-12-08 기획자 요청, 8단계): 꽉 끼어 조심스럽게 움직이고 쉽게 쓸려 나가는 경험.
+   g.jam(0~1): 내 둘레 50px 안에 서 있는 승객이 3명이면 0, 7명 이상이면 1. 걸음 최대 -45%, 통로 승객이 비켜 주는 정도 .4 → .1(좌석 앞 줄과 같게).
+   g.jamCar: 칸에 서 있는 승객이 JAM.car명 이상이면 환승역이 아니어도 문이 열려 있는 동안 내리는 인파에 떠밀리고 쓸려 내린다(환승 고수 2단계·문 옆 기둥 버티기는 그대로 막는다) */
+const JAM={r:50,n0:3,n1:7,slow:.45,hold:.3,car:100};
+function jamTick(g,pl){
+  if(!TUNE.jamFeel||g.tut||pl.seat){g.jam=0;g.jamCar=false;return;}
+  let n=0,c=0;for(const q of g.ps){if(q.state!=="standing")continue;c++;if(hyp(q.x-pl.x,q.y-pl.y)<JAM.r)n++;}
+  g.jam=clamp((n-JAM.n0)/(JAM.n1-JAM.n0),0,1);g.jamCar=c>=JAM.car;}
 function level(){return (run.week-1)*4+Math.min(4,run.day)+(run.leg!=="am"?.5:0);}
 function newRun(){
   return {week:1,day:0,leg:"am",stamina:100,points:0,legs:0,seats:0,plans:0,yields:0,combo:0,cand:[],picks:[],collapseNext:0,planPts:0,weekPts:0,
@@ -2271,7 +2280,7 @@ function startLeg(doorIdx){
     seats:makeSeats(),ps:[],pl:{x:DOORS[doorIdx].cx,y:BY1-6,vx:0,vy:0,seat:null,brace:false,face:-Math.PI/2,walk:0,gaze:-Math.PI/2,gazeT:-Math.PI/2,gazeHold:0},
     stamina:run.stamina,nuis:0,plans:[],jolts:[],timers:[],bumps:0,bumpCd:0,pts:0,seatStops:0,planHits:0,yields:0,
     yieldEv:null,yieldDone:false,shake:0,scroll:0,excuseCd:0,ending:null,mod:run.mod,crowd:run.crowd,L,
-    dp:(run.picks||[]).map(k=>Object.assign({status:"pending",pre:isPre(k)},DP(k))),collapse:run.collapseNext||0,melt:0,meltUsed:false,meltdowns:0,breath:0,meltSay:0,sweeps:0,sweepT:0,sweepSafe:0,inFlow:false,dwell:TUNE.tDwell,xferMoved:false,xferStand:false,xferBumps:0,cfx:run.fx||{},eyeN:0,packHits:0,narrowSat:0,log:[],bump1:null,claims:[],claimN:0,eyeHits:0,scanned:new Set(),yieldSeen:false,planPts:0,
+    dp:(run.picks||[]).map(k=>Object.assign({status:"pending",pre:isPre(k)},DP(k))),collapse:run.collapseNext||0,melt:0,meltUsed:false,meltdowns:0,breath:0,meltSay:0,sweeps:0,sweepT:0,sweepSafe:0,jam:0,jamCar:false,inFlow:false,dwell:TUNE.tDwell,xferMoved:false,xferStand:false,xferBumps:0,cfx:run.fx||{},eyeN:0,packHits:0,narrowSat:0,log:[],bump1:null,claims:[],claimN:0,eyeHits:0,scanned:new Set(),yieldSeen:false,planPts:0,
     seek:4,fakeRate:Math.min(.22+.06*pressCount().special,.025*L+.04*pressCount().special),rivalP:Math.min(.95+.05*pressCount().rival,.55+.04*L+.08*pressCount().rival),touch:0,led:"",fx:[],evSt:run.leg==="pm"&&run.sched&&run.sched[run.day]&&run.sched[run.day].event?run.sched[run.day].event.st:null};
   const g=G;run.collapseNext=0;
   if(run.leg==="we"&&!g.evSt){const gi=route.indexOf("종합운동장");if(gi>0&&gi<route.length-1&&Math.random()<TUNE.pGame){g.evSt="종합운동장";g.game=true;}}   // 03: 주말에 종합운동장을 지나면 경기 있는 날일 수 있다 (행사일처럼 그 역 승하차 ×2)
@@ -3042,7 +3051,8 @@ function update(rdt){
     if(pl.turn){if(!keys.KeyA&&!keys.KeyD&&!keys.KeyW&&!keys.KeyS)pl.turnRel=true;
       if(!pl.turnRel)ix=iy=0;else if(ix||iy){pl.turn=null;pl.screen=null;}
       if(pl.turn&&!ix&&!iy){const s=pl.turn.s,k=Math.min(1,rdt*14);pl.x+=(pl.turn.x-pl.x)*k;pl.y+=(s.fy-pl.y)*k;}}   // 길 터 주기: 반걸음 옆으로 미끄러지듯 비켜 선다
-    const m=hyp(ix,iy)||1,sp=128*(g.cfx.speed||1)*(pl.phone&&!(eq("book")&&!pl.brace&&!pl.grip)?.7:1)*walkK()*(fatNow()>=3?1-TUNE.fatWalk:1)*(1+.06*(stat("agi")-3)),ik=g.cfx.tipsy?Math.min(1,rdt*4):eq("runner")?Math.min(1,rdt*9):1;   // 러닝화도 관성이 붙는다   // 회식 뒤에는 걸음에 관성이 붙는다
+    jamTick(g,pl);   // 실험 jamFeel: 꽉 끼었을 때
+    const m=hyp(ix,iy)||1,sp=128*(1-JAM.slow*g.jam)*(g.cfx.speed||1)*(pl.phone&&!(eq("book")&&!pl.brace&&!pl.grip)?.7:1)*walkK()*(fatNow()>=3?1-TUNE.fatWalk:1)*(1+.06*(stat("agi")-3)),ik=g.cfx.tipsy?Math.min(1,rdt*4):eq("runner")?Math.min(1,rdt*9):1;   // 러닝화도 관성이 붙는다   // 회식 뒤에는 걸음에 관성이 붙는다
     pl.wx=(pl.wx||0)+(ix/m*sp-(pl.wx||0))*ik;pl.wy=(pl.wy||0)+(iy/m*sp-(pl.wy||0))*ik;
     const mvx=pl.wx+pl.vx,mvy=pl.wy;
     pl.vx*=Math.pow(.012,rdt);if(Math.abs(pl.vx)<3)pl.vx=0;
@@ -3062,7 +3072,7 @@ function update(rdt){
         const lv=q.state==="leaving"&&q.step===0;   // 내리는 사람은 내 옆을 비집고 지나간다
         const rush=q.rude&&(q.state==="toSeat"||lv);   // 밀치고 가는 승객: 비켜 주지 않고 나를 밀어낸다
         const care=q.care&&!(ix||iy);   // 배려 대상(어린이 줄, 유모차·휠체어, 다친 승객, 임산부)은 나를 밀지 않는다: 내가 가만히 있으면 그쪽이 비켜 간다 (2026-12-04 결정 1)
-        const o=R-d,nx=dx/d,ny=dy/d,an=care?1:rush?.25:q.state==="toSeat"||lv?.85:q.slot&&q.state==="standing"?.1:.4;
+        const o=R-d,nx=dx/d,ny=dy/d,an=care?1:rush?.25:q.state==="toSeat"||lv?.85:q.slot&&q.state==="standing"?.1:.4-JAM.hold*g.jam;
         if(rush&&!(q.shCd>0)){q.shCd=2.5;const loss=Math.round(2*gritK()*(1-.5*brK())*10)/10;g.stamina-=loss;g.shake=Math.max(g.shake,.12);   // 밀쳐지면 체력 -2 (버티기·손잡이로 줄어든다). 내 민폐는 오르지 않는다
           g.fx.push({x:pl.x,y:pl.y-26,t:0,txt:"밀치고 지나감 · 체력 -"+loss});say(q,pick(["비켜요","(툭)","바빠요, 잠깐만요!"]));sfx("bump");}
         // 떠밀림: 내가 움직이지 않는데 걸어오는 승객이 미는 경우. 버티기로 줄고, 손잡이는 절반만 막는다
@@ -3082,7 +3092,7 @@ function update(rdt){
     constrain(pl);
     // 환승역 하차 인파: S등급 역에서 문이 열려 있는 동안, 문 폭 1.5배 범위에 서 있으면 문 쪽으로 떠밀린다
     g.inFlow=false;if(g.sweepSafe>0)g.sweepSafe-=rdt;
-    if(g.phase==="dwell"&&g.doorOpen&&g.st>0&&g.st<g.N&&XFER[g.route[g.st]]==="S"&&!pl.into){
+    if(g.phase==="dwell"&&g.doorOpen&&g.st>0&&g.st<g.N&&(XFER[g.route[g.st]]==="S"||g.jamCar)&&!pl.into){   // 실험 jamFeel: 칸이 꽉 차면 어느 역에서나
       let dr=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-pl.x)<Math.abs(dr.cx-pl.x))dr=o;
       const adx=Math.abs(pl.x-dr.cx),zone=DOOR_W*.75;
       if(adx<zone&&pl.y>AY1-20){
