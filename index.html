@@ -708,7 +708,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
     <div id="bottom">
       <!-- 22 UI 컨셉 C (2026-12-01 기획자 결정): 키 안내는 6칸. 마우스 둘러보기·Tab 계획표는 뺌(Tab은 계획표 머리에 있음). 손잡이는 마우스 우클릭·Shift 아이콘 -->
       <span><kbd>WASD</kbd>이동</span><span><kbd>F</kbd>자리 찜</span><span><kbd>E</kbd>앉기 · 일어서기</span>
-      <span class="kgrab"><i class="rmb" title="마우스 오른쪽 버튼"><svg viewBox="0 0 16 22"><rect x="1.2" y="1.2" width="13.6" height="19.6" rx="6.8"/><path class="on" d="M8 1.2h0a6.8 6.8 0 0 1 6.8 6.8V9H8z"/><path d="M8 1.2V9M1.2 9h13.6"/></svg></i><em>또는</em><kbd class="shift">⇧ Shift</kbd>손잡이</span><span><kbd>R</kbd>휴대폰 보기</span><span><kbd>Esc</kbd>일시정지</span>
+      <span class="kgrab"><i class="rmb" title="마우스 오른쪽 버튼"><svg viewBox="0 0 16 22"><rect x="1.2" y="1.2" width="13.6" height="19.6" rx="6.8"/><path class="on" d="M8 1.2h0a6.8 6.8 0 0 1 6.8 6.8V9H8z"/><path d="M8 1.2V9M1.2 9h13.6"/></svg></i><em>또는</em><kbd class="shift">⇧ Shift</kbd>손잡이</span><span><kbd>R</kbd>휴대폰 보기</span><span><kbd>V</kbd><b id="kview" style="font-weight:inherit">1인칭</b></span><span><kbd>Esc</kbd>일시정지</span>
       <span id="planslots"></span>
     </div>
   </div>
@@ -2364,6 +2364,7 @@ const brK=()=>G.pl.brace?1:G.pl.grip?.5:0;   // 손잡이 효과: 손잡이 1, �
    0 안 보임, 1 옅게(늘), 2 진하게. 진하게는 손잡이 키를 누르는 동안·흔들림 예고 때(g.zoneShow), 튜토리얼 손잡이 단계, 개발용 표시 탭 "손잡이 영역"을 켰을 때.
    개발용 주소에서는 표시 탭의 칸이 우선한다: 켜면 진하게(+ 왼쪽 아래 "영역 안/밖" 글자), 끄면 늘 보이는 옅은 바닥도 끈다(일시정지 설정과 같은 뜻). 키·예고·튜토리얼의 진하게는 설정과 상관없이 보인다 */
 const zonesOn=()=>profile.zones!==false;
+const fpView=()=>!!(profile&&profile.fpView);   // 2026-12-10 기획자 결정: V로 어깨 너머 / 1인칭 (서 있을 때. 앉으면 원래 1인칭). 슬롯에 기억
 function zoneMode(g){if((DEBUG&&DEV.show.zones)||(g&&g.tut&&g.tut.zones)||(g&&g.zoneShow))return 2;return zonesOn()&&!DEBUG?1:0;}
 const ZONE_A=[0,.1,.3];   // 3D 바닥의 불투명도 (옅게, 진하게). 2D 보기는 ZONE_A2
 const ZONE_A2=[0,.08,.22];
@@ -4532,6 +4533,7 @@ function toast(t,c){
 }
 function hud(){
   const g=G;if(!g)return;
+  {const kv=$("kview"),t=fpView()?"어깨 너머":"1인칭";if(kv&&kv.textContent!==t)kv.textContent=t;}   // 아래 키 줄: V를 누르면 바뀔 시점
   {const raw=maxStaRaw();$("sbar").style.width=Math.min(100,g.stamina/raw*100)+"%";$("sfat").style.width=(fatLoss()/raw*100)+"%";const sc=$("scap");sc.style.display=TUNE.seatCap<1?"block":"none";sc.style.left=(maxSta()*TUNE.seatCap/raw*100)+"%";}   // 16: 피로만큼 오른쪽 끝이 보라색으로 잠긴다
   $("sbar").style.background=g.stamina<25?"#E5484D":g.stamina<50?"#d99a00":"#00A84D";
   $("nbar").style.width=g.nuis+"%";$("sval").textContent=Math.ceil(g.stamina)+(fatLoss()?" / "+maxSta():"");
@@ -4691,7 +4693,7 @@ function slotInfo(n){   // 슬롯 요약 (전환하지 않고 읽기만)
   return {n,used:!!((p&&p.runs>0)||(r&&r.sched)),p,r:r&&r.sched?r:null,c,best};
 }
 function useSlot(n,fresh){   // 슬롯 바꾸기. fresh면 그 슬롯을 비우고 새로 시작. 음성·시점·인트로 설정은 그대로 가져간다
-  const keep={voice:profile.voice,view:profile.view,seenIntro:profile.seenIntro,seenHelp:profile.seenHelp};
+  const keep={voice:profile.voice,view:profile.view,fpView:profile.fpView,seenIntro:profile.seenIntro,seenHelp:profile.seenHelp};
   SLOT=n;KEY=slotKey(n);try{localStorage.setItem(SLOT_META,String(n));if(fresh){localStorage.removeItem(KEY);localStorage.removeItem(rkey());}}catch(e){}
   profile=loadProfile();fixProfile();
   for(const k of["voice","view","seenIntro"])if(keep[k]!=null)profile[k]=keep[k];
@@ -4874,7 +4876,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
 }
 /* ========== 가이드 (개선점: 가이드 버튼). 화면에 표시하지 않는 규칙(자리 등급 등)은 여기에서만 알려 준다 ========== */
 const GUIDE=[
- ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 Shift·Space로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, Esc는 일시정지. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
+ ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 Shift·Space로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, V는 1인칭 / 어깨 너머 시점(서 있을 때, 슬롯에 기억), Esc는 일시정지. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
  ["곧 내릴 사람 읽기","앉은 승객은 내리기 전에 몸짓(낌새)을 보인다. 짐을 챙기거나 휴대폰을 넣는 식이다. 낌새가 보이기 전에 찜해 두고 그 자리에 앉으면 '계획대로', 끝자리를 계획대로 앉으면 '완벽한 계획대로'. 페이크 동작에 속지 말 것. 오래 빤히 보면 눈이 마주쳐 민폐가 오른다."],
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 빈자리가 나면 E로 앉는다. 자리마다 앞사람 말고도 노리는 맞수가 한 명 있다. 정면에 서면 유리할 뿐 독차지는 아니다. 서 있는 사람의 몸과 발끝, 가방을 보면 누가 어느 자리를 노리는지 읽힌다. 빈자리를 맞수와 함께 노리면 시간이 잠깐 느려진다(눈치 순간): E 바로 앉기(민폐), 상대를 보고 있기(눈짓), S 물러서기(포인트). 앉은 채 A/D로 옆 빈자리로 옮겨 앉을 수 있다."],
@@ -5067,7 +5069,7 @@ function showItemShop(after){   // 상점: 진열 4개 (런이 끝날 때마다 
 }
 function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
-  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜 · 내릴 때 자리 물려줄 사람"],["E","앉기·일어서기·양보 · 눈치 순간 바로 앉기"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],["우클릭 / Shift·Space","손잡이"],["R","휴대폰 보기 · 앉아서 할 일 바꾸기 (눈 붙이기는 한 통근에 한 번)"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
+  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜 · 내릴 때 자리 물려줄 사람"],["E","앉기·일어서기·양보 · 눈치 순간 바로 앉기"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],["우클릭 / Shift·Space","손잡이"],["R","휴대폰 보기 · 앉아서 할 일 바꾸기 (눈 붙이기는 한 통근에 한 번)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
       <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label></div>
@@ -5346,7 +5348,7 @@ function devStartScene(sc0){   // 이 상황으로 시작: 개발용 슬롯에 �
   const eqp=sc.items==="custom"?sc.equip:real.equip;
   profile={points:sc.pts,skills:{},bestWeek:0,best:{},runs:1,spent:0,seenHelp:true,seenIntro:true,char:sc.char,
     items:[...new Set(["bare","cross","shirt","sneaker",...(sc.items==="custom"?[]:real.items),eqp.bag,eqp.cloth,eqp.shoe,...eqp.kit])],equip:{bag:eqp.bag,cloth:eqp.cloth,shoe:eqp.shoe,kit:eqp.kit.slice()}};
-  for(const k of["voice","view","seatSpeed","dpFold"])if(real[k]!=null)profile[k]=real[k];
+  for(const k of["voice","view","fpView","seatSpeed","dpFold"])if(real[k]!=null)profile[k]=real[k];
   if(sc.skills==="all")for(const s of SKILLS)profile.skills[s.k]=s.cost.length;
   else if(sc.skills==="profile")Object.assign(profile.skills,real.skills);
   else if(typeof sc.skills==="object")Object.assign(profile.skills,sc.skills);
@@ -5432,7 +5434,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyF"&&focus&&focus.state==="seated")togglePlan(focus.seat);
   else if(e.code==="KeyF"&&focus&&focus.state==="standing"&&G&&G.pl.seat)pickHeir(focus);   // v1.5 01-9: 내릴 역 앞에서 자리 물려줄 사람 고르기
   if(e.code==="KeyQ")excuse();
-  if(e.code==="KeyV"&&DEBUG){DEV.show.fp=!DEV.show.fp;devSave();toast(DEV.show.fp?"[개발] 1인칭 시점 (V로 되돌림)":"[개발] 어깨 너머 시점");}   // 시험용 1인칭 전환 (2026-12-08 플레이 의견). 개발용 주소(?dev=1)에서만
+  if(e.code==="KeyV"){profile.fpView=!fpView();saveProfile();sfx("tick");toast(fpView()?"1인칭 시점 (V로 어깨 너머)":"어깨 너머 시점 (V로 1인칭)");}   // 2026-12-10 기획자 결정: 1인칭 전환을 정식 조작으로 (전에는 개발용 주소에서만, 2026-12-08 시험용). 슬롯에 기억
   if(e.code==="KeyB"&&G&&CH().k==="oh"&&!G.jumped&&G.st===0&&G.phase==="dwell"&&!G.pl.seat){G.jumped=true;jumpBoard();}
   if((e.code==="Equal"||e.code==="NumpadAdd"||e.code==="Minus"||e.code==="NumpadSubtract")&&G&&G.pl.seat){seatSpdStep(e.code==="Equal"||e.code==="NumpadAdd"?1:-1);return;}   // 앉아 있을 때 배속 (= 빠르게, − 느리게)
   if(e.code==="KeyX"&&G&&G.pl.seat&&!G.yieldEv&&!G.se&&G.st<G.N-1){G.ff=!G.ff;toast(G.ff?"앉은 채 도착까지 건너뜁니다 (X로 멈춤). 양보할 일이나 옆자리에 일이 생기면 멈춥니다.":"건너뛰기를 멈췄습니다.");}

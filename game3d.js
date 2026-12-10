@@ -581,7 +581,7 @@ window.draw3D=function(time){
     // 뒤에 벽이 있어 카메라가 물러날 자리가 없으면 1인칭으로 바꾼다
     const lim=HW-.16;let room=1;if(Math.abs(cz)>lim)room=clamp((lim-Math.abs(pz))/Math.max(.001,Math.abs(cz)-Math.abs(pz)),0,1);
     if(Math.abs(cx)>HL-.2)room=Math.min(room,clamp((HL-.2-Math.abs(px))/Math.max(.001,Math.abs(cx)-Math.abs(px)),0,1));
-    const fpv=typeof DEV!=="undefined"&&DEV.show.fp;   // 개발용 설정 "1인칭 시점"(V 키): 시험용. 서 있을 때도 늘 1인칭
+    const fpv=typeof fpView==="function"&&fpView();   // V 키 1인칭 시점 (2026-12-10 정식 조작, 슬롯에 기억): 서 있을 때도 늘 1인칭
     R.fp+=((room<.42||fpv?1:0)-R.fp)*.2;
     if(R.fp>.5){cx=px+fx*.1;cy=1.6;cz=pz+fz*.1;tx=px+fx*2;ty=1.45-pt*2.4;tz=pz+fz*2;}
     else{cx=px+(cx-px)*room;cz=pz+(cz-pz)*room;cy=lerp(1.8,cy,room);}}
