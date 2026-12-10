@@ -262,10 +262,13 @@ function errSync(p,p3,u,time){
   const sat=p.state==="seated",at=(sat?ERR_SIT:ERR_STAND)[k];g.visible=true;
   if(at==="floor"){if(g.parent!==u.hold)u.hold.add(g);   // 바퀴 가방은 바닥에 세운다
     if(sat)g.position.set(.3,.21,.5),g.rotation.set(0,.3,0);else g.position.set(.36,.21,.04),g.rotation.set(0,Math.PI/2,0);return;}
+  if(at==="hand"){   // 2026-12-10 오류 수정(쇼핑백이 공중에 뜸, 기획자: 봇도 한 손에 하나): 고리를 잡는 손(holdArmOf)에 쥔다. 다른 손은 유형의 소품이 있고, 소품을 든 동안은 고리를 잡지 않는다(index.html ringsTick)
+    let s=holdArmOf(p);u.hold.updateMatrixWorld(true);
+    if(!s&&u.spd>=.15){let by=1e9;for(const a of[1,-1]){HV.set(0,-.25,0);p3.arms[a].el.localToWorld(HV);p3.torso.worldToLocal(HV);if(HV.y<-.02&&HV.y<by){by=HV.y;s=a;}}}   // 두 손에 짐을 든 차림이 걸을 때: 짐을 든(내려뜨린) 손에 함께 든다
+    if(!s){if(g.parent!==u.hold)u.hold.add(g);g.position.set(.24,.14,.1);g.rotation.set(0,.4,0);return;}   // 두 손에 짐을 든 차림이 서 있을 때: 발밑에 내려놓는다
+    if(g.parent!==p3.torso)p3.torso.add(g);
+    HV.set(0,-.25,0);p3.arms[s].el.localToWorld(HV);p3.torso.worldToLocal(HV);g.position.set(HV.x,HV.y-.17,HV.z);g.rotation.set(0,Math.PI/2,0);return;}   // 손 아래에 매달린다 (손이 움직이면 따라간다. 멀리 있어도 같은 계산)
   if(g.parent!==p3.torso)p3.torso.add(g);
-  if(at==="hand"){   // 내려와 있는 손(손잡이를 쥔 손 말고)에 매단다. 없으면 엉덩이 옆
-    let best=null;if(u.lod<2){u.hold.updateMatrixWorld(true);for(const s of[1,-1]){const a=p3.arms[s];HV.set(0,-.25,0);a.el.localToWorld(HV);p3.torso.worldToLocal(HV);if(HV.y<-.02&&(!best||HV.y<best.y))best=HV.clone();}}
-    if(best)g.position.set(best.x,best.y-.17,best.z);else g.position.set(-.3,-.24,.06);g.rotation.set(0,Math.PI/2,0);return;}
   g.position.set(at[0],at[1],at[2]);g.rotation.set(at[3]||0,at[4]||0,at[5]||0);
 }
 const HANDPROPS=["phone","book","cards","cup"];   // 유형의 손에 든 소품: 행동을 하는 동안은 감춘다

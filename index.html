@@ -2307,7 +2307,7 @@ const ringBlock=()=>profile.ringBlock!==false;
 function ringNear(x,y,r,by,me){let b=null,bd=r*r;for(const o of RINGS){if(!ringLive(o)||by&&by[o.i]&&by[o.i]!==me)continue;const d=(o.x-x)**2+(o.y-y)**2;if(d<bd){bd=d;b=o;}}return b;}
 function ringsTick(g){
   const by=new Array(RINGS.length).fill(null);if(g.myRing!=null)by[g.myRing]="player";
-  for(const p of g.ps){if(p.state!=="standing"||p.prep||p.fk>0||p.delay!=null||!holdArmOf(p))continue;let r=null;
+  for(const p of g.ps){if(p.state!=="standing"||p.prep||p.fk>0||p.delay!=null||!holdArmOf(p)||p.err==="hosp"||p.err==="gift")continue;let r=null;   // 2026-12-10: 약 봉투·선물 쇼핑백(02-2)은 고리를 잡는 손에 들었으므로 고리를 잡지 않는다 (봇도 한 손에 하나, 기획자)
     if(p.slot){if(p.grab&&hyp(p.x-p.slot.fx,p.y-p.slot.fy)<8)r=ringNear(p.slot.x,p.slot.side==="top"?RINGS[0].y:RINGS[RINGS.length-1].y,12,by,p);}
     else if(hyp(p.x-p.hx,p.y-p.hy)<6){if(p.grab2==null)p.grab2=p.id%5!==0;if(p.grab2)r=ringNear(p.x,p.y,17,by,p);}
     if(r&&!by[r.i])by[r.i]=p;}
@@ -3670,7 +3670,7 @@ function update(rdt){
       if(p.delay>0){p.delay-=dt;break;}
       if(p.step===0){p.y-=78*dt;if(p.y<=BY1){p.y=BY1;p.step=1;p.delay=null;
         let best=null,bd=p.elder?0:p.rushB?420:330;
-        for(const s of g.seats)if(seatFree(s)&&!spSeat(s)&&!(g.tut&&s.tut)&&!(g.so&&g.so.s===s)&&!(s.narrow&&Math.random()<.7)){const d=hyp(p.x-s.fx,p.y-s.fy);if(d<bd){bd=d;best=s;}}
+        for(const s of g.seats)if(seatFree(s)&&!spSeat(s)&&!(g.tut&&s.tut)&&!(g.so&&g.so.s===s)&&!(s.narrow&&Math.random()<.7)&&(p.rushB||!g.ps.some(q=>q.contend===s))){const d=hyp(p.x-s.fx,p.y-s.fy);if(d<bd){bd=d;best=s;}}   // 2026-12-10 오류 수정(v1.5 01-1): 앞사람·맞수가 눈치 보는 빈자리는 막 탄 승객이 멀리서 가로채지 않는다(환승역 승차 러시는 그대로)
         if(p.arch==="mom"&&!p.elder){for(const s of g.seats)if(!s.occ&&s.pink){best=s;break;}}   // 임산부 배지 양심 승객(elder 표시)은 내 자리 앞으로 온다
         const eb=aged(p)&&!p.elder?freeElderSeat(p,450):null;   // 어르신은 빈 노약자석부터 찾는다
         if(eb){p.state="toSeat";p.target=eb;}
