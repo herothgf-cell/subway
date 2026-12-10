@@ -242,6 +242,10 @@ tabs.scene=el=>{
    ${row("캐릭터",sel("char",[["","지금 캐릭터 ("+cur.n+")"]].concat(CHARS.map(c=>[c.k,c.n+" · "+c.home+"↔"+c.work])),sc.char||""))}
    ${row("주차·요일",sel("week",num(1,12).map(([v])=>[v,v+"주차"]),sc.week)+sel("day",DAYS.slice(0,5).map((d,i)=>[i,d]),sc.day)+sel("leg",[["am","출근"],["pm","퇴근"]],sc.leg))}
    ${row("그날",sel("mod",Object.entries(DEV_MODS),sc.mod))}
+   ${row("외근",(()=>{const ch=CHARS.find(c=>c.k===sc.char)||cur,cl=fieldClients(ch),odd=sc.field&&sc.field!=="auto"&&!cl.includes(sc.field);   // v1.5 04 외근 통근으로 바로 시작
+     return sel("field",[["","없음 (평소 통근)"],["auto","거래처 무작위"]].concat(cl.map(st=>[st,st+" · "+fieldLen(ch,st)+"정거장"]),odd?[[sc.field,sc.field+" (이 캐릭터의 거래처 아님)"]]:[]),sc.field)
+       +(sc.field?sel("fvisit",[1,2,3,4,5].map(v=>[v,v+"번째 방문"+(v>=TUNE.fieldKnowN?" (카드 범위 보임)":"")]),sc.fvisit)+(sc.leg==="pm"?sel("fpm",[["early","오후 4시 (일찍 끝남)"],["late","늦은 열차 (저녁 접대)"]],sc.fpm):""):"")
+       +`<small>${sc.field?"그날을 외근 날로 바꿔 시작합니다. 퇴근이면 고른 열차로":"출근은 집 → 거래처, 퇴근은 거래처 → 집"}</small>`;})())}
    ${row("압박",Object.keys(PRESS).map(k=>`<label>${PRESS[k].n.replace(" 주간","")} ${sel("press."+k,num(0,3),sc.press[k])}</label>`).join("")+`<button class="dvpress" title="이 주차까지의 압박으로 다시 채운다 (5주차부터는 다시 뽑는다)">주차대로</button>`)}
    ${row("체력",`<input type="text" data-f="sta" value="${sc.sta==="full"?"":sc.sta}" placeholder="가득" inputmode="numeric"><small>비우면 가득</small>`)}
    ${row("누적 피로",`<input type="text" data-f="fat" value="${sc.fat}" inputmode="numeric"><small>${FAT_STAGE[fatStage(sc.fat)]}</small>`)}
@@ -274,6 +278,7 @@ tabs.scene=el=>{
     else if(f==="day"||f==="door")s[f]=+v;
     else if(f==="leg"){s.leg=v;if(v==="am"&&s.mod==="event")s.mod="normal";}
     else if(f==="mod"||f==="sta"||f==="fat"||f==="pts"||f==="fix")s[f]=v;
+    else if(f==="field"||f==="fpm")s[f]=v;else if(f==="fvisit")s.fvisit=+v;   // v1.5 04 외근
     else if(f==="fixon")s.fix=v==="1"?(s.fix||1):0;   // 켜면 시드 1부터 (0은 끔)
     else if(f.startsWith("press."))s.press[f.slice(6)]=+v;
     else if(f==="skmode")s.skills=v==="custom"?Object.assign({},real.skills):v;

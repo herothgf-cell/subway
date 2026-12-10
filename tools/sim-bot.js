@@ -135,7 +135,7 @@ var __bot=(function(){
     profile.skills=Object.assign({},cfg.skills||{});profile.points=0;
     startRun();const legs=[];
     while(run&&run.week<=maxWeeks){
-      const info={week:run.week,day:run.day,leg:run.leg,start:run.stamina,mod:run.mod&&run.mod.name,fat:run.fatigue||0,max:maxSta()},fw0=run.fullWeeks||0;   // mod·fat·max: --json의 탈락 편도 기록용 (2026-12-01)
+      const info={week:run.week,day:run.day,leg:run.leg,field:fieldNow()?fieldNow().st:null,start:run.stamina,mod:run.mod&&run.mod.name,fat:run.fatigue||0,max:maxSta()},fw0=run.fullWeeks||0;   // mod·fat·max: --json의 탈락 편도 기록용 (2026-12-01)
       if(cfg.planPolicy)botPickPlans(cfg);
       if(run.picks&&run.picks.length<minPlans()){const c=run.cand.filter(k=>!run.picks.includes(k));while(run.picks.length<minPlans()&&c.length)run.picks.push(c.shift());}   // 집 카드 "루틴 점검": 2개 이상 적어야 출발한다
       startLeg(pickDoor(cfg));st={};last=null;

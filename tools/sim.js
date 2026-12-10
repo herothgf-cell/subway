@@ -99,6 +99,7 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
     r["멘붕/편도"]=(avg(legs.map(l=>l.meltdowns))).toFixed(2);
     r["평균 콤보(편도 종료 시)"]=f1(avg(legs.map(l=>l.combo)));
   }
+  {const fw=legs.filter(l=>l.field);r["외근 편도(전체/탈락)"]=fw.length+"/"+fw.filter(l=>l.fail).length+(fw.length?" · "+[...new Set(fw.map(l=>l.field))].join("·"):"");}   // v1.5 04 외근이 실제로 도는지
   r["탈락한 편도"]=legs.filter(l=>l.fail).map(l=>({week:l.week,day:l.day,leg:l.leg,mod:l.mod,start:Math.round(l.start),max:l.max,fat:Math.round(l.fat),seatStops:l.seatStops,bumps:l.bumps}));   // 어떤 날에 탈락하는지 (2026-12-01)
   r["날 종류별 편도(전체/탈락)"]=(()=>{const m={};for(const l of legs){const o=m[l.mod]||(m[l.mod]=[0,0]);o[0]++;if(l.fail)o[1]++;}return Object.keys(m).map(k=>k+" "+m[k][0]+"/"+m[k][1]).join(", ");})();
   r["런당 포인트(끝난 뒤 지갑)"]=f1(avg(runs.map(r=>r.wallet||0)));   // 8단계 (2026-12-07): 스킬을 다 찍기까지 런 수 어림

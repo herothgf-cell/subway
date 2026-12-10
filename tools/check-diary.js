@@ -20,7 +20,7 @@ const ROUTE = ["신림", "봉천", "서울대입구", "낙성대", "사당", "�
 function diary(o) {   // o: {log, route, bumps, dp, day, sched, seat, fail, legKey}
   const route = o.route || ROUTE;
   const g = { log: (o.log || []).map(e => Object.assign({ st: route[1], time: "07:20" }, e)), route, N: route.length - 1, st: route.length - 1, phase: "arrive", t: 0, legKey: o.legKey || "pm",
-    everSat: o.everSat !== false, bumps: o.bumps || 0, bump1: route[2], dp: o.dp || [], mod: null, meltdowns: 0, gold: false, pl: { seat: o.seat || null }, late: !!o.late, cfx: {} };
+    everSat: o.everSat !== false, bumps: o.bumps || 0, bump1: route[2], dp: o.dp || [], mod: null, meltdowns: 0, gold: false, pl: { seat: o.seat || null }, late: !!o.late, cfx: {}, fw: o.fw || null, clock0: o.clock0 };
   const r = { day: o.day == null ? 0 : o.day, week: 1, combo: 0, appt: null, sched: o.sched || null, trains: o.trains || 0 };
   D.set(g, r);
   return D.makeDiary(o.fail);
@@ -87,6 +87,17 @@ for (const k of keys) every("채움 " + k, { log: [{ k, arch: "student", n: 2, t
 // 23번: 유모차·휠체어는 그날 만난 쪽으로 적는다
 every("23번 휠체어", { log: [{ k: "met_stroller", who: "휠체어를 탄 승객" }, { k: "strollOk", what: "휠체어" }] }, d => d.lines.find(l => /유모차(?!·)/.test(l)));
 every("23번 유모차", { log: [{ k: "met_stroller", who: "유모차를 끄는 승객" }, { k: "strollOk", what: "유모차" }] }, d => d.lines.find(l => /(?<!·)휠체어/.test(l)));
+// v1.5 04 외근: 머리말에 거래처와 방문 차례가 맞게 적히고, "늘 타던 열차" 같은 평소 줄이 나오지 않는다
+const FR = ["신림", "신대방", "구로디지털단지", "대림", "신도림", "문래", "영등포구청", "당산", "합정", "홍대입구"];
+s = every("외근 첫 방문", { legKey: "am", route: FR, clock0: 9 * 60 + 30, fw: { st: "홍대입구", t: "10:00", visit: 1, un: true } }, d => /늘 타던|두 번째|몇 번 와 본|눈에 익었다/.test(d.head) ? d.head : !/^월요일 홍대입구 외근\. 09:30 신림 출발\. /.test(d.head) ? d.head : null);
+some("외근 첫 방문", s, /처음 내려 보는 역이다/);
+every("외근 두 번째", { legKey: "am", route: FR, fw: { st: "홍대입구", t: "10:00", visit: 2, un: true } }, d => /처음|늘 타던|몇 번 와 본/.test(d.head) ? d.head : null);
+every("외근 익숙함", { legKey: "am", route: FR, fw: { st: "홍대입구", t: "10:00", visit: 3, un: false } }, d => /처음|늘 타던|두 번째/.test(d.head) ? d.head : null);
+const FB = FR.slice().reverse();
+s = every("현지 퇴근 오후", { legKey: "pm", route: FB, clock0: 16 * 60 + 4, fw: { st: "홍대입구", visit: 1, un: true, late: false } }, d => /접대|늦은|늘 타던/.test(d.head) || !/^월요일 현지 퇴근\. 16:04 홍대입구 출발\. /.test(d.head) ? d.head : null);
+some("현지 퇴근 오후", s, /홍대입구에서 (바로|곧장) 집으로/);
+s = every("현지 퇴근 접대", { legKey: "pm", route: FB, clock0: 22 * 60 + 12, fw: { st: "홍대입구", visit: 1, un: true, late: true } }, d => /오후|일찍|늘 타던/.test(d.head) ? d.head : null);
+some("현지 퇴근 접대", s, /접대|저녁을 먹고/);
 // 22번: 관찰 메모. 그 주에 없던 대응을 했다고 적지 않는다
 if (D.obsMemo) {
   const memo = (sp, ev) => D.obsMemo({ legs: 3, sp, ev }).join(" ");

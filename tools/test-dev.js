@@ -34,7 +34,8 @@ const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.
   claimR:52,endSlide:.35,snatchP:.6,snatchAt:.8,snatchPtsK:.4,heirPts:10,heirR:90,
   topCap:.45,pErrand:.3,errBoost:14,pAct:.65,pSettle:.45,pCard:.35,talkR:95,talkGap:9,flowFri:.35,flowRain:.4,flowVac:.5,flowNoise:.3,flowShow:.6,hubPre:2,hopK:2.2,fakeMove:.25,dozeMiss:.3,pPair:.12,pairSplit:.55,   // v1.5 02 단서와 읽기 (2026-12-10)
   seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,phoneSeK:.5,napRec:1.6,napAlarmK:.6,napFill:12,napDeep:.6,napLate:2,napMiss:.7,napMissSta:15,
-  vidT:40,vidRec:.7,leanPts:12,talkLong:12,talkSight:.6,candySta:5,elbowP:.6,elbowSta:2,pPet:.3,petK:1.5,petSta:3,scoldT:15,pScold:.7,scoldNuis:6,fakeR:150,fakeCatch:.7,fakeNuis:20};   // v1.5 03 앉아 있을 때 (2026-12-10)
+  vidT:40,vidRec:.7,leanPts:12,talkLong:12,talkSight:.6,candySta:5,elbowP:.6,elbowSta:2,pPet:.3,petK:1.5,petSta:3,scoldT:15,pScold:.7,scoldNuis:6,fakeR:150,fakeCatch:.7,fakeNuis:20,   // v1.5 03 앉아 있을 때 (2026-12-10)
+  fieldWk0:2,fieldTries:2,pFieldWk:.4,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2};   // v1.5 04 외근 (2026-12-10)
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 
 test("defaults_match_old_constants",()=>{const c=load();
@@ -96,16 +97,20 @@ const realStore=()=>({"plan-line2-slot":"1","plan-line2-v1":JSON.stringify(SLOT1
 const REAL_KEYS=["plan-line2-slot","plan-line2-v1","plan-line2-v1-run","plan-line2-v1-s2","plan-line2-v1-s2-run","plan-line2-v1-s3","plan-line2-v1-s3-run"];
 const snap=c=>JSON.stringify(REAL_KEYS.map(k=>run(c,"localStorage.getItem('"+k+"')")));
 test("scene_needs_dev",()=>{const c=load({store:realStore()});eq(run(c,"devStartScene({week:3})"),false);eq(run(c,"SLOT"),1);eq(run(c,"run"),null);});
-test("presets_all_start",()=>{   // 프리셋 6개가 모두 그 상황으로 시작된다 (19 8장 2단계 확인)
-  eq(run(load(),"DEV_PRESETS.length"),6);
+test("presets_all_start",()=>{   // 프리셋 10개(v1.5 04 외근 4개 더함)가 모두 그 상황으로 시작된다 (19 8장 2단계 확인)
+  eq(run(load(),"DEV_PRESETS.length"),10);
   const want=[
     {w:1,d:3,leg:"pm",chk:"G.ps.some(p=>p.sp==='drunk'&&p.state==='standing')"},
     {w:1,d:1,leg:"am",chk:"G.ps.some(p=>p.sp==='carrier')&&!!G.carrier&&G.ps.some(p=>p.sp==='call')"},
     {w:1,d:2,leg:"am",chk:"isRain()&&eq('umbrella')"},
     {w:2,d:2,leg:"pm",chk:"!!G.evSt&&G.route.includes(G.evSt)"},
     {w:1,d:1,leg:"am",chk:"CH().k==='han'&&G.route.includes('사당')&&!!G.mod.packed&&eq('grip')"},
-    {w:6,d:4,leg:"pm",chk:"JSON.stringify(pressCount())===JSON.stringify({special:2,event:2,rival:2})&&SKILLS.every(s=>sk(s.k)===s.cost.length)"}];
-  for(let i=0;i<6;i++)for(let rep=0;rep<8;rep++){const c=load({search:"?dev=1",store:realStore()}),before=snap(c),lab="프리셋 "+(i+1)+" ";
+    {w:6,d:4,leg:"pm",chk:"JSON.stringify(pressCount())===JSON.stringify({special:2,event:2,rival:2})&&SKILLS.every(s=>sk(s.k)===s.cost.length)"},
+    {w:2,d:2,leg:"am",chk:"CH().k==='han'&&G.route[0]==='신림'&&G.route[G.N]==='홍대입구'&&G.fw.visit===1&&G.fw.un&&!G.known.has('홍대입구')&&G.known.has('강남')&&slackN()===TUNE.fieldSlack&&sk('obs')===1"},   // v1.5 04
+    {w:2,d:2,leg:"am",chk:"G.route[G.N]==='홍대입구'&&G.fw.visit===3&&!G.fw.un&&G.known.has('홍대입구')"},
+    {w:3,d:1,leg:"pm",chk:"CH().k==='jung'&&G.route[G.N]==='잠실'&&run.fx.fieldPm==='early'&&G.N>=3&&G.N<=15&&G.route[0]!=='시청'"},
+    {w:2,d:3,leg:"pm",chk:"G.route[0]==='잠실'&&G.route[G.N]==='신림'&&run.fx.fieldPm==='late'&&run.fx.drunk===TUNE.fieldLateDrunk&&G.ps.some(p=>p.sp==='drunk')"}];
+  for(let i=0;i<want.length;i++)for(let rep=0;rep<8;rep++){const c=load({search:"?dev=1",store:realStore()}),before=snap(c),lab="프리셋 "+(i+1)+" ";
     eq(run(c,"devPresetApply(DEV_PRESETS["+i+"]);DEV.scene.door="+(rep%4)+";devStartScene(DEV.scene)"),true,lab+"시작");
     eq(run(c,"mode"),"play",lab+"화면");eq(run(c,"SLOT"),0,lab+"슬롯");
     eq(run(c,"run.week"),want[i].w,lab+"주차");eq(run(c,"run.day"),want[i].d,lab+"요일");eq(run(c,"G.legKey"),want[i].leg,lab+"출퇴근");
@@ -276,6 +281,42 @@ test("fix_random_restored",()=>{const c=load({search:"?dev=1",store:realStore()}
   run(c,"for(let i=0;i<3000&&G.st<2&&mode==='play';i++)update(1/30)");eq(run(c,"Math.random===__o"),true,"출발·도착 뒤");
   run(c,"run.devSeed=0");eq(run(c,"devFixWrap('s',()=>{throw 1})"),false,"시드가 없으면 아무것도 하지 않는다");
   run(c,"run.devSeed=5;try{devFixWrap('t',()=>{throw new Error('x')})}catch(e){}");eq(run(c,"Math.random===__o"),true,"예외가 나도 돌아온다");});
+
+/* ---------- v1.5 04 외근 (2026-12-10) ---------- */
+test("field_clients_in_range",()=>{const c=load();   // 04-2·04-4: 캐릭터 넷 모두 거래처가 집에서 3~15정거장, 집·회사 역은 빠진다
+  for(const k of["han","oh","yu","jung"]){const r=JSON.parse(run(c,"(()=>{const ch=CHARS.find(x=>x.k==='"+k+"');const cl=fieldClients(ch);return JSON.stringify({n:cl.length,lens:cl.map(st=>fieldLen(ch,st)),bad:cl.filter(st=>st===ch.home||st===ch.work)})})()"));
+    eq(r.n>0,true,k+" 거래처 있음");eq(r.lens.every(n=>n>=3&&n<=15),true,k+" 3~15정거장 "+r.lens.join(","));eq(r.bad.length,0,k+" 집·회사 제외");}
+  eq(run(c,"fieldClients(CHARS[0]).join()"),"홍대입구,삼성,잠실","한계획 거래처 셋");
+  eq(run(c,"fieldClients(CHARS[3]).length>=20"),true,"정부장은 15정거장 안 모든 역");});
+test("field_week_schedule",()=>{const c=load();   // 04-1: 1주차에는 없고, 2주차부터 평일에만, 0~fieldTries회
+  run(c,"profile.char='jung';run=newRun();run.tut=false;");let n1=0,n2=0,max=0,we=0;
+  for(let i=0;i<60;i++){run(c,"run.week=1;run.sched=null;makeWeek()");n1+=run(c,"run.sched.filter(o=>o.field).length");
+    run(c,"run.week=2+("+i+"%5);run.sched=null;makeWeek()");const k=run(c,"run.sched.filter(o=>o.field).length");n2+=k;max=Math.max(max,k);we+=run(c,"run.sched.filter(o=>o.field&&(o.d>=5||o.hol)).length");}
+  eq(n1,0,"1주차 외근 없음");eq(n2>0,true,"2주차부터 외근 있음");eq(max<=2,true,"주 2회까지");eq(we,0,"평일에만");});
+test("field_day_flow",()=>{const c=load({store:{}});   // 외근 날: 경로, 여유, 회사 카드(외근 성과·저녁 접대·기준 카드), 지각이면 한 장 줄어듦, 퇴근 열차
+  run(c,"profile.char='han';run=newRun();run.tut=false;run.week=2;run.day=1;run.leg='am';run.sched=null;makeWeek();for(const o of run.sched)delete o.field;run.sched[1].field={st:'홍대입구',t:'10:00'}");
+  eq(run(c,"legRoute().join('>')"),"신림>신대방>구로디지털단지>대림>신도림>문래>영등포구청>당산>합정>홍대입구","출근: 집 → 거래처");
+  eq(run(c,"slackN()"),1,"여유 1대");eq(run(c,"goalName()"),"거래처");
+  run(c,"run.leg='pm';run.lateAm=false;run.cardOpts=null;cardDraw()");const o=run(c,"run.cardOpts.join()");
+  eq(/fieldWin/.test(o)&&/entertain/.test(o)&&/fieldEarly/.test(o),true,"외근 성과·저녁 접대·현지 퇴근: "+o);
+  eq(run(c,"run.cardOpts.some(k=>cardDef(k).office)"),false,"사무실 카드 없음");eq(run(c,"run.cardOpts.length"),4,"3장 + 기준");
+  run(c,"run.lateAm=true;run.cardOpts=null;cardDraw()");eq(run(c,"run.cardOpts.length"),3,"늦으면 2장 + 기준");eq(run(c,"run.cardOpts.includes('fieldWin')"),false,"늦으면 외근 성과 없음");eq(run(c,"run.cardEv"),"fieldLate");
+  eq(run(c,"legRoute()[0]+'>'+legRoute().slice(-1)[0]"),"홍대입구>신림","퇴근: 거래처 → 집");
+  run(c,"run.fx={};chooseCard('entertain')");eq(run(c,"run.fx.fieldPm+','+run.fx.drunk"),"late,2","저녁 접대는 늦은 열차");
+  run(c,"run.leg='pm';run.day=1;run.fx={};run.cardOpts=null;run.lateAm=false;cardDraw();chooseCard('fieldEarly')");eq(run(c,"run.fx.fieldPm+','+run.fx.crowd"),"early,0.6","기준 카드는 오후 4시 한산한 열차");
+  run(c,"run.leg='pm';run.day=2;run.sched[2].field=null;run.sched[3].field=null;run.cardOpts=null;run.lateAm=false;cardDraw()");eq(run(c,"run.cardOpts.some(k=>cardDef(k).field)"),false,"평소 날에는 외근 카드 없음");
+  eq(run(c,"(()=>{run.sched[3].hol=null;run.sched[3].event=null;const k=fieldNextOk();chooseCard('fieldNext');return k&&!!run.sched[3].field&&!!run.sched[3].field.card})()"),true,"회사 카드 ‘내일 외근’이 내일을 외근으로");});
+test("field_save_and_old_save",()=>{   // 외근 날 저장·불러오기, 외근이 없던 예전 저장
+  const c=load({store:{}});run(c,"profile.char='oh';run=newRun();run.tut=false;run.week=3;run.sched=null;makeWeek();run.sched[0].hol=null;run.sched[0].field={st:'시청',t:'09:30'};profile.fieldSeen={oh:{'시청':2}};saveProfile();saveRun('platform')");
+  run(c,"run=null;run=loadRun()");eq(run(c,"run.sched[0].field.st+'|'+legRoute()[legRoute().length-1]+'|'+fieldVisit()"),"시청|시청|3","불러온 외근 날");
+  const old=load({store:{"plan-line2-v1":JSON.stringify({points:10,skills:{},char:"han"}),"plan-line2-v1-run":JSON.stringify({week:4,day:1,leg:"am",stamina:80,sched:[{d:0},{d:1},{d:2},{d:3},{d:4},{d:5},{d:6}],char:"han",at:"platform",hist:{work:[],home:[]},cardLog:[],fx:{},dayFx:{}})}});
+  eq(run(old,"run=loadRun();(fieldNow()===null)+'|'+legRoute().slice(-1)[0]+'|'+fieldSeen('삼성')"),"true|강남|0","예전 저장은 평소 통근");});
+test("field_known_card",()=>{const c=load({search:"?dev=1",store:realStore()});   // 04-3: 낯선 역이 범위에 걸치면 카드가 가려지고, 세 번째 방문부터 열린다
+  run(c,"devStartScene({char:'han',week:2,day:2,leg:'am',field:'잠실',fvisit:1,skills:{obs:1},door:1})");
+  eq(run(c,"G.known.has('사당')&&!G.known.has('삼성')"),true,"평소 구간은 안다, 처음 가는 역은 모른다");
+  const r=run(c,"(()=>{let h=0,k=0;for(const p of G.ps){if(p.state!=='seated')continue;const l=likelyStops(p);if(l===false)h++;else k++;}return h+'/'+k;})()");eq(/^[1-9]/.test(r),true,"가려진 카드가 있다 "+r);
+  run(c,"devStartScene({char:'han',week:2,day:2,leg:'am',field:'잠실',fvisit:3,skills:{obs:1},door:1})");
+  eq(run(c,"G.ps.filter(p=>p.state==='seated').every(p=>likelyStops(p)!==false)"),true,"세 번째 방문은 다 보인다");});
 
 /* ---------- 미룬 점: 배속의 한 화면 계산 시간 한도 ---------- */
 test("dev_speed_budget",()=>{const c=load({search:"?dev=1"});   // 배속으로 더 돌리는 계산이 한 화면 12ms를 넘으면 그 화면에서는 멈춘다. 기본 횟수(1, 앉은 채 건너뛰기 6)는 늘 다 돈다
