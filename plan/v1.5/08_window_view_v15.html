@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 창밖 연출 v1.5 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">08</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.5</span><span class="tag">기타 요소</span><span class="tag">초안 2026-12-10</span></div>
+<h1>창밖 연출</h1><p>열차가 달리는 동안 창밖에 풍경이 흐른다. 터널등, 스쳐 가는 반대편 열차, 역 진입, 지상 구간과 한강</p></header>
+<p class="status">기획자 요청(창문으로 열차가 지나가는 연출) · 다른 단계와 나란히 · 항목 7개 · v2 99의 1장에서 옮김 · 만들기 전에 항목마다 승인</p>
+
+<h2>1. 지금 있는 것 (v1)</h2>
+<ul>
+<li>창밖이 비어 있어 달리는 느낌이 약함</li>
+<li>v1에서 "한강 창밖 연출"을 뺌(2026-12-07). 한강 구간은 숨 고르기 규칙만 있음</li>
+<li>2호선의 지상 역: 신대방·구로디지털단지·대림·당산, 한양대~잠실나루</li>
+</ul>
+
+<h2>2. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 210" role="img" aria-label="창 세 개: 터널등이 흐르는 창, 반대편 열차가 스쳐 가는 창, 한강 다리의 철골과 강이 보이는 창">
+<defs><clipPath id="w1"><rect x="20" y="16" width="210" height="130" rx="12"/></clipPath><clipPath id="w2"><rect x="255" y="16" width="210" height="130" rx="12"/></clipPath><clipPath id="w3"><rect x="490" y="16" width="210" height="130" rx="12"/></clipPath></defs>
+<g clip-path="url(#w1)"><rect x="20" y="16" width="210" height="130" fill="#1d2320"/>
+<g fill="#F5C400"><rect x="34" y="52" width="40" height="6" opacity=".35"/><rect x="92" y="52" width="34" height="6" opacity=".6"/><rect x="146" y="52" width="28" height="6" opacity=".85"/><rect x="196" y="52" width="24" height="6"/></g>
+<path d="M20 96 H230 M20 104 H230" stroke="#5d6862" stroke-width="2"/><rect x="150" y="112" width="60" height="24" fill="#5d6862" opacity=".7"/></g>
+<g clip-path="url(#w2)"><rect x="255" y="16" width="210" height="130" fill="#1d2320"/><rect x="255" y="46" width="210" height="72" fill="#3b3f46"/>
+<g fill="#f6f7f5"><rect x="262" y="60" width="26" height="30" opacity=".5"/><rect x="298" y="60" width="26" height="30" opacity=".7"/><rect x="334" y="60" width="26" height="30"/><rect x="370" y="60" width="26" height="30"/><rect x="406" y="60" width="26" height="30" opacity=".7"/><rect x="442" y="60" width="26" height="30" opacity=".5"/></g>
+<path d="M255 104 H465" stroke="#00A84D" stroke-width="5"/></g>
+<g clip-path="url(#w3)"><rect x="490" y="16" width="210" height="130" fill="#cfe6f5"/><rect x="490" y="108" width="210" height="38" fill="#7fb3d5"/>
+<g fill="#9aa69f"><rect x="506" y="86" width="18" height="22"/><rect x="530" y="78" width="14" height="30"/><rect x="640" y="82" width="20" height="26"/><rect x="666" y="90" width="16" height="18"/></g>
+<path d="M490 146 L525 16 L560 146 L595 16 L630 146 L665 16 L700 146 M490 20 H700" stroke="#5d6862" stroke-width="6" fill="none"/></g>
+<g class="ln"><rect x="20" y="16" width="210" height="130" rx="12"/><rect x="255" y="16" width="210" height="130" rx="12"/><rect x="490" y="16" width="210" height="130" rx="12"/></g>
+<text x="125" y="172" text-anchor="middle" class="b">터널등</text><text x="360" y="172" text-anchor="middle" class="b">스쳐 가는 반대편 열차</text><text x="595" y="172" text-anchor="middle" class="b">한강 다리</text>
+<text x="125" y="194" text-anchor="middle" class="s">08-1 · 가장 먼저</text><text x="360" y="194" text-anchor="middle" class="s">08-2 · 소리가 커졌다 작아진다</text><text x="595" y="194" text-anchor="middle" class="s">08-4 · 철골은 빠르게, 강은 느리게</text>
+</svg>
+<figcaption>창 하나에 보이는 모습 세 가지. 실제 3D 화면에서의 모습과 비용은 아직 확인하지 않았다</figcaption>
+</figure>
+
+<h2>3. 항목</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">08-1</td><td>터널</td><td><ul>
+<li>일정한 간격으로 흘러가는 터널등</li>
+<li>벽면 케이블과 광고판</li>
+<li>속도에 맞춰 빨라지고 느려짐</li>
+</ul></td><td>v2 99의 1장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">08-2</td><td>스쳐 가는 반대편 열차</td><td><ul>
+<li>가끔 반대 방향 열차가 창밖을 지나감</li>
+<li>불 켜진 창이 줄지어 스치고 소리가 커졌다 작아짐</li>
+<li>차 안이 살짝 흔들림(연출만, 덜컹 규칙과 무관)</li>
+<li>정차 중에는 맞은편 승강장에 열차가 들어오고 나감</li>
+</ul></td><td>기획자 요청</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">08-3</td><td>역 진입과 정차</td><td><ul>
+<li>감속하며 들어오는 승강장 불빛, 스크린도어, 기다리는 승객 실루엣</li>
+<li>역명판은 실제로 읽힘 → 방송을 놓쳤을 때 확인 수단(<a href="05_car_commotion_v15.html">05</a>의 05-3)</li>
+<li>승강장 구현(<a href="06_door_platform_v15.html">06</a>의 06-3)과 같은 모델</li>
+</ul></td><td>v2 99의 1장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">08-4</td><td>지상 구간과 한강</td><td><ul>
+<li>한강 다리(당산~합정, 강변~잠실나루)의 철골과 강</li>
+<li>고가 구간의 건물과 하늘</li>
+<li>먼 풍경은 느리게, 가까운 것은 빠르게</li>
+<li>한강 다리부터. 감성 방송(05의 05-2)이 여기에 얹힘</li>
+</ul></td><td>v2 99의 1장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">08-5</td><td>시간대</td><td><ul>
+<li>출근: 아침 햇빛. 퇴근: 노을. 야근·약속 귀갓길: 야경</li>
+<li>지상 구간에서는 창으로 들어오는 빛의 색이 차 안에도 비침</li>
+</ul></td><td>v2 99의 1장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">08-6</td><td>날씨</td><td><ul>
+<li>비 오는 날: 창의 물방울, 흐린 하늘</li>
+<li>겨울 김 서림, 계절별 나무·하늘색은 계절(v2 03의 2장)과 함께</li>
+</ul></td><td>v2 99의 1장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">08-7</td><td>규칙으로 쓸 후보</td><td><ul>
+<li>기본은 연출만, 규칙은 안 바꿈</li>
+<li><b>정차 미리 읽기</b>: 승강장 불빛으로 정차를 읽음. 지금의 제동 예고와 함께 보이게</li>
+<li><b>창문 반사 시선</b>: 창에 비친 모습으로 들키지 않고 봄(v1 <a href="../v1/07_gaze_v1.html">07</a>에서 비용 때문에 뺌)</li>
+<li><span class="st cond">조건부</span> 그리는 비용을 다시 잰 뒤</li>
+</ul></td><td>v2 99의 1장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+
+<h2>4. 넣는 순서</h2>
+<ol>
+<li>터널등과 스쳐 가는 반대편 열차(08-1, 08-2)</li>
+<li>역 진입과 승강장(08-3). 06의 승강장 구현과 맞춤</li>
+<li>한강 다리부터 지상 구간(08-4)</li>
+<li>시간대와 날씨(08-5, 08-6)</li>
+</ol>
+
+<h2>5. v1을 바꾸는 곳</h2>
+<ul><li><a href="00_diagnosis_v15.html">00</a>의 6장 표: v1 03의 3장 한강 구간, v1 07 창문 반사</li></ul>
+
+<h2>6. 미결 사항</h2>
+<ul>
+<li>3D 화면에서 그리는 방법과 비용(흐르는 그림 한 장 / 구간별 모델)</li>
+<li>어깨 너머 시점에서 창이 얼마나 보이는지. 붐비면 사람에 가려짐</li>
+<li>반대편 열차의 빈도와 소리 크기. 실제 음원 / 합성</li>
+<li>앉아서 시간이 3배로 흐를 때 창밖이 어지럽지 않은지</li>
+</ul>
+
+<nav class="foot"><a href="07_car_move_v15.html">← 07 칸 이동</a><a href="index.html">목록</a><a href="90_anecdote_sources_v15.html">90 일화 출처 →</a></nav>
+</div></body></html>

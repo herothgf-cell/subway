@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 단서와 읽기 v1.5 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">02</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.5</span><span class="tag">가설 1</span><span class="tag">초안 2026-12-10</span></div>
+<h1>단서와 읽기</h1><p>차림 하나로 내릴 역이 정해지지 않게 한다. 외우는 표에서, 단서를 겹쳐 짐작하는 읽기로</p></header>
+<p class="status">가설 1(<a href="00_diagnosis_v15.html">00</a>) · 개발 순서 2번 · 항목 8개 · 02-3은 v2 02의 2장에서 옮김 · 항목 승인 2026-12-10: 8개 모두 승인</p>
+
+<h2>1. 지금 있는 것 (v1)</h2>
+<ul>
+<li>유형 11종 + 구간 전용 5종, 유형마다 역별 하차 가중치가 고정(<code>ARCH</code>)</li>
+<li>과잠 → 서울대입구, 서류 봉투 → 서초·교대, 등산복·환승 검색 → 사당</li>
+<li>내릴 낌새: 소품에 따른 몸짓 한 가지 + 흘끗 보기</li>
+<li>안 내리는 승객의 45%는 "한참 갈 것 같다" 신호(드라마, 화장, 게임, 뜨개질)</li>
+<li>페이크(짐만 챙기고 안 내림)는 1주차 0~11%</li>
+<li>원칙: 하차역을 직접 알려 주지 않는다</li>
+</ul>
+
+<h2>2. 방향</h2>
+<ul>
+<li><b>유형을 늘리는 것만으로는 안 풀린다.</b> 짝이 고정이면 외울 표만 길어짐</li>
+<li><b>단서 하나는 범위만 좁힌다.</b> 둘이 겹쳐야 짐작이 섬</li>
+<li><b>같은 구간도 날마다 다르게 흐른다.</b> 요일, 날씨, 행사, 시간대</li>
+<li>하차역을 직접 알려 주지 않는 원칙은 그대로</li>
+</ul>
+
+<h2>3. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 320" role="img" aria-label="앉은 승객 한 명에게 붙는 네 가지 단서: 차림, 소품, 행동, 말 한마디">
+<defs><symbol id="sit" overflow="visible"><circle cx="0" cy="-24" r="10"/><rect x="-15" y="-12" width="30" height="34" rx="9"/></symbol></defs>
+<rect x="290" y="60" width="140" height="170" rx="14" class="bg"/>
+<use href="#sit" transform="translate(360 168) scale(2.3)" class="ink"/>
+<circle cx="398" cy="172" r="11" class="pk"/><circle cx="412" cy="162" r="8" class="pk"/><path d="M400 182 L392 214" class="sme"/>
+<rect x="322" y="176" width="44" height="26" rx="3" class="card"/><path d="M344 176 V202" class="sink"/>
+<path d="M270 84 H318" class="ssub"/><path d="M450 84 H412" class="ssub"/><path d="M270 214 H322" class="ssub"/>
+<text x="262" y="72" text-anchor="end" class="b">① 차림 · 과잠</text>
+<text x="262" y="92" text-anchor="end" class="s">어느 동네 사람인가</text>
+<text x="262" y="110" text-anchor="end" class="s">→ 후보 역 3~4곳</text>
+<text x="458" y="72" class="b">② 소품 · 꽃다발</text>
+<text x="458" y="92" class="s">오늘 어디 가나</text>
+<text x="458" y="110" class="s">→ 평소 역이 아닐 수 있다</text>
+<text x="262" y="202" text-anchor="end" class="b">③ 행동 · 책을 막 폈다</text>
+<text x="262" y="222" text-anchor="end" class="s">얼마나 남았나</text>
+<text x="262" y="240" text-anchor="end" class="s">→ 오래 간다</text>
+<rect x="458" y="178" width="170" height="34" rx="17" class="btn"/><text x="543" y="200" text-anchor="middle">"두 정거장 남았어"</text>
+<text x="458" y="234" class="b">④ 말 한마디</text>
+<text x="458" y="254" class="s">가까이 서야 들린다 · 역 이름은 말하지 않음</text>
+<text x="360" y="300" text-anchor="middle" class="b">단서 하나는 범위만 좁히고, 둘이 겹치면 짐작이 선다</text>
+</svg>
+<figcaption>한 승객에게 붙는 단서. 글자로 뜨지 않고 차림·소품·몸짓·말풍선으로만 보인다</figcaption>
+</figure>
+
+<h2>4. 항목</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">02-1</td><td>차림과 역의 짝 풀기</td><td><ul>
+<li>유형별 최다 역의 비중에 상한(가정 45%. 지금 과잠 78%, 서류 봉투 91%)</li>
+<li>유형마다 후보 역을 3~4곳으로</li>
+<li>차림은 범위를 좁히는 첫 단서로만 남음</li>
+</ul></td><td><a href="00_diagnosis_v15.html">00</a>의 계산값</td><td><span class="st yes">승인</span></td></tr>
+<tr><td class="id">02-2</td><td>오늘의 사정 (둘째 단서)</td><td><ul>
+<li>유형과 따로 붙는 소품이 오늘의 목적지를 가름</li>
+<li>예: 병원 봉투, 꽃다발, 면접 서류철, 여행 가방, 운동 가방, 선물 쇼핑백, 응원봉</li>
+<li>승객의 30%쯤(가정)에 붙음</li>
+<li>붙은 승객은 차림보다 사정을 따름</li>
+</ul></td><td><a href="90_anecdote_sources_v15.html">90</a>의 A-2</td><td><span class="st yes">승인</span></td></tr>
+<tr><td class="id">02-3</td><td>앉은 승객의 행동과 자세</td><td><ul>
+<li>앉은 승객이 저마다 무언가를 하고 있음</li>
+<li>행동마다 내릴 낌새가 다름(5장 표)</li>
+<li>행동은 유형과 따로 붙임</li>
+</ul></td><td>v2 02의 2장에서 옮김</td><td><span class="st yes">승인</span></td></tr>
+<tr><td class="id">02-4</td><td>오래 갈 사람 신호 넓히기</td><td><ul>
+<li>지금의 "한참 갈 것 같다" 네 가지를 02-3의 행동과 합침</li>
+<li>오래 감: 책을 막 폄, 화장을 시작함, 도시락을 꺼냄</li>
+<li>곧 내림: 아무것도 꺼내지 않고 교통카드를 쥐고 있음</li>
+</ul></td><td>A-2</td><td><span class="st yes">승인</span></td></tr>
+<tr><td class="id">02-5</td><td>통화와 대화 한마디</td><td><ul>
+<li>가까이 서 있으면 한 줄이 들림</li>
+<li>역 이름 없이 거리만: "두 정거장 남았어", "갈아타야 돼", "아직 한참이야"</li>
+<li>이어폰을 끼면 못 들음</li>
+</ul></td><td>v2 02의 2장에서 이어짐</td><td><span class="st yes">승인</span></td></tr>
+<tr><td class="id">02-6</td><td>날마다 다른 흐름</td><td><ul>
+<li>통근마다 하차 분포에 그날의 보정</li>
+<li>금요일 퇴근: 강남·홍대입구에서 덜 내리고 더 탐</li>
+<li>비 오는 날: 환승역 하차 증가</li>
+<li>방학 주간: 대학가 역이 한산</li>
+<li>"오늘의 흐름" 한 줄이 보이는 날도, 안 보이는 날도 있음(회사·집 카드와 연결)</li>
+</ul></td><td>-</td><td><span class="st yes">승인</span></td></tr>
+<tr><td class="id">02-7</td><td>사당 쏠림 풀기</td><td><ul>
+<li>한계획 구간: 사당 전 세 역의 하차 비중을 올림(가정 24% → 35%)</li>
+<li>중간에 타서 두세 역만 가는 승객을 늘림</li>
+<li>사당은 여전히 최다지만 "사당까지 버틴다" 말고도 길이 생김</li>
+<li>다른 구간의 큰 환승역(신도림, 잠실, 홍대입구)도 같은 기준</li>
+</ul></td><td>00의 계산값(출근 사당 13%, 퇴근 22%)</td><td><span class="st yes">승인</span></td></tr>
+<tr><td class="id">02-8</td><td>페이크와 반전의 종류</td><td><ul>
+<li>지금: "짐만 챙기고 안 내림" 한 가지</li>
+<li>더할 것: 일어섰다가 다른 자리로 옮겨 앉기</li>
+<li>더할 것: 졸다 내릴 역을 지나쳐 화들짝 일어나기(예고 없는 빈자리)</li>
+<li>더할 것: 일행 가운데 한 사람만 내리기</li>
+<li>봇도 페이크에 속아 움직임(<a href="01_seat_rivalry_v15.html">01</a>의 01-2)</li>
+</ul></td><td>A-2</td><td><span class="st yes">승인</span></td></tr>
+</table></div>
+<p class="note">뺀 항목(2026-12-10 기획자 결정): <b>하차 알림 앱</b>(아이템).</p>
+
+<h2>5. 앉은 승객의 행동 (02-3의 표)</h2>
+<div class="tw"><table>
+<tr><th>행동</th><th>평소 모습</th><th>내릴 낌새</th><th>규칙</th></tr>
+<tr><td>폰 보는</td><td>고개를 숙이고 폰을 든다</td><td>폰을 넣고 고개를 든다</td><td>연출</td></tr>
+<tr><td>책 읽는</td><td>책을 펴 들고 가끔 넘긴다</td><td>책을 덮어 가방에 넣는다</td><td>연출</td></tr>
+<tr><td>꾸벅꾸벅 조는</td><td>고개가 떨어졌다 든다</td><td>화들짝 깨어 역 이름을 본다</td><td>낌새가 늦게 나옴. 지나치기도 함(02-8)</td></tr>
+<tr><td>통화하는 (작은 소리)</td><td>폰을 귀에 댄다</td><td>"어, 이제 내려"</td><td>회복 감소 없음. 02-5와 연결</td></tr>
+<tr><td>화장하는</td><td>손거울을 든다</td><td>파우치를 닫는다</td><td>연출. 막 시작했으면 오래 감(02-4)</td></tr>
+<tr><td>아이를 무릎에 앉힌</td><td>아이가 창밖을 본다</td><td>아이 신발을 신긴다</td><td>내리면 자리 하나가 빔. 양보 대상 아님</td></tr>
+<tr><td>다리 벌린, 옆자리에 짐</td><td>옆자리를 좁힌다</td><td>-</td><td>v1 06 넓게 앉기의 겉모습 변형</td></tr>
+</table></div>
+
+<h2>6. 재는 방법</h2>
+<ul>
+<li>"차림만 보고 최다 역을 찍었을 때 맞는 비율"을 시뮬레이션으로 잼</li>
+<li>목표(가정): 차림만으로 40% 안팎, 단서 둘을 겹치면 70% 안팎</li>
+<li>사당에서 처음 앉는 비율이 얼마나 줄었는지</li>
+<li>체감은 기획자가 직접 플레이로 판단</li>
+</ul>
+
+<h2>7. v1을 바꾸는 곳</h2>
+<ul><li><a href="00_diagnosis_v15.html">00</a>의 6장 표: v1 06 유형별 낌새, v1 03 구간별 승객 가중치, v1 09 관찰력 카드, v1 16 페이크 비율</li></ul>
+
+<h2>8. 미결 사항</h2>
+<ul>
+<li>관찰력 카드가 짝이 풀린 뒤에 무엇을 보여 줄지(후보 역 범위 / 둘째 단서 짚어 주기)</li>
+<li>행동이 늘면 내릴 낌새와 헷갈리지 않는지</li>
+<li>승객 70명 넘는 화면에서 행동 동작을 모두 돌릴 때의 비용</li>
+<li>둘째 단서 소품을 3D 모델에 얹는 방법(v2 05와 같은 모델)</li>
+<li>튜토리얼의 과잠 대학생(서울대입구)을 그대로 둘지</li>
+</ul>
+
+<nav class="foot"><a href="01_seat_rivalry_v15.html">← 01 자리 경쟁</a><a href="index.html">목록</a><a href="03_seated_events_v15.html">03 앉아 있을 때 →</a></nav>
+</div></body></html>

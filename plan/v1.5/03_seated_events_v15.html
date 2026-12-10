@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 앉아 있을 때 v1.5 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">03</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.5</span><span class="tag">가설 4</span><span class="tag">초안 2026-12-10</span></div>
+<h1>앉아 있을 때</h1><p>앉은 뒤가 비는 문제. 앉아서 할 일을 고르고, 옆자리에서 벌어지는 일에 대응한다</p></header>
+<p class="status">가설 4(<a href="00_diagnosis_v15.html">00</a>) · 개발 순서 3번 · 항목 11개 · v2 01 전체를 옮김(뿌리는 v1 <a href="../v1/99_misc_ideas_v1.html">99</a>의 7-1장) · 만들기 전에 항목마다 승인</p>
+
+<h2>1. 지금 있는 것 (v1)</h2>
+<ul>
+<li>앉으면 시간이 3배로 흐름(1~8배 조절), X로 도착까지 건너뜀</li>
+<li>앉아서 생기는 일: 양보 4종, 기대어 잠든 승객(Q로 깨움), 큰 소리 통화(회복 -30%), 좁은 자리</li>
+<li>양보 상황이 오면 배속이 풀림</li>
+</ul>
+
+<h2>2. 방향</h2>
+<ul>
+<li><b>사건은 방해가 아니라 고를 것이 있는 소동이다.</b> 결과가 체력·민폐·포인트·일기에 남음</li>
+<li><b>무시하는 길이 늘 있다.</b> 안 고르면 "참기", 대가는 작음</li>
+<li><b>앉은 자리도 눈치게임이다.</b> 양보 압박, 옆자리 이동, 내 앞사람의 시선(<a href="01_seat_rivalry_v15.html">01</a>)</li>
+<li><b>빈도</b>: 한 번 앉아 있는 동안 평균 1~2번(가정). v2 01 초안의 "많아야 한 번"에서 바꿈</li>
+</ul>
+
+<h2>3. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 330" role="img" aria-label="앉은 화면: 위에 앉아서 할 일 세 가지, 가운데 옆 사람이 내 화면을 흘끗거리는 사건, 아래에 네 가지 대응">
+<defs><symbol id="sit" overflow="visible"><circle cx="0" cy="-24" r="10"/><rect x="-15" y="-12" width="30" height="34" rx="9"/></symbol></defs>
+<text x="60" y="27" class="s">앉아서 할 일</text>
+<rect x="160" y="8" width="110" height="28" rx="14" class="btn"/><text x="215" y="27" text-anchor="middle">눈 붙이기</text>
+<rect x="282" y="8" width="120" height="28" rx="14" class="btn"/><text x="342" y="27" text-anchor="middle">플래너 정리</text>
+<rect x="414" y="8" width="110" height="28" rx="14" class="btng"/><text x="469" y="27" text-anchor="middle" class="w">둘러보기</text>
+<rect x="80" y="76" width="560" height="92" rx="10" class="bg"/>
+<use href="#sit" transform="translate(180 134) scale(1.4)" class="npc"/><use href="#sit" transform="translate(270 134) scale(1.4)" class="npc"/>
+<use href="#sit" transform="translate(360 134) scale(1.4)" class="me"/>
+<use href="#sit" transform="translate(452 134) rotate(-12) scale(1.4)" class="rv"/>
+<use href="#sit" transform="translate(545 134) scale(1.4)" class="npc"/>
+<rect x="374" y="120" width="13" height="20" rx="2" class="card"/><rect x="374" y="120" width="13" height="20" rx="2" class="sink"/>
+<path d="M434 100 L392 124" class="srv dash"/>
+<text x="360" y="68" text-anchor="middle" class="b">나</text>
+<text x="470" y="68" class="s">옆 사람이 내 화면을 흘끗거린다</text>
+<text x="360" y="204" text-anchor="middle" class="s">사건이 오면 배속이 풀리고, 네 가지 가운데 고른다</text>
+<rect x="45" y="226" width="150" height="34" rx="8" class="btn"/><text x="120" y="248" text-anchor="middle" class="b">참기</text>
+<rect x="205" y="226" width="150" height="34" rx="8" class="btn"/><text x="280" y="248" text-anchor="middle" class="b">Q · 한마디</text>
+<rect x="365" y="226" width="150" height="34" rx="8" class="btn"/><text x="440" y="248" text-anchor="middle" class="b">쳐다보기 · 눈치</text>
+<rect x="525" y="226" width="150" height="34" rx="8" class="btn"/><text x="600" y="248" text-anchor="middle" class="b">E · 자리 옮기기</text>
+<text x="120" y="282" text-anchor="middle" class="s">작은 대가</text>
+<text x="280" y="282" text-anchor="middle" class="s">대개 멈춘다</text>
+<text x="440" y="282" text-anchor="middle" class="s">소심하면 멈춘다</text>
+<text x="600" y="282" text-anchor="middle" class="s">자리를 버린다</text>
+<text x="360" y="314" text-anchor="middle" class="s">고른 대응과 결과가 그날 일기의 한 문장이 된다</text>
+</svg>
+<figcaption>앉은 화면. 위는 03-1 앉아서 할 일, 가운데는 03-4 사건, 아래는 03-3 공통 대응</figcaption>
+</figure>
+
+<h2>4. 앉아서 할 일과 졸음</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">03-1</td><td>앉아서 할 일 고르기</td><td><ul>
+<li>앉으면 셋 중 하나. 안 고르면 "둘러보기"</li>
+<li><b>눈 붙이기</b>: 회복이 빠름. 사건·양보에 늦게 반응, 내릴 역을 지나칠 수 있음</li>
+<li><b>플래너 정리</b>: 다음 통근의 계획표 후보 1개를 정하거나 바꿈(v1 <a href="../v1/12_daily_plan_v1.html">12</a>). 회복은 기본</li>
+<li><b>둘러보기</b>: 지금처럼 관찰하고 다음 자리를 준비</li>
+<li>창 없이 앉은 채 키 하나로 바꾸는 안을 먼저 봄</li>
+</ul></td><td>v2 01의 2장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-2</td><td>졸음과 역 지나침</td><td><ul>
+<li>"눈 붙이기"를 고르면 졸음이 참</li>
+<li>내릴 역 직전에 못 깨면 지나침(되돌아오며 체력 -15)</li>
+<li>평소에는 "알람 맞추기": 한 정거장 전에 자동으로 깸, 회복량 조금 감소</li>
+<li>졸다 깨면 창밖 역명이 잠깐 흐림</li>
+<li>타이밍 입력은 v2 03의 막차에서만(추천)</li>
+</ul></td><td>v2 01의 4장에서 옮김. <a href="90_anecdote_sources_v15.html">90</a>의 B-7</td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+<ul><li>함께 볼 것: 앉기만 해서는 회복이 느리게 바꾸는 안. 체력이 남아도는 문제도 풀리지만 v1 <a href="../v1/11_seat_grade_v1.html">11</a>의 회복 보정을 다시 재야 함</li></ul>
+
+<h2>5. 옆자리에서 벌어지는 일</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">03-3</td><td>사건의 공통 틀</td><td><ul>
+<li><b>참기</b>: 아무것도 안 함, 작은 대가</li>
+<li><b>한마디</b>(Q): 대개 멈춤. 상대에 따라 민폐 +</li>
+<li><b>눈치 주기</b>(쳐다보기): 시선 규칙(v1 07). 소심하면 멈춤</li>
+<li><b>자리 옮기기</b>(E): 자리를 버리고 일어섬</li>
+<li>사건이 오면 배속이 풀림. 대응과 결과가 일기 문장이 됨</li>
+</ul></td><td>-</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-4</td><td>어깨 너머로 내 화면 보기</td><td><ul>
+<li>옆자리 승객이 내 휴대폰을 흘끗거림</li>
+<li>눈치를 주면 멈춤. 참으면 계획표 집중이 흐트러짐</li>
+<li>반대로 내가 옆 화면을 보면 둘째 단서(<a href="02_clue_reading_v15.html">02</a>의 02-2)를 얻음</li>
+<li>들키면 민폐가 크게 오름</li>
+</ul></td><td>B-1</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-5</td><td>소리 켠 영상</td><td><ul>
+<li>옆자리나 맞은편에서 이어폰 없이 영상을 틂</li>
+<li>v1 큰 소리 통화와 같은 회복 감소 + 대응 선택</li>
+<li>한마디에 대개 줄이지만 뻔뻔한 상대는 무시</li>
+<li>이어폰 아이템을 끼면 영향 없음</li>
+</ul></td><td>B-2. v2 02의 3장 "영상 시청"과 같은 승객</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-6</td><td>기대어 잠든 승객의 다른 결말</td><td><ul>
+<li>지금: Q로 깨우거나 회복이 멈춘 채 버팀</li>
+<li>깨우지 않고 그 승객이 내릴 때까지 버티면 인사 + 포인트</li>
+<li>내가 먼저 내리면 옆 사람에게 어깨를 넘기는 장면</li>
+<li>많이 지친 날에는 버티는 값이 큼</li>
+</ul></td><td>B-5</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-7</td><td>말을 거는 어르신</td><td><ul>
+<li>옆자리 어르신이 말을 검</li>
+<li>받아 주면 사탕(체력 소량 회복)</li>
+<li>길어지면 낌새와 안내를 볼 틈이 줆</li>
+<li>짧게 받고 끊기, 자는 척도 가능</li>
+</ul></td><td>B-6 (본문 미확인)</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-8</td><td>화장하는 옆자리</td><td><ul>
+<li>덜컹거릴 때 팔꿈치가 내 쪽으로(작은 충돌)</li>
+<li>본체는 "오래 갈 사람" 신호(<a href="02_clue_reading_v15.html">02</a>의 02-4)</li>
+<li>급정거 때의 실수는 연출</li>
+</ul></td><td>B-8</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-9</td><td>이동장을 안은 승객</td><td><ul>
+<li>반려동물 이동장을 무릎에 올린 승객</li>
+<li>옆에 앉으면 멘탈이 조금 회복</li>
+<li>이동장이 발치를 차지해 좁은 자리가 됨</li>
+<li>원래 일화(자리에 앉은 반려견)를 이동장으로 바꿈</li>
+</ul></td><td>B-9</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-10</td><td>아픈 날의 노약자석</td><td><ul>
+<li>몸살 상태(v1 집 카드, <code>run.sick</code>)인 날에는 노약자석에 앉을 수 있음</li>
+<li>"젊은 사람이 왜 앉느냐"는 말을 들을 수 있음 → 사정을 말하면 풀림</li>
+<li><span class="st cond">조건부</span> 플레이어가 노약자석에 앉는 규칙부터 정해야 함</li>
+</ul></td><td>B-10 (본문 미확인)</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">03-11</td><td>양보 앞에서 자는 척</td><td><ul>
+<li>양보 상황의 선택지 하나 추가: 눈을 감고 자는 척</li>
+<li>안 들키면 민폐 없음, 양심 쪽 대가(일기에 적힘)</li>
+<li>예민한 승객이 보고 있으면 들켜서 민폐가 더 큼</li>
+<li>"눈 붙이기"(03-1) 중이었다면 정말 못 본 것이라 대가 없음</li>
+</ul></td><td>-</td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+<p class="note">뺀 항목(2026-12-10 기획자 결정): <b>음식 냄새</b>, <b>과일을 나눠 주는 일행</b>.</p>
+
+<h2>6. 빈도와 배속</h2>
+<ul>
+<li>한 번 앉아 있는 동안 평균 1~2번(가정). 양보 상황과 겹치지 않게 사이를 둠</li>
+<li>같은 사건은 하루에 한 번. 한 주 동안 본 사건은 덜 나옴</li>
+<li>사건이 오면 배속이 풀림(양보와 같음)</li>
+<li>옆자리 사건의 승객을 v1 06의 "한 칸 최대 3명"에 함께 셀지는 미결</li>
+</ul>
+
+<h2>7. v1을 바꾸는 곳</h2>
+<ul><li><a href="00_diagnosis_v15.html">00</a>의 6장 표: v1 11 회복 보정, v1 18 앉기 안내, v1 06 기대어 잠든 승객·큰 소리 통화·양심 승객</li></ul>
+
+<h2>8. 미결 사항</h2>
+<ul>
+<li>앉기만 했을 때의 회복을 느리게 바꿀지</li>
+<li>앉아서 할 일을 고르는 조작(키 하나 / 작은 선택 창)</li>
+<li>X 건너뛰기 중에 사건이 오면 멈출지, "참기"로 계산하고 넘어갈지</li>
+<li>"플래너 정리"와 v1 "계획 미리 적기"(달성하면 +20%)를 나누는 방법</li>
+<li>멘탈 쪽 대가를 무엇으로 셀지(v1에는 멘붕만 있고 멘탈 게이지는 없음)</li>
+<li>표현 수위: 실제 일화의 사람을 조롱하는 모양이 되지 않게</li>
+</ul>
+
+<nav class="foot"><a href="02_clue_reading_v15.html">← 02 단서와 읽기</a><a href="index.html">목록</a><a href="04_field_work_v15.html">04 외근 →</a></nav>
+</div></body></html>

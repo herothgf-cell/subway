@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 칸 안 소동 v1.5 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">05</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.5</span><span class="tag">기타 요소</span><span class="tag">초안 2026-12-10</span></div>
+<h1>칸 안 소동</h1><p>칸 전체에 벌어지는 일. 통로 판매 단속, 안내방송과 감성 방송, 덥다·춥다, 정차 지연</p></header>
+<p class="status">실제 일화(<a href="90_anecdote_sources_v15.html">90</a>의 C 묶음) · 개발 순서 7번 · 항목 6개 · 05-3은 v2 99의 3장에서 옮김 · 만들기 전에 항목마다 승인</p>
+
+<h2>1. 지금 있는 것 (v1)</h2>
+<ul>
+<li>칸 전체에 영향을 주는 특수 승객: 통로 판매, 취객, 등산 단체, 현장학습 단체, 뛰어 타는 승객(v1 <a href="../v1/06_special_passenger_v1.html">06</a>)</li>
+<li>역 도착 때 음악과 음성 안내. 안내를 놓치는 규칙은 없음</li>
+<li>칸의 온도, 열차 지연은 없음</li>
+</ul>
+
+<h2>2. 방향</h2>
+<ul>
+<li>옆자리 사건(<a href="03_seated_events_v15.html">03</a>)은 나에게, 소동은 칸에 탄 모두에게 옴</li>
+<li><b>소동은 자리의 판을 흔든다.</b> 시선이 쏠리고, 자리를 뜨고, 내리려던 사람이 다시 앉음</li>
+<li>한 통근에 많아야 한 번으로 시작(가정)</li>
+</ul>
+
+<h2>3. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 300" role="img" aria-label="통로 판매원에게 승객들의 시선이 쏠리고, 화면 아래에 방송 자막이 뜬다">
+<defs><symbol id="sit" overflow="visible"><circle cx="0" cy="-24" r="10"/><rect x="-15" y="-12" width="30" height="34" rx="9"/></symbol><symbol id="std" overflow="visible"><circle cx="0" cy="-44" r="13"/><rect x="-20" y="-28" width="40" height="70" rx="13"/></symbol></defs>
+<rect x="80" y="36" width="560" height="66" rx="10" class="bg"/>
+<use href="#sit" x="120" y="78" class="npc"/><use href="#sit" x="200" y="78" class="npc"/><use href="#sit" x="280" y="78" class="npc"/><use href="#sit" x="360" y="78" class="npc"/><use href="#sit" x="440" y="78" class="npc"/><use href="#sit" x="520" y="78" class="npc"/><use href="#sit" x="600" y="78" class="npc"/>
+<g class="ssub dash"><path d="M286 62 L348 138"/><path d="M434 62 L372 138"/><path d="M214 150 L340 148"/><path d="M506 150 L384 148"/></g>
+<use href="#std" x="200" y="190" class="npc"/><use href="#std" x="520" y="190" class="npc"/>
+<use href="#std" x="360" y="190" class="pk"/>
+<rect x="386" y="178" width="30" height="50" rx="4" class="card"/><rect x="386" y="178" width="30" height="50" rx="4" class="sink"/>
+<use href="#std" x="630" y="190" class="me"/>
+<text x="424" y="206" class="b">통로 판매</text>
+<text x="630" y="130" text-anchor="middle" class="b">나</text>
+<text x="80" y="130" class="s">시선이 판매원에게 쏠린다</text>
+<rect x="80" y="250" width="560" height="38" rx="8" class="btn"/>
+<text x="98" y="274">♪ "오늘 하루도 수고 많으셨습니다."</text>
+<text x="622" y="274" text-anchor="end" class="s">감성 방송 · 한강 구간</text>
+</svg>
+<figcaption>05-1 시선이 쏠린 동안 나를 보는 눈이 줄어든다. 아래 줄은 05-2 방송 자막</figcaption>
+</figure>
+
+<h2>4. 항목</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">05-1</td><td>통로 판매 단속</td><td><ul>
+<li>v1 통로 판매의 변형</li>
+<li>물건을 설명하는 동안 주변 시선이 판매원에게 쏠림</li>
+<li>→ 나를 보는 눈이 줄어 낌새를 보기 쉽고, 봇의 자리 반응이 느려짐</li>
+<li>가끔 다음 역에서 단속 직원이 탐 → 판매원이 서둘러 내려 통로가 한 번에 뚫림</li>
+</ul></td><td>C-1</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-2</td><td>감성 방송</td><td><ul>
+<li>한강 구간(당산~합정, 강변~잠실나루)이나 늦은 퇴근길에 가끔</li>
+<li>듣는 동안 서 있는 체력 소모가 조금 줆</li>
+<li>승객들이 창밖을 봐서 눈치 싸움이 잠깐 느슨해짐</li>
+<li>대사 여러 개, 요일과 날씨에 맞춤</li>
+<li>창밖 연출(<a href="08_window_view_v15.html">08</a>)과 함께</li>
+</ul></td><td>C-2</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-3</td><td>안내방송을 놓친다</td><td><ul>
+<li>역 도착 방송이 소리와 자막으로 나옴</li>
+<li>이어폰을 끼거나 "눈 붙이기"(<a href="03_seated_events_v15.html">03</a>의 03-1) 중이면 놓침</li>
+<li>놓치면 전광판이나 창밖 역명을 직접 봐야 함</li>
+<li>이어폰 아이템(v1 <a href="../v1/10_item_v1.html">10</a>)에 대가가 생김 → 아이템 밸런스 다시 잼</li>
+</ul></td><td>v2 99의 3장에서 옮김</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-4</td><td>덥다·춥다 (칸의 온도)</td><td><ul>
+<li>같은 열차에서도 칸마다 온도가 다름</li>
+<li>붐비는 칸은 더움(가정: 서 있는 체력 소모 +10%), 끝 칸은 시원함</li>
+<li>더운 칸은 승객의 부채질, 겉옷을 벗어 든 모습으로 알 수 있음</li>
+<li>계절·약냉방칸(v2 03의 3장)이 들어오면 그 위에 얹힘</li>
+<li><span class="st cond">조건부</span> <a href="07_car_move_v15.html">07</a> 칸 이동</li>
+</ul></td><td>C-3</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-5</td><td>승무원의 한마디</td><td><ul>
+<li>덥다·춥다 민원이 함께 들어온 날, 승무원이 사정을 설명하는 방송</li>
+<li>규칙 없이 대사만 있는 연출</li>
+<li>05-4가 켜진 날에 나오고 일기에 한 줄 남음</li>
+</ul></td><td>C-4</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-6</td><td>정차 지연</td><td><ul>
+<li>가끔 문이 열린 채 평소보다 오래 섬("앞 열차와의 간격을 맞추기 위해…")</li>
+<li>그동안 승객이 더 타고, 일어섰던 승객이 도로 앉기도 함</li>
+<li>도착 시한의 여유가 조금 깎임</li>
+<li>잠깐 내렸다 타기(<a href="06_door_platform_v15.html">06</a>)를 할 시간이 넉넉해짐</li>
+<li>실제 일화의 지연 사유는 쓰지 않고 간격 조정으로 바꿈</li>
+</ul></td><td>C-5</td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+
+<h2>5. 등장 규칙</h2>
+<ul>
+<li>통근을 시작할 때 뽑음(가정: 통근의 25%에 하나)</li>
+<li>1주차 월요일과 튜토리얼에는 안 나옴</li>
+<li>v1 06의 "한 칸 최대 3명, 같은 유형 1명"과 따로 셈</li>
+<li>05-1은 통로 판매 승객이 있는 통근에서만</li>
+<li>같은 소동은 한 주에 한 번</li>
+</ul>
+
+<h2>6. v1을 바꾸는 곳</h2>
+<ul><li><a href="00_diagnosis_v15.html">00</a>의 6장 표: v1 06 통로 판매, v1 10 이어폰</li></ul>
+
+<h2>7. 미결 사항</h2>
+<ul>
+<li>방송 대사를 음성 합성으로 읽을지, 자막만 낼지</li>
+<li>감성 방송의 효과를 수치로 둘지 연출로만 둘지</li>
+<li>칸의 온도를 알아보게 하는 방법(승객의 몸짓 / 화면 가장자리의 색)</li>
+<li>정차 지연이 도착 시한에 주는 영향의 크기</li>
+</ul>
+
+<nav class="foot"><a href="04_field_work_v15.html">← 04 외근</a><a href="index.html">목록</a><a href="06_door_platform_v15.html">06 문과 승강장 →</a></nav>
+</div></body></html>

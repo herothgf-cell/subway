@@ -41,7 +41,26 @@ var __bot=(function(){
         if(g.melt>0&&!P.seat)return;   // 멘붕: 가만히 심호흡
     if(P.seat&&P.seat.narrow&&!P.seat.narrow.asked&&cfg.asksRoom)excuse();   // 좁은 자리: "실례합니다"
     if(P.seat&&P.seat.lean&&!P.seat.lean.spOff&&cfg.asksRoom)excuse();   // 기대어 잠든 승객 옆자리: "실례합니다"로 깨운다 (06 2차)
-    if(P.seat){if(g.yieldEv&&g.yieldEv.active&&cfg.yields&&g.yieldEv.t>1)trySit(null);return;}
+    if(P.seat){if(g.yieldEv&&g.yieldEv.active&&cfg.yields&&g.yieldEv.t>1)trySit(null);
+      if(!P.seat)return;
+      if(heirReady()&&!g.heir&&cfg.yields){const s=P.seat;let b=null,bd=TUNE.heirR;for(const q of g.ps){if(q.state!=="standing"||(q.vis||0)<.5)continue;const d=hyp(q.x-s.fx,q.y-s.fy);if(d<bd&&(weary(q)||!b)){bd=d;b=q;}}if(b&&(weary(b)||cfg.archRead))pickHeir(b);}   // v1.5 01-9: 지친 사람에게 물려준다
+      if(cfg.archRead&&!isEndSeat(P.seat)&&g.phase==="run"){const d=slideDir(),n=d&&seatNb(P.seat,d);if(n&&isEndSeat(n))playerSlide(d);}   // v1.5 01-6: 옆 끝자리가 비면 옮겨 앉는다
+      return;}
+    // v1.5 01-8: 양보한 뒤 끼어들려는 쪽에 선다 (읽는 봇만)
+    if(g.yieldGo&&g.yieldGo.sn&&cfg.archRead&&!st.ygSide){st.ygSide=1;yieldSide(g.yieldGo.sd);}
+    if(!g.yieldGo)st.ygSide=0;
+    // v1.5 01-4 눈치 순간: 상대의 자세(성격)와 내 민폐를 보고 고른다. 반응 속도가 아니라 고르는 것
+    if(g.so){const so=g.so,o=so.opp;
+      if(st.so!==so){st.so=so;st.soCh=null;
+        if(cfg.archRead){if(weary(o)&&!desperate(o))st.soCh="back";else if(o.per==="shy"||o.per==="kind")st.soCh="look";else if(o.per==="bold"||desperate(o))st.soCh=g.nuis<40?"grab":"back";else st.soCh=so.front?null:(g.nuis<45?"grab":"look");}
+        else if(cfg.yields)st.soCh=g.nuis<50?"grab":null;   // 보통 봇: 웬만하면 바로 앉는다
+        else st.soCh=Math.random()<.5?"grab":null;   // 초보: 반쯤은 그냥 둔다
+        st.soW=cfg.react;}
+      st.soW-=DT;
+      if(st.soCh==="look"){mouse.inside=true;mouse.x=o.x;mouse.y=o.y;}
+      else if(st.soW<=0&&st.soCh==="grab")trySit(null);
+      else if(st.soW<=0&&st.soCh==="back")soResolve("back");
+      return;}
     // 시선: 0.35초마다 주변 좌석을 훑는다. 목표가 있으면 절반은 목표를 본다
     st.lookT=(st.lookT||0)-DT;
     if(st.lookT<=0){st.lookT=(cfg.stare||cfg.scan)*rand(.5,1.5);   // 한 번 볼 때 머무는 시간. 사람처럼 한 곳을 오래 보면 시선 게이지가 쌓인다
@@ -74,7 +93,7 @@ var __bot=(function(){
         const has=g.plans.some(pl=>pl.seat===best);
         if(!has&&(g.plans.length<1+sk("plan")||st.bestPr>=3))togglePlan(best);
         st.target=best;
-      }else if(playerSlot()){st.target=null;   // 이미 좌석 앞에 서 있으면 근거 없이 돌아다니지 않는다
+      }else if(playerSlot()||playerGap()){st.target=null;   // 이미 좌석 앞에 서 있으면 근거 없이 돌아다니지 않는다
       }else if(!st.target||st.target.occ==="player"||!st.target.occ){
         // 근거가 없으면 앞자리가 비어 있는 가까운 좌석 앞에 선다
         let b=null,bd=1e9;for(const s of g.seats)if(!spSeat(s)&&!s.holder){const d=hyp(s.fx-P.x,s.fy-P.y);if(d<bd){bd=d;b=s;}}
@@ -83,7 +102,8 @@ var __bot=(function(){
     }
     const s=st.target;if(!s)return;
     let tx=s.fx,ty=s.fy;
-    if(s.holder)tx+=(P.x<s.fx?-28:28);
+    if(s.holder){const gs=(g.gaps||[]).filter(q=>gapOn(q.ring)&&q.seats.includes(s)&&(!q.holder||q.holder===null));   // v1.5 01-1: 앞사람이 있으면 그 좌석에 걸친 빈 사이 칸에 서서 맞수가 된다
+      if(gs.length){const q=gs.sort((a,b)=>hyp(a.fx-P.x,a.fy-P.y)-hyp(b.fx-P.x,b.fy-P.y))[0];tx=q.fx;ty=q.fy;}else tx+=(P.x<s.fx?-28:28);}
     if(Math.abs(P.x-tx)>40)ty=(AY0+AY1)/2;
     const dx=tx-P.x,dy=ty-P.y,d=hyp(dx,dy);
     if(d<=5){st.stuck=0;return;}

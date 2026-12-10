@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 칸 이동 v1.5 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">07</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.5</span><span class="tag">기타 요소</span><span class="tag">초안 2026-12-10</span></div>
+<h1>칸 이동</h1><p>연결문으로 옆 칸에 간다. 옆 칸 미리 보기, 칸마다 다른 조건, 칸 고르기</p></header>
+<p class="status">기획자 요청(다른 칸으로 이동) · 개발 순서 5번 · 항목 7개 · 07-4는 v2 99의 5장에서 옮김 · 만들기 전에 항목마다 승인</p>
+
+<h2>1. 지금 있는 것 (v1)</h2>
+<ul>
+<li>게임은 객차 한 칸에서만 벌어짐. 양 끝은 노약자석과 벽</li>
+<li>승강장에서 같은 칸의 문 네 개 가운데 하나를 고름</li>
+<li>스킬 "단골 칸"(v1 <a href="../v1/09_passive_skill_v1.html">09</a>)은 문마다 "곧 빌 자리 수"를 알려 주는 기능. 칸 이동과 다름</li>
+</ul>
+
+<h2>2. 방향</h2>
+<ul>
+<li><b>"이 칸은 가망 없다"는 판단을 할 수 있게.</b> 자리 경쟁(<a href="01_seat_rivalry_v15.html">01</a>)이 세지면 판을 바꾸는 길이 필요</li>
+<li><b>옆 칸은 도박이다.</b> 붐빔만 보이고 빈자리는 가 봐야 앎. 지금 칸의 관찰을 버리는 값</li>
+<li>열 칸을 한꺼번에 돌리지 않음. 옆 칸은 들어갈 때 만듦</li>
+</ul>
+
+<h2>3. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 300" role="img" aria-label="위: 열 칸짜리 열차에서 칸마다 다른 붐빔과 내 위치. 아래: 연결문 창으로 옆 칸이 흐릿하게 보인다">
+<defs><symbol id="std" overflow="visible"><circle cx="0" cy="-44" r="13"/><rect x="-20" y="-28" width="40" height="70" rx="13"/></symbol></defs>
+<g class="ink"><rect x="40" y="36" width="58" height="34" rx="6" style="opacity:.15"/><rect x="104" y="36" width="58" height="34" rx="6" style="opacity:.3"/><rect x="168" y="36" width="58" height="34" rx="6" style="opacity:.45"/><rect x="232" y="36" width="58" height="34" rx="6" style="opacity:.55"/><rect x="296" y="36" width="58" height="34" rx="6" style="opacity:.8"/><rect x="360" y="36" width="58" height="34" rx="6" style="opacity:.8"/><rect x="424" y="36" width="58" height="34" rx="6" style="opacity:.55"/><rect x="488" y="36" width="58" height="34" rx="6" style="opacity:.4"/><rect x="552" y="36" width="58" height="34" rx="6" style="opacity:.3"/><rect x="616" y="36" width="58" height="34" rx="6" style="opacity:.15"/></g>
+<rect x="165" y="33" width="64" height="40" rx="8" class="sme"/>
+<text x="197" y="24" text-anchor="middle" class="b">나 · 3번 칸</text>
+<text x="40" y="92" class="s">끝 칸 · 한산, 시원</text>
+<text x="357" y="92" text-anchor="middle" class="s">환승 계단 앞 · 붐빔</text>
+<text x="674" y="92" text-anchor="end" class="s">끝 칸 · 한산, 시원</text>
+<rect x="80" y="126" width="250" height="128" rx="10" class="bg"/><rect x="390" y="126" width="250" height="128" rx="10" class="bg"/>
+<text x="96" y="148" class="s">지금 칸</text><text x="406" y="148" class="s">옆 칸 · 서 있는 사람 수만 보인다</text>
+<rect x="338" y="156" width="44" height="90" rx="4" class="card"/><rect x="338" y="156" width="44" height="90" rx="4" class="sink"/><rect x="346" y="166" width="28" height="30" rx="2" class="sink"/>
+<text x="360" y="230" text-anchor="middle" class="b">E</text>
+<use href="#std" transform="translate(290 220) scale(.7)" class="me"/>
+<g style="opacity:.5"><use href="#std" transform="translate(440 220) scale(.7)" class="npc"/><use href="#std" transform="translate(485 220) scale(.7)" class="npc"/><use href="#std" transform="translate(535 220) scale(.7)" class="npc"/><use href="#std" transform="translate(590 220) scale(.7)" class="npc"/></g>
+<path d="M306 176 H336" class="sme dash"/>
+<text x="360" y="284" text-anchor="middle" class="s">연결문 앞에서 쳐다보면 붐빔만 안다 · 빈자리와 낌새는 가 봐야 안다</text>
+</svg>
+<figcaption>위는 07-4·07-5 칸마다 다른 붐빔과 내 위치, 아래는 07-1·07-2 연결문과 옆 칸 미리 보기</figcaption>
+</figure>
+
+<h2>4. 항목</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">07-1</td><td>연결문으로 옆 칸 가기</td><td><ul>
+<li>객차 양 끝(노약자석 사이)에 연결문</li>
+<li>문 앞에서 E → 옆 칸의 반대쪽 끝으로 들어감</li>
+<li>달리는 중에도 가능. 연결 통로에는 손잡이가 없어 덜컹 때 체력이 더 빠짐</li>
+<li>한 통근에 옮기는 횟수 상한(가정 2번)</li>
+</ul></td><td>기획자 요청</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">07-2</td><td>옆 칸 미리 보기</td><td><ul>
+<li>연결문 창으로 옆 칸이 흐릿하게 보임</li>
+<li>보이는 것: 서 있는 사람 수(실루엣), 붐빔</li>
+<li>안 보이는 것: 빈자리, 승객의 낌새</li>
+<li>연결문 가까이에서 쳐다봐야 보임</li>
+</ul></td><td>-</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">07-3</td><td>옆 칸을 만드는 방법</td><td><ul>
+<li>들어가는 순간에 만듦(지금 역과 남은 구간에 맞춰)</li>
+<li>붐빔은 이 열차의 칸별 값(07-4)</li>
+<li>떠난 칸은 기억하지 않음. 되돌아가면 다시 만듦</li>
+<li>찜과 "찜한 자리" 계획은 칸을 옮기면 풀림</li>
+</ul></td><td>-</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">07-4</td><td>칸마다 다른 조건 (칸 고르기)</td><td><ul>
+<li>"한산하지만 힘든 칸"과 "붐비지만 편한 칸"</li>
+<li>환승 계단 앞 칸: 붐빔, 환승 검색 승객이 많음(환승역에서 한꺼번에 빔)</li>
+<li>끝 칸: 한산하고 시원함(<a href="05_car_commotion_v15.html">05</a>의 05-4)</li>
+<li>약냉방칸: 덜 붐비지만 더움(v2 03의 3장이 들어오면)</li>
+<li>승강장에서 문과 함께 칸도 고름</li>
+</ul></td><td>v2 99의 5장에서 옮김. <a href="90_anecdote_sources_v15.html">90</a>의 C-3</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">07-5</td><td>열차 안의 내 위치</td><td><ul>
+<li>10칸 가운데 몇 번째 칸인지 화면에 보임(예: 3-2 문)</li>
+<li>맨 끝 칸에서는 한쪽으로만 옮김</li>
+<li>내릴 역의 계단에서 먼 칸이면 내린 뒤 시간이 조금 더 듦(도착 시한이 빠듯한 날에만 의미)</li>
+</ul></td><td>-</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">07-6</td><td>옮기는 값</td><td><ul>
+<li>가는 길에 서 있는 사람을 헤쳐야 함(충돌, 민폐)</li>
+<li>옮긴 칸에서 처음 5초는 낌새가 안 보임(둘러보는 시간)</li>
+<li>캐리어·백팩을 메고 붐비는 칸을 옮기면 민폐가 더 오름</li>
+</ul></td><td>-</td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">07-7</td><td>승객도 칸을 옮긴다</td><td><ul>
+<li>다른 승객도 가끔 연결문으로 드나듦</li>
+<li>옆 칸에서 넘어온 승객은 자리를 찾는 경쟁자</li>
+<li>더운 칸에서는 나가는 승객이 늚</li>
+</ul></td><td>-</td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+<ul><li>승강장으로 옆 칸 가기: <a href="06_door_platform_v15.html">06</a>의 06-3을 "나"로 정하면, 정차 중에 승강장을 걸어 옆 칸의 가까운 문으로 타는 길이 하나 더 생김. 연결문보다 빠르지만 문이 닫히기 전에 닿아야 함</li></ul>
+
+<h2>5. v1을 바꾸는 곳</h2>
+<ul><li><a href="00_diagnosis_v15.html">00</a>의 6장 표: v1 09 단골 칸, v1 11 좌석 배치의 객차 양 끝</li></ul>
+
+<h2>6. 미결 사항</h2>
+<ul>
+<li>노약자석 사이에 연결문을 그릴 자리가 있는지(지금 객차 끝은 111px)</li>
+<li>옮길 때 화면을 넘기는 방법(짧게 어두워짐 / 통로를 실제로 걸어감)</li>
+<li>옮긴 칸에도 "초반 세 역에서 최소 2명" 보정을 걸지</li>
+<li>스킬 "단골 칸"과의 정리(칸별 붐빔을 알려 주는 스킬로 바꾸는 안)</li>
+<li>옮기는 것이 늘 이득이 되지 않게 하는 수치</li>
+<li>시뮬레이션 봇이 칸을 옮기는 판단 규칙</li>
+</ul>
+
+<nav class="foot"><a href="06_door_platform_v15.html">← 06 문과 승강장</a><a href="index.html">목록</a><a href="08_window_view_v15.html">08 창밖 연출 →</a></nav>
+</div></body></html>

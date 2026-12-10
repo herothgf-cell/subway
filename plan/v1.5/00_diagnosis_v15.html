@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>00 진단과 범위 v1.5 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">00</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.5</span><span class="tag">초안 2026-12-10</span></div>
+<h1>진단과 범위</h1><p>v1에서 무엇이 아쉬운가. 가설 네 개와 코드로 확인한 근거, 우선순위, v2에서 옮긴 항목, v1을 바꾸는 곳</p></header>
+<p class="status">기획자의 가설 네 개를 게임 코드(<code>index.html</code>)와 시뮬레이션 기록(<code>tools/baseline-v2.json</code>)으로 확인 · 계산값은 가중치로 셈한 것이며 실제 플레이에서 잰 값이 아님</p>
+
+<h2>1. 목표와 아쉬움</h2>
+<ul>
+<li><b>목표</b>: 지하철에서 관찰하면서 눈치게임으로 앉는 재미</li>
+<li><b>아쉬움</b>: 무언가 아쉬운데 어느 부분 때문인지 한마디로 짚이지 않음</li>
+<li><b>진단</b>: 지금은 정답표를 외우는 읽기 게임이고, 상대가 있는 눈치게임이 아님</li>
+</ul>
+
+<h2>2. 가설과 근거</h2>
+<div class="tw"><table>
+<tr><th>가설</th><th>코드로 확인한 것</th><th>판정</th><th>문서</th></tr>
+<tr><td><b>1. 패턴이 읽힌다</b><ul><li>승객 유형이 고정</li><li>사당에서 앉는 일이 많음</li></ul></td><td><ul>
+<li>유형이 역과 거의 1:1</li>
+<li>출근: 과잠 → 서울대입구 78%, 서류 봉투 → 서초·교대 91%, 등산복·환승 검색 → 사당 60%</li>
+<li>페이크는 1주차 0~11%</li>
+</ul></td><td>맞음</td><td><a href="02_clue_reading_v15.html">02</a></td></tr>
+<tr><td><b>2. 봇과 경쟁하지 않는다</b><ul><li>좌석과 손잡이가 1:1</li><li>앞에 서면 먼저 앉음</li></ul></td><td><ul>
+<li>좌석 54, 고리 54, 좌석 앞 서는 칸도 좌석당 하나</li>
+<li>정면에 서면 아무도 끼어들지 못하는 규칙(<code>seatOpen</code>)</li>
+<li>자리가 비는 순간의 경쟁은 0.15~1.2초 반응 시간 주사위</li>
+</ul></td><td>맞음, 핵심</td><td><a href="01_seat_rivalry_v15.html">01</a></td></tr>
+<tr><td><b>3. 출근 구간이 고정이다</b></td><td><ul>
+<li>캐릭터 4명이 각자 한 구간만 오감</li>
+<li>다른 목적지는 주말 약속뿐</li>
+</ul></td><td>부분적으로 맞음</td><td><a href="04_field_work_v15.html">04</a></td></tr>
+<tr><td><b>4. 앉아서 생기는 일이 양보뿐이다</b></td><td><ul>
+<li>앉으면 시간 3배, X로 건너뜀</li>
+<li>생기는 일: 양보 4종, 기대어 잠든 승객, 큰 소리 통화, 좁은 자리</li>
+</ul></td><td>맞음</td><td><a href="03_seated_events_v15.html">03</a></td></tr>
+</table></div>
+
+<h3>가설 1의 계산값: 처음 타 있던 승객이 내리는 역 (한계획 구간)</h3>
+<div class="tw"><table>
+<tr><th>통근</th><th>역별 비율</th><th>안 내림</th></tr>
+<tr><td>출근 (신림 → 강남)</td><td>봉천 5% · 서울대입구 10% · 낙성대 9% · <b>사당 13%</b> · 방배 6% · 서초 7% · 교대 14% · 강남 14%</td><td>23%</td></tr>
+<tr><td>퇴근 (강남 → 신림)</td><td>교대 5% · 서초 2% · 방배 5% · <b>사당 22%</b> · 낙성대 3% · 서울대입구 8% · 봉천 7% · 신림 18%</td><td>29%</td></tr>
+</table></div>
+<ul>
+<li>평소 유형 11칸(<code>ARCH_POOL</code>)의 가중치로 계산. 중간 승차, "초반 세 역 최소 2명" 보정, 특수 승객은 제외</li>
+<li>출근 때 사당 전 세 역을 합쳐 24%. 퇴근은 사당이 단일 최대</li>
+<li>시뮬레이션의 "앉아서 지난 역"은 8정거장 중 3.2~3.4역 → "대개 사당쯤에서 앉는다"는 체감과 어긋나지 않음</li>
+</ul>
+
+<h3>가설 2의 보충: 경쟁이 자리가 비기 전에 끝난다</h3>
+<ul>
+<li>서 있는 승객은 기본 46명 + 레벨당 3.2명 → 일반석 42석보다 이미 많음</li>
+<li>문제는 사람 수가 아니라 <b>한 좌석을 다툴 상대가 없다</b>는 것</li>
+<li>실제 객차: 혼잡도 100%일 때 좌석 54명에 입석 106명. 좌우 입석 사이의 빈자리 다툼은 흔한 일(<a href="90_anecdote_sources_v15.html">90</a>의 A-1)</li>
+<li>푸는 방향(2026-12-10 기획자 결정): 좌석 사이사이에 손잡이를 더 달아 자리마다 2인이 경쟁하게 함. 수는 1.5배로 못 박지 않음(<a href="01_seat_rivalry_v15.html">01</a>의 01-1)</li>
+</ul>
+
+<h2>3. 뿌리 문제 셋</h2>
+<div class="tw"><table>
+<tr><th>뿌리</th><th>가설</th><th>뜻</th></tr>
+<tr><td>읽기가 풀린 퍼즐이다</td><td>1, 3</td><td><ul><li>차림과 역의 짝을 외우면 불확실한 것이 안 남음</li><li>구간이 늘 같아 외울 것도 하나</li></ul></td></tr>
+<tr><td>눈치를 볼 상대가 없다</td><td>2</td><td><ul><li>상대가 "누가 내리나"라는 환경이지 다른 승객이 아님</li><li>앞자리를 먼저 잡으면 끝남</li></ul></td></tr>
+<tr><td>보상 뒤가 비어 있다</td><td>4</td><td><ul><li>앉는 것이 목표라 앉으면 할 일이 없음</li><li>시간을 빨리 감는 것이 답이 되어 있음</li></ul></td></tr>
+</table></div>
+
+<h2>4. 우선순위 (2026-12-10 결정)</h2>
+<ol>
+<li><b>자리 경쟁(가설 2)</b>: 목표에 가장 직접 닿음</li>
+<li><b>단서와 읽기(가설 1)</b>: 이것이 풀려야 외근이 "표를 한 번 더 외우기"로 끝나지 않음</li>
+<li><b>앉아 있을 때(가설 4)</b></li>
+<li><b>외근(가설 3)</b></li>
+<li>기타 요소: 칸 이동, 문과 승강장, 칸 안 소동. 창밖 연출은 나란히</li>
+</ol>
+<ul>
+<li>가설은 실험 스위치로 미리 가르지 않음. 구현한 뒤 기획자가 직접 해 보고 판단</li>
+<li>만들기 전에 항목마다 개발 여부를 승인받음(<a href="index.html">목록</a>의 관리 규칙)</li>
+</ul>
+
+<h2>5. v2에서 옮긴 항목</h2>
+<p class="note">v2 문서에는 옮긴 곳을 가리키는 한 줄만 남겼다. 옮긴 항목은 v1.5 문서가 기준이다.</p>
+<div class="tw"><table>
+<tr><th>v2 문서와 장</th><th>내용</th><th>옮긴 곳</th></tr>
+<tr><td>v2 01 전체</td><td>앉아서 할 일 고르기, 앉은 자리 사건, 졸음 참기</td><td><a href="03_seated_events_v15.html">03</a>의 03-1, 03-2와 사건 목록</td></tr>
+<tr><td>v2 02의 2장</td><td>앉아 있는 승객의 행동과 자세</td><td><a href="02_clue_reading_v15.html">02</a>의 02-3</td></tr>
+<tr><td>v2 99의 1장</td><td>창밖 연출</td><td><a href="08_window_view_v15.html">08</a></td></tr>
+<tr><td>v2 99의 2장</td><td>승강장 미니 플레이</td><td><a href="06_door_platform_v15.html">06</a>의 06-6</td></tr>
+<tr><td>v2 99의 3장</td><td>안내방송</td><td><a href="05_car_commotion_v15.html">05</a>의 05-3</td></tr>
+<tr><td>v2 99의 4장</td><td>자리 물려주기</td><td><a href="01_seat_rivalry_v15.html">01</a>의 01-9</td></tr>
+<tr><td>v2 99의 5장</td><td>칸 고르기</td><td><a href="07_car_move_v15.html">07</a>의 07-4</td></tr>
+</table></div>
+<ul><li>v2에 그대로 둔 것: 02의 3장(특수 승객 변형)·4장(단골 승객), 03 계절과 막차, 04 도감과 업적, 05 캐릭터 퀄업, 06 출발 시각 고르기, 99의 6장(조건부 항목)</li></ul>
+
+<h2>6. v1을 바꾸는 v1.5 항목</h2>
+<p class="note">v1 문서를 고치기 전에 이 표에서 그 장을 찾아본다. 지금은 모두 기획 초안이라 v1 본문은 건드리지 않았다.</p>
+<div class="tw"><table>
+<tr><th>v1.5 문서</th><th>바꾸는 v1 문서와 장</th><th>바뀌는 내용</th><th>상태</th></tr>
+<tr><td><a href="01_seat_rivalry_v15.html">01</a> 자리 경쟁</td><td><ul><li><a href="../v1/11_seat_grade_v1.html">11</a> 입석 위치</li><li><a href="../v1/07_gaze_v1.html">07</a> 시선 눈치</li><li><a href="../v1/09_passive_skill_v1.html">09</a> 빠른 엉덩이·환승 고수</li><li><a href="../v1/16_difficulty_fatigue_v1.html">16</a> 경쟁자 압박</li><li><a href="../v1/06_special_passenger_v1.html">06</a>의 4장 양심 승객</li></ul></td><td><ul><li>좌석 사이에 고리와 서는 칸이 더 생김(v1 <a href="../v1/20_hands_v1.html">20</a>의 고리 배정도 바뀜) → 좌석 사이마다 36개(고리 54 → 90), 사이 칸은 반 걸음 뒤 지그재그</li><li>정면에 서면 독점하던 규칙이 바뀜 → 정면·스크린 독점 삭제, 정면은 반응 -0.3초</li><li>봇이 시선에 반응함 → 눈치 순간의 눈짓, 반응 배수·시선 민감도를 성격으로</li><li>경쟁자 반응 속도를 다루는 스킬의 뜻을 다시 정함 → 빠른 엉덩이: 바로 앉기 민폐 줄임 · 환승 고수: 환승역 눈치 순간 1.5배</li><li>양보에 가로채기 변수 → 끼어드는 쪽에 서면 막음</li></ul></td><td><span class="st ok">구현됨</span> 2026-12-10. v1 본문은 그대로</td></tr>
+<tr><td><a href="02_clue_reading_v15.html">02</a> 단서와 읽기</td><td><ul><li><a href="../v1/06_special_passenger_v1.html">06</a> 유형별 낌새(<code>tell</code>)</li><li><a href="../v1/03_line_expansion_v1.html">03</a> 구간별 승객 가중치</li><li><a href="../v1/09_passive_skill_v1.html">09</a> 관찰력 카드</li><li><a href="../v1/16_difficulty_fatigue_v1.html">16</a> 페이크 비율</li></ul></td><td><ul><li>유형별 하차 가중치가 평평해짐</li><li>둘째 단서가 생김</li><li>관찰력 카드의 "자주 내리는 역"의 뜻이 바뀜</li></ul></td><td><span class="st wait">결정 전</span></td></tr>
+<tr><td><a href="03_seated_events_v15.html">03</a> 앉아 있을 때</td><td><ul><li><a href="../v1/11_seat_grade_v1.html">11</a> 회복 보정</li><li><a href="../v1/18_tutorial_v1.html">18</a> 앉기 안내</li><li><a href="../v1/06_special_passenger_v1.html">06</a> 기대어 잠든 승객·큰 소리 통화·양심 승객</li></ul></td><td><ul><li>시간 3배·X 건너뛰기와 사건의 관계</li><li>앉은 자리 사건이 늘어 빈도 합을 다시 봄</li></ul></td><td><span class="st wait">결정 전</span></td></tr>
+<tr><td><a href="04_field_work_v15.html">04</a> 외근</td><td><ul><li><a href="../v1/04_schedule_v1.html">04</a> 일정</li><li><a href="../v1/17_card_choice_v1.html">17</a> 회사 카드</li><li><a href="../v1/12_daily_plan_v1.html">12</a> 계획표</li><li><a href="../v1/14_diary_v1.html">14</a> 일기</li></ul></td><td><ul><li>평일에도 집·회사가 아닌 목적지가 생김</li></ul></td><td><span class="st wait">결정 전</span></td></tr>
+<tr><td><a href="05_car_commotion_v15.html">05</a> 칸 안 소동</td><td><ul><li><a href="../v1/06_special_passenger_v1.html">06</a> 통로 판매</li><li><a href="../v1/10_item_v1.html">10</a> 이어폰</li></ul></td><td><ul><li>통로 판매에 단속 변형</li><li>이어폰에 방송을 놓치는 대가</li></ul></td><td><span class="st wait">결정 전</span></td></tr>
+<tr><td><a href="06_door_platform_v15.html">06</a> 문과 승강장</td><td><ul><li><a href="../v1/05_transfer_v1.html">05</a> 쓸려 내림</li><li><a href="../v1/02_character_v1.html">02</a> 오신입 뛰어타기</li><li><a href="../v1/04_schedule_v1.html">04</a> 열차 한 대 보내기, 도착 시한</li></ul></td><td><ul><li>문 앞에서 고를 것이 늚</li><li>뛰어타기가 누구나 하는 행동이 됨</li></ul></td><td><span class="st wait">결정 전</span></td></tr>
+<tr><td><a href="07_car_move_v15.html">07</a> 칸 이동</td><td><ul><li><a href="../v1/09_passive_skill_v1.html">09</a> 단골 칸</li><li><a href="../v1/11_seat_layout_mockup.html">11 좌석 배치</a>의 객차 양 끝</li></ul></td><td><ul><li>객차 끝에 연결문이 생김</li><li>"단골 칸"과 이름·역할을 정리</li></ul></td><td><span class="st wait">결정 전</span></td></tr>
+<tr><td><a href="08_window_view_v15.html">08</a> 창밖 연출</td><td><ul><li><a href="../v1/03_line_expansion_v1.html">03</a>의 3장 한강 구간</li><li><a href="../v1/07_gaze_v1.html">07</a> 창문 반사</li></ul></td><td><ul><li>구간마다 창밖 풍경이 생김</li><li>규칙은 안 바꾸는 것이 기본</li></ul></td><td><span class="st wait">결정 전</span></td></tr>
+</table></div>
+
+<nav class="foot"><span></span><a href="index.html">목록</a><a href="01_seat_rivalry_v15.html">01 자리 경쟁 →</a></nav>
+</div></body></html>

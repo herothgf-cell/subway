@@ -29,7 +29,9 @@ function test(name,fn){try{fn();pass++;console.log("  통과  "+name);}catch(e){
 const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.6,workBase:0,homeBase:35,
   fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,hardCurve:0,jamFeel:0,hardCap:170,
   pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pBadge:.15,pStroller:.15,pHurt:.15,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,spMonMax:1,spMonK:.6,spBusyK:1.4,spZoneK:1.5,bSindorim:1.5,bGangnamPm:1.4,bHongdae:1.5,bDosim:1.2,gapDosim:.75,pZoneArch:.25,pGame:.4,xferApp:.4,xferAppFake:.2,rushFast:.5,rushSeat:.15,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
-  bonusDay:15,bonusWk:.1,paydayPts:30,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3};
+  bonusDay:15,bonusWk:.1,paydayPts:30,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3,
+  gapStep:1,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soDur:.8,soSlow:.25,soLook:.4,soGrabWin:.9,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,soHip:.3,soXferDur:1.5,   // v1.5 01 자리 경쟁 (2026-12-10)
+  claimR:52,endSlide:.35,snatchP:.6,snatchAt:.8,snatchPtsK:.4,heirPts:10,heirR:90};
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 
 test("defaults_match_old_constants",()=>{const c=load();
