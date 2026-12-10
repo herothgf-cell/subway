@@ -1411,9 +1411,12 @@ const SETTLE_KIND={drama:"phone",game:"phone",makeup:"pouch",knit:"bag",bookOpen
 /* 02-3 앉은 승객의 행동 (유형과 따로 붙는다). kind는 그 행동의 내릴 낌새(hint의 icon): 폰을 넣고 고개를 든다 · 책을 덮어 넣는다 · 화들짝 깨어 역 이름을 본다(늦게) ·
    통화 "어, 이제 내려" · 파우치를 닫는다 · 아이 신발을 신긴다. 다리 벌림·옆자리 짐은 v1 06 넓게 앉기(특수 승객)의 겉모습 변형(spv) */
 const ACTS={phone:{w:34,kind:"phone"},book:{w:12,kind:"book"},doze:{w:14,kind:"wake"},call:{w:8,kind:"call"},makeup:{w:8,kind:"pouch"},kid:{w:4,kind:"kid"}};
-function rollAct(arch){
+// 2026-12-10 기획자 결정: 화장(02-3 행동, 02-4 "화장을 막 시작함")은 여자 모습의 승객만 한다. 3D 모델(characters.js)은 유형과 변형(승객 번호 % 3: 0 기본, 1·2 vars)으로 정해지고, 머리 모양 단발·긴 머리·포니테일·파마를 여자 모습으로 본다. 모델을 바꾸면 이 표도 함께 고친다
+const FEM_LOOK={office:[2],hiker:[2],lawyer:[0,2],teen:[0,1],shopper:[0,1,2],plain:[2],mom:[0,1,2],elder:[2]};
+const femLook=(arch,id)=>(FEM_LOOK[MODEL_KEYS.has(arch)?arch:(ARCH[arch]&&ARCH[arch].look)||"plain"]||[]).includes(id%3);
+function rollAct(arch,id){
   if(arch==="sleeper"||arch==="elder"||Math.random()>=TUNE.pAct)return null;
-  const ks=Object.keys(ACTS).filter(k=>!(k==="kid"&&!["plain","office","outing"].includes(arch))&&!(k==="makeup"&&arch==="hiker")),t=ks.reduce((a,k)=>a+ACTS[k].w,0);
+  const ks=Object.keys(ACTS).filter(k=>!(k==="kid"&&!["plain","office","outing"].includes(arch))&&!(k==="makeup"&&(arch==="hiker"||!femLook(arch,id)))),t=ks.reduce((a,k)=>a+ACTS[k].w,0);
   let r=Math.random()*t;for(const k of ks){r-=ACTS[k].w;if(r<0)return k;}return null;
 }
 function actNow(p){   // 지금 보이는 행동 (3D·2D 공통): 오래 갈 신호 > 교통카드(곧 내림, 두 정거장 안) > 행동
@@ -1428,7 +1431,7 @@ function assignHints(p){
   p.talk=null;   // v1의 하차 말풍선은 쓰지 않는다. 02-5의 한마디(talkTick)는 통화·일행만, 거리만 말한다
  p.talked=false;
   p.peek=p.arch!=="sleeper"&&p.arch!=="elder"&&Math.random()<.3;
-  p.settle=!leave&&p.arch!=="sleeper"&&p.arch!=="elder"&&p.act!=="doze"&&p.act!=="kid"&&p.act!=="call"&&Math.random()<TUNE.pSettle?(p.act==="book"?"bookOpen":p.act==="makeup"?"makeup":pick(["drama","game","knit","lunch","bookOpen","makeup"])):null;   // 02-4: 책·화장을 하던 사람은 그 일을 "막 시작"한 모습으로
+  p.settle=!leave&&p.arch!=="sleeper"&&p.arch!=="elder"&&p.act!=="doze"&&p.act!=="kid"&&p.act!=="call"&&Math.random()<TUNE.pSettle?(p.act==="book"?"bookOpen":p.act==="makeup"?"makeup":pick(femLook(p.arch,p.id)?["drama","game","knit","lunch","bookOpen","makeup"]:["drama","game","knit","lunch","bookOpen"])):null;   // 02-4: 책·화장을 하던 사람은 그 일을 "막 시작"한 모습으로
   if(p.settle)p.kind=SETTLE_KIND[p.settle];
   p.cardHold=leave&&p.arch!=="sleeper"&&p.act!=="doze"&&p.act!=="kid"&&!p.mate&&Math.random()<TUNE.pCard;   // 02-4 곧 내림: 아무것도 꺼내지 않고 교통카드를 쥐고 있다
   p.dozeMiss=leave&&p.act==="doze"&&!p.mate&&!tutLeg()&&Math.random()<TUNE.dozeMiss;   // 02-8 졸다 지나치기
@@ -2540,7 +2543,7 @@ function likelyStop(p){   // 차림과 사정(둘째 단서)을 함께 보고 �
 let PID=0;
 function makePerson(arch,from){
   const err=rollErr(arch,G.route,from);   // 02-2 오늘의 사정은 하차역보다 먼저 정한다
-  const p={id:++PID,arch,x:0,y:0,face:0,state:"standing",seat:null,err,act:rollAct(arch),dest:sampleDest(arch,G.legKey,G.route,from,{err,board:from>0}),
+  const p={id:++PID,arch,x:0,y:0,face:0,state:"standing",seat:null,err,act:rollAct(arch,PID),dest:sampleDest(arch,G.legKey,G.route,from,{err,board:from>0}),
     shirt:arch==="plain"?pick(["#5d7a99","#7d6f8f","#4f7f73","#946a57","#55606e"]):ARCH[arch].shirt,
     hair:arch==="hiker"||arch==="elder"?"#c9c5bd":pick(HAIR),skin:pick(SKIN),jit:rand(0,.14),tell:pick(TELLS),
     fakeT:0,hx:0,hy:0,wt:rand(1,5),ph:rand(0,TAU),delay:null,step:0,bubble:null,bt:0};
