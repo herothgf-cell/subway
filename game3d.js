@@ -292,7 +292,7 @@ const EPROP={
  stick:()=>grp([C.cyl(.017,.26,"#22262b")],[glow(.055,"#9fe8ff"),0,.17,0],[C.cyl(.04,.02,"#fffdf5"),0,.12,0]),   // 응원봉 (빛나는 머리)
 };
 const ERR_STAND={hosp:"hand",gift:"hand",folder:[.24,.13,.03,0,0,.1],flower:[.12,.14,.21,-.5,0,.35],gym:[-.25,-.08,-.04],stick:[.13,.5,-.2,0,0,-.25],travel:"floor"};
-const ERR_SIT={hosp:[.16,.12,.31,-1.35,0,0],gift:[-.33,-.27,.24],folder:[0,.24,.26,-.25,0,0],flower:[-.08,.24,.3,-.3,0,.95],gym:[0,.17,.33],stick:[.13,.28,.29,-.35,0,0],travel:"floor"};
+const ERR_SIT={hosp:[.16,.12,.31,-1.35,0,0],gift:"under",folder:[0,.24,.26,-.25,0,0],flower:[-.08,.24,.3,-.3,0,.95],gym:[0,.17,.33],stick:[.13,.28,.29,-.35,0,0],travel:"floor"};
 const HV=new THREE.Vector3();
 function errSync(p,p3,u,time){
   const k=p.err;if(u.epK===k&&!k)return;
@@ -301,12 +301,13 @@ function errSync(p,p3,u,time){
   u.ep=u.ep||{};let g=u.ep[k];
   if(!g){g=EPROP[k]();u.ep[k]=g;ownAll(u,g);}
   const sat=p.state==="seated",at=(sat?ERR_SIT:ERR_STAND)[k];g.visible=true;
+  if(at==="under"){if(g.parent!==u.hold)u.hold.add(g);g.position.set(0,.14,.44);g.rotation.set(0,Math.PI/2,0);return;}   // 2026-12-10 기획자: 둘 자리가 없으면 양다리 사이에(정강이 사이 바닥에 세로로). 종아리 뒤(좌석 아래)는 좌석 앞판에 가려 단서가 안 보였다. 전에는 엉덩이 옆 바깥에 붙여 옆 사람 다리 사이에 끼어 보였다
   if(at==="floor"){if(g.parent!==u.hold)u.hold.add(g);   // 바퀴 가방은 바닥에 세운다
     if(sat)g.position.set(.3,.21,.5),g.rotation.set(0,.3,0);else g.position.set(.36,.21,.04),g.rotation.set(0,Math.PI/2,0);return;}
   if(at==="hand"){   // 2026-12-10 오류 수정(쇼핑백이 공중에 뜸, 기획자: 봇도 한 손에 하나): 고리를 잡는 손(holdArmOf)에 쥔다. 다른 손은 유형의 소품이 있고, 소품을 든 동안은 고리를 잡지 않는다(index.html ringsTick)
     let s=holdArmOf(p);u.hold.updateMatrixWorld(true);
     if(!s&&u.spd>=.15){let by=1e9;for(const a of[1,-1]){HV.set(0,-.25,0);p3.arms[a].el.localToWorld(HV);p3.torso.worldToLocal(HV);if(HV.y<-.02&&HV.y<by){by=HV.y;s=a;}}}   // 두 손에 짐을 든 차림이 걸을 때: 짐을 든(내려뜨린) 손에 함께 든다
-    if(!s){if(g.parent!==u.hold)u.hold.add(g);g.position.set(.24,.14,.1);g.rotation.set(0,.4,0);return;}   // 두 손에 짐을 든 차림이 서 있을 때: 발밑에 내려놓는다
+    if(!s){if(g.parent!==u.hold)u.hold.add(g);g.position.set(0,.14,-.17);g.rotation.set(0,0,0);return;}   // 두 손에 짐을 든 차림이 서 있을 때: 종아리 뒤 바닥에 내려놓는다 (2026-12-10 기획자: 발 옆 바깥은 옆 사람과 겹쳤다)
     if(g.parent!==p3.torso)p3.torso.add(g);
     HV.set(0,-.25,0);p3.arms[s].el.localToWorld(HV);p3.torso.worldToLocal(HV);g.position.set(HV.x,HV.y-.17,HV.z);g.rotation.set(0,Math.PI/2,0);return;}   // 손 아래에 매달린다 (손이 움직이면 따라간다. 멀리 있어도 같은 계산)
   if(g.parent!==p3.torso)p3.torso.add(g);
