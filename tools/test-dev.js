@@ -33,7 +33,7 @@ const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.
   gapStep:1,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soDur:.8,soSlow:.25,soLook:.4,soGrabWin:.9,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,soHip:.3,soXferDur:1.5,   // v1.5 01 자리 경쟁 (2026-12-10)
   claimR:52,endSlide:.35,snatchP:.6,snatchAt:.8,snatchPtsK:.4,heirPts:10,heirR:90,
   topCap:.45,pErrand:.3,errBoost:14,pAct:.65,pSettle:.45,pCard:.35,talkR:95,talkGap:9,flowFri:.35,flowRain:.4,flowVac:.5,flowNoise:.3,flowShow:.6,hubPre:2,hopK:2.2,fakeMove:.25,dozeMiss:.3,pPair:.12,pairSplit:.55,   // v1.5 02 단서와 읽기 (2026-12-10)
-  seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,phoneSeK:.5,napRec:1.6,napAlarmK:.6,napFill:12,napDeep:.6,napLate:2,napMiss:.7,napMissSta:15,
+  seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,phoneSeK:.5,napRec:1.6,napLate:2,napMiss:.3,napMissPer:.08,napMissMax:.7,napMissSta:30,napMissSlack:1,
   vidT:40,vidRec:.7,leanPts:12,talkLong:12,talkSight:.6,candySta:5,elbowP:.6,elbowSta:2,pPet:.3,petK:1.5,petSta:3,scoldT:15,pScold:.7,scoldNuis:6,fakeR:150,fakeCatch:.7,fakeNuis:20,   // v1.5 03 앉아 있을 때 (2026-12-10)
   fieldWk0:2,fieldTries:2,pFieldWk:.4,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2};   // v1.5 04 외근 (2026-12-10)
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
