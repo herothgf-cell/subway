@@ -9,7 +9,7 @@ var __bot=(function(){
   endLeg=function(fail){
     const b=run.points,pb=profile.points,g=G;
     last={fail:fail||null,stamina:g.stamina,nuis:g.nuis,bumps:g.bumps,seatStops:g.seatStops,planHits:g.planHits,yields:g.yields,st:g.st,
-      dp:(g.dp||[]).map(d=>[d.k,d.status]),planPts:g.planPts||0,planDone:g.planDone||0,planFail:g.planFail||0,planN:g.planN||0,meltdowns:g.meltdowns||0,eyeN:g.eyeN||0,packHits:g.packHits||0,narrowSat:g.narrowSat||0,sweeps:g.sweeps||0,combo:run.combo||0};
+      dp:(g.dp||[]).map(d=>[d.k,d.status]),planPts:g.planPts||0,planDone:g.planDone||0,planFail:g.planFail||0,planN:g.planN||0,meltdowns:g.meltdowns||0,eyeN:g.eyeN||0,soN:g.soN||0,soClean:(g.log||[]).filter(e=>e.k==="soClean").length,packHits:g.packHits||0,narrowSat:g.narrowSat||0,sweeps:g.sweeps||0,combo:run.combo||0};
     _endLeg(fail);
     last.dp=(g.dp||[]).map(d=>[d.k,d.status]);last.planPts=g.planPts||0;last.planDone=g.planDone||0;last.planN=g.planN||0;last.combo=run?run.combo:0;
     last.gained=profile.points-pb;   // 15 이후: 번 포인트는 편도가 끝날 때 곧바로 지갑(profile.points)으로 들어간다
@@ -51,17 +51,14 @@ var __bot=(function(){
     // v1.5 01-8: 양보한 뒤 끼어들려는 쪽에 선다 (읽는 봇만)
     if(g.yieldGo&&g.yieldGo.sn&&cfg.archRead&&!st.ygSide){st.ygSide=1;yieldSide(g.yieldGo.sd);}
     if(!g.yieldGo)st.ygSide=0;
-    // v1.5 01-4 눈치 순간: 상대의 자세(성격)와 내 민폐를 보고 고른다. 반응 속도가 아니라 고르는 것
+    // v1.5 01-4 눈치 순간 (2026-12-10 타이밍): 봇은 바늘을 볼 수 없으니 초록 너비에 비례한 확률로 결과를 뽑는다. 숙련 봇일수록 초록에 잘 맞춘다
     if(g.so){const so=g.so,o=so.opp;
-      if(st.so!==so){st.so=so;st.soCh=null;
-        if(cfg.archRead){if(weary(o)&&!desperate(o))st.soCh="back";else if(o.per==="shy"||o.per==="kind")st.soCh="look";else if(o.per==="bold"||desperate(o))st.soCh=g.nuis<40?"grab":"back";else st.soCh=so.front?null:(g.nuis<45?"grab":"look");}
-        else if(cfg.yields)st.soCh=g.nuis<50?"grab":null;   // 보통 봇: 웬만하면 바로 앉는다
-        else st.soCh=Math.random()<.5?"grab":null;   // 초보: 반쯤은 그냥 둔다
-        st.soW=cfg.react;}
+      if(st.so!==so){st.so=so;st.soW=cfg.react;st.soCh=cfg.archRead&&weary(o)&&!desperate(o)?"back":"press";if(cfg.archRead&&(o.per==="shy"||o.per==="kind"))mouse.inside=true;}
+      if(cfg.archRead){mouse.inside=true;mouse.x=o.x;mouse.y=o.y;}   // 읽는 봇은 상대를 쳐다보며 눈짓 준비
       st.soW-=DT;
-      if(st.soCh==="look"){mouse.inside=true;mouse.x=o.x;mouse.y=o.y;}
-      else if(st.soW<=0&&st.soCh==="grab")trySit(null);
-      else if(st.soW<=0&&st.soCh==="back")soResolve("back");
+      if(st.soW<=0){if(st.soCh==="back")soResolve("back");
+        else{const w=soGreenW(g,so),k=cfg.archRead?2.6:cfg.yields?1.8:1.1,pG=Math.min(.95,w*k),pN=Math.min(1-pG,.45),r=Math.random();
+          soResolve("press",r<pG?"green":r<pG+pN?(Math.random()<.5?"early":"late"):Math.random()<.6?"miss":"tooEarly");}}
       return;}
     // 시선: 0.35초마다 주변 좌석을 훑는다. 목표가 있으면 절반은 목표를 본다
     st.lookT=(st.lookT||0)-DT;

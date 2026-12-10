@@ -81,6 +81,7 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
     "가방에 밀림/편도":avg(legs.map(l=>l.packHits||0)).toFixed(2),
     "좁은 자리 착석/편도":avg(legs.map(l=>l.narrowSat||0)).toFixed(2),
     "눈 마주침/편도":avg(legs.map(l=>l.eyeN||0)).toFixed(2),
+    "눈치 순간/편도 (그 가운데 깔끔)":avg(legs.map(l=>l.soN||0)).toFixed(2)+" ("+avg(legs.map(l=>l.soClean||0)).toFixed(2)+")",   // v1.5 01-4 (2026-12-10): 자주 뜨면 피곤하다는 걱정을 보며 맞춘다
     "쓸려 내림/편도":avg(legs.map(l=>l.sweeps||0)).toFixed(2),
     // 2026-11-26 (다음 구현 순서 2단계): 주차별 곡선과 편도 한 번의 체력
     "주차별 생존(그 주를 다 버틴 런)":Array.from({length:WEEKS},(_,i)=>pct(runs.filter(r=>r.some(l=>l.week===i+1&&l.wkDone)).length/RUNS)).join(" / "),
