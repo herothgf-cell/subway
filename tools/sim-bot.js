@@ -17,7 +17,8 @@ var __bot=(function(){
   // 계획표: smart는 봇이 지킬 만한 계획만, random은 아무거나 3개 적는다
   function botPickPlans(cfg){
     if(!run.cand)return;
-    if(cfg.planPolicy==="random"){const c=run.cand.slice();run.picks=[];while(run.picks.length<3&&c.length)run.picks.push(c.splice(irand(0,c.length-1),1)[0]);}
+    if(cfg.planPolicy==="random"){const c=run.cand.filter(k=>k!=="carwin");   // v1.5 07: 봇은 칸을 옮기지 않으므로 "옆 칸의 도박"은 적지 않는다
+   run.picks=[];while(run.picks.length<3&&c.length)run.picks.push(c.splice(irand(0,c.length-1),1)[0]);}
     else{const pre=run.picks.filter(k=>isPre(k));run.picks=pre.concat((cfg.planLikes||[]).filter(k=>run.cand.includes(k)&&!pre.includes(k))).slice(0,3);}   // 미리 적은 줄은 그대로 둔다
   }
   function pickDoor(cfg){

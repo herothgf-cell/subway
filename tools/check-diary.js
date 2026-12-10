@@ -81,7 +81,7 @@ for (const k of ["met_carrier", "met_call", "met_drunk", "carrierHit", "carrierO
 }
 // 모든 문장: 채우지 못한 {…}가 남지 않고, 느낌표가 없다(4장 톤 규칙)
 const keys = Object.keys(D.DIARY);
-for (const k of keys) every("채움 " + k, { log: [{ k, arch: "student", n: 2, total: 3, done: 1, fail: 2, doneName: "가", failName: "나", st: "사당" }], dp: dp(3, 1), bumps: 2 },
+for (const k of keys) every("채움 " + k, { log: [{ k, arch: "student", n: 2, total: 3, done: 1, fail: 2, doneName: "가", failName: "나", st: "사당", c0: 3, c1: 4 }], dp: dp(3, 1), bumps: 2 },
   d => d.lines.concat(d.head, d.tail).find(l => /[{}!]/.test(l)));
 
 // 23번: 유모차·휠체어는 그날 만난 쪽으로 적는다

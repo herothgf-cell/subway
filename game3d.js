@@ -35,7 +35,7 @@ function init(){
   add(slab(HL*2,.1,HW*2,basic("#fbf6e8")),0,2.42,0);                                 // 천장
   add(slab(HL*2+8,.1,3.4,basic("#cfcbc0")),0,-.06,HW+1.75);                          // 승강장
   add(slab(HL*2+8,.02,.2,basic("#F2B705")),0,0,HW+.45);
-  for(const s of[-1,1])add(slab(.1,2.5,HW*2,pm(true,3,2)),s*(HL+.05),1.2,0);          // 양 끝 벽
+  const ends=buildEnds(add,slab,pm(true,3,2));                                        // 양 끝 벽 (v1.5 07-1: 가운데 통로에 연결문)
   const wallMat=pm(true,3,2),doors=[],poles=[],rings=[],win=basic("#2c3550"),green=basic("#39b36b");
   const adTex=n=>C.canvasTex(512,128,x=>{x.fillStyle="#fffdf2";x.fillRect(0,0,512,128);x.strokeStyle=C.INK;x.lineWidth=8;x.strokeRect(4,4,504,120);
     x.fillStyle="rgba(255,225,60,.8)";x.fillRect(n?70:40,66,n?250:330,34);x.fillStyle=C.INK;x.font='700 60px "Gaegu","Malgun Gothic",sans-serif';x.fillText(["오늘의 계획: 앉아서 간다","월요병엔 착석","계획대로, 2호선"][n%3],n%3===0?28:72,88);});
@@ -82,9 +82,50 @@ function init(){
   const meP=makeMe();
   const meHold=new THREE.Group();meHold.add(meP.root);scene.add(meHold);
   const ringKey=new Map(rings.map(o=>[o.b+"|"+o.k+"|"+o.side,o]));   // 좌석(구간·번호·쪽) → 고리
-  R={renderer,scene,cam,doors,poles,rings,ringKey,zoneG,tutM,units:new Map(),pool:{},me:{p3:meP,hold:meHold,walk:0,lx:0,ly:0},camPos:V(0,1.7,0),fp:0,fr:0,pd:0,g:null,v:new THREE.Vector3()};
+  R={renderer,scene,cam,doors,poles,rings,ringKey,zoneG,tutM,ends,units:new Map(),pool:{},me:{p3:meP,hold:meHold,walk:0,lx:0,ly:0},camPos:V(0,1.7,0),fp:0,fr:0,pd:0,g:null,v:new THREE.Vector3()};
   if(typeof DEBUG!=="undefined"&&DEBUG)window.__R3=R;   // 개발용 주소에서만: 3D 상태 확인용
   if(typeof DEBUG!=="undefined"&&DEBUG)window.R3D=R;   // 개발용(?debug=1): 콘솔에서 3D 장면 확인
+}
+/* ---------- v1.5 07 연결문과 옆 칸 ---------- */
+// 07-1 객차 양 끝 벽 가운데(노약자석 사이 통로)에 연결문. 문짝 위쪽에 창이 있고, 창 너머에 옆 칸(바닥·벽·좌석과 서 있는 사람 실루엣)을 둔다.
+// 07-2 창은 반투명 유리라 흐릿하다. 연결문 가까이에서 쳐다볼 때만(index.html peekK) 실루엣이 진해진다. 빈자리와 낌새는 그리지 않는다. 맨 끝 칸의 바깥쪽은 승무원실 벽(문 없음)
+const CD_W=.96,CD_H=1.98;
+function signTex(t,sub){return C.canvasTex(256,72,x=>{x.fillStyle="#1f2a44";x.fillRect(0,0,256,72);x.strokeStyle="#fff";x.lineWidth=5;x.strokeRect(6,6,244,60);x.fillStyle="#fff";x.textAlign="center";
+  x.font='800 '+(sub?34:38)+'px "Pretendard","Malgun Gothic",sans-serif';x.fillText(t,128,sub?40:50);if(sub){x.font='700 15px "Pretendard","Malgun Gothic",sans-serif';x.fillStyle="#c3cbda";x.fillText(sub,128,60);}});}
+function buildEnds(add,slab,wm){
+  const ends=[],DZ=Z(MID_Y),door="#d5dce0",room=new THREE.MeshBasicMaterial({color:"#c9c2ad"});
+  for(const s of[-1,1]){const x=s*(HL+.05),e={s};
+    const wall=(z0,z1)=>{if(z1-z0>.01)add(slab(.1,2.5,z1-z0,wm),x,1.2,(z0+z1)/2);};
+    wall(-HW,DZ-CD_W/2);wall(DZ+CD_W/2,HW);add(slab(.1,2.45-CD_H,CD_W,wm),x,(CD_H+2.45)/2,DZ);   // 문 둘레 벽
+    e.cab=add(slab(.1,CD_H,CD_W,wm),x,CD_H/2,DZ);   // 승무원실 쪽: 문 자리를 벽으로 막는다
+    const leaf=new THREE.Group(),bx=(h,w,y,z)=>{const m=C.box(.05,h,w,door);m.position.set(0,y,z);leaf.add(m);};
+    bx(.95,CD_W,.475,0);bx(CD_H-1.78,CD_W,(1.78+CD_H)/2,0);bx(.83,.12,1.365,-(CD_W/2-.06));bx(.83,.12,1.365,CD_W/2-.06);   // 문짝: 아래 판, 위 띠, 창 양옆
+    const gm=new THREE.MeshBasicMaterial({color:"#b7c6cf",transparent:true,opacity:.82,depthWrite:false,side:THREE.DoubleSide}),glass=new THREE.Mesh(new THREE.PlaneGeometry(CD_W-.24,.83),gm);
+    glass.rotation.y=Math.PI/2;glass.position.set(0,1.365,0);glass.renderOrder=2;leaf.add(glass);
+    const hd=C.box(.04,.26,.04,"#8b969c");hd.position.set(-s*.05,1.0,CD_W/2-.14);leaf.add(hd);   // 손잡이
+    leaf.position.set(x-s*.035,0,DZ);add(leaf,x-s*.035,0,DZ);e.leaf=leaf;e.glass=gm;e.z0=DZ;
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(.78,.22),new THREE.MeshBasicMaterial({map:signTex("연결문")}));sign.rotation.y=-s*Math.PI/2;add(sign,x-s*.06,2.2,DZ);e.sign=sign;   // 문 위 표지: 옆 칸 번호
+    // 창 너머 옆 칸: 바닥·천장·양옆 벽·좌석 줄. 조명 없이 옅은 색으로 칠한다(유리 너머라 흐리게 보인다)
+    const nb=new THREE.Group(),L=6,cx=s*(HL+.1+L/2);add(nb,0,0,0);
+    const put=(m,px,py,pz)=>{m.position.set(px,py,pz);nb.add(m);};
+    put(new THREE.Mesh(new THREE.BoxGeometry(L,.1,HW*2),room),cx,-.05,0);put(new THREE.Mesh(new THREE.BoxGeometry(L,.1,HW*2),basic("#efe9da")),cx,2.42,0);
+    for(const sd of[-1,1]){put(new THREE.Mesh(new THREE.BoxGeometry(L,2.5,.1),basic("#d7dde0")),cx,1.2,sd*(HW+.05));put(C.box(L-.6,.4,.5,"#8fb6d4"),cx,.3,sd*(HW-.3));}
+    put(new THREE.Mesh(new THREE.BoxGeometry(.1,2.5,HW*2),basic("#cfd6da")),s*(HL+.1+L),1.2,0);
+    const sm=new THREE.MeshBasicMaterial({color:"#323a44",transparent:true,opacity:0,depthWrite:false}),sil=[];let r=17+(s>0?9:0);const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
+    for(let i=0;i<18;i++){const f=new THREE.Group(),h=1.5+rnd()*.25;const b=new THREE.Mesh(new THREE.CylinderGeometry(.19,.16,h-.3,10),sm);b.position.y=(h-.3)/2;f.add(b);const hh=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),sm);hh.position.y=h-.15;f.add(hh);
+      f.position.set(s*(HL+.55+(i*.29+rnd()*.5)%5),0,(rnd()-.5)*2.1);f.userData.ph=rnd()*6;f.visible=false;nb.add(f);sil.push(f);}
+    e.nb=nb;e.sil=sil;e.sm=sm;e.k=0;ends.push(e);}
+  return ends;
+}
+function endsSync(g,dt,time){   // 매 화면: 지금 칸 번호에 맞춰 문·표지를 바꾸고, 열림(g.cdOpen)과 미리 보기(g.peekK)를 그린다
+  const car=g.car||4;
+  if(R.endCar!==car){R.endCar=car;for(const e of R.ends){const nc=car+e.s,has=nc>=1&&nc<=10;e.leaf.visible=e.nb.visible=has;e.cab.visible=!has;
+    const m=e.sign.material;if(m.map)m.map.dispose();m.map=signTex(has?nc+"번 칸":"승무원실",has?"연결문 · E":"");m.needsUpdate=true;}}
+  for(const e of R.ends){if(!e.leaf.visible)continue;const op=g.cdOpen?g.cdOpen[e.s<0?0:1]||0:0;e.leaf.position.z=e.z0-Math.min(1,op*2.2)*(CD_W-.12);   // 사람이 지나가면 옆으로 밀려 열린다
+    const want=g.peekDir===e.s?g.peekK||0:0;e.k+=(want-e.k)*Math.min(1,dt*5);
+    const n=g.peekDir===e.s&&g.peekNb?clamp(Math.round(g.peekNb.n/6),1,18):0;
+    for(let i=0;i<e.sil.length;i++){const f=e.sil[i];f.visible=e.k>.02&&i<n;if(f.visible)f.position.y=Math.sin(time*1.3+f.userData.ph)*.01;}
+    e.sm.opacity=.85*e.k;e.glass.opacity=.82-.3*e.k;}
 }
 /* ---------- 승객 ---------- */
 // 구간 전용 승객의 소품 (03). 위치는 몸통(머리는 목) 기준. [메시, x, y, z, 회전 x, y, z]
@@ -356,7 +397,7 @@ function standCue(p,p3,u,time){
   else if(per==="shy"){p3.torso.rotation.x+=.12;p3.neck.rotation.x+=.22;}
   else if(per==="kind"){p3.neck.rotation.z+=.13;}
   else if(per==="tired"){if(dsp){p3.neck.rotation.x-=.08;p3.neck.rotation.y+=Math.sin(time*2.6+p.ph)*.35;}else{p3.torso.rotation.x+=.16;p3.neck.rotation.x+=.28;p3.root.rotation.z+=Math.sin(time*.8+p.ph)*.035;}}
-  const k=p.aimK||0,s=p.aim;if(!s||k<.2)return;
+  const k=p.aimK||0,s=p.aim;if(!s||k<.2||typeof G!=="undefined"&&G&&G.carBlind>0)return;   // v1.5 07-6 옮긴 칸에서 둘러보는 동안은 찜 낌새도 안 보인다
   const a=Math.atan2(s.y-p.y,s.x-p.x),rel=angDiff(p.face||0,a),w=Math.pow(Math.max(0,Math.sin(time*(1.1+.8*k)+p.ph)),2);
   p3.neck.rotation.y=p3.neck.rotation.y*(1-w)+clamp(rel,-1,1)*w;p3.neck.rotation.x+=.18*w;   // 그 승객을 흘끗 본다 (낌새가 진할수록 자주)
   p3.torso.rotation.x+=.09*k;   // 상체를 그쪽으로
@@ -566,6 +607,7 @@ window.draw3D=function(time){
   R.frame=(R.frame||0)+1;   // 고리를 누가 쥐었는지 화면마다 다시 센다
   const g=G,P=g.pl,dt=Math.min(.05,Math.max(.001,time-lastT));lastT=time;
   if(R.g!==g){for(const [id,u] of[...R.units])release(id,u);R.g=g;R.camPos.set(X(P.x),1.7,Z(P.y)+1.3);}        // 새 구간: 승객을 다시 맞춘다
+  if(R.carSeq!==(g.carSeq||0)){R.carSeq=g.carSeq||0;R.camPos.set(X(P.x)-Math.cos(P.gaze)*1.6,1.9,Z(P.y)-Math.sin(P.gaze)*1.6);R.fp=0;}   // v1.5 07-3 옆 칸으로 옮기면 카메라가 객차를 가로질러 날아가지 않게 곧바로 옮긴다
   // 카메라: 서 있으면 오른쪽 어깨 너머, 앉으면 1인칭
   const yaw=P.gaze,fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx,px=X(P.x),pz=Z(P.seat?P.y:visY(P.x,P.y)),pt=typeof pitch3==="number"?pitch3:0;
   let cx,cy,cz,tx,ty,tz;
@@ -595,6 +637,7 @@ window.draw3D=function(time){
   for(const d of R.doors)d.m.position.x=d.cx+d.dir*(d.dw/4+g.door*(d.dw/2-.06));
   {const a=.02+Math.min(.1,(g.shake||0)*.04);for(const o of R.rings){if(o.src)o.st.visible=gapOn(o.src);if(!o.moved)o.st.rotation.set(0,0,Math.sin(time*2.1+o.k*.25+(o.src?o.src.b+.5:o.b))*a);}   // 사이 고리는 켜진 것만
     for(const m of R.zoneG.userData.gap||[])m.visible=gapOn(m.userData.src);}   // 걸린 손잡이는 열차 흔들림에 따라 조금씩 흔들린다
+  endsSync(g,dt,time);   // v1.5 07 연결문과 옆 칸 미리 보기
   // 승객
   const alive=new Set();
   for(const p of g.ps){if(p.state==="gone")continue;alive.add(p.id);syncPerson(p,dt,time,R.camPos.x,R.camPos.z,cfx,cfz);}

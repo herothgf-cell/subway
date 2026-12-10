@@ -35,7 +35,8 @@ const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.
   topCap:.45,pErrand:.3,errBoost:14,pAct:.65,pSettle:.45,pCard:.35,talkR:95,talkGap:9,flowFri:.35,flowRain:.4,flowVac:.5,flowNoise:.3,flowShow:.6,hubPre:2,hopK:2.2,fakeMove:.25,dozeMiss:.3,pPair:.12,pairSplit:.55,   // v1.5 02 단서와 읽기 (2026-12-10)
   seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,napRec:1.6,napLate:2,napMiss:.3,napMissPer:.08,napMissMax:.7,napMissSta:30,napMissSlack:1,workSt:3,workRec:.5,slackCap:3,napMissFat:8,
   vidT:40,vidRec:.7,leanPts:12,talkLong:12,talkSight:.6,candySta:5,elbowP:.6,elbowSta:2,pPet:.3,petK:1.5,petSta:3,scoldT:15,pScold:.7,scoldNuis:6,fakeR:150,fakeCatch:.7,fakeNuis:20,   // v1.5 03 앉아 있을 때 (2026-12-10)
-  fieldWk0:2,fieldTries:2,pFieldWk:.4,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2};   // v1.5 04 외근 (2026-12-10)
+  fieldWk0:2,fieldTries:2,pFieldWk:.4,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2,   // v1.5 04 외근 (2026-12-10)
+  carMoveMax:2,carPassT:1.6,carGangSta:5,carPeekR:230,carEndCrowd:.7,carXferCrowd:1.35,carXferShare:.3,carNoise:.15,carDef:4,carFarN:4,carFarSec:40,carHeadSec:150,carBlindT:5,carBagNuis:8,carBusyN:60,carNpcIn:.3,carNpcOut:.2};   // v1.5 07 칸 이동 (2026-12-10)
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 
 test("defaults_match_old_constants",()=>{const c=load();
@@ -327,6 +328,43 @@ test("dev_speed_budget",()=>{const c=load({search:"?dev=1"});   // 배속으로 
   eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},false,step,()=>(__clk+=50))"),1,"아주 느려도 기본 1번은 돈다");
   eq(run(c,"var k=0;devRunTicks({n:24},false,()=>++k<3,fast)"),2,"통근이 끝나면 멈춘다");
   run(c,"DEV_RT.speed=4;devSpeedEff(2,false)");eq(run(c,"DEV_RT.eff"),2,"실제 배속");run(c,"devSpeedEff(4,false)");eq(run(c,"DEV_RT.eff>2&&DEV_RT.eff<4"),true,"부드럽게 따라간다");});
+
+// v1.5 07 칸 이동 (2026-12-10): 옮긴 뒤 통근 상태가 이어지는지, 끝 칸에서 한쪽만 되는지, 횟수 상한, 미리 보기와 같은 붐빔, 계단에서 먼 칸의 지각
+const carGo=(c,dir)=>run(c,`(()=>{const g=G,P=g.pl;if(P.seat){P.seat.occ=null;P.seat=null;}P.x=${dir}<0?CAR.x+24:CAR.x+CAR.w-24;P.y=MID_Y;g.so=null;const r=carTry();for(let i=0;i<200&&g.pass;i++)update(1/30);return r;})()`);
+const carStart=(c,car)=>{run(c,"devStartScene({week:2,day:1,leg:'am',door:-1})");if(car)run(c,"carPick("+car+")");run(c,"startLeg(1)");};
+test("car_move_keeps_state",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);
+  eq(run(c,"G.car"),4,"기본 칸");eq(run(c,"G.carMoves"),0);
+  run(c,"G.pl.packFront=true;G.stamina=60;G.nuis=10;G.pts=33;G.log.push({k:'sat',st:G.route[0]});const s=G.seats.find(s=>s.occ&&s.occ!=='player'&&!spSeat(s));togglePlan(s);globalThis.__ids=new Set(G.ps.map(p=>p.id));globalThis.__r=G.route.join();globalThis.__n=carNb(G,1).n");
+  eq(run(c,"G.plans.length"),1,"찜 하나");
+  run(c,"G.napUsed=true;G.work=1.5;G.workDone=false");
+  eq(carGo(c,1),true,"E가 먹힘");
+  eq(run(c,"G.napUsed===true&&G.work===1.5&&G.workDone===false"),true,"눈 붙이기를 쓴 것·미리 일하기 진행은 이어진다");
+  eq(run(c,"G.car"),5,"옆 칸");eq(run(c,"G.carMoves"),1);eq(run(c,"G.pass"),null,"통로를 다 지남");
+  eq(run(c,"G.plans.length+G.claims.length"),0,"찜은 풀린다");
+  eq(run(c,"G.route.join()===__r&&G.st===0&&G.pts===33&&G.log.some(e=>e.k==='sat')&&G.log.some(e=>e.k==='carMove'&&e.c0===4&&e.c1===5)"),true,"통근 상태와 기록");
+  eq(run(c,"G.stamina>50&&G.stamina<=60&&G.nuis<=10"),true,"체력·민폐 이어짐");
+  eq(run(c,"G.ps.some(p=>__ids.has(p.id))"),false,"떠난 칸 승객은 없다");
+  eq(run(c,"G.ps.every(p=>p.dest===99||p.dest>G.st)"),true,"남은 구간에서 내린다");
+  eq(run(c,"G.target===__n"),true,"미리 보기와 같은 붐빔");
+  eq(run(c,"G.pl.x<CAR.x+60&&!G.pl.seat"),true,"반대쪽 끝으로 들어옴");
+  eq(run(c,"G.carBlind>0&&hint(G.ps.find(p=>p.state==='seated'))===NOH"),true,"둘러보는 동안 낌새가 안 보임");
+  run(c,"G.pl.packFront=false;G.nuis=0;TUNE.carBusyN=1");eq(carGo(c,-1),true);eq(run(c,"G.car"),4,"되돌아가면 다시 만든다");
+  eq(run(c,"eq('pack')?G.nuis>TUNE.carBagNuis*.5:true"),true,"백팩을 뒤로 멘 채 붐비는 칸을 지나면 민폐");
+  eq(run(c,"G.ps.some(p=>__ids.has(p.id))"),false,"되돌아간 칸도 새로");});
+test("car_end_one_side_and_cap",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c,10);
+  eq(run(c,"G.car"),10);eq(run(c,"carHasDoor(G,1)"),false,"맨 끝 칸 바깥쪽");eq(run(c,"carHasDoor(G,-1)"),true);
+  carGo(c,1);eq(run(c,"G.car"),10,"승무원실 쪽으로는 못 감");eq(run(c,"G.carMoves"),0);
+  carGo(c,-1);carGo(c,-1);eq(run(c,"G.car"),8);eq(run(c,"G.carMoves"),2);
+  carGo(c,-1);eq(run(c,"G.car"),8,"상한 "+run(c,"TUNE.carMoveMax")+"번");});
+test("car_far_stair_late",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);
+  run(c,"run.stairCar=2;G.car=9;run.trains=slackN();endLeg(null)");eq(run(c,"G.late"),true,"여유를 다 쓴 날 먼 칸이면 지각");
+  carStart(c);run(c,"run.stairCar=2;G.car=9;run.trains=0;endLeg(null)");eq(run(c,"G.late"),false,"여유가 있으면 지각 아님");
+  carStart(c);run(c,"run.stairCar=2;G.car=3;run.trains=slackN();endLeg(null)");eq(run(c,"G.late"),false,"가까운 칸");});
+test("car_tut_and_platform",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);
+  eq(run(c,"run.cars.length"),11);eq(run(c,"run.cars[1].end&&run.cars[10].end&&run.cars[1].k<1"),true,"끝 칸은 한산");
+  eq(run(c,"carStripHtml().includes('pcar')"),true,"칸 고르기 띠");
+  run(c,"G.tut={i:99};G.pl.x=CAR.x+24;G.pl.y=MID_Y");eq(run(c,"carDoorAt(G)"),0,"튜토리얼은 연결문을 쓰지 않는다");
+  run(c,"G.tut=null;G.pl.seat=null");eq(run(c,"carNpcIn(G,-1,true)!=null&&G.ps.some(p=>p.carIn)"),true,"옆 칸 승객이 들어온다");});
 
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
