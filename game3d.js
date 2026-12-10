@@ -136,6 +136,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(p.sens==="edgy"&&hn.stage<.5){const cy=(time+p.ph*2)%5.5;if(cy<1.1)p3.neck.rotation.y+=Math.sin(cy/1.1*Math.PI*2)*.95;}   // 예민한 승객: 가끔 빠르게 좌우를 살핀다
     if(hn.stage>=2){p3.root.position.y+=.05+Math.sin(time*9)*.008;p3.torso.rotation.x+=.18;}                   // 일어서려고 엉덩이를 든다
     for(const l of p3.legs)l.th.rotation.z=0;
+    actSync(p,p3,u,time,hn);   // v1.5 02-3·02-4 앉은 승객의 행동, 오래 갈 신호, 교통카드, 일행
     if(p.slide&&p.slide.occ&&p.slide.occ!=="player"&&hn.stage<1&&hint(p.slide.occ).stage>=.5){const w=Math.pow(Math.max(0,Math.sin(time*1.6+p.ph)),3);p3.neck.rotation.y+=Math.sign(p.slide.x-s.x)*(s.side==="top"?1:-1)*.75*w;}   // v1.5 01-6: 끝자리로 옮겨 앉을 승객은 끝자리 쪽을 흘끗 본다
     u.lx=p.x;u.ly=p.y;if(u.gh>0){u.gh=0;ghost(u,0);}
   }else{
@@ -147,7 +148,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     u.hold.position.set(X(x),0,Z(y));
     let ry=Math.PI/2-(p.face||0);if(p.state==="leaving"&&p.step===-1)ry=p.exitSeat&&p.exitSeat.side==="top"?0:Math.PI;
     {if(u.ry==null)u.ry=ry;let dr=ry-u.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;u.ry+=dr*Math.min(1,dt*7);u.hold.rotation.y=u.ry;}   // 몸을 돌릴 때 부드럽게 (문 쪽으로 돌아서는 낌새가 보이게)
-    C.setSit(p3,false);p3.root.position.y=.86*h;T.stand(p3,time);if(T.habit)T.habit(p3,time,0);
+    C.setSit(p3,false);p3.root.position.y=.86*h;T.stand(p3,time);if(T.habit)T.habit(p3,time,0);actOff(u);
     if(p.chair){C.setSit(p3,true);p3.root.position.y=.5+.07*h;T.sit(p3,0,time);}   // 휠체어 승객: 앉은 자세 (06 양심 승객, 2026-12-04)
     if(T.key!=="sleeper")p3.eyes(p3.o.eyes||"open");
     const sp=Math.hypot(p.x-u.lx,p.y-u.ly)*S/Math.max(dt,.001);u.spd+=(Math.min(1,sp/.7)-u.spd)*Math.min(1,dt*8);u.lx=p.x;u.ly=p.y;
@@ -216,9 +217,11 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
   if(u.cart){const on=p.sp==="stroller";u.cart.sg.visible=on&&!p.chair;u.cart.ch.visible=on&&!!p.chair;
     if(on&&!p.chair){u.cart.sg.position.set(0,0,.62);C.reach(p3.arms[1],V(.2,.12,.42));C.reach(p3.arms[-1],V(-.2,.12,.42));}
     if(on&&p.chair){u.cart.ch.position.set(0,0,0);}}
-  if(p.sp==="sprawl"&&p.state==="seated"){const ns=G.seats.find(o=>o.narrow===p);
+  if(p.sp==="sprawl"&&p.state==="seated"&&p.spv!=="legs"){const ns=G.seats.find(o=>o.narrow===p);
     if(ns){if(!R.spBag){R.spBag=C.box(.26,.24,.34,"#8a5a2c");R.scene.add(R.spBag);}
       R.spBag.position.set(X(p.seat.x+(ns.x-p.seat.x)*.66),.57,Z(p.seat.y)+(p.seat.side==="top"?.02:-.02));R.spBagT=time;}}
+  errSync(p,p3,u,time);   // v1.5 02-2 오늘의 사정 소품
+  if(p.sp==="sprawl"&&p.state==="seated"&&p.spv==="legs"){p3.legs[0].th.rotation.z=-.42;p3.legs[1].th.rotation.z=.42;}   // v1.5 02-3: 넓게 앉기의 겉모습 변형(다리를 벌려 옆자리를 좁힌다)
   // 멀리 있는 사람은 외곽선을 끈다 (그리기 부담 줄이기)
   const ddx=u.hold.position.x-camX,ddz=u.hold.position.z-camZ,far=ddx*ddx+ddz*ddz>20;
   const d2c=ddx*ddx+ddz*ddz,lod=d2c>72?2:d2c>26?1:0;   // 거리에 따라 작은 부분을 생략
@@ -227,6 +230,90 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
   u.lod=lod;
   const noLine=far||!!u.ghOn;if(noLine!==u.far){u.far=noLine;for(const o of u.outl)o.visible=!noLine;}
 }
+/* ---------- v1.5 02 단서와 읽기 (2026-12-10 하위 세션) ----------
+   02-2 사정 소품: 단순한 도형. 손이 내려가 있으면 그 손에 들고, 아니면 몸에 붙인다(팔은 유형의 자세 그대로).
+   02-3 앉은 승객의 행동: 유형의 앉은 자세(T.sit) 위에 팔·고개·소품만 덮어쓴다. u.k(0 평소 → 1 내릴 낌새)로 행동마다 다른 낌새를 보인다.
+   02-4 오래 갈 신호: 다리를 꼬고 등을 기댄 채 그 일을 한다. 곧 내릴 사람은 아무것도 꺼내지 않고 교통카드를 쥐고 있다 */
+const ownAll=(u,g)=>g.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});
+const grp=(...ms)=>{const g=new THREE.Group();for(const [m,x,y,z,rx,ry,rz] of ms){m.position.set(x||0,y||0,z||0);m.rotation.set(rx||0,ry||0,rz||0);g.add(m);}return g;};
+const glow=(r,c)=>new THREE.Mesh(new THREE.SphereGeometry(r,12,10),basic(c));
+const EPROP={
+ hosp:()=>grp([C.box(.2,.25,.03,"#fbfbf6")],[C.box(.08,.025,.006,"#18a058"),0,.02,.017],[C.box(.025,.08,.006,"#18a058"),0,.02,.017],[C.box(.2,.03,.032,"#d7e8dc"),0,.11,0]),   // 초록 십자 약 봉투
+ flower:()=>grp([C.cyl(.1,.3,"#f6eedf",.022),0,0,0],[C.sph(.052,"#e5484d"),-.04,.17,0],[C.sph(.05,"#ffd43b"),.045,.17,.02],[C.sph(.048,"#f08fb5"),0,.19,-.04],[C.sph(.045,"#fffdf5"),.01,.2,.045],[C.box(.03,.05,.03,"#3f9a6a"),.06,.13,0]),   // 포장한 꽃다발
+ folder:()=>grp([C.box(.24,.31,.026,"#1f3a68")],[C.box(.13,.05,.006,"#fffdf5"),0,.07,.015]),   // 남색 서류철과 흰 이름표
+ travel:()=>grp([C.box(.3,.42,.17,"#2a9d8f")],[C.box(.31,.03,.175,"#1d6f66"),0,.05,0],[C.box(.02,.2,.02,"#22262b"),-.08,.31,0],[C.box(.02,.2,.02,"#22262b"),.08,.31,0],[C.box(.18,.025,.025,"#22262b"),0,.41,0],[C.cyl(.03,.03,"#22262b"),-.1,-.22,.06,0,0,Math.PI/2],[C.cyl(.03,.03,"#22262b"),.1,-.22,.06,0,0,Math.PI/2]),   // 바퀴 가방
+ gym:()=>grp([C.cyl(.1,.42,"#22262b"),0,0,0,0,0,Math.PI/2],[C.cyl(.103,.05,"#e5484d"),.12,0,0,0,0,Math.PI/2],[C.cyl(.103,.05,"#e5484d"),-.12,0,0,0,0,Math.PI/2],[C.box(.03,.12,.02,"#e5484d"),0,.1,0]),   // 운동 가방
+ gift:()=>grp([C.box(.24,.27,.1,"#e5487d")],[C.box(.245,.035,.105,"#f2c14e"),0,.03,0],[C.box(.035,.275,.105,"#f2c14e")],[C.mk(new THREE.TorusGeometry(.055,.011,6,12,Math.PI),"#f2c14e"),0,.135,0]),   // 리본 선물 쇼핑백
+ stick:()=>grp([C.cyl(.017,.26,"#22262b")],[glow(.055,"#9fe8ff"),0,.17,0],[C.cyl(.04,.02,"#fffdf5"),0,.12,0]),   // 응원봉 (빛나는 머리)
+};
+const ERR_STAND={hosp:"hand",gift:"hand",folder:[.24,.13,.03,0,0,.1],flower:[.12,.14,.21,-.5,0,.35],gym:[-.25,-.08,-.04],stick:[.13,.5,-.2,0,0,-.25],travel:"floor"};
+const ERR_SIT={hosp:[.16,.12,.31,-1.35,0,0],gift:[-.33,-.27,.24],folder:[0,.24,.26,-.25,0,0],flower:[-.08,.24,.3,-.3,0,.95],gym:[0,.17,.33],stick:[.13,.28,.29,-.35,0,0],travel:"floor"};
+const HV=new THREE.Vector3();
+function errSync(p,p3,u,time){
+  const k=p.err;if(u.epK===k&&!k)return;
+  if(u.epK!==k){if(u.ep)for(const g of Object.values(u.ep))g.visible=false;u.epK=k;}
+  if(!k)return;
+  u.ep=u.ep||{};let g=u.ep[k];
+  if(!g){g=EPROP[k]();u.ep[k]=g;ownAll(u,g);}
+  const sat=p.state==="seated",at=(sat?ERR_SIT:ERR_STAND)[k];g.visible=true;
+  if(at==="floor"){if(g.parent!==u.hold)u.hold.add(g);   // 바퀴 가방은 바닥에 세운다
+    if(sat)g.position.set(.3,.21,.5),g.rotation.set(0,.3,0);else g.position.set(.36,.21,.04),g.rotation.set(0,Math.PI/2,0);return;}
+  if(g.parent!==p3.torso)p3.torso.add(g);
+  if(at==="hand"){   // 내려와 있는 손(손잡이를 쥔 손 말고)에 매단다. 없으면 엉덩이 옆
+    let best=null;if(u.lod<2){u.hold.updateMatrixWorld(true);for(const s of[1,-1]){const a=p3.arms[s];HV.set(0,-.25,0);a.el.localToWorld(HV);p3.torso.worldToLocal(HV);if(HV.y<-.02&&(!best||HV.y<best.y))best=HV.clone();}}
+    if(best)g.position.set(best.x,best.y-.17,best.z);else g.position.set(-.3,-.24,.06);g.rotation.set(0,Math.PI/2,0);return;}
+  g.position.set(at[0],at[1],at[2]);g.rotation.set(at[3]||0,at[4]||0,at[5]||0);
+}
+const HANDPROPS=["phone","book","cards","cup"];   // 유형의 손에 든 소품: 행동을 하는 동안은 감춘다
+const KIDC=["#ffd43b","#7fcfb0","#f08fb5","#7fb0e8"];
+function actProps(u,p3){   // 행동 소품은 처음 필요할 때 한 번 만든다
+  const ph=()=>{const g=new THREE.Group();g.add(C.box(.075,.15,.014,"#15181c"));const s=new THREE.Mesh(new THREE.PlaneGeometry(.06,.125),basic("#8fd0ff"));s.position.z=-.008;s.rotation.y=Math.PI;g.add(s);return g;};
+  const pg=c=>{const g=new THREE.Group(),m=C.box(.13,.18,.02,c);m.position.x=.065;g.add(m);return g;};
+  const bk=new THREE.Group(),bl=pg("#fffdf5"),br=pg("#fffdf5");bl.rotation.y=Math.PI;bk.add(bl);bk.add(br);const cov=C.box(.012,.185,.03,"#c0392b");bk.add(cov);bk.userData={bl,br};
+  const kid=new THREE.Group(),kc=KIDC[u.key.length%KIDC.length],kb=C.box(.2,.22,.14,kc);kb.position.y=.11;kid.add(kb);const kh=C.sph(.095,"#f5d6b8");kh.position.y=.31;kid.add(kh);
+  const hr=C.sph(.1,"#2b211c");hr.scale.set(1,.6,1);hr.position.set(0,.35,-.01);kid.add(hr);for(const sx of[-1,1]){const lg=C.cyl(.035,.2,"#3b4a6b");lg.position.set(sx*.05,-.02,.1);lg.rotation.x=Math.PI/2;kid.add(lg);const sh=C.box(.06,.05,.09,"#e5484d");sh.position.set(sx*.05,-.04,.21);kid.add(sh);}
+  const ap={phone:ph(),book:bk,mirror:grp([C.cyl(.078,.016,"#f08fb5"),0,0,0,Math.PI/2,0,0],[new THREE.Mesh(new THREE.CircleGeometry(.064,14),basic("#cfe8f5")),0,0,.01]),
+    pouch:C.box(.16,.07,.08,"#f08fb5"),tubes:grp([C.cyl(.012,.07,"#e5484d"),.12,0,0,0,0,Math.PI/2],[C.cyl(.014,.06,"#22262b"),.12,0,.04,0,0,Math.PI/2]),kid,
+    card:C.box(.085,.055,.008,"#3f8fd6"),lunch:grp([C.box(.2,.06,.14,"#f2c14e")],[C.box(.18,.02,.12,"#fffdf5"),0,.035,0],[C.box(.2,.015,.14,"#c9a227"),.2,.0,0]),sticks:grp([C.cyl(.005,.2,"#8a5a2c"),-.01,0,0],[C.cyl(.005,.2,"#8a5a2c"),.01,0,0]),
+    yarn:grp([C.sph(.055,"#d0562b")],[C.cyl(.006,.26,"#c9a227"),-.05,.12,.03,0,0,.7],[C.cyl(.006,.26,"#c9a227"),.05,.12,.03,0,0,-.7])};
+  for(const k in ap){ap[k].visible=false;p3.torso.add(ap[k]);ownAll(u,ap[k]);}
+  return ap;
+}
+function actOff(u){
+  if(!u.actOn)return;u.actOn=false;if(u.ap)for(const k in u.ap)u.ap[k].visible=false;
+  if(u.hid){for(const m of u.hid)m.visible=true;u.hid=null;}
+}
+const LV=(a,b,k)=>V(lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)),PUT=(m,a,r)=>{if(a.isVector3)m.position.copy(a);else m.position.set(a[0],a[1],a[2]);m.rotation.set(r?r[0]:0,r?r[1]:0,r?r[2]:0);m.visible=true;};
+function actSync(p,p3,u,time,hn){
+  const act=typeof actNow==="function"?actNow(p):null;
+  const mateLook=()=>{if(p.mate&&p.mate.seat&&p.seat&&(p.bubble||p.mate.bubble))p3.neck.rotation.y+=Math.sign(p.mate.seat.x-p.seat.x)*(p.seat.side==="top"?1:-1)*.55;};   // 02-8 일행: 말할 때 서로 본다
+  if(!act){actOff(u);mateLook();return;}
+  const ap=u.ap||(u.ap=actProps(u,p3));
+  if(!u.actOn||u.actK!==(act==="kid")){actOff(u);u.actOn=true;u.actK=act==="kid";u.hid=[];for(const n in p3.prop)if(act==="kid"?!["pack","stick","zz"].includes(n):HANDPROPS.includes(n))u.hid.push(p3.prop[n]);}   // 아이를 앉힌 사람은 무릎 위 짐도 내려 둔다
+  for(const m of u.hid)m.visible=false;for(const n in ap)ap[n].visible=false;
+  {const pk=p3.prop.pack;if(pk&&pk.position.z>0){pk.position.set(-.33,-.27,.2);pk.rotation.set(0,Math.PI/2,0);}}   // 무릎 위 배낭(대학생·교복)은 발치에 내려 둔다: 무릎의 행동 소품이 가려지지 않게
+  const k=act==="card"?u.k:p.settle?0:u.k,t=time+p.ph*3,R=(s,a)=>C.reach(p3.arms[s],Array.isArray(a)?V(a[0],a[1],a[2]):a),nk=p3.neck.rotation;
+  if(p.settle){p3.legs[1].th.rotation.x=-Math.PI/2-.32;p3.legs[1].th.rotation.z=.32;p3.legs[1].shn.rotation.x=Math.PI/2+.12;p3.torso.rotation.x-=.1;}   // 02-4 오래 갈 사람: 다리를 꼬고 등을 기댄다
+  switch(act){
+   case"phone":{PUT(ap.phone,LV([0,.39,.29],[.22,0,.17],k),[-.3-.4*k,0,0]);ap.phone.visible=k<.85;R(1,LV([.06,.33,.27],[.2,-.02,.16],k));R(-1,LV([-.06,.33,.27],[-.15,.11,.3],k));nk.set(lerp(.45,-.08,k),Math.sin(t*1.7)*.5*k,0);break;}   // 폰을 넣고 고개를 든다
+   case"drama":case"game":{const j=act==="game"?Math.sin(t*16)*.012:0;PUT(ap.phone,[0,.33,.3],[-.5,0,Math.PI/2]);R(1,[.08,.32+j,.29]);R(-1,[-.08,.32-j,.29]);nk.set(.42,0,0);break;}   // 가로로 든 폰
+   case"book":{const op=1-sm(k*1.6),bk=ap.book;bk.userData.bl.rotation.y=Math.PI-.45*op;bk.userData.br.rotation.y=.45*op-(p.settle?0:Math.max(0,Math.sin(t*.35))**40*1.2);   // 책을 덮어 가방에 넣는다. 가끔 장을 넘긴다
+     PUT(bk,LV([0,.33,.31],[-.27,.06,.17],sm(k*1.3-.3)),[-.55,0,0]);bk.visible=k<.88;R(1,LV([.14,.32,.3],[.03,.3,.3],k));R(-1,LV([-.14,.32,.3],[-.26,.1,.19],k));nk.set(lerp(.5,-.05,k),Math.sin(t*1.5)*.35*k,0);break;}
+   case"doze":{const c=(t*.32)%1,dn=c<.75?sm(c/.75):1-sm((c-.75)/.08);R(1,[.09,.1,.31]);R(-1,[-.09,.1,.31]);   // 고개가 떨어졌다 든다 → 화들짝 깨어 역 이름을 본다
+     nk.set(lerp(.2+.5*dn,-.12,k),Math.sin(t*6)*.5*k,0);p3.eyes(k>.4?"wide":"closed");break;}
+   case"call":{PUT(ap.phone,[.15,.62,.05],[0,-.3,.25]);R(1,[.18,.56,.06]);R(-1,LV([-.09,.12,.3],[-.14,.25,.28],k));nk.set(lerp(.12,-.05,k),.22+Math.sin(t*1.4)*.45*k,.14);break;}   // 폰을 귀에 댄 작은 통화
+   case"makeup":{const fresh=p.settle==="makeup";PUT(ap.pouch,[0,.12,.31]);if(fresh)PUT(ap.tubes,[-.06,.13,.31]);
+     PUT(ap.mirror,LV([-.02,.53,.31],[0,.16,.31],sm(k*1.4)),[-.25,0,0]);ap.mirror.visible=k<.8;R(-1,LV([-.07,.43,.29],[-.07,.15,.31],k));R(1,LV([.07,.58+Math.sin(t*5)*.015,.17],[.07,.15,.31],k));nk.set(lerp(-.06,.32,k),0,0);break;}   // 손거울 → 파우치를 닫는다
+   case"kid":{const kd=ap.kid;PUT(kd,LV([0,.17,.28],[0,.13,.33],k),[0,lerp(Math.PI,0,sm(k)),0]);kd.children[1].rotation.x=-.3*(1-k);   // 아이가 창밖을 본다 → 돌아앉히고 신발을 신긴다
+     R(1,LV([.13,.2,.31],[.06,-.06,.5],k));R(-1,LV([-.13,.2,.31],[-.06,-.06,.5],k));p3.torso.rotation.x+=.35*k;nk.set(lerp(.15,.45,k),Math.sin(t*.7)*.2*(1-k),0);break;}
+   case"card":{PUT(ap.card,LV([0,.14,.33],[.02,.33,.26],k),[-1.2+.9*k,0,0]);R(1,LV([.04,.12,.32],[.05,.3,.26],k));R(-1,LV([-.04,.12,.32],[-.12,.2,.3],k));nk.set(.06,Math.sin(t*.9)*.12+Math.sin(t*2)*.45*k,0);break;}   // 아무것도 꺼내지 않고 교통카드를 쥐고 있다
+   case"knit":{const w=Math.sin(t*5)*.02;PUT(ap.yarn,[0,.17,.31]);R(1,[.1,.27+w,.3]);R(-1,[-.1,.27-w,.3]);nk.set(.48,0,0);break;}
+   case"lunch":{PUT(ap.lunch,[0,.13,.31]);const e=Math.max(0,Math.sin(t*1.3))**3;PUT(ap.sticks,[.07,.2+.22*e,.27+.02*e],[.6,0,.3]);R(1,[.08,.18+.22*e,.27]);R(-1,[-.1,.14,.31]);nk.set(.38-.2*e,0,0);break;}   // 도시락
+  }
+  if(hn.stage===.5)nk.y+=Math.sin(time*3+p.ph)*.5;   // 안내방송에 고개만 드는 경우는 행동 중에도 보인다
+  mateLook();
+}
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 /* v1.5 01-3 성격 자세(글자 없이 짐작): 뻔뻔함은 가슴을 펴고 다리를 벌림, 소심함은 움츠리고 고개를 숙임, 지침은 어깨가 처지고 흔들림(필사적이면 고개를 들고 두리번), 양보형은 고개를 갸웃.
    v1.5 01-2 찜 낌새(서 있는 사람만): 몸과 발끝이 노리는 자리 쪽(규칙이 p.face를 돌림), 그 승객을 흘끗 봄, 가방 쪽 손을 가슴 앞으로, 상체를 그쪽으로 조금 기울임. 앉은 승객의 내릴 낌새와 겹치지 않게 서 있는 몸으로만 보인다 */
 function standCue(p,p3,u,time){
