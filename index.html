@@ -2638,7 +2638,7 @@ function arrive(){
   // 양보 이벤트
   devFixSub("c");   // 개발용 배치 고정: 양보·양심 승객은 여기부터 같은 흐름 (타는 수가 달라도 번지지 않게)
   const devY=DEBUG&&!!g.devYield&&!g.yieldEv;if(g.devYield)g.devYield=false;   // 개발용(19 3-A): 다음 역에서 어르신 양보. 확률과 "그 통근에 한 번"을 건너뛴다 (평소에는 확률을 부르는 경우가 지금과 같다)
-  if(g.pl.seat&&!g.pl.seat.pink&&g.st<g.N-1&&(devY||!g.yieldDone&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.12))))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 12%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)
+  if(g.pl.seat&&!g.pl.seat.pink&&g.st<g.N-1&&(devY||!g.yieldDone&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.06))))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 6%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)   // 2026-12-10 기획자 결정(v1.5 플레이 의견: 어르신 양보가 너무 잦다): 12% → 6%
     g.yieldDone=true;g.yieldSeen=true;
     let d=DOORS[0];for(const q of DOORS)if(Math.abs(q.cx-g.pl.x)<Math.abs(d.cx-g.pl.x))d=q;
     const e=spawnBoarder(1.4,"elder",{door:d.i,elder:true});e.dest=99;assignHints(e);
