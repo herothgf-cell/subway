@@ -118,7 +118,7 @@ let numsTxt=null;
 function numsDraw(){   // 수치 보기 (19 6장, 3-A): 체력·민폐의 게임 초당 변화, 보고 있는 승객의 시선 게이지, 구간 시간
   const on=DEV.show.nums&&mode==="play"&&!!G;let t="";
   if(on){const g=G,r=g.devRate,f=v=>v==null?"-":(v>=0?"+":"−")+Math.abs(v).toFixed(2),fo=typeof focus!=="undefined"&&focus&&g.ps.includes(focus)?focus:null;
-    t=`체력 ${g.stamina.toFixed(1)} / ${maxSta()} · 게임 초당 ${f(r&&r.sta)}${DEV_RT.staLock?" (고정)":""}\n민폐 ${g.nuis.toFixed(1)} · 게임 초당 ${f(r&&r.nuis)}\n시선(보는 승객) ${fo?fo.gz.toFixed(1):"-"} · 3 눈 마주침 · 4.5 예민\n구간 ${g.st}/${g.N} · ${g.phase==="run"?`달리는 중 ${g.t.toFixed(1)} / ${runT().toFixed(1)}초`:`정차 중 ${g.t.toFixed(1)}초`}${DEV_RT.speed!==1?" · 배속 ×"+DEV_RT.speed+(DEV_RT.speed>1&&DEV_RT.eff!=null&&DEV_RT.effFor===DEV_RT.speed&&DEV_RT.eff<DEV_RT.speed-.1?" (실제 ×"+DEV_RT.eff.toFixed(1)+")":""):""}`;}
+    t=`체력 ${g.stamina.toFixed(1)} / ${maxSta()} · 게임 초당 ${f(r&&r.sta)}${DEV_RT.staLock?" (고정)":""}\n민폐 ${g.nuis.toFixed(1)} · 게임 초당 ${f(r&&r.nuis)}\n시선(보는 승객) ${fo?fo.gz.toFixed(1):"-"} · 3 눈 마주침 · 4.5 예민\n눈치 순간 이번 통근 ${g.soN||0}회${g.soCd>0?" · 다음까지 "+g.soCd.toFixed(1)+"초":""}\n구간 ${g.st}/${g.N} · ${g.phase==="run"?`달리는 중 ${g.t.toFixed(1)} / ${runT().toFixed(1)}초`:`정차 중 ${g.t.toFixed(1)}초`}${DEV_RT.speed!==1?" · 배속 ×"+DEV_RT.speed+(DEV_RT.speed>1&&DEV_RT.eff!=null&&DEV_RT.effFor===DEV_RT.speed&&DEV_RT.eff<DEV_RT.speed-.1?" (실제 ×"+DEV_RT.eff.toFixed(1)+")":""):""}`;}
   if(t===numsTxt)return;numsTxt=t;nums.textContent=t;nums.style.display=t?"block":"none";}
 function tick(){   // 매 프레임: 패널이 열린 채 통근이 시작되거나 이어지면(문 고르기, 계속하기 등) 바로 멈춘다. 패널이 열린 동안 게임은 진행되지 않는다
   badgeDraw();numsDraw();

@@ -847,6 +847,8 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"aimP",n:"01-2 서 있는 봇이 노리는 자리를 정할 확률 (둘러볼 때마다)",v:.6,min:0,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"aimAdv",n:"01-2 노리던 자리가 비면 반응 앞당김 (초)",v:.15,min:0,max:.6,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soOn",n:"01-4 눈치 순간 (1이면 켬)",v:1,min:0,max:1,step:1,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soGap",n:"01-4 눈치 순간 사이 최소 간격 (게임 초. 같은 자리는 같은 역 구간에서 한 번)",v:6,min:0,max:30,step:1,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soReach",n:"01-4 이미 빈 자리에 봇과 함께 다가갈 때 눈치 순간이 뜨는 거리 (좌석 앞에서 px)",v:50,min:20,max:120,step:2,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soDur",n:"01-4 눈치 순간 길이 (게임 초)",v:.8,min:.2,max:3,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSlow",n:"01-4 눈치 순간에 느려지는 배율 (0.25면 4배 느리게)",v:.25,min:.05,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soLook",n:"01-4 눈짓으로 치는 응시 시간 (실제 초)",v:.4,min:.1,max:2,step:.05,when:"now",doc:"v1.5 01"},
@@ -3407,16 +3409,27 @@ const seatFree=s=>!s.occ&&!s.exiting&&!s.yg&&!s.mvBy&&!(s.soTo&&G.ps.includes(s.
 /* 01-4 눈치 순간: 자리가 비었는데 나와 맞수가 함께 노리면 시간이 잠깐 느려지고 화면 아래에 작은 선택이 뜬다 (창은 띄우지 않는다).
    바로 앉기(E) / 눈짓(상대를 보고 있기) / 물러서기(S). 고르지 않으면 성격과 거리로 정한다. 반응 속도가 아니라 고른 것이 결과를 정한다 */
 function soMaybe(s,mine){
-  const g=G,P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||spSeat(s))return;
+  const g=G,P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||spSeat(s)||(g.soCd||0)>0||s.soDone===g.st)return;   // 2026-12-10: 눈치 순간 사이 최소 간격, 같은 자리는 같은 구간에서 한 번
   const me=mine===s||s.rival==="player"||canReach(s,true);if(!me)return;
   let opp=null,oc=1e9;for(const q of g.ps)if(q.contend===s&&q.ct!=null){const c=q.ct-(seatFront(s,mine)===q?1:0)-(s.rival===q?.5:0);if(c<oc){oc=c;opp=q;}}
   if(!opp)return;
   const xf=sk("xfer")>=2&&g.phase==="dwell"&&xferAt(g.st);
   g.so={s,opp,t:0,dur:TUNE.soDur*(xf?TUNE.soXferDur:1),look:0,xf,front:mine===s};g.soN=(g.soN||0)+1;sfx("tick");
 }
+/* 2026-12-10 기획자 결정: 이미 빈 자리에 나와 봇이 함께 다가갈 때도 눈치 순간이 뜬다. 봇이 그 자리로 가고 있거나(toSeat) 눈치를 보고 있는데(contend)
+   내가 그 좌석 앞 TUNE.soReach 안(또는 손 닿는 앞줄)으로 들어오면, 누가 앉기 전에 뜬다. 그동안 그 봇의 걸음과 반응은 멈춘다 */
+function soScan(g){
+  const P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||(g.soCd||0)>0)return;
+  let best=null,bd=1e9;
+  for(const s of g.seats){if(s.occ||s.exiting||s.yg||spSeat(s)||s.soDone===g.st)continue;
+    const d=hyp(P.x-s.fx,P.y-s.fy);if(d>TUNE.soReach&&!canReach(s))continue;
+    for(const q of g.ps){const go=q.state==="toSeat"&&q.target===s&&!q.soWin&&!q.mvWalk&&hyp(q.x-s.fx,q.y-s.fy)>12,eye=q.state==="standing"&&q.contend===s&&q.ct!=null;
+      if((go||eye)&&!q.elder&&d<bd){bd=d;best=[s,q];}}}
+  if(!best)return;const [s,o]=best,mine=playerSlot(),xf=sk("xfer")>=2&&g.phase==="dwell"&&xferAt(g.st);
+  g.so={s,opp:o,t:0,dur:TUNE.soDur*(xf?TUNE.soXferDur:1),look:0,xf,front:mine===s,kind:"approach"};g.soN=(g.soN||0)+1;sfx("tick");}
 function soTick(rdt,dt){
   const g=G,so=g.so,P=g.pl;if(!so)return;const s=so.s,o=so.opp;
-  if(s.occ||P.seat||!g.ps.includes(o)||o.state!=="standing"||o.contend!==s){g.so=null;return;}
+  if(s.occ||P.seat||!g.ps.includes(o)||!(o.state==="standing"&&o.contend===s||o.state==="toSeat"&&o.target===s)){g.so=null;return;}
   if(hyp(P.x-s.fx,P.y-s.fy)>TUNE.rivalR+24){soResolve("away");return;}   // 자리를 두고 떠났다
   so.t+=dt;
   const a=Math.abs(angDiff(Math.atan2(o.y-P.y,o.x-P.x),P.gaze));
@@ -3425,9 +3438,9 @@ function soTick(rdt,dt){
   if(so.t>=so.dur)soResolve(null);
 }
 function soResolve(ch){   // ch: "grab"(E) · "look"(눈짓) · "back"(S) · "away"(떠남) · null(고르지 않음)
-  const g=G,so=g.so;if(!so)return;g.so=null;const s=so.s,o=so.opp,P=g.pl,per=o.per,desp=desperate(o);
+  const g=G,so=g.so;if(!so)return;g.so=null;const s=so.s,o=so.opp,P=g.pl,per=o.per,desp=desperate(o);g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음
   const oppSits=()=>{for(const q of g.ps)if(q!==o&&q.contend===s){q.contend=null;q.ct=null;}commitSeat(o,s);o.soWin=true;s.soTo=o;};
-  const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"바로 앉기 · 민폐 +"+Math.round(n)});}trySit(s,true);};
+  const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(o.state==="toSeat"){o.state="standing";o.target=null;o.hx=o.x;o.hy=o.y;o.stk=0;o.lastD=null;}if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"바로 앉기 · 민폐 +"+Math.round(n)});}trySit(s,true);};
   if(ch==="grab"){
     const win=Math.random()<TUNE.soGrabWin-(per==="bold"||desp?.15:0);
     if(win){const n=TUNE.soGrabNuis*(weary(o)?TUNE.soGrabNuisK:1)*Math.max(0,1-TUNE.soHip*sk("hip"))*(so.xf?.5:1);say(o,weary(o)?"(한숨)":pick(["…","(머쓱)"]));ev("soGrab",{arch:o.arch,weary:weary(o)});meSits(n);}
@@ -3928,7 +3941,7 @@ function update(rdt){
   g.door+=((g.doorOpen?1:0)-g.door)*Math.min(1,rdt*6);
   if(g.phase==="run")g.scroll+=dt*clamp(Math.min(g.t,runT()-g.t)*1.2,0,1)*520;
   for(let i=g.timers.length-1;i>=0;i--){g.timers[i].t-=dt;if(g.timers[i].t<=0){const f=g.timers[i].fn;g.timers.splice(i,1);f();}}
-  if(g.ending==null){g.rivT=(g.rivT||0)-dt;if(g.rivT<=0){g.rivT=.5;rivalsTick(g);}aimFrame(g,dt);soTick(rdt,dt);yieldGoTick(dt);}   // v1.5 01 자리 경쟁
+  if(g.ending==null){g.rivT=(g.rivT||0)-dt;if(g.rivT<=0){g.rivT=.5;rivalsTick(g);}aimFrame(g,dt);if(g.soCd>0)g.soCd-=dt;soScan(g);soTick(rdt,dt);yieldGoTick(dt);}   // v1.5 01 자리 경쟁
   if(g.ending!=null){g.ending-=rdt;if(g.ending<=0){endLeg(null);return;}}
   else if(g.phase==="run"){
     let ban=null;
@@ -4005,6 +4018,7 @@ function update(rdt){
       steer(p,p.hx,p.hy,p.elder?52:34,dt,movers,true);break;
      case"toSeat":{
       const s=p.target;
+      if(g.so&&g.so.opp===p&&g.so.s===s){p.stk=0;p.lastD=null;break;}   // v1.5 01-4 눈치 순간: 상대의 걸음을 멈춘다
       if(p.mvWalk){const dx=s.fx-p.x,dy=s.fy-p.y,d=hyp(dx,dy);   // v1.5 02-8 옮겨 앉기: 좌석 줄 바로 앞을 따라 옆걸음으로 간다 (서 있는 사람 사이를 뚫지 않는다)
         if(s.occ||s.exiting){p.mvWalk=false;p.state="standing";p.hx=p.x;p.hy=p.y;p.cool=3;if(s.soTo===p)s.soTo=null;p.soWin=false;say(p,pick(["아…","(머쓱)"]));break;}
         if(d<8){p.mvWalk=false;npcSit(p,s);break;}const v=Math.min(d,70*dt);p.x+=dx/d*v;p.y+=dy/d*v;p.face=Math.atan2(dy,dx);break;}
