@@ -1353,7 +1353,7 @@ const SETTLE_KIND={drama:"phone",game:"phone",makeup:"pouch",knit:"bag",bookOpen
 const ACTS={phone:{w:34,kind:"phone"},book:{w:12,kind:"book"},doze:{w:14,kind:"wake"},call:{w:8,kind:"call"},makeup:{w:8,kind:"pouch"},kid:{w:4,kind:"kid"}};
 function rollAct(arch){
   if(arch==="sleeper"||arch==="elder"||Math.random()>=TUNE.pAct)return null;
-  const ks=Object.keys(ACTS).filter(k=>!(k==="kid"&&!["plain","shopper","office","outing"].includes(arch))&&!(k==="makeup"&&arch==="hiker")),t=ks.reduce((a,k)=>a+ACTS[k].w,0);
+  const ks=Object.keys(ACTS).filter(k=>!(k==="kid"&&!["plain","office","outing"].includes(arch))&&!(k==="makeup"&&arch==="hiker")),t=ks.reduce((a,k)=>a+ACTS[k].w,0);
   let r=Math.random()*t;for(const k of ks){r-=ACTS[k].w;if(r<0)return k;}return null;
 }
 function actNow(p){   // 지금 보이는 행동 (3D·2D 공통): 오래 갈 신호 > 교통카드(곧 내림, 두 정거장 안) > 행동
@@ -4461,6 +4461,7 @@ function hud(){
   const a=ARCH[p.arch],hn=hint(p),o=sk("obs");let h=`<b>${a.label}</b>${a.desc}`;
   if(p.sp&&!p.spOff)h+=`<div class="tell">${p.sp==="backpack"&&p.bpFront?"가방을 앞으로 멨다.":SP_INFO[p.sp].card}</div>`;
   if(p.err)h+=`<div>${ERR[p.err].card}</div>`;   // v1.5 02-2 둘째 단서: 눈에 보이는 소품만 적는다
+  if(p.state==="seated"&&actNow(p)==="kid")h+=`<div>무릎에 아이를 앉혔다.</div>`;   // 2026-12-10 기획자 결정: 무릎의 아이(02-3)는 무엇인지 알 수 있게 카드에 한 줄 (쇼핑객은 무릎에 쇼핑백이 있어 아이를 안지 않는다)
   if(seeLikely()){const l=likelyStops(p);h+=`<div class="hint">이런 차림은 보통: ${l||"한참 더 감"}</div>`;if(p.err)h+=`<div class="hint">눈여겨볼 것: ${ERR[p.err].n}. ${ERR[p.err].kind}로 가는 길일지도</div>`;}   // 02: 관찰력 카드는 범위와 둘째 단서를 짚어 준다
   // 낌새와 하는 일은 카드에 쓰지 않는다. 승객의 몸짓을 직접 보고 판단
   if(p.peek&&p.state==="seated"){
