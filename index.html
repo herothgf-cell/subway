@@ -872,7 +872,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"앉아 있을 때",k:"napMissMax",n:"03-2 지나칠 확률 상한",v:.7,min:0,max:1,step:.05,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"napMissSta",n:"03-2 역을 지나쳐 되돌아올 때 체력",v:30,min:0,max:80,step:1,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"napMissSlack",n:"03-2 역을 지나치면 쓰는 도착 시한 여유 (열차 대수, 여유가 없으면 지각)",v:1,min:0,max:3,step:1,when:"now",doc:"v1.5 03"},
- {g:"앉아 있을 때",k:"napMissFat",n:"03-2 지나쳐 지각까지 하면 더하는 누적 피로 (그 잠으로 더 얻은 회복도 무효)",v:4,min:0,max:12,step:1,when:"now",doc:"v1.5 03"},
+ {g:"앉아 있을 때",k:"napMissFat",n:"03-2 지나쳐 지각까지 하면 더하는 누적 피로 (그 잠으로 얻은 회복도 무효, 8 = 서서 한 통근만큼)",v:8,min:0,max:20,step:1,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"vidT",n:"03-5 소리 켠 영상이 이어지는 시간 (게임 초, 참으면)",v:40,min:5,max:120,step:5,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"vidRec",n:"03-5 영상 소리가 들리는 자리(옆·맞은편)의 회복 배수",v:.7,min:.2,max:1,step:.05,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"leanPts",n:"03-6 기대어 잠든 승객이 내릴 때까지 깨우지 않고 버티면 포인트",v:12,min:0,max:50,step:1,when:"now",doc:"v1.5 03"},
@@ -3306,7 +3306,7 @@ function saCycle(){const g=G;if(!g||!g.pl.seat||g.tut||g.nap)return;const i=SA_O
 function napStart(why){   // 03-2 눈 붙이기: 깨는 곳을 지금 정하고 암전. 깰 때까지 loop()가 게임을 빨리 돌린다
   const g=G,n=napLeft();g.napUsed=true;g.sa="nap";g.doze=1;g.napGain=0;g.ff=false;
   if(why)toast(why);
-  g.nap={miss:Math.random()<napMissP(n),n,p:napMissP(n)};
+  g.nap={miss:Math.random()<napMissP(n),n,p:napMissP(n),sta0:g.stamina};   // sta0: 잠들기 전 체력 (지각이면 여기로 되돌린다)
   if(g.se)seEnd();if(g.talk){g.talk.p.seRole=null;g.talk=null;}
   say(g.pl,"(잠깐 눈 좀 붙이자)");sfx("tick");}
 function napDepart(g){   // 성공: 내릴 역 바로 앞 구간이 시작될 때 눈을 뜬다
@@ -3446,13 +3446,14 @@ function seUI(g){   // 사건 띠 (03-3)와 앉아서 할 일 표시 (03-1)
   const sa=mode==="play"&&g.pl.seat&&!g.tut?(g.sa||"look"):"",a=sa?`<span class="t">앉아서</span>${SA_ORDER.map(k=>`<span class="${k===sa?"on":k==="nap"&&(g.napUsed||napLeft()<2)?"off":""}">${SA_NAME[k]}${k==="nap"&&k===sa?" · 자는 중":k==="nap"&&g.napUsed?" · 씀":k==="nap"&&napLeft()<2?" · 못 씀":""}</span>`).join("<i>›</i>")}<span class="k"><kbd>R</kbd>바꾸기</span>`:"";
   const el=$("sa");if(el&&el.dataset.v!==a){el.dataset.v=a;el.style.display=a?"flex":"none";if(a)el.innerHTML=a;}
 }
-/* 03-2 도착할 때: 눈 붙이기로 내릴 역을 지나침 (2026-12-10 기획자: 페널티를 강하게). 체력과 도착 시한 여유를 잃고, 여유가 없어 지각이면 그 잠으로 더 얻은 회복도 무효·누적 피로 증가. 체력이 바닥나면 그 자리에서 탈락 */
+/* 03-2 도착할 때: 눈 붙이기로 내릴 역을 지나침 (2026-12-10 기획자 결정, 정리본). 늘: 체력 -30, 도착 시한 여유 1대. 여유가 없어 지각이면 추가로: 그 잠으로 얻은 회복 무효(잠들기 전 체력 - 30), 누적 피로 증가.
+   퇴근·주말 약속 통근에도 여유와 지각(포인트 -30%)이 있어 같은 규칙이 걸린다. 체력이 바닥나면 그 자리에서 탈락 */
 function napArrive(g){
-  const P=g.pl;if(!g.nap||g.st<g.N)return;g.nap=null;g.sa="look";
+  const P=g.pl,nap=g.nap;if(!nap||g.st<g.N)return;g.nap=null;g.sa="look";
   if(!P.seat)return;
-  const n=TUNE.napMissSta,sl=TUNE.napMissSlack;run.trains=(run.trains||0)+sl;const left=slackN()-run.trains,late=left<0,back=late?Math.round(g.napGain||0):0,fat=late?TUNE.napMissFat:0;
-  g.stamina-=n+back;if(fat)run.fatigue=(run.fatigue||0)+fat;g.napMissed=true;g.wakeBlur=1.8;say(P,"헉! 지나쳤다…");P.bt=2.6;sfx("bad");
-  toast("깊이 잠들어 "+g.route[g.N]+"역을 지나쳤습니다. 되돌아오느라 체력 -"+n+(sl?", 열차 "+sl+"대 늦음 ("+(late?"지각":"여유 "+left+"대 남음")+")":"")+(late?". 지각이라 눈 붙여 얻은 회복 -"+back+", 누적 피로 +"+fat:"")+".","bad");
+  const n=TUNE.napMissSta,sl=TUNE.napMissSlack;run.trains=(run.trains||0)+sl;const left=slackN()-run.trains,late=left<0,fat=late?TUNE.napMissFat:0,s1=g.stamina;
+  if(late)g.stamina=Math.min(g.stamina,nap.sta0);g.stamina-=n;const back=Math.round(s1-n-g.stamina);if(fat)run.fatigue=(run.fatigue||0)+fat;g.napMissed=true;g.wakeBlur=1.8;say(P,"헉! 지나쳤다…");P.bt=2.6;sfx("bad");
+  toast("깊이 잠들어 "+g.route[g.N]+"역을 지나쳤습니다. 되돌아오느라 체력 -"+n+(sl?", 열차 "+sl+"대 늦음 ("+(late?"지각":"여유 "+left+"대 남음")+")":"")+(late?". 지각이라 잠으로 얻은 회복도 무효(-"+back+"), 누적 피로 +"+fat:"")+".","bad");
   ev("napMiss",{sta:n+back,late});
   if(g.stamina<=0){g.stamina=0;toast("지나친 역에서 되돌아오느라 체력이 바닥났습니다.","bad");}   // 다음 update에서 체력 방전 탈락 (finishRun이 이유를 적는다)
 }
@@ -3502,6 +3503,7 @@ function devSeatNb(arch,o){const g=G,P=g.pl,ds=[-1,1].filter(d=>!!seatNb(P.seat,
   const p=makePerson(arch||"plain",g.st);seatPerson(p,s);p.dest=Math.min(g.N,g.st+3);p.err=null;p.act=o&&o.act||null;p.mate=null;assignHints(p);p.settle=null;p.cardHold=false;p.dozeMiss=false;p.seDone=false;return p;}
 function devSE(k){const g=G,P=g&&g.pl;
   if(!g||!P.seat){toast("[시험] 앉아서 생기는 일은 앉아 있을 때만 씁니다.");return false;}
+  if(k==="napOk"||k==="napMiss"){g.napUsed=false;if(!napOk()){toast("[시험] 눈 붙이기는 내릴 역까지 2정거장 이상 남았을 때만 씁니다.");return false;}if(g.sa!=="nap")napStart(null);g.nap.miss=k==="napMiss";return true;}   // v1.5 03-2 결과를 정해 바로 눈 붙이기
   if(k==="sick"){run.sick=!run.sick;toast(run.sick?"[시험] 아픈 날 켬: 노약자석에 앉아도 민폐가 오르지 않습니다. 노약자석에 앉아 있으면 바로 핀잔이 옵니다.":"[시험] 아픈 날 끔");
     if(run.sick&&P.seat.elder){g.esT=TUNE.scoldT;g.scoldTry=0;if(run.seDay)delete run.seDay.k.scold;}return true;}
   if(g.se)seEnd();if(g.talk){g.talk.p.seRole=null;g.talk=null;}if(run.seDay)delete run.seDay.k[k];
@@ -4882,7 +4884,7 @@ const GUIDE=[
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 빈자리가 나면 E로 앉는다. 자리마다 앞사람 말고도 노리는 맞수가 한 명 있다. 정면에 서면 유리할 뿐 독차지는 아니다. 서 있는 사람의 몸과 발끝, 가방을 보면 누가 어느 자리를 노리는지 읽힌다. 빈자리를 맞수와 함께 노리면 시간이 잠깐 느려진다(눈치 순간): E 바로 앉기(민폐), 상대를 보고 있기(눈짓), S 물러서기(포인트). 앉은 채 A/D로 옆 빈자리로 옮겨 앉을 수 있다."],
  ["서 있을 때","출입문 옆 칸막이에 기대 서면 덜 지친다. 다만 그 자리는 내리는 사람이 지나는 곳이라 환승역에서 쓸려 내리기 쉽다. 손잡이는 좌석 앞 손잡이 줄과 출입문 양옆 기둥에서만 잡을 수 있고, 잡을 수 있는 곳은 바닥에 옅은 초록으로 보인다(Esc 화면의 설정에서 끈다). 좌석 앞 고리를 다른 승객들이 모두 쥐고 있으면 잡을 수 없으니 빈 고리 아래나 기둥으로 간다(설정 “다른 승객이 쥔 손잡이는 못 잡음”, 기본 켬). 급정거 경고가 뜨면 손잡이를 잡을 것. 화면 위 노선도의 열차 표지가 노랗게 바뀌면 곧 역에 서며 흔들린다. 손은 두 개다: 화면 왼쪽 아래에 왼손·오른손에 쥔 것이 보인다. 서류 가방은 왼손을 늘 차지해서, 그날은 손잡이를 잡은 채 휴대폰을 보면(R) 손잡이를 놓고, 휴대폰을 보다가 손잡이를 잡으면 휴대폰을 넣는다."],
- ["앉아 있을 때","앉으면 R로 할 일을 바꾼다: 둘러보기(주변을 보며 다음 자리를 준비) → 휴대폰 보기(눈이 덜 마주치고 옆 소동이 덜 거슬리지만 시야가 좁고, 옆 사람이 내 화면을 흘끗거린다) → 눈 붙이기(한 통근에 한 번, 내릴 역까지 2정거장 이상 남았을 때. 눈을 감아 앞이 보이지 않고 곧바로 깨는데, 그사이 체력이 빨리 돌아온다. 남은 정거장이 많을수록 내릴 역을 지나쳐 깰 확률이 높고, 지나치면 체력 -30과 도착 시한 여유 한 대를 잃고, 지각이면 그 잠으로 얻은 회복도 무효가 되고 피로가 쌓인다). 옆자리에서 일이 생기면(화면 흘끗, 소리 켠 영상, 말 거는 어르신, 화장하는 옆자리, 기대어 잠든 승객) 화면 아래 띠에서 고른다: 가만히 있으면 참기(대가는 작다), Q 한마디, 상대를 쳐다보면 눈치 주기, E로 일어나 자리 옮기기. 상대의 성격에 따라 통하기도 하고 무시당하기도 한다. 몸살 기운이 있는 날에는 노약자석에 앉아도 민폐가 오르지 않는다. 양보할 분이 앞에 서면 S로 자는 척할 수도 있지만, 예민한 승객이 보고 있으면 들킨다."],
+ ["앉아 있을 때","앉으면 R로 할 일을 바꾼다: 둘러보기(주변을 보며 다음 자리를 준비) → 휴대폰 보기(눈이 덜 마주치고 옆 소동이 덜 거슬리지만 시야가 좁고, 옆 사람이 내 화면을 흘끗거린다) → 눈 붙이기(한 통근에 한 번, 내릴 역까지 2정거장 이상 남았을 때. 눈을 감아 앞이 보이지 않고 곧바로 깨는데, 그사이 체력이 빨리 돌아온다. 남은 정거장이 많을수록 내릴 역을 지나쳐 깰 확률이 높고, 지나치면 체력 -30과 도착 시한 여유 한 대를 잃고, 여유가 없어 지각이면 그 잠으로 얻은 회복도 무효(잠들기 전 체력 - 30)가 되고 누적 피로가 서서 한 통근만큼 쌓인다). 옆자리에서 일이 생기면(화면 흘끗, 소리 켠 영상, 말 거는 어르신, 화장하는 옆자리, 기대어 잠든 승객) 화면 아래 띠에서 고른다: 가만히 있으면 참기(대가는 작다), Q 한마디, 상대를 쳐다보면 눈치 주기, E로 일어나 자리 옮기기. 상대의 성격에 따라 통하기도 하고 무시당하기도 한다. 몸살 기운이 있는 날에는 노약자석에 앉아도 민폐가 오르지 않는다. 양보할 분이 앞에 서면 S로 자는 척할 수도 있지만, 예민한 승객이 보고 있으면 들킨다."],
  ["환승역","사당·교대 같은 환승역에서는 많은 사람이 한꺼번에 내리고 탄다. 문 앞에 서 있으면 하차 인파에 밀려 내릴 수 있다. 문 옆 기둥을 잡고 있으면 문턱에서 버틸 수 있지만, 내리는 사람을 막고 있어 체력이 빠지고 민폐가 오른다. 대신 환승역은 자리가 가장 많이 나는 역이기도 하다."],
  ["특수 승객","백팩은 돌 때 등 뒤를 친다. 넓게 앉은 승객 옆은 좁은 자리. 캐리어는 통로를 막고, 덜컹하면 굴러온다. 굴러오는 캐리어를 E로 잡아 주면 고마워한다. 큰 소리로 통화하는 승객의 양옆 자리는 쉬기 어렵다(이어폰이면 괜찮다). 퇴근길과 주말 밤에는 취객이 탄다. 가까이 서 있으면 지치고(체력 -0.5/초), 어깨가 들썩이면 곧 그쪽으로 쏠린다. 앉은 취객의 양옆 자리는 쉬기 어렵고, 취객은 종점까지 내리지 않는다."],
  ["공휴일과 행사일","달력의 공휴일에는 출근하지 않고 주말처럼 약속에 나가거나 쉰다. ★ 행사일에는 퇴근길의 행사 역(야구장, 공연장, 축제)에서 내리는 사람도 타는 사람도 두 배다. 주간 일정에서 미리 볼 수 있다. 비 오는 날 부딪히면 젖은 우산 때문에 민폐가 조금 더 오른다."],
