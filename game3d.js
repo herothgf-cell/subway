@@ -139,6 +139,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(hn.stage>=2){p3.root.position.y+=.05+Math.sin(time*9)*.008;p3.torso.rotation.x+=.18;}                   // 일어서려고 엉덩이를 든다
     for(const l of p3.legs)l.th.rotation.z=0;
     actSync(p,p3,u,time,hn);   // v1.5 02-3·02-4 앉은 승객의 행동, 오래 갈 신호, 교통카드, 일행
+    seSync(p,p3,u,time);   // v1.5 03 옆자리 사건의 몸짓 (화면 흘끗, 소리 켠 영상, 말 거는 어르신, 화장 팔꿈치, 이동장)
     if(p.slide&&p.slide.occ&&p.slide.occ!=="player"&&hn.stage<1&&hint(p.slide.occ).stage>=.5){const w=Math.pow(Math.max(0,Math.sin(time*1.6+p.ph)),3);p3.neck.rotation.y+=Math.sign(p.slide.x-s.x)*(s.side==="top"?1:-1)*.75*w;}   // v1.5 01-6: 끝자리로 옮겨 앉을 승객은 끝자리 쪽을 흘끗 본다
     u.lx=p.x;u.ly=p.y;if(u.gh>0){u.gh=0;ghost(u,0);}
   }else{
@@ -197,10 +198,11 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     for(const g of[hg,st])g.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
   if(u.hike){const on=p.sp==="hikers"&&p.arch!=="hiker";u.hike.hg.visible=on;u.hike.st.visible=on&&p.state!=="seated";if(on&&p.state!=="seated")u.hike.st.position.set(.3,-.36,.2);}
   // 구간 전용 승객 (03, 2026-12-04 기획자 결정): 기존 몸에 소품을 달아 차림새로 하차역을 읽게 한다. 등에 메는 것과 끄는 것은 앉으면 감춘다
+  if(u.petM&&p.state!=="seated")u.petM.visible=false;   // v1.5 03-9 이동장은 앉아 있을 때만
   if(!u.zp&&ZPROP[p.arch]&&!TYPE[p.arch]){const z=ZPROP[p.arch]();for(const k in z){(k==="head"?p3.neck:p3.torso).add(z[k]);z[k].traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}u.zp=z;}
   if(u.zp){const st=p.state!=="seated";if(u.zp.back)u.zp.back.visible=st;if(u.zp.side)u.zp.side.visible=st;}
   // 기대어 잠든 승객: 눈을 감고, 기댈 때는 옆자리 쪽으로 몸과 고개가 기운다
-  if(p.sp==="leaner"&&p.state==="seated"){u.lk=(u.lk||0)+((p.lnOn&&!p.spOff?1:0)-(u.lk||0))*Math.min(1,dt*3);const th=u.hold.rotation.y,k=u.lk,dir=p.lnDir||1;
+  if(p.sp==="leaner"&&p.state==="seated"){u.lk=(u.lk||0)+((p.lnOn&&!p.spOff?(p.lnDrop>0?1.6:1):0)-(u.lk||0))*Math.min(1,dt*3);const th=u.hold.rotation.y,k=u.lk,dir=p.lnDir||1;   // v1.5 03-6: 내가 먼저 일어나면 빈자리 쪽으로 더 깊이 기운다 (lnDrop)
     p3.root.rotation.z+=-dir*.42*k*Math.cos(th);p3.root.rotation.x+=dir*.42*k*Math.sin(th);p3.neck.rotation.x+=.3+.15*k;p3.neck.rotation.z+=-dir*.3*k*Math.cos(th);if(!p.spOff)p3.eyes("closed");}
   // 양심 승객 (06 4장, 2026-12-04): 다친 승객은 오른쪽 정강이 깁스와 목발, 유모차·휠체어는 몸 앞의 유모차 또는 몸 아래 휠체어
   const own=(u,g)=>g.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});
@@ -316,6 +318,33 @@ function actSync(p,p3,u,time,hn){
   mateLook();
 }
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+/* v1.5 03 앉아 있을 때 (2026-12-10): 옆자리 사건의 몸짓. 규칙은 index.html(p.seRole, p.vid, p.elbowT, p.slipT, p.pet)이 정하고 여기서는 그리기만 한다.
+   앉은 1인칭 시점에서는 옆 사람이 화면 가장자리에 걸리므로 고개·팔·상체를 크게 쓴다. 사건이 오면 내 고개도 그쪽으로 반쯤 돌아간다(index.html seLookAt) */
+function petModel(u,p3){const g=new THREE.Group(),bd=C.box(.44,.27,.3,"#9fb4c8");g.add(bd);const top=C.box(.2,.03,.05,"#5d6f80");top.position.set(0,.16,0);g.add(top);
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(.28,.17),basic("#2b333c"));gr.position.set(0,0,.152);g.add(gr);
+  const hd=C.sph(.075,"#e8a65a");hd.position.set(0,-.01,.12);g.add(hd);for(const sx of[-1,1]){const e=C.mk(new THREE.ConeGeometry(.03,.06,6),"#e8a65a");e.position.set(sx*.045,.065,.12);g.add(e);}
+  for(const sx of[-1,1]){const ey=new THREE.Mesh(new THREE.SphereGeometry(.012,6,5),basic("#14181c"));ey.position.set(sx*.025,0,.192);g.add(ey);}
+  g.userData.hd=hd;g.visible=false;p3.torso.add(g);ownAll(u,g);return g;}
+function seSync(p,p3,u,time){
+  const g=G,P=g.pl,s=p.seat;if(!s)return;
+  p3.torso.rotation.y=0;p3.torso.rotation.z=0;   // 앉은 몸은 상체 비틀기·기울이기를 매 화면 새로 정한다 (아무도 되돌리지 않으므로 += 가 쌓이지 않게)
+  if(u.seShow&&!u.actOn){for(const m of u.seShow)m.visible=false;}u.seShow=null;   // 지난 화면에 꺼낸 소품 (행동 중이면 actSync가 이미 정리했다)
+  if(u.seHid){for(const m of u.seHid)if(!(u.actOn&&u.hid&&u.hid.includes(m)))m.visible=true;u.seHid=null;}   // 행동(actSync)이 감춘 소품은 그대로
+  const me=P.seat&&P.seat.side===s.side&&Math.abs(P.seat.k-s.k)===1&&P.seat.zone===s.zone,toMe=me?Math.sign(P.seat.x-s.x)*(s.side==="top"?1:-1):0;   // 모델 기준 내 쪽 (+x면 1)
+  const R_=(sd,a)=>C.reach(p3.arms[sd],V(a[0],a[1],a[2])),nk=p3.neck.rotation;
+  const show=m=>{m.visible=true;(u.seShow||(u.seShow=[])).push(m);},hideHand=()=>{u.seHid=[];for(const n of HANDPROPS)if(p3.prop[n]&&p3.prop[n].visible){p3.prop[n].visible=false;u.seHid.push(p3.prop[n]);}};
+  if(p.seRole==="peek"&&toMe){nk.y=toMe*1.25;nk.x=.32;p3.torso.rotation.y+=toMe*.3;p3.torso.rotation.z+=-toMe*.16;p3.torso.rotation.x+=.08;}   // 03-4 내 무릎 위 휴대폰 쪽으로 고개를 숙이고 몸을 기울인다
+  if(p.vid){const ap=u.ap||(u.ap=actProps(u,p3));hideHand();for(const n in ap)if(n!=="phone"&&ap[n].visible)ap[n].visible=false;   // 03-5 가로로 든 휴대폰. 소리 표시는 overlay
+    ap.phone.position.set(0,.36,.3);ap.phone.rotation.set(-.45,0,Math.PI/2);show(ap.phone);const b=Math.sin(time*7)*.012;R_(1,[.08,.35+b,.29]);R_(-1,[-.08,.35-b,.29]);nk.set(.38,Math.sin(time*1.3)*.08,0);
+    if(Math.sin(time*2.2+p.ph)>.6)p3.torso.rotation.x-=.06;}   // 웃으며 들썩인다
+  if(p.seRole==="talk"){const sd=toMe||1;nk.y=(toMe||0)*1.3+Math.sin(time*2.1)*.12;nk.x=-.16+Math.sin(time*5)*.03;p3.torso.rotation.y+=(toMe||0)*.35;R_(sd,[sd*.2,.3+.07*Math.sin(time*4.5),.33]);p3.torso.rotation.z+=-(toMe||0)*.07;}   // 03-7 나를 보며 손짓
+  if(p.seRole==="scold"&&toMe){nk.y=toMe*1.2;nk.x=-.12;}   // 03-10 나를 보며 한마디
+  if(p.elbowT>0&&toMe){const k=Math.sin(Math.min(1,p.elbowT/.7)*Math.PI);R_(toMe,[toMe*(.24+.24*k),.46,.18-.06*k]);p3.torso.rotation.z+=-toMe*.2*k;}   // 03-8 팔꿈치가 내 쪽으로
+  if(p.slipT>0&&u.ap&&u.ap.mirror.visible){const k=1-p.slipT/1.2;u.ap.mirror.position.y-=.28*sm(k*2);u.ap.mirror.rotation.x-=1.2*sm(k*2);nk.x+=.25;}   // 03-8 급정거: 거울을 놓칠 뻔한다 (연출)
+  if(p.pet){const m=u.petM||(u.petM=petModel(u,p3)),sd=p.petSeat?Math.sign(p.petSeat.x-s.x)*(s.side==="top"?1:-1):0;m.visible=true;m.position.set(sd*.13,.15,.31);m.rotation.set(0,-sd*.12,0);   // 03-9 무릎 위 이동장, 좁아진 옆자리 쪽으로 걸친다
+    hideHand();R_(1,[.15+sd*.13,.3,.3]);R_(-1,[-.15+sd*.13,.3,.3]);nk.set(.35,Math.sin(time*.6+p.ph)*.15,0);m.userData.hd.position.y=-.01+Math.max(0,Math.sin(time*.9+p.ph))*.02;}
+  else if(u.petM)u.petM.visible=false;
+}
 /* v1.5 01-3 성격 자세(글자 없이 짐작): 뻔뻔함은 가슴을 펴고 다리를 벌림, 소심함은 움츠리고 고개를 숙임, 지침은 어깨가 처지고 흔들림(필사적이면 고개를 들고 두리번), 양보형은 고개를 갸웃.
    v1.5 01-2 찜 낌새(서 있는 사람만): 몸과 발끝이 노리는 자리 쪽(규칙이 p.face를 돌림), 그 승객을 흘끗 봄, 가방 쪽 손을 가슴 앞으로, 상체를 그쪽으로 조금 기울임. 앉은 승객의 내릴 낌새와 겹치지 않게 서 있는 몸으로만 보인다 */
 function standCue(p,p3,u,time){
@@ -514,13 +543,17 @@ function overlay(g,time){
     const who={badge:"임산부",hurt:"다친 승객"}[g.yieldEv.kind]||"어르신";   // 양심 승객 (06 4장)
     if(q&&q[0]>40&&q[0]<W-40&&q[1]>40){tag(q[0],q[1]-18+bob,who+" ▼");}
     else tag(W/2,H-118+bob,who+(who==="어르신"?"이 앞에 서 계십니다":"이 앞에 서 있습니다")+" · E 양보");}
+  // v1.5 03-5 소리 켠 영상: 머리 위에 음표 (이어폰이면 안 들린다)
+  if(typeof eq!=="function"||!eq("earphone"))for(const e of g.ps){if(!e.vid||e.state!=="seated"||!e.seat)continue;const q=proj(X(e.seat.x),1.42,Z(e.seat.y));if(!q)continue;
+    ctx.font="800 22px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.75)";ctx.fillStyle="#9fe8ff";
+    for(let i=0;i<3;i++){const ph=(time*.9+i/3)%1,x=q[0]+(i-1)*18+Math.sin(time*3+i)*5,y=q[1]-12-ph*34;ctx.globalAlpha=1-ph;const t=i===1?"♫":"♪";ctx.strokeText(t,x,y);ctx.fillText(t,x,y);}ctx.globalAlpha=1;}
   // 말풍선과 점수
   for(const e of g.ps)if(e.bubble){const sx=e.seat?e.seat.x:e.x,sy=e.seat?e.seat.y:e.y,q=proj(X(sx),e.seat?1.5:1.85,Z(sy));if(q)bubble(q[0],q[1],e.bubble,false);}
   if(P.bubble){const q=proj(X(P.x),1.9,Z(P.y));bubble(clamp(q?q[0]:W/2,170,W-170),clamp(q?q[1]:0,H*.3,H-200),P.bubble,true);}   // 내 독백: 어깨 너머 시점에서는 머리 위가 화면 밖이라 화면 안으로 당겨 그린다 (2026-12-04)
   for(const f of g.fx){ctx.globalAlpha=1-f.t/1.3;ctx.fillStyle="#007a38";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.font="800 22px "+FONT;ctx.textAlign="center";const y=H*.42-f.t*40;ctx.strokeText(f.txt,W/2,y);ctx.fillText(f.txt,W/2,y);ctx.globalAlpha=1;}
   // 조준점
   ctx.fillStyle="rgba(255,255,255,.85)";ctx.strokeStyle="rgba(31,42,68,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H/2,4,0,TAU);ctx.fill();ctx.stroke();
-  if(P.seat&&!g.yieldEv){ctx.fillStyle="rgba(255,255,255,.9)";ctx.strokeStyle="rgba(20,24,28,.7)";ctx.lineWidth=4;ctx.font="700 15px "+FONT;ctx.textAlign="center";const t="▶▶ ×"+seatSpd()+" 빨리 감기 · 휠 또는 −/= 로 배속 · X 도착까지 건너뛰기";ctx.strokeText(t,W/2,H-74);ctx.fillText(t,W/2,H-74);}
+  if(P.seat&&!g.yieldEv&&!g.se){ctx.fillStyle="rgba(255,255,255,.9)";ctx.strokeStyle="rgba(20,24,28,.7)";ctx.lineWidth=4;ctx.font="700 15px "+FONT;ctx.textAlign="center";const t="▶▶ ×"+seatSpd()+" 빨리 감기 · 휠 또는 −/= 로 배속 · X 도착까지 건너뛰기";ctx.strokeText(t,W/2,H-86);ctx.fillText(t,W/2,H-86);}   // v1.5 03: 아래의 "앉아서" 표시(#sa)와 겹치지 않게 조금 위로. 사건 띠가 뜨면 숨긴다
 }
 /* ---------- 한 프레임 ---------- */
 let lastT=0;
@@ -533,7 +566,10 @@ window.draw3D=function(time){
   // 카메라: 서 있으면 오른쪽 어깨 너머, 앉으면 1인칭
   const yaw=P.gaze,fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx,px=X(P.x),pz=Z(P.seat?P.y:visY(P.x,P.y)),pt=typeof pitch3==="number"?pitch3:0;
   let cx,cy,cz,tx,ty,tz;
-  if(P.seat){cx=X(P.seat.x)+fx*.02;cy=1.3;cz=Z(P.seat.y)+fz*.02;tx=cx+fx*2;ty=1.22-pt*2;tz=cz+fz*2;}   // 앉은 시점: 등받이 쪽으로 물러나고 조금 높게 (개선점: 앞사람이 너무 가까움)
+  if(P.seat){cx=X(P.seat.x)+fx*.02;cy=1.3;cz=Z(P.seat.y)+fz*.02;
+    {const ep=typeof seCamPerson==="function"?seCamPerson():null;if(ep)R.seDx=Math.sign(ep.seat.x-P.seat.x);R.seLn=(R.seLn||0)+((ep?1:0)-(R.seLn||0))*Math.min(1,dt*4);   // v1.5 03: 옆자리에서 일이 생기면 몸을 그 반대쪽으로 조금 비켜 앉아 상대의 고개·손이 보이게
+      if(R.seLn>.01&&R.seDx){cx-=R.seDx*.26*R.seLn;cz+=(Z(P.seat.y)>0?-1:1)*.1*R.seLn;cy+=.06*R.seLn;}}
+    tx=cx+fx*2;ty=1.22-pt*2;tz=cz+fz*2;}   // 앉은 시점: 등받이 쪽으로 물러나고 조금 높게 (개선점: 앞사람이 너무 가까움)
   else{const front=Math.abs(pz)>HW-1.3&&fz*pz>0&&Math.abs(fz)>.45;R.fr+=((front?1:0)-R.fr)*.12;   // 좌석 앞에서 좌석을 볼 때는 조금 다가간다
     // 붐빌 때 카메라 당겨 올리기 (2026-12-08 플레이 의견: 사람이 많아지니 시점을 바꿔야 할 수도. A안). 평소 카메라 자리와 나 사이에 선 승객 수를 세어(1명 0.6, 2명부터 1) 카메라를 내 머리 위쪽으로 당기고 조금 내려다본다. 거리 1.1m·높이 2.28m·내려다보는 양은 가정값
     let bn=0;for(const q of g.ps){if(q.state==="seated"||q.state==="gone"||(q.state==="boarding"&&q.step===0))continue;const qx=X(q.x)-px,qz=Z(visY(q.x,q.y))-pz,b=-(qx*fx+qz*fz);if(b<.25||b>2.1)continue;if(Math.abs(qx*rx+qz*rz-.42*b/1.95)<.42)bn++;}

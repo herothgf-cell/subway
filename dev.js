@@ -112,7 +112,8 @@ function close(){
 }
 const toggle=()=>isOpen?close():open();
 let wasPlay="";
-const showKey=()=>{const play=mode==="play"&&!!G;return play?"play|"+["jolt","next","yield"].map(devCan).join():"";};   // 표시 탭 버튼의 켜짐 상태
+const SE_BTNS=[["se_peek","내 화면 흘끗","03-4 휴대폰 보기로 바꾸고 옆자리 승객이 내 화면을 흘끗거린다"],["se_video","소리 켠 영상","03-5 옆자리 승객이 이어폰 없이 영상을 튼다 (이어폰을 끼면 안 됨)"],["se_talk","말 거는 어르신","03-7 옆자리에 어르신을 앉히고 말을 건다"],["se_elbow","화장 팔꿈치","03-8 옆자리에 화장하는 승객을 앉히고 1초 뒤 덜컹한다"],["se_lean","기대어 잠든 승객","03-6 옆자리 승객이 졸다가 내 쪽으로 기댄다. 두 역 뒤에 내린다"],["se_pet","이동장 옆자리","03-9 옆자리 승객이 이동장을 안고, 내 자리가 좁은 자리가 된다"],["se_sick","아픈 날 켜고 끄기","03-10 몸살 상태(run.sick)를 켠다. 노약자석에 앉아 있으면 곧 핀잔이 온다"]];   // v1.5 03 앉아서 생기는 일
+const showKey=()=>{const play=mode==="play"&&!!G;return play?"play|"+["jolt","next","yield","se_peek"].map(devCan).join():"";};   // 표시 탭 버튼의 켜짐 상태
 let numsTxt=null;
 function numsDraw(){   // 수치 보기 (19 6장, 3-A): 체력·민폐의 게임 초당 변화, 보고 있는 승객의 시선 게이지, 구간 시간
   const on=DEV.show.nums&&mode==="play"&&!!G;let t="";
@@ -208,6 +209,9 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>
    <h4>지금 일으키기</h4>
    <div class="dvbtns">${[["jolt","급정거","1초 뒤에 흔들린다. 달리는 중에만 (도착 직전 제외)"],["next","다음 역으로","화면 없이 게임 계산을 다음 역 도착까지 빨리 감는다. 체력·피로·계획표·타고 내림이 평소대로 일어난다"],["yield","다음 역에서 어르신 양보","앉아 있을 때만 (배려석 제외). 다음 역에서 어르신이 탄다"]].map(([a,n,t])=>`<button data-a="${a}" title="${t}"${devCan(a)?"":" disabled"}>${n}</button>`).join("")}</div>
+   <h4>앉아서 생기는 일<small>v1.5 03 · 앉아 있을 때만</small></h4>
+   <div class="dvbtns">${SE_BTNS.map(([a,n,t])=>`<button data-a="${a}" title="${t}"${devCan(a)?"":" disabled"}>${n}</button>`).join("")}</div>
+   <p class="dvnote">앉아서 할 일(R)·알람(Z)은 게임 키로 바꿉니다. 노약자석 핀잔은 "아픈 날"을 켜고 노약자석에 앉아 있으면 옵니다. 같은 사건은 하루 한 번이지만 이 버튼은 그 제한을 건너뜁니다.</p>
    <p class="dvnote">${on?"다음 역으로는 순간이동이 아니라 빨리 감기입니다(서 있으면 체력이 줄고 피로가 쌓입니다). 어르신 양보는 앉아 있을 때만 켜집니다.":"통근 중에만 쓸 수 있습니다."}</p>`;
   el.onchange=e=>{const t=e.target,s=t.dataset.s;
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다

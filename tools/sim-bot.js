@@ -39,6 +39,7 @@ var __bot=(function(){
     const g=G,P=g.pl;
     for(const k in keys)keys[k]=false;
         if(g.melt>0&&!P.seat)return;   // 멘붕: 가만히 심호흡
+    if(P.seat&&g.se&&g.se.k!=="lean"){if(g.yieldEv&&g.yieldEv.active&&cfg.yields&&g.yieldEv.t>1)trySit(null);return;}   // v1.5 03: 앉아서 할 일은 둘러보기 그대로, 옆자리 사건은 참기 (띠가 끝날 때까지 아무것도 누르지 않는다)
     if(P.seat&&P.seat.narrow&&!P.seat.narrow.asked&&cfg.asksRoom)excuse();   // 좁은 자리: "실례합니다"
     if(P.seat&&P.seat.lean&&!P.seat.lean.spOff&&cfg.asksRoom)excuse();   // 기대어 잠든 승객 옆자리: "실례합니다"로 깨운다 (06 2차)
     if(P.seat){if(g.yieldEv&&g.yieldEv.active&&cfg.yields&&g.yieldEv.t>1)trySit(null);
