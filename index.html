@@ -3365,7 +3365,7 @@ function update(rdt){
       if(p.delay>0){p.delay-=dt;break;}
       if(p.step===0){p.y-=78*dt;if(p.y<=BY1){p.y=BY1;p.step=1;p.delay=null;
         let best=null,bd=p.elder?0:p.rushB?420:330;
-        for(const s of g.seats)if(seatFree(s)&&!spSeat(s)&&!(g.tut&&s.tut)&&!(g.so&&g.so.s===s)&&!(s.narrow&&Math.random()<.7)){const d=hyp(p.x-s.fx,p.y-s.fy);if(d<bd){bd=d;best=s;}}
+        for(const s of g.seats)if(seatFree(s)&&!spSeat(s)&&!(g.tut&&s.tut)&&!(g.so&&g.so.s===s)&&!(s.narrow&&Math.random()<.7)&&(p.rushB||!g.ps.some(q=>q.contend===s))){const d=hyp(p.x-s.fx,p.y-s.fy);if(d<bd){bd=d;best=s;}}   // 2026-12-10 오류 수정(v1.5 01-1): 앞사람·맞수가 눈치 보는 빈자리는 막 탄 승객이 멀리서 가로채지 않는다(환승역 승차 러시는 그대로)
         if(p.arch==="mom"&&!p.elder){for(const s of g.seats)if(!s.occ&&s.pink){best=s;break;}}   // 임산부 배지 양심 승객(elder 표시)은 내 자리 앞으로 온다
         const eb=aged(p)&&!p.elder?freeElderSeat(p,450):null;   // 어르신은 빈 노약자석부터 찾는다
         if(eb){p.state="toSeat";p.target=eb;}
