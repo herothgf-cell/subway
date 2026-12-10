@@ -49,3 +49,6 @@ svg .sme{stroke:var(--g);fill:none;stroke-width:2.5}svg .srv{stroke:var(--y);fil
 svg .dash{stroke-dasharray:6 5}
 svg text{fill:var(--ink);font-size:14px}svg text.s{fill:var(--sub);font-size:12.5px}svg text.b{font-weight:700}svg text.w{fill:#fff;font-weight:700}svg text.k{fill:#1d2320;font-weight:700}
 svg .btn{fill:var(--card);stroke:var(--line);stroke-width:2}svg .btng{fill:var(--g)}
+/* 목록의 문서 상태 배지 */
+.list .tag.ok{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}.list .tag.part{background:var(--y);border-color:var(--y);color:#1d2320;font-weight:700}.list .tag.run{border-color:var(--y);color:#8a6d00;font-weight:700}
+@media (prefers-color-scheme:dark){.list .tag.run{color:var(--y)}}
