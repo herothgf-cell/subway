@@ -15,7 +15,7 @@ const ringOf=s=>R.ringKey.get((s.elder?(s.zone==="e0"?0:4):s.zone+1)+"|"+s.k+"|"
 let R=null;
 // 3D 그림에서만 좌석 앞 줄에 선 사람을 통로 쪽으로 옮겨 그린다(가장자리에서 최대 10px, 통로 쪽으로 갈수록 0). 앉은 사람 발과 서 있는 사람 발이 겹치지 않게.
 // 게임 규칙의 위치는 그대로다 (2026-12-01: 규칙에서 좌석 앞 자리를 17px로 옮기고 통로 가장자리를 막았더니 통로가 좁아져 1주 개근이 33% → 8%로 떨어졌다). 문 앞(베이)은 옮기지 않는다
-function visY(x,y){if(BAYS.some(b=>x>b[0]-10&&x<b[1]+10))return y;const t=AY0+26,u=AY1-26;if(y<t)return y+10*clamp((t-y)/26,0,1);if(y>u)return y-10*clamp((y-u)/26,0,1);return y;}
+function visY(x,y){if(BAYS.some(b=>x>b[0]-10&&x<b[1]+10))return y;const t=AY0+FRONT_GAP+GAP_BACK,u=AY1-FRONT_GAP-GAP_BACK;if(y<t+14)return y+10*clamp((t+14-y)/14,0,1);if(y>u-14)return y-10*clamp((y-(u-14))/14,0,1);return y;}   // 3D에서만 좌석 앞 줄을 통로 쪽으로 10px 옮겨 그린다 (무릎과 겹치지 않게). 2026-12-10 오류 수정(승객끼리 비빔): 사이 칸 줄(v1.5 01-1)까지 같은 만큼 옮겨 두 줄 간격 26px를 지키고, 그 안쪽 14px에서 줄여 간다
 
 function paper(grid,rx,ry,base){const t=C.canvasTex(512,512,x=>{x.fillStyle=base||"#f7f0dc";x.fillRect(0,0,512,512);
     for(let i=0;i<6000;i++){x.fillStyle=`rgba(120,100,60,${Math.random()*.07})`;x.fillRect(Math.random()*512,Math.random()*512,1.6,1.6);}

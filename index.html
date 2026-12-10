@@ -807,7 +807,8 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"시간",k:"tDwell",n:"정차 시간 (초)",v:7.5,min:3,max:20,step:.5,when:"seg",doc:"-"},
  {g:"시간",k:"seatSpeed",n:"앉았을 때 시간 배속 (게임에서 고르기 전 기본)",v:3,min:1,max:8,step:.5,when:"now",doc:"-"},
  // v1.5 01 자리 경쟁 (2026-12-10 하위 세션). 기획서의 숫자는 가정값이다
- {g:"자리 경쟁",k:"gapStep",n:"01-1 사이 고리 간격 (7인석 좌석 사이에 더 단 고리. 1 = 사이마다 한쪽 줄 6개(기획자 결정), 2 = 한 칸 걸러 3개, 0 = 없음)",v:1,min:0,max:6,step:1,when:"leg",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"gapStep",n:"01-1 사이 고리 간격 (7인석 좌석 사이에 더 단 고리. 1 = 사이마다, 2 = 한 칸 걸러, 0 = 없음)",v:1,min:0,max:6,step:1,when:"leg",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"gapEnd",n:"01-1 끝자리 바로 옆 사이 고리 (1 = 단다, 0 = 뺀다: 끝자리는 문 옆 기둥이 사이 칸 구실. 2026-12-10 기획자: 손잡이를 조금 줄임 → 한쪽 줄 4개)",v:0,min:0,max:1,step:1,when:"leg",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"frontAdv",n:"01-1 정면에 선 사람의 반응 앞당김 (초)",v:.3,min:0,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"rivalR",n:"01-1 맞수를 찾는 범위 (옆 좌석 앞·둘째 줄·문 옆, px)",v:72,min:30,max:150,step:2,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"rivalFar",n:"01-1 한산할 때 맞수를 찾는 거리 (px)",v:280,min:80,max:600,step:10,when:"now",doc:"v1.5 01"},
@@ -2390,7 +2391,7 @@ for(const sd of[-1,1])for(const c of SEAT_SECS)for(let k=0;k<c.w/SEAT_W;k++)RING
    사이 칸(고리 아래 서는 자리)은 앞줄보다 통로 쪽으로 GAP_BACK만큼 반 걸음 뒤에 어긋나게(지그재그) 선다: 좌석 앞 칸과 17px·26px 떨어져 사람끼리 겹치지 않는다(31px). 노약자석 쪽은 그대로 */
 const GAP_BACK=26;
 for(const sd of[-1,1])for(let b=0;b<3;b++)for(let k=0;k<BENCH-1;k++)RINGS.push({x:DOORS[b].x+DOOR_W+SEAT_W*(k+1),y:CAR.y+CAR.h/2+sd*RING_DY,i:RINGS.length,gap:true,b,k,side:sd<0?"top":"bot"});
-const gapOn=o=>!!o&&!!o.gap&&TUNE.gapStep>0&&o.k%TUNE.gapStep===0,ringLive=o=>!o.gap||gapOn(o);
+const gapOn=o=>!!o&&!!o.gap&&TUNE.gapStep>0&&o.k%TUNE.gapStep===0&&(TUNE.gapEnd||(o.k>0&&o.k<BENCH-2)),ringLive=o=>!o.gap||gapOn(o);
 const gapY=side=>side==="top"?AY0+FRONT_GAP+GAP_BACK:AY1-FRONT_GAP-GAP_BACK;
 function makeGaps(seats){const out=[];for(const o of RINGS){if(!o.gap)continue;const a=seats.find(s=>s.zone===o.b&&s.side===o.side&&s.k===o.k),c=seats.find(s=>s.zone===o.b&&s.side===o.side&&s.k===o.k+1);
   out.push({gap:true,ring:o,b:o.b,k:o.k,side:o.side,x:o.x,y:o.y,fx:o.x,fy:gapY(o.side),seats:[a,c],holder:null,vacT:0});}return out;}
