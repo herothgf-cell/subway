@@ -846,7 +846,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"단서와 읽기",k:"pairSplit",n:"02-8 일행 가운데 한 사람만 먼저 내릴 확률",v:.55,min:0,max:1,step:.05,when:"leg",doc:"v1.5 02"},
 ];
 const TUNE=Object.fromEntries(TUNE_DEF.map(d=>[d.k,d.v]));   // 지금 값. 게임은 이 값을 읽는다
-const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false,dest:false,nums:false};   // dest: 앉은 승객의 하차역, nums: 수치 보기 (19 3-A)   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
+const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false,dest:false,nums:false,fp:false};   // fp: 1인칭 시점 시험 (2026-12-08, V 키)   // dest: 앉은 승객의 하차역, nums: 수치 보기 (19 3-A)   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
 const tuneDef=k=>TUNE_DEF.find(d=>d.k===k);
 function tuneClamp(d,x){   // 범위로 자르고 한 칸에 맞춘다. 빈 글자·null·숫자가 아닌 값은 NaN (Number("")는 0이라 따로 막는다)
   if(x==null||(typeof x==="string"&&!x.trim()))return NaN;
@@ -3342,7 +3342,7 @@ function update(rdt){
       // 길이 막혀(플레이어가 스크린) 다가가지 못하면 포기한다
       if(d>(p.lastD??1e9)-.25)p.stk=(p.stk||0)+dt;else p.stk=Math.max(0,(p.stk||0)-dt*.5);p.lastD=d;
       if(s.occ||s.exiting||(p.stk>1.1&&!p.soWin)){if(p.stk>1.1&&!s.occ)say(p,pick(["아…","(눈치)","…"]));p.state="standing";p.hx=p.x;p.hy=p.y;p.stk=0;p.lastD=null;p.cool=3;if(s.soTo===p)s.soTo=null;p.soWin=false;break;}
-      if(d<9||(d<20&&!pl.seat&&hyp(pl.x-s.fx,pl.y-s.fy)<26)||(p.soWin&&d<34))npcSit(p,s);   // 눈치 순간에서 이긴 사람은 내 옆으로 파고들어 앉는다else steer(p,s.fx,s.fy,(78+g.L*1.5)*((p.rx||1)<1?1.3:(p.rx||1)>1?.85:1),dt,movers,false);   // 반응이 빠른 사람은 걸음도 빠르다   // 내 옆으로 파고들면 그대로 앉는다
+      if(d<9||(d<20&&!pl.seat&&hyp(pl.x-s.fx,pl.y-s.fy)<26)||(p.soWin&&d<34))npcSit(p,s);else steer(p,s.fx,s.fy,(78+g.L*1.5)*((p.rx||1)<1?1.3:(p.rx||1)>1?.85:1),dt,movers,false);   // 반응이 빠른 사람은 걸음도 빠르다   // 내 옆으로 파고들면 그대로 앉는다   // 눈치 순간에서 이긴 사람은 내 옆으로 파고들어 앉는다   // 2026-12-10 오류 수정: 이 주석이 else steer 앞에 끼어 빈자리로 걸어가지 못했다
       break;}
      case"leaving":
       if(p.step===-1){   // 좌석에서 일어나 출구가 비기를 기다림
@@ -4985,6 +4985,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyF"&&focus&&focus.state==="seated")togglePlan(focus.seat);
   else if(e.code==="KeyF"&&focus&&focus.state==="standing"&&G&&G.pl.seat)pickHeir(focus);   // v1.5 01-9: 내릴 역 앞에서 자리 물려줄 사람 고르기
   if(e.code==="KeyQ")excuse();
+  if(e.code==="KeyV"&&DEBUG){DEV.show.fp=!DEV.show.fp;devSave();toast(DEV.show.fp?"[개발] 1인칭 시점 (V로 되돌림)":"[개발] 어깨 너머 시점");}   // 시험용 1인칭 전환 (2026-12-08 플레이 의견). 개발용 주소(?dev=1)에서만
   if(e.code==="KeyB"&&G&&CH().k==="oh"&&!G.jumped&&G.st===0&&G.phase==="dwell"&&!G.pl.seat){G.jumped=true;jumpBoard();}
   if((e.code==="Equal"||e.code==="NumpadAdd"||e.code==="Minus"||e.code==="NumpadSubtract")&&G&&G.pl.seat){seatSpdStep(e.code==="Equal"||e.code==="NumpadAdd"?1:-1);return;}   // 앉아 있을 때 배속 (= 빠르게, − 느리게)
   if(e.code==="KeyX"&&G&&G.pl.seat&&!G.yieldEv&&G.st<G.N-1){G.ff=!G.ff;toast(G.ff?"앉은 채 도착까지 건너뜁니다 (X로 멈춤). 양보할 일이 생기면 멈춥니다.":"건너뛰기를 멈췄습니다.");}
