@@ -1413,7 +1413,7 @@ const SETTLE_KIND={drama:"phone",game:"phone",makeup:"pouch",knit:"bag",bookOpen
 const ACTS={phone:{w:34,kind:"phone"},book:{w:12,kind:"book"},doze:{w:14,kind:"wake"},call:{w:8,kind:"call"},makeup:{w:8,kind:"pouch"},kid:{w:4,kind:"kid"}};
 function rollAct(arch){
   if(arch==="sleeper"||arch==="elder"||Math.random()>=TUNE.pAct)return null;
-  const ks=Object.keys(ACTS).filter(k=>!(k==="kid"&&!["plain","shopper","office","outing"].includes(arch))&&!(k==="makeup"&&arch==="hiker")),t=ks.reduce((a,k)=>a+ACTS[k].w,0);
+  const ks=Object.keys(ACTS).filter(k=>!(k==="kid"&&!["plain","office","outing"].includes(arch))&&!(k==="makeup"&&arch==="hiker")),t=ks.reduce((a,k)=>a+ACTS[k].w,0);
   let r=Math.random()*t;for(const k of ks){r-=ACTS[k].w;if(r<0)return k;}return null;
 }
 function actNow(p){   // 지금 보이는 행동 (3D·2D 공통): 오래 갈 신호 > 교통카드(곧 내림, 두 정거장 안) > 행동
@@ -2727,7 +2727,7 @@ function arrive(){
   // 양보 이벤트
   devFixSub("c");   // 개발용 배치 고정: 양보·양심 승객은 여기부터 같은 흐름 (타는 수가 달라도 번지지 않게)
   const devY=DEBUG&&!!g.devYield&&!g.yieldEv;if(g.devYield)g.devYield=false;   // 개발용(19 3-A): 다음 역에서 어르신 양보. 확률과 "그 통근에 한 번"을 건너뛴다 (평소에는 확률을 부르는 경우가 지금과 같다)
-  if(g.pl.seat&&!g.pl.seat.pink&&g.st<g.N-1&&(devY||!g.yieldDone&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.12))))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 12%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)
+  if(g.pl.seat&&!g.pl.seat.pink&&g.st<g.N-1&&(devY||!g.yieldDone&&(dpGet("yield")||(g.tut&&TUTS[g.tut.i]&&TUTS[g.tut.i].k==="yield")||(!g.tut&&(g.L>=.5||g.pl.seat.elder)&&Math.random()<(g.pl.seat.elder?.5:.06))))){   // "양보 한 번"을 적은 날은 반드시 생긴다. 역마다 6%, 노약자석이면 50% (2026-12-01: 42%·85%는 너무 잦았다)   // 2026-12-10 기획자 결정(v1.5 플레이 의견: 어르신 양보가 너무 잦다): 12% → 6%
     g.yieldDone=true;g.yieldSeen=true;
     let d=DOORS[0];for(const q of DOORS)if(Math.abs(q.cx-g.pl.x)<Math.abs(d.cx-g.pl.x))d=q;
     const e=spawnBoarder(1.4,"elder",{door:d.i,elder:true});e.dest=99;assignHints(e);
@@ -4056,7 +4056,7 @@ function steer(p,tx,ty,sp,dt,movers,sep){
   }
   if(sep&&hyp(vx,vy)<9){vx=0;vy=0;}   // 2026-12-07: 서 있는 사람은 아주 작은 힘에는 움직이지 않는다 (밀고 당기기가 맞서 제자리에서 떨던 것)
   p.x+=vx*dt;p.y+=vy*dt;constrain(p);
-  if(hyp(vx,vy)>(sep?40:12))p.face=Math.atan2(vy,vx);   // 서 있는 사람은 조금 밀릴 때 몸을 돌리지 않는다
+  if(hyp(vx,vy)>(sep&&d<18?40:12))p.face=Math.atan2(vy,vx);   // 서 있는 사람은 조금 밀릴 때 몸을 돌리지 않는다   // 2026-12-10 오류 수정(뒷걸음질): 서 있는 사람도 18px 넘게 떨어진 곳으로 걸어갈 때는 가는 쪽을 본다(걷는 속도 34가 문턱 40보다 느려 몸을 안 돌렸다)
 }
 
 /* ========== 그리기 ========== */
@@ -4554,6 +4554,7 @@ function hud(){
   const a=ARCH[p.arch],hn=hint(p),o=sk("obs");let h=`<b>${a.label}</b>${a.desc}`;
   if(p.sp&&!p.spOff)h+=`<div class="tell">${p.sp==="backpack"&&p.bpFront?"가방을 앞으로 멨다.":SP_INFO[p.sp].card}</div>`;
   if(p.err)h+=`<div>${ERR[p.err].card}</div>`;   // v1.5 02-2 둘째 단서: 눈에 보이는 소품만 적는다
+  if(p.state==="seated"&&actNow(p)==="kid")h+=`<div>무릎에 아이를 앉혔다.</div>`;   // 2026-12-10 기획자 결정: 무릎의 아이(02-3)는 무엇인지 알 수 있게 카드에 한 줄 (쇼핑객은 무릎에 쇼핑백이 있어 아이를 안지 않는다)
   if(seeLikely()){const l=likelyStops(p);h+=l===false?`<div class="hint">이런 차림은 보통: 낯선 구간이라 아직 모르겠다 (이 거래처 ${TUNE.fieldKnowN}번째 방문부터)</div>`:`<div class="hint">이런 차림은 보통: ${l||"한참 더 감"}</div>`;if(p.err)h+=`<div class="hint">눈여겨볼 것: ${ERR[p.err].n}. ${ERR[p.err].kind}로 가는 길일지도</div>`;}   // 02: 관찰력 카드는 범위와 둘째 단서를 짚어 준다
   // 낌새와 하는 일은 카드에 쓰지 않는다. 승객의 몸짓을 직접 보고 판단
   if(p.peek&&p.state==="seated"){
