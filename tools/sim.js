@@ -59,6 +59,9 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
   {const sk=(flags.find(f=>f.startsWith("--skip="))||"").split("=")[1];if(sk)BOTS[name].skip=+sk;}   // 밸런스 측정(2026-12-14): --skip=N 통근마다 열차를 N대 보낸다
   if(flags.includes("--lv1"))BOTS[name].skills=vm.runInContext("Object.fromEntries(SKILLS.map(s=>[s.k,1]))",ctx);   // --lv1: 모든 스킬 1단계만
   if(flags.includes("--allskills"))BOTS[name].skills=vm.runInContext("Object.fromEntries(SKILLS.map(s=>[s.k,s.cost.length]))",ctx);   // 모든 스킬 최대 단계
+  {const one=(flags.find(f=>f.startsWith("--skills="))||"").split("=")[1];   // 스킬별 측정(2026-12-14): --skills=sta:4,bal:3 (단계를 안 적으면 최대 단계), --minus=sta (--allskills에서 하나를 뺀다)
+    if(one){const mx=vm.runInContext("Object.fromEntries(SKILLS.map(s=>[s.k,s.cost.length]))",ctx);BOTS[name].skills={};for(const p of one.split(",")){const [k,n]=p.split(":");if(!(k in mx)){console.error("--skills: 없는 스킬 "+k);process.exit(1);}BOTS[name].skills[k]=n?Math.min(+n,mx[k]):mx[k];}}
+    const mi=(flags.find(f=>f.startsWith("--minus="))||"").split("=")[1];if(mi&&BOTS[name].skills)for(const k of mi.split(",")){if(!(k in BOTS[name].skills)){console.error("--minus: 없는 스킬 "+k);process.exit(1);}delete BOTS[name].skills[k];}}
   if(flags.includes("--nogaze"))vm.runInContext("GAZE=false;",ctx);if(flags.includes("--nospecial"))vm.runInContext("SPECIALS=false;",ctx);
   const runs=[];for(let i=0;i<RUNS;i++)runs.push(ctx.__bot.runOne(BOTS[name],WEEKS));
   const legs=runs.flat(),done=legs.filter(l=>!l.fail);
@@ -98,6 +101,8 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
     "무충돌 편도(완주 가운데)":pct(done.filter(l=>!l.bumps).length/(done.length||1)),
     "지각 편도의 포인트 / 제시간 편도의 포인트":f1(avg(done.filter(l=>l.late).map(l=>l.gained||0)))+" / "+f1(avg(done.filter(l=>!l.late).map(l=>l.gained||0))),
     "탈락 주차 분포(1주차부터)":Array.from({length:WEEKS+1},(_,i)=>runs.filter(r=>{const f=r.find(l=>l.fail);return (f?f.week:WEEKS+1)===i+1;}).length).join(" / "),
+    "편도 수(전체/탈락/한 번도 못 앉음)":legs.length+" / "+legs.filter(l=>l.fail).length+" / "+legs.filter(l=>!l.seatStops).length,
+    "버틴 편도 수 평균":f1(avg(runs.map(r=>r.filter(l=>!l.fail).length))),
     "버틴 편도 수 중앙값":(()=>{const a=runs.map(r=>r.filter(l=>!l.fail).length).sort((x,y)=>x-y);return a[Math.floor(a.length/2)];})(),
     "월요일 출근 체력(2주차부터 평균)":f1(avg(legs.filter(l=>l.day===0&&l.leg==="am"&&l.week>1).map(l=>l.start))),
   };
