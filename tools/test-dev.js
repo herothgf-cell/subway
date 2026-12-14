@@ -30,7 +30,7 @@ const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.
   fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,hardCurve:0,jamFeel:0,hardCap:170,
   pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pBadge:.15,pStroller:.15,pHurt:.15,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,spMonMax:1,spMonK:.6,spBusyK:1.4,spZoneK:1.5,bSindorim:1.5,bGangnamPm:1.4,bHongdae:1.5,bDosim:1.2,gapDosim:.75,pZoneArch:.25,pGame:.4,xferApp:.4,xferAppFake:.2,rushFast:.5,rushSeat:.15,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
   bonusDay:15,bonusWk:.1,paydayPts:30,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3,
-  gapStep:1,gapEnd:0,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soGap:6,soReach:50,soSlow:.25,soLook:1,soIntro:.9,soGauge:1.4,soBoldFast:.85,soNear:.12,soGreen:.15,soGreenMin:.08,soGreenMax:.4,soGreenFront:.08,soGreenBack:.04,soGreenPlan:.05,soGreenShy:.05,soGreenBold:.05,soGreenHip:.03,soGreenXfer:.05,soGreenFat:.02,soGreenLook:.08,soEarlyNuis:6,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,   // v1.5 01 자리 경쟁 (2026-12-10)
+  gapStep:1,gapEnd:0,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soGap:6,soReach:50,soSlow:.25,soLook:1,soIntro:.9,soGauge:1.25,soBoldFast:.85,soShySlow:1.1,soSelfW:.03,soSelfT:.1,soNear:.09,soGreen:.11,soGreenMin:.05,soGreenMax:.4,soGreenFront:.08,soGreenBack:.04,soGreenPlan:.05,soGreenShy:.06,soGreenBold:.06,soGreenHip:.03,soGreenXfer:.05,soGreenFat:.02,soGreenLook:.08,soEarlyNuis:6,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,   // v1.5 01 자리 경쟁 (2026-12-10)
   claimR:52,endSlide:.35,snatchP:.6,snatchAt:.8,snatchPtsK:.4,
   topCap:.45,pErrand:.3,errBoost:14,pAct:.65,pSettle:.45,pCard:.35,talkR:95,talkGap:9,flowFri:.35,flowRain:.4,flowVac:.5,flowNoise:.3,flowShow:.6,hubPre:2,hopK:2.2,fakeMove:.25,dozeMiss:.3,pPair:.12,pairSplit:.55,   // v1.5 02 단서와 읽기 (2026-12-10)
   seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,napRec:1.6,napLate:2,napLightMin:2,napLightMax:5,napDeepMin:1.5,napDeepMax:4,napDeepStMin:.6,napDeepStMax:2,napDeep0:.3,napDeepUp:.15,napDeepCap:.85,napEase:1.2,napWakeMin:.6,napWakeMax:1.5,napDeepRec:2,napMissSta:30,napMissSlack:1,workSt:3,workRec:.5,slackCap:3,napMissFat:8,
@@ -107,6 +107,10 @@ test("so_green_width",()=>{const c=load({search:"?dev=1",store:realStore()});run
   eq(w("__w({front:true})")>base,true,"정면 칸이면 넓다");eq(w("__o.per='shy';__w()")>base,true,"소심한 상대면 넓다");eq(w("__o.per='bold';__w()")<base,true,"뻔뻔한 상대면 좁다");
   eq(w("__o.per='shy';__w({look:99})")>w("__o.per='shy';__w()"),true,"눈짓 준비를 하면 넓다");eq(w("__o.per='bold';__w({look:99})"),w("__o.per='bold';__w()"),"뻔뻔한 상대에게 눈짓은 소용없다");
   w("TUNE.soGreen=5");eq(w("__o.per='norm';__w()"),w("TUNE.soGreenMax"),"상한");w("TUNE.soGreen=-5");eq(w("__w()"),w("TUNE.soGreenMin"),"하한");});
+test("so_self_diff",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 2026-12-14 승객마다 타고난 초록 너비 차이: 같은 승객은 늘 같고, 승객끼리는 다르다
+  run(c,"window.__w=o=>soGreenW({plans:[]},{s:{},opp:o,look:0,front:true,xf:false})");
+  eq(run(c,"(()=>{const o={per:'norm',gz:0};return __w(o)===__w(o);})()"),true,"같은 승객은 같은 너비");
+  eq(run(c,"(()=>{const a={per:'norm',gz:0,soSelf:{w:1,t:0}},b={per:'norm',gz:0,soSelf:{w:-1,t:0}};return Math.abs(__w(a)-__w(b)-2*TUNE.soSelfW)<1e-9;})()"),true,"승객끼리 ±soSelfW만큼 다르다");});
 test("scene_needs_dev",()=>{const c=load({store:realStore()});eq(run(c,"devStartScene({week:3})"),false);eq(run(c,"SLOT"),1);eq(run(c,"run"),null);});
 test("presets_all_start",()=>{   // 프리셋 10개(v1.5 04 외근 4개 더함)가 모두 그 상황으로 시작된다 (19 8장 2단계 확인)
   eq(run(load(),"DEV_PRESETS.length"),10);
