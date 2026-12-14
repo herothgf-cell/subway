@@ -460,7 +460,7 @@ function outSync(g,dt,time){   // 매 화면 (카메라를 정하기 전에): �
       xa=sp+lx;if(O.kind==="out"&&xa+O.lt<-HL-60)W.O=null;}}
   om.visible=xa<70&&xa+(O?O.lt:0)>-70;if(om.visible){const ou=om.material.uniforms;ou.xa.value=xa;ou.blur.value=ob;if(wKind(L,sc)>0)ou.tn.value.copy(W.oppTn);else ou.tn.value.setRGB(.46,.48,.52);}   // 터널에서는 차체가 어둡고 불 켜진 창만 밝다
   // 08-5·08-6 빛과 비
-  const kc=wKind(L,sc),P=W.pal,lit=sv?clamp(1-(Math.abs(stX)-W_SB)/12,0,1):0;W.open+=((kc>0?1:0)-W.open)*Math.min(1,dt*1.2);W.stLit=sv?clamp(1-(Math.min(Math.abs(stX-W_SB),Math.abs(stX+W_SF),stX-W_SB<0&&stX+W_SF>0?0:1e3)-HL)/6,0,1):0;   // 승강장 불빛이 창에 드는 정도 (08-7 반사는 이때 보이지 않는다)
+  const kc=wKind(L,sc),P=W.pal,lit=sv?clamp(1-(Math.abs(stX)-W_SB)/12,0,1):0;W.open+=((kc>0?1:0)-W.open)*Math.min(1,dt*1.2);W.stLit=sv?clamp(1-(Math.min(Math.abs(stX-W_SB),Math.abs(stX+W_SF),stX-W_SB<0&&stX+W_SF>0?0:1e3)-HL)/6,0,1):0;   g.winLit=W.stLit;g.winOpen=W.open;   // 승강장 불빛이 창에 드는 정도 (08-7 반사는 이때 보이지 않는다)
   const ti=wT("winTint",1),tc=W.tc.setRGB(.93,.94,.96).lerp(new THREE.Color(P.tint[0],P.tint[1],P.tint[2]),W.open).lerp(new THREE.Color(1,1,1),lit*(1-W.open));
   tc.setRGB(1-(1-tc.r)*ti,1-(1-tc.g)*ti,1-(1-tc.b)*ti);W.tq.material.uniforms.c.value.copy(tc);W.tq.visible=tc.r<.997||tc.g<.997||tc.b<.997;
   if(W.amb)W.amb.color.setRGB(1,1,1).lerp(W.ac.set(P.amb),W.open*.5*Math.min(1,ti));
