@@ -36,7 +36,7 @@ const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.
   seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,napRec:1.6,napLate:2,napMiss:.3,napMissPer:.08,napMissMax:.7,napMissSta:30,napMissSlack:1,workSt:3,workRec:.5,slackCap:3,napMissFat:8,
   vidT:40,vidRec:.7,leanPts:12,talkLong:12,talkSight:.6,candySta:5,elbowP:.6,elbowSta:2,pPet:.3,petK:1.5,petSta:3,scoldT:15,pScold:.7,scoldNuis:6,fakeR:150,fakeCatch:.7,fakeNuis:20,   // v1.5 03 앉아 있을 때 (2026-12-10)
   fieldWk0:2,fieldTries:2,pFieldWk:.4,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2,   // v1.5 04 외근 (2026-12-10)
-  carMoveMax:2,carPassT:1.6,carGangSta:5,carPeekR:230,carEndCrowd:.7,carXferCrowd:1.35,carXferShare:.3,carNoise:.15,carDef:4,carFarN:4,carFarSec:40,carHeadSec:150,carBlindT:5,carBagNuis:8,carBusyN:60,carNpcIn:.3,carNpcOut:.2};   // v1.5 07 칸 이동 (2026-12-10)
+  carMoveMax:2,carPassT:1.6,carGangSta:5,carPeekR:230,carEndCrowd:.7,carXferCrowd:1.35,carXferShare:.3,carNoise:.15,carDef:4,carFarN:4,carFarSec:40,carHeadSec:150,carBlindT:5,carBagNuis:8,carBusyN:60,carNpcIn:.3,carNpcOut:.2,winLamp:8,winSpeed:18,winVmax:26,winBlur:1.2,winOpp:.5,winOppDwell:.5,winOppSpd:22,winOppVol:.06,winOppShake:1,winLead:.3,winTint:1,winRain:1,winRefl:1,winReflA:.5};   // v1.5 07 칸 이동 (2026-12-10), v1.5 08 창밖 (2026-12-14)
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 
 test("defaults_match_old_constants",()=>{const c=load();

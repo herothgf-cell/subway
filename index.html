@@ -970,6 +970,20 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"칸 이동",k:"carBusyN",n:"07-6 붐비는 칸으로 치는 서 있는 승객 수",v:60,min:20,max:150,step:5,when:"now",doc:"v1.5 07"},
  {g:"칸 이동",k:"carNpcIn",n:"07-7 달리는 구간마다 옆 칸에서 승객이 넘어올 확률",v:.3,min:0,max:1,step:.05,when:"seg",doc:"v1.5 07"},
  {g:"칸 이동",k:"carNpcOut",n:"07-7 달리는 구간마다 승객이 옆 칸으로 나갈 확률",v:.2,min:0,max:1,step:.05,when:"seg",doc:"v1.5 07"},
+ {g:"창밖",k:"winLamp",n:"08-1 터널등 간격 (m)",v:8,min:4,max:20,step:1,when:"leg",doc:"v1.5 08"},
+ {g:"창밖",k:"winSpeed",n:"08-1 달릴 때 창밖이 흐르는 속도 (m/초)",v:18,min:8,max:30,step:1,when:"seg",doc:"v1.5 08"},
+ {g:"창밖",k:"winVmax",n:"08-1 흐름 속도 상한 (앉아서 배속이어도 이보다 빨리 흐르지 않음, m/초)",v:26,min:10,max:60,step:1,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winBlur",n:"08-1 배속일 때 창밖 흐림 (m)",v:1.2,min:0,max:3,step:.1,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winOpp",n:"08-2 달리는 구간마다 반대편 열차가 스칠 확률",v:.5,min:0,max:1,step:.05,when:"seg",doc:"v1.5 08"},
+ {g:"창밖",k:"winOppDwell",n:"08-2 정차 때 맞은편 승강장에 열차가 들고 나는 확률",v:.5,min:0,max:1,step:.05,when:"seg",doc:"v1.5 08"},
+ {g:"창밖",k:"winOppSpd",n:"08-2 반대편 열차 속도 (m/초)",v:22,min:8,max:40,step:1,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winOppVol",n:"08-2 반대편 열차 소리 크기",v:.06,min:0,max:.2,step:.01,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winOppShake",n:"08-2 반대편 열차가 스칠 때 차 안 흔들림 (연출만, 0이면 없음)",v:1,min:0,max:3,step:.1,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winLead",n:"08-3·08-7 승강장 불빛이 정차 예고보다 먼저 창에 드는 시간 (초)",v:.3,min:0,max:1.5,step:.1,when:"seg",doc:"v1.5 08"},
+ {g:"창밖",k:"winTint",n:"08-5 창으로 드는 빛의 색이 차 안에 비치는 세기 (0이면 없음)",v:1,min:0,max:2,step:.1,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winRain",n:"08-6 비 오는 날 창의 물방울 진하기",v:1,min:0,max:2,step:.1,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winRefl",n:"08-7 규칙: 창문 반사 시선 (1 켬, 0 끔). 지하 구간에서 서서 창 쪽을 보면 등 뒤 좌석 승객이 비치고 낌새가 보인다",v:1,min:0,max:1,step:1,when:"now",doc:"v1.5 08"},
+ {g:"창밖",k:"winReflA",n:"08-7 창에 비친 실루엣 진하기",v:.5,min:.1,max:1,step:.05,when:"now",doc:"v1.5 08"},
 ];
 const TUNE=Object.fromEntries(TUNE_DEF.map(d=>[d.k,d.v]));   // 지금 값. 게임은 이 값을 읽는다
 const DEV_KEY="plan-line2-dev",DEV_SHOW_DEF={ghost:false,zones:true,skills:false,dest:false,nums:false,fp:false};   // fp: 1인칭 시점 시험 (2026-12-08, V 키)   // dest: 앉은 승객의 하차역, nums: 수치 보기 (19 3-A)   // skills: 스킬을 모두 찍은 것으로 시험 (저장 데이터의 스킬은 그대로, 2026-12-01)   // ghost: 카메라를 가리는 캐릭터를 투명하게(선만) 보이기, zones: 손잡이를 잡을 수 있는 바닥 영역 표시
@@ -2465,6 +2479,7 @@ function makeGaps(seats){const out=[];for(const o of RINGS){if(!o.gap)continue;c
   out.push({gap:true,ring:o,b:o.b,k:o.k,side:o.side,x:o.x,y:o.y,fx:o.x,fy:gapY(o.side),seats:[a,c],holder:null,vacT:0});}return out;}
 function playerGap(){const g=G,P=g.pl;if(P.seat||!g.gaps)return null;for(const q of g.gaps)if(gapOn(q.ring)&&hyp(P.x-q.fx,P.y-q.fy)<16)return q;return null;}   // 내가 서 있는 사이 칸
 const ringBlock=()=>profile.ringBlock!==false;
+const winView=()=>!profile||profile.winView!==false;   // v1.5 08 창밖 풍경 (일시정지 설정, 슬롯에 기억)
 function ringNear(x,y,r,by,me){let b=null,bd=r*r;for(const o of RINGS){if(!ringLive(o)||by&&by[o.i]&&by[o.i]!==me)continue;const d=(o.x-x)**2+(o.y-y)**2;if(d<bd){bd=d;b=o;}}return b;}
 function ringsTick(g){
   const by=new Array(RINGS.length).fill(null);if(g.myRing!=null)by[g.myRing]="player";
@@ -5380,9 +5395,11 @@ function setPause(v){
   if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜 · 내릴 때 자리 물려줄 사람"],["E","앉기·일어서기·양보 · 눈치 순간 초록에서 앉기 · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],["우클릭 / Shift·Space","손잡이"],["R","서 있을 때 휴대폰 보는 척 (앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
-      <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label></div>
+      <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label>
+      <label><input type="checkbox" id="pwin"${winView()?" checked":""}><i class="sw"></i><span>창밖 풍경<small>터널등, 스쳐 가는 반대편 열차, 역 진입, 한강과 지상 구간, 시간대와 비. 끄면 창밖이 어둡게 비고 그리기가 조금 가벼워집니다</small></span><b class="st" id="pwst">${winView()?"켬":"끔"}</b></label></div>
     <div class="btns"><button class="btn go" id="b1">계속하기</button><button class="btn ghost" id="bg">가이드</button><button class="btn ghost" id="bshot">화면 찍기 (F2)</button>${G&&G.tut&&!G.tut.skip?`<button class="btn ghost" id="bt">튜토리얼 건너뛰기</button>`:""}<button class="btn ghost" id="b2">이번 주 포기</button></div>`);
     $("sheet").classList.add("cc","pausesheet");   // 22 UI 컨셉 C 4단계
+    $("pwin").onchange=e=>{profile.winView=e.target.checked;saveProfile();$("pwst").textContent=profile.winView?"켬":"끔";sfx("tick");};   // v1.5 08 창밖 풍경: 슬롯 프로필에 저장
     $("pring").onchange=e=>{profile.ringBlock=e.target.checked;saveProfile();$("prst").textContent=profile.ringBlock?"켬":"끔";sfx("tick");};   // 다른 승객이 쥔 손잡이 (2026-12-07): 슬롯 프로필에 저장
     $("pzone").onchange=e=>{profile.zones=e.target.checked;saveProfile();$("pzst").textContent=profile.zones?"켬":"끔";sfx("tick");};   // 손잡이 영역 표시 (20, 7단계): 슬롯 프로필에 저장
     $("b1").onclick=()=>setPause(false);if($("bt"))$("bt").onclick=()=>{G.tut.skip=true;G.tut.hold=false;setPause(false);};$("bg").onclick=()=>showGuide(()=>setPause(true));$("bshot").onclick=()=>{$("ov").classList.remove("on");SHOT.resume=false;shotTake().then(()=>{SHOT.resume=true;});};$("b2").onclick=()=>{paused=false;finishRun("quit");};}
@@ -5480,6 +5497,21 @@ function sfx(k){
   }catch(e){}
 }
 
+function sfxPass(d,v){   // v1.5 08-2 스쳐 가는 반대편 열차: 걸러 낸 잡음(바람)이 커졌다 작아지고 낮은 굉음과 바퀴 이음매 소리가 겹친다. 새 음원 없이 합성. d: 스치는 시간(초), v: 크기
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const t=AC.currentTime,len=Math.ceil(AC.sampleRate*(d+1.7)),buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);let b=0;
+    for(let i=0;i<len;i++){b=b*.96+(Math.random()*2-1)*.2;ch[i]=b*2.2;}   // 붉은 잡음 (낮은 쪽이 두꺼운 바람 소리)
+    const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type="bandpass";f.Q.value=.6;
+    f.frequency.setValueAtTime(300,t);f.frequency.linearRampToValueAtTime(820,t+.7);f.frequency.linearRampToValueAtTime(520,t+.7+d);f.frequency.linearRampToValueAtTime(260,t+d+1.5);
+    const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.7);g.gain.setValueAtTime(v,t+.7+d*.55);g.gain.exponentialRampToValueAtTime(v*.45,t+.7+d);g.gain.exponentialRampToValueAtTime(.0001,t+d+1.6);
+    src.connect(f).connect(g).connect(AC.destination);src.start(t);src.stop(t+d+1.7);
+    const o=AC.createOscillator(),og=AC.createGain();o.type="sawtooth";o.frequency.setValueAtTime(48,t);o.frequency.linearRampToValueAtTime(68,t+.7);o.frequency.linearRampToValueAtTime(44,t+d+1.5);
+    og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(v*.3,t+.7);og.gain.exponentialRampToValueAtTime(.0001,t+d+1.6);o.connect(og).connect(AC.destination);o.start(t);o.stop(t+d+1.7);
+    for(let at=.75;at<.7+d;at+=.23+Math.random()*.08){const k=AC.createOscillator(),kg=AC.createGain();k.type="square";k.frequency.value=95+Math.random()*20;kg.gain.setValueAtTime(v*.12,t+at);kg.gain.exponentialRampToValueAtTime(.0001,t+at+.06);k.connect(kg).connect(AC.destination);k.start(t+at);k.stop(t+at+.07);}   // 덜컥덜컥 (바퀴가 이음매를 지난다)
+  }catch(e){}
+}
 /* ========== 스크린샷 편집기 (2026-12-01, 오류 제보용) ==========
    F2(또는 일시정지 화면의 버튼)로 지금 화면을 찍는다: 3D 그림 + 덧그림(말풍선 등) + HUD(DOM, html2canvas를 처음 찍을 때 불러온다).
    찍는 동안 게임은 멈추고, 펜·화살표·네모·글자로 표시한 뒤 메모와 상황 정보(날짜, 주차, 구간, 체력·민폐)를 아래 띠에 붙여 저장·복사한다 */
@@ -5656,7 +5688,7 @@ function devStartScene(sc0){   // 이 상황으로 시작: 개발용 슬롯에 �
   const eqp=sc.items==="custom"?sc.equip:real.equip;
   profile={points:sc.pts,skills:{},bestWeek:0,best:{},runs:1,spent:0,seenHelp:true,seenIntro:true,char:sc.char,
     items:[...new Set(["bare","cross","shirt","sneaker",...(sc.items==="custom"?[]:real.items),eqp.bag,eqp.cloth,eqp.shoe,...eqp.kit])],equip:{bag:eqp.bag,cloth:eqp.cloth,shoe:eqp.shoe,kit:eqp.kit.slice()}};
-  for(const k of["voice","view","fpView","seatSpeed","dpFold"])if(real[k]!=null)profile[k]=real[k];
+  for(const k of["voice","view","fpView","seatSpeed","dpFold","winView"])if(real[k]!=null)profile[k]=real[k];
   if(sc.skills==="all")for(const s of SKILLS)profile.skills[s.k]=s.cost.length;
   else if(sc.skills==="profile")Object.assign(profile.skills,real.skills);
   else if(typeof sc.skills==="object")Object.assign(profile.skills,sc.skills);
@@ -5694,6 +5726,8 @@ function devCan(k){   // 지금 일으키기(19 3-A)를 지금 쓸 수 있는지
   if(k==="yield")return !!g.pl.seat&&!g.pl.seat.pink&&!g.yieldEv&&!g.devYield&&g.ending==null&&g.st<g.N-2;   // 다음 역이 종점 바로 앞이 아니어야 한다 (도착 때 g.st<g.N-1)
   if(k.startsWith("se_"))return !!g.pl.seat&&!g.tut&&g.ending==null&&!g.yieldEv&&!g.yieldGo&&g.st<g.N;   // v1.5 03 앉아서 생기는 일
   if(k==="carL"||k==="carR")return !g.tut&&!g.pl.seat&&!g.pass&&g.ending==null;   // v1.5 07 연결문 앞으로 (끝 칸의 승무원실 쪽도 간다)
+  if(k==="win_opp")return g.ending==null&&winView();   // v1.5 08 창밖: 반대편 열차 (달리는 중이든 정차 중이든)
+  if(k==="win_brake")return g.phase==="run"&&g.ending==null&&g.t<runT()-6.5&&winView();   // 역 진입 보기: 도착 6초 전으로
   if(k==="carIn"||k==="carOut")return !g.tut&&!g.pass&&g.ending==null&&(carHasDoor(g,-1)||carHasDoor(g,1));
   return true;}
 function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널 표시 탭의 버튼이 함께 쓴다. 통근 중에만. 한 일이 있으면 true
@@ -5710,6 +5744,10 @@ function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널
     if(good){P.x=s.fx;P.y=s.fy;o.per="shy";}else{P.x=s.fx+SEAT_W/2;P.y=gapY(s.side);o.per="bold";}
     P.vx=P.vy=0;o.x=o.hx=s.fx+(good?SEAT_W/2:-SEAT_W/2);o.y=o.hy=good?gapY(s.side):s.fy;o.contend=s;o.ct=1;g.soCd=0;s.soDone=null;
     soStart(s,o,good,"dev");toast(good?"[시험] 유리한 눈치 순간: 정면 칸, 소심한 상대 (초록이 넓다)":"[시험] 불리한 눈치 순간: 사이 칸에서 도전, 뻔뻔한 상대 (초록이 좁다)");}
+  else if(k==="win_opp"){if(!devCan(k)){toast("[시험] 창밖 풍경이 꺼져 있습니다 (일시정지 설정).");return false;}g.winOpp=1;toast("[시험] 반대편 열차가 스칩니다 (오른쪽 -z 창, 차 안 반대쪽 창)");}   // v1.5 08-2
+  else if(k==="win_brake"){if(!devCan(k)){toast("[시험] 달리는 중, 도착 6.5초 전까지만 씁니다.");return false;}const t=runT()-6;for(const j of g.jolts)if(!j.done&&j.at<t)j.done=true;g.t=t;toast("[시험] 도착 6초 전으로 건너뜀 (건너뛴 흔들림은 일어나지 않음)");}   // v1.5 08-3 역 진입과 승강장 불빛
+  else if(k==="win_tod"){const L=["am","day","dusk","night",null],i=L.indexOf(g.devTod||null);g.devTod=L[(i+1)%L.length];g.devTodK=(g.devTodK||0)+1;toast("[시험] 창밖 시간대: "+({am:"아침",day:"낮",dusk:"노을",night:"밤"}[g.devTod]||"통근에 맞춤"));}   // v1.5 08-5 (보이는 것만)
+  else if(k==="win_rain"){const now=g.devRain!=null?g.devRain:!!(g.mod&&g.mod.radius);g.devRain=!now;g.devTodK=(g.devTodK||0)+1;toast("[시험] 창밖 비 "+(g.devRain?"켬":"끔")+" (보이는 것만, 비 규칙은 그대로)");}   // v1.5 08-6
   else if(k==="jolt"){if(!devCan(k)){toast("[시험] 급정거는 달리는 중에만 씁니다 (도착 직전 제외).");return false;}
     g.jolts.push({at:g.t+1,dir:Math.random()<.5?-1:1,warn:.95,msg:"덜컹! 손잡이를 잡으세요"});toast("[시험] 1초 뒤 급정거");}
   else if(k==="next"){if(!devCan(k)){toast("[시험] 다음 역으로는 튜토리얼·종점·도착 연출 중에는 쓸 수 없습니다.");return false;}
