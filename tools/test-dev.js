@@ -374,6 +374,16 @@ test("car_far_stair_late",()=>{const c=load({search:"?dev=1",store:realStore()})
   run(c,"run.stairCar=2;G.car=9;run.trains=slackN();endLeg(null)");eq(run(c,"G.late"),true,"여유를 다 쓴 날 먼 칸이면 지각");
   carStart(c);run(c,"run.stairCar=2;G.car=9;run.trains=0;endLeg(null)");eq(run(c,"G.late"),false,"여유가 있으면 지각 아님");
   carStart(c);run(c,"run.stairCar=2;G.car=3;run.trains=slackN();endLeg(null)");eq(run(c,"G.late"),false,"가까운 칸");});
+// 2026-12-14 기획자 결정: 지각했거나 내릴 역을 지나친 통근은 착석·찜·양보의 70%만 받는다 (도착·무충돌·남은 체력·계획·약속 보너스 없음, 콤보는 늘지도 끊기지도 않음)
+test("late_settle_seat_only",()=>{const c=load({search:"?dev=1",store:realStore()});
+  const go=pre=>{carStart(c);run(c,"run.stairCar=0;G.pts=100;G.bumps=0;G.stamina=80;G.dp=[];run.combo=2;"+pre+";__p0=profile.points;endLeg(null)");return run(c,"profile.points-__p0");};
+  eq(go("run.trains=0"),100+10+15+8,"제시간: 착석 + 도착 + 무충돌 + 남은 체력");eq(run(c,"!!G.pen"),false,"제시간은 벌점 없음");
+  eq(go("run.trains=slackN()+1"),70,"지각: 착석·찜·양보의 70%만");eq(run(c,"G.late&&G.pen"),true,"지각 표시");
+  eq(go("run.trains=0;G.napMissed=true"),70,"역을 지나침: 지각이 아니어도 70%만");eq(run(c,"!G.late&&G.pen"),true,"지각은 아니지만 벌점");
+  const plan="G.dp=[{k:'a',n:'계획 가',p:20,status:'done'},{k:'b',n:'계획 나',p:20,status:'done'}];";
+  go(plan+"run.trains=0");eq(run(c,"run.combo"),3,"제시간에 계획을 다 지키면 콤보 +1");eq(run(c,"G.planPts>0"),true,"계획 보상");
+  eq(go(plan+"run.trains=slackN()+1"),70,"지각이면 계획 보상 없음");eq(run(c,"run.combo"),2,"콤보는 늘지도 끊기지도 않는다");eq(run(c,"G.planPts||0"),0,"계획 포인트 0");
+  go("G.dp=[{k:'a',n:'계획 가',p:20,status:'fail'},{k:'b',n:'계획 나',p:20,status:'fail'}];run.trains=slackN()+1");eq(run(c,"run.combo"),0,"계획이 모두 틀어지면 지각이어도 콤보 초기화(전과 같음)");});
 test("car_tut_and_platform",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);
   eq(run(c,"run.cars.length"),11);eq(run(c,"run.cars[1].end&&run.cars[10].end&&run.cars[1].k<1"),true,"끝 칸은 한산");
   eq(run(c,"carStripHtml().includes('pcar')"),true,"칸 고르기 띠");

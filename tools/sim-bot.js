@@ -10,7 +10,7 @@ var __bot=(function(){
     const b=run.points,pb=profile.points,g=G;
     last={fail:fail||null,stamina:g.stamina,nuis:g.nuis,bumps:g.bumps,seatStops:g.seatStops,planHits:g.planHits,yields:g.yields,st:g.st,
       dp:(g.dp||[]).map(d=>[d.k,d.status]),planPts:g.planPts||0,planDone:g.planDone||0,planFail:g.planFail||0,planN:g.planN||0,meltdowns:g.meltdowns||0,eyeN:g.eyeN||0,soN:g.soN||0,soClean:(g.log||[]).filter(e=>e.k==="soClean").length,packHits:g.packHits||0,narrowSat:g.narrowSat||0,sweeps:g.sweeps||0,combo:run.combo||0,seatPts:g.pts||0,trains:run.trains||0,slack:slackN(),carMoves:g.carMoves||0};   // seatPts·trains·slack: 밸런스 측정(2026-12-14)
-    _endLeg(fail);last.late=!!g.late;
+    _endLeg(fail);last.late=!!g.late;last.pen=!!g.pen;
     last.dp=(g.dp||[]).map(d=>[d.k,d.status]);last.planPts=g.planPts||0;last.planDone=g.planDone||0;last.planN=g.planN||0;last.combo=run?run.combo:0;
     last.gained=profile.points-pb;   // 15 이후: 번 포인트는 편도가 끝날 때 곧바로 지갑(profile.points)으로 들어간다
   };
