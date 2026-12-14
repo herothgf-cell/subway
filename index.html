@@ -934,7 +934,12 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"앉아 있을 때",k:"napLightSpdMax",n:"03-2 얕은 잠이 흐르는 빠르기 최대",v:1.5,min:0.1,max:3,step:0.1,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"napFirstMin",n:"03-2 눈을 감은 직후 첫 얕은 잠 길이 최소 (실제 초. 짧으면 처음부터 깊은 잠이 올 수 있다)",v:0.5,min:0,max:5,step:0.1,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"napFirstMax",n:"03-2 눈을 감은 직후 첫 얕은 잠 길이 최대 (실제 초)",v:3,min:0,max:8,step:0.1,when:"now",doc:"v1.5 03"},
- {g:"앉아 있을 때",k:"napClueP",n:"03-2 얕은 잠에서 지나가는 역 가운데 단서(웅얼거리는 방송, 눈꺼풀 너머 밝아짐, 정차의 덜컹 가운데 하나)가 나오는 몫",v:0.33,min:0,max:1,step:0.01,when:"now",doc:"v1.5 03"},
+ {g:"앉아 있을 때",k:"napClueP",n:"03-2 얕은 잠에서 지나가는 역 가운데 단서(끊기는 안내방송, 눈꺼풀 너머 밝아짐, 정차의 덜컹 가운데 하나)가 나오는 몫",v:0.33,min:0,max:1,step:0.01,when:"now",doc:"v1.5 03"},
+ {g:"앉아 있을 때",k:"napFadeT",n:"03-2 잠드는 순간: 열차 소리가 한 번 들린 뒤 사라지기까지 (실제 초. 눈꺼풀도 같은 박자로 어두워진다)",v:3.5,min:0.5,max:8,step:0.5,when:"now",doc:"v1.5 03"},
+ {g:"앉아 있을 때",k:"napAnnMin",n:"03-2 끊기는 안내방송: 역 이름 음절이 들리는 몫 최소 (방송마다 이 범위에서 정하고 음절마다 그 확률로 들린다)",v:.25,min:0,max:1,step:0.05,when:"now",doc:"v1.5 03"},
+ {g:"앉아 있을 때",k:"napAnnMax",n:"03-2 끊기는 안내방송: 역 이름 음절이 들리는 몫 최대",v:.45,min:0,max:1,step:0.05,when:"now",doc:"v1.5 03"},
+ {g:"앉아 있을 때",k:"napAnnDropW",n:"03-2 끊기는 안내방송: 이번·역은 같은 나머지 낱말이 끊길 확률",v:0.35,min:0,max:1,step:0.05,when:"now",doc:"v1.5 03"},
+ {g:"앉아 있을 때",k:"napAnnVol",n:"03-2 끊기는 안내방송 음량 (멀리서 들리듯 작게)",v:0.4,min:0.05,max:1,step:0.05,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"napDeep0",n:"03-2 깊은 잠의 비중: 눈을 감은 직후",v:0.3,min:0,max:1,step:0.05,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"napDeepUp",n:"03-2 깊은 잠의 비중: 실제 10초마다 더하는 값 (깊은 잠이 잦고 길어진다)",v:0.15,min:0,max:0.5,step:0.01,when:"now",doc:"v1.5 03"},
  {g:"앉아 있을 때",k:"napDeepCap",n:"03-2 깊은 잠의 비중 상한",v:0.85,min:0,max:1,step:0.05,when:"now",doc:"v1.5 03"},
@@ -1068,7 +1073,7 @@ function devRunTicks(tk,ff,step,clock){   // tk.n번 step()을 돌린다. 기본
 function devSpeedEff(done,ff){const x=done/(ff?6:1),s=DEV_RT.speed;   // 실제 배속 (수치 보기): 부드럽게 따라간다. 배속을 바꾸면 새로 잰다
   DEV_RT.eff=DEV_RT.effFor===s&&DEV_RT.eff!=null?DEV_RT.eff+(x-DEV_RT.eff)*.2:x;DEV_RT.effFor=s;}   // 배속: 시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(앉으면 이미 ×3이라 시간만 키우면 부딪힘·밀림이 틀어진다). ×0.5만 시간 절반
 function devChanged(){const t=Object.keys(DEV.tune).length,s=Object.keys(DEV_SHOW_DEF).filter(k=>DEV.show[k]!==DEV_SHOW_DEF[k]).length,r=DEBUG?(DEV_RT.speed!==1?1:0)+(DEV_RT.staLock?1:0):0;return {tune:t,show:s,rt:r,total:t+s+r};}   // 기본값과 다른 항목 수 (rt: 배속·체력 고정)
-const rand=(a,b)=>a+Math.random()*(b-a), irand=(a,b)=>Math.floor(rand(a,b+1));
+const lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a), irand=(a,b)=>Math.floor(rand(a,b+1));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)];
 const hyp=Math.hypot;
 
@@ -3615,16 +3620,16 @@ function napStart(why){   // 03-2 눈 붙이기 (2026-12-14 기획자 결정으�
   const g=G;sfx("tick");g.napUsed=true;g.sa="nap";g.doze=1;g.napGain=0;g.ff=false;
   if(why)toast(why);
   annStop();stopArriveMusic();if(bellAud){try{bellAud.pause();}catch(e){}bellAud=null;}   // 말하던 안내 음성·신호음도 눈을 감는 순간 끊는다
-  g.nap={sta0:g.stamina,st0:g.st,t:0,ph:"light",phT:rand(TUNE.napFirstMin,TUNE.napFirstMax),tgt:rand(TUNE.napLightSpdMin,TUNE.napLightSpdMax),spd:1,aw:1,acc:0,wake:null,deepN:0,sub:null,shake:0,lid:.1,clue:{},clueN:0};   // sta0: 잠들기 전 체력 (지나쳐 지각이면 여기로 되돌린다). spd: 앉은 기본 배속의 몇 배로 흐르는지, aw: 들리는 정도(얕은 잠 1, 깊은 잠 .15). clue: 역마다 한 번 정한 단서
+  g.nap={sta0:g.stamina,st0:g.st,t:0,ph:"light",phT:rand(TUNE.napFirstMin,TUNE.napFirstMax),tgt:rand(TUNE.napLightSpdMin,TUNE.napLightSpdMax),spd:1,aw:1,acc:0,wake:null,deepN:0,sub:null,shake:0,lid:.42,clue:{},clueN:0};   // sta0: 잠들기 전 체력 (지나쳐 지각이면 여기로 되돌린다). spd: 앉은 기본 배속의 몇 배로 흐르는지, aw: 들리는 정도(얕은 잠 1, 깊은 잠 .15). clue: 역마다 한 번 정한 단서
   if(g.se)seEnd();if(g.talk){g.talk.p.seRole=null;g.talk=null;}
   napSnd(true);say(g.pl,"(잠깐 눈 좀 붙이자)");}
 const napShare=n=>clamp(TUNE.napDeep0+TUNE.napDeepUp*n.t/10,0,TUNE.napDeepCap);   // 깊은 잠의 비중: 오래 감을수록 크다
 const napStSec=()=>runT()+TUNE.tDwell;   // 한 정거장(주행+정차)의 게임 초
-function napDeepGo(n){   // 깊은 잠 한 번: 길이(실제 초)와 지나가는 정거장 수를 따로 정한다 (1초 남짓에 네 정거장일 수도, 3초에 한 정거장일 수도)
+function napDeepGo(n){napAnnStop();   // 깊은 잠 한 번: 길이(실제 초)와 지나가는 정거장 수를 따로 정한다 (1초 남짓에 네 정거장일 수도, 3초에 한 정거장일 수도)
   const d=rand(TUNE.napDeepMin,TUNE.napDeepMax),stn=rand(TUNE.napDeepStMin,TUNE.napDeepStMax);
   n.ph="deep";n.phT=d;n.tgt=Math.max(1,stn*napStSec()/(d*TUNE.seatSpeed));n.deepN++;}
-function napNext(n){   // 다음 잠의 결: 깊은 잠의 비중만큼의 확률로 깊은 잠, 아니면 빠르기가 새로 흔들리는 얕은 잠
-  if(Math.random()<napShare(n))napDeepGo(n);else{n.ph="light";n.phT=rand(TUNE.napLightMin,TUNE.napLightMax);n.tgt=rand(TUNE.napLightSpdMin,TUNE.napLightSpdMax);}}
+function napNext(n){   // 다음 잠의 결: 깊은 잠의 비중만큼의 확률로 깊은 잠(말하던 방송도 끊긴다), 아니면 빠르기가 새로 흔들리는 얕은 잠
+  if(Math.random()<napShare(n)){napDeepGo(n);napAnnStop();}else{n.ph="light";n.phT=rand(TUNE.napLightMin,TUNE.napLightMax);n.tgt=rand(TUNE.napLightSpdMin,TUNE.napLightSpdMax);}}
 function napLoop(rdt){   // 한 화면(실제 rdt초): 잠의 결을 넘기고, 그 빠르기만큼 update()를 여러 번 돌린다. 고른 배속·X 건너뛰기는 받지 않는다. loop()와 시험이 부른다
   const g=G,n=g&&g.nap;if(!n)return;
   n.t+=rdt;n.phT-=rdt;if(n.phT<=0&&n.wake==null)napNext(n);   // 늦게 떠지는 동안에는 깊은 잠 그대로
@@ -3650,18 +3655,38 @@ function napRevTick(g){   // hud()에서: 지나온 역을 0.16초마다 하나�
   if(!r.shown&&dt>.35){r.shown=1;el.querySelector("b").textContent=r.big;el.querySelector("small").textContent=r.sub;el.classList.toggle("miss",r.miss);el.classList.add("on");}
   if(dt>3.6){el.classList.remove("on");g.napRev=null;buildRoute();}}
 function napWake(){const g=G,n=g.nap,P=g.pl;if(!n)return;   // 눈을 떴다: 내릴 역 전이면 성공. 그제야 어디인지 안다 (화면이 잠깐 흐렸다가 노선 띠가 채워진다)
-  g.nap=null;g.sa="look";g.wakeBlur=1.4;napSnd(false);const slept=g.st-n.st0,left=g.N-g.st,run1=g.phase==="run";
+  g.nap=null;g.sa="look";g.wakeBlur=1.4;napSnd(false);napAnnStop();const slept=g.st-n.st0,left=g.N-g.st,run1=g.phase==="run";
   say(P,run1&&left<=1?"(번쩍) …다음이 내릴 역이다!":"(번쩍) …여기가 어디지?");P.bt=2.6;
   napReveal(g,n,false);
   toast("눈을 떴습니다. "+(run1?g.route[g.st]+"역을 지나 "+g.route[g.st+1]+"역으로 가는 중":g.route[g.st]+"역에 서 있음")+" · 내릴 역까지 "+left+"정거장 (눈 붙여 더 얻은 체력 +"+Math.round(g.napGain||0)+").","good");
   ev("napWake",{n:slept});}
 function napClue(n,key){   // 역마다 한 번: 단서가 나올지, 나오면 무엇 하나인지. 깊은 잠 동안 지나간 역은 단서가 없다(뚝 끊긴 구간)
   if(n.ph==="deep"||n.wake!=null||n.aw<.6)return null;
-  if(!(key in n.clue)){n.clue[key]=Math.random()<TUNE.napClueP?pick(["murmur","bright","clunk"]):null;if(n.clue[key])n.clueN++;}
+  if(!(key in n.clue)){n.clue[key]=Math.random()<TUNE.napClueP?pick(["ann","bright","clunk"]):null;if(n.clue[key])n.clueN++;}
   return n.clue[key];}
-const NAP_FRAG=["…번 역은 …","…역입니다…","…리실 문은 …","…갈아타실 …","(웅얼웅얼…)"];   // 들린 방송의 조각: 역 이름은 절대 들어가지 않는다
-function napHear(k,name){const g=G,n=g&&g.nap;if(!n)return;   // 어둠 속의 단서. ann: 다음 역 방송(웅얼거림), arr: 정차(덜컹), 그 밖은 없음
-  if(k==="ann"&&napClue(n,g.st+1)==="murmur"){napMurmur(rand(1.4,2.4));n.sub={txt:pick(NAP_FRAG),t:2.2,a:.45};}
+function napAnnPlan(name){   // 끊기는 안내방송의 조각: 역 이름 음절은 방송마다 정한 몫만큼, 나머지 낱말은 가끔 끊긴다. 하나도 안 끊기는 일은 없다
+  const r=rand(TUNE.napAnnMin,TUNE.napAnnMax),P=[{t:"이번",k:"w"},{t:"역은",k:"w"}].concat([...name].map(c=>({t:c,k:"n"})),[{t:"역입니다",k:"w"}]);
+  for(const q of P)q.on=q.k==="n"?Math.random()<r:Math.random()>=TUNE.napAnnDropW;
+  if(P.every(q=>q.on)){const ws=P.filter(q=>q.k==="w");pick(ws).on=false;}
+  return P;}
+const napAnnSub=P=>P.map((q,i)=>{const sp=i>0&&(q.k==="w"||P[i-1].k==="w")?" ":"";return sp+(q.on?q.t:"…");}).join("").replace(/…(\s*…)+/g,"…");   // 자막: 들린 조각만, 끊긴 곳은 "…"
+let napAnnTok=0;
+function napAnnStop(){napAnnTok++;try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+function napAnnounce(name){   // 03-2 힌트(2026-12-14 기획자 의견): 실제 안내방송이 들리되 중간중간 소리가 0으로 떨어진다. 신호음(mp3)은 음량을 켰다 껐다, 음성 합성은 들릴 조각만 작게 말하고 끊긴 조각 길이만큼 쉰다
+  const g=G,n=g&&g.nap;if(!n)return null;const P=napAnnPlan(name),tok=++napAnnTok;
+  n.sub={txt:napAnnSub(P),t:3.4,a:.5};
+  if(profile.voice!==false){try{const a=new Audio(ARRIVE_MUSIC.src),v=TUNE.napAnnVol*.4;a.volume=v;try{a.currentTime=BELL.from;}catch(e){}a.play().catch(()=>{});let k=0;
+      const iv=setInterval(()=>{k++;if(tok!==napAnnTok||k>13){clearInterval(iv);try{a.pause();}catch(e){}return;}a.volume=Math.random()<.5?0:v;},120);}catch(e){}}   // 신호음도 띄엄띄엄
+  if(profile.voice===false||!window.speechSynthesis)return P;
+  const seg=[];for(const q of P){const L=seg[seg.length-1];if(L&&L.on===q.on)L.t+=(q.k==="w"?" ":"")+q.t;else seg.push({on:q.on,t:q.t});}   // 이어 들리는 조각끼리 한 번에 말한다
+  let i=0;const next=()=>{if(tok!==napAnnTok||!G||!G.nap||i>=seg.length)return;const q=seg[i++],sy=q.t.replace(/\s/g,"").length;
+    if(!q.on){setTimeout(next,sy*190);return;}
+    const v=annVoice("ko");if(!v){setTimeout(next,sy*190);return;}const u=new SpeechSynthesisUtterance(q.t);u.voice=v;u.lang=v.lang;u.rate=1.05;u.pitch=1.05;u.volume=TUNE.napAnnVol;
+    let done=false;const go=()=>{if(done)return;done=true;setTimeout(next,40);};u.onend=go;setTimeout(go,sy*260+500);speechSynthesis.speak(u);};
+  setTimeout(next,1500);   // 신호음 뒤에 방송
+  return P;}
+function napHear(k,name){const g=G,n=g&&g.nap;if(!n)return;   // 어둠 속의 단서. ann: 다음 역 방송(끊겨서 들림), arr: 정차(덜컹), 그 밖은 없음
+  if(k==="ann"&&napClue(n,g.st+1)==="ann")napAnnounce(name||g.route[g.st+1]||"");
   else if(k==="arr"&&napClue(n,g.st)==="clunk"){napThud();n.shake=.5;}}
 const napVol=()=>G&&G.nap?0:1;   // 역 신호음·방송·도착 음악: 눈을 감은 동안은 틀지 않는다
 function napLidLit(g,n){   // 눈꺼풀 너머가 밝아지는 것은 "밝아짐" 단서가 걸린 역에서만 (그 역에 들어설 때·서 있을 때·떠날 때)
@@ -3669,7 +3694,7 @@ function napLidLit(g,n){   // 눈꺼풀 너머가 밝아지는 것은 "밝아짐
   return typeof g.winLit==="number"?g.winLit:g.phase==="dwell"?1:clamp(1-Math.min(g.t,runT()-g.t)/2.5,0,1);}
 function napFx(nf,n,g){   // 눈꺼풀 안쪽 같은 어두운 붉은빛. 깊은 잠이면 더 어둡고 아무 변화도 없다
   const lit=n.ph==="deep"?0:napLidLit(g,n);
-  n.lid+=((.08+.5*lit)*(.4+.6*n.aw)-n.lid)*.12;const L=n.lid;
+  const fd=clamp(n.t/TUNE.napFadeT,0,1);n.lid+=(lerp(.42,(.08+.5*lit)*(.4+.6*n.aw),fd)-n.lid)*.12;const L=n.lid;   // 잠드는 몇 초 동안 눈꺼풀 너머가 서서히 어두워진다
   const bg="radial-gradient(ellipse 75% 65% at 50% 46%,rgb("+Math.round(16+120*L)+","+Math.round(4+34*L)+","+Math.round(5+26*L)+") 0%,rgb("+Math.round(8+40*L)+","+Math.round(2+10*L)+","+Math.round(3+8*L)+") 62%,#030102 100%)";
   if(nf.dataset.bg!==bg){nf.dataset.bg=bg;nf.style.background=bg;}
   const tr=n.shake>0?"translate(0,"+(Math.sin(performance.now()*.045)*6*n.shake).toFixed(1)+"px) scale(1.03)":"";if(nf.style.transform!==tr)nf.style.transform=tr;
@@ -3830,7 +3855,7 @@ function napArrive(g){
   const P=g.pl,nap=g.nap;if(!nap||g.st<g.N)return;g.nap=null;g.sa="look";
   if(!P.seat){napSnd(false);return;}
   const n=TUNE.napMissSta,sl=TUNE.napMissSlack;run.trains=(run.trains||0)+sl;const left=slackN()-run.trains,late=left<0,fat=late?TUNE.napMissFat:0,s1=g.stamina;
-  if(late)g.stamina=Math.min(g.stamina,nap.sta0);g.stamina-=n;const back=Math.round(s1-n-g.stamina);if(fat)run.fatigue=(run.fatigue||0)+fat;g.napMissed=true;g.wakeBlur=1.8;napSnd(false);napReveal(g,nap,true);say(P,"(화들짝) 헉! 지나쳤다…");P.bt=2.6;sfx("bad");
+  if(late)g.stamina=Math.min(g.stamina,nap.sta0);g.stamina-=n;const back=Math.round(s1-n-g.stamina);if(fat)run.fatigue=(run.fatigue||0)+fat;g.napMissed=true;g.wakeBlur=1.8;napSnd(false);napAnnStop();napReveal(g,nap,true);say(P,"(화들짝) 헉! 지나쳤다…");P.bt=2.6;sfx("bad");
   toast("깊이 잠들어 "+g.route[g.N]+"역을 지나쳤습니다. 되돌아오느라 체력 -"+n+(sl?", 열차 "+sl+"대 늦음 ("+(late?"지각":"여유 "+left+"대 남음")+")":"")+(late?". 지각이라 잠으로 얻은 회복도 무효(-"+back+"), 누적 피로 +"+fat:"")+".","bad");
   ev("napMiss",{sta:n+back,late});
   if(g.stamina<=0){g.stamina=0;toast("지나친 역에서 되돌아오느라 체력이 바닥났습니다.","bad");}   // 다음 update에서 체력 방전 탈락 (finishRun이 이유를 적는다)
@@ -5558,26 +5583,27 @@ let AC=null,MF=null,MG=null,NAPS=null;
 function sfxOut(){   // v1.5 03-2: 모든 합성 소리가 지나는 한 곳(낮은 통과 필터 → 마스터 음량). 평소에는 그대로 통과, 눈을 감은 동안 먹먹하고 작게
   if(!MF){MF=AC.createBiquadFilter();MF.type="lowpass";MF.frequency.value=20000;MF.Q.value=.5;MG=AC.createGain();MG.gain.value=1;MF.connect(MG).connect(AC.destination);}
   return MF;}
-function napMix(aw){const a=clamp((aw-.15)/.85,0,1);return {f:180+520*a,g:.04+.36*a};}   // 눈 감음: 얕은 잠 700Hz·0.4, 깊은 잠 180Hz·0.04
-function napSnd(on){   // on=true 눈을 감음, false 눈을 뜸(0.5초에 걸쳐 귀가 뚫린다), 없으면 매 화면 들리는 정도를 따라간다. 숨소리·낮은 웅웅거림은 필터를 거치지 않고 깊은 잠에도 남는다
+function napMix(n){   // 마스터(평소 효과음·스쳐 가는 열차 소리): 잠드는 몇 초 동안 20000Hz·1 → 400Hz·0.05로 내려가고, 그 뒤로는 잠의 깊이와 거의 상관없이 그대로 (깊이가 소리로 읽히면 얼마나 잤는지의 단서가 된다)
+  const fd=clamp(n.t/TUNE.napFadeT,0,1),e=1-Math.pow(1-fd,2),a=clamp((n.aw-.15)/.85,0,1);return {f:Math.exp(lerp(Math.log(20000),Math.log(380+60*a),e)),g:lerp(1,.045+.015*a,e)};}
+function napSnd(on){   // on=true 눈을 감음(열차 소리가 한 번 또렷하게 난 뒤 사라짐), false 눈을 뜸(0.5초에 걸쳐 귀가 뚫린다), 없으면 매 화면 따라간다. 숨소리·낮은 웅웅거림은 아주 작게 남는다
   try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();sfxOut();
     const t=AC.currentTime,n=G&&G.nap;
     if(on===false){MF.frequency.cancelScheduledValues(t);MG.gain.cancelScheduledValues(t);MF.frequency.setTargetAtTime(20000,t,.15);MG.gain.setTargetAtTime(1,t,.15);
-      if(NAPS){const z=NAPS;NAPS=null;z.g.gain.setTargetAtTime(.0001,t,.15);setTimeout(()=>{try{z.src.stop();z.lfo.stop();}catch(e){}},900);}return;}
-    if(!n)return;const m=napMix(n.aw);MF.frequency.setTargetAtTime(m.f,t,.12);MG.gain.setTargetAtTime(m.g,t,.12);
+      if(NAPS){const z=NAPS;NAPS=null;z.g.gain.cancelScheduledValues(t);z.g.gain.setTargetAtTime(.0001,t,.15);if(z.amb){z.amb.g.gain.cancelScheduledValues(t);z.amb.g.gain.setTargetAtTime(.0001,t,.1);}setTimeout(()=>{try{z.src.stop();z.lfo.stop();if(z.amb)z.amb.src.stop();}catch(e){}},900);}return;}
+    if(!n)return;const m=napMix(n);MF.frequency.setTargetAtTime(m.f,t,.08);MG.gain.setTargetAtTime(m.g,t,.08);
     if(on&&!NAPS){const len=AC.sampleRate*4,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);let b=0;for(let i=0;i<len;i++){b=b*.985+(Math.random()*2-1)*.06;ch[i]=b*3;}
-      const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=260;const g=AC.createGain();g.gain.value=.0001;
-      const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.22;lg.gain.value=.012;lfo.connect(lg).connect(g.gain);   // 숨소리처럼 천천히 커졌다 작아진다
-      src.connect(f).connect(g).connect(AC.destination);src.start();lfo.start();g.gain.setTargetAtTime(.022,t,.4);NAPS={src,g,lfo};}
+      const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=240;const g=AC.createGain();g.gain.value=.0001;
+      const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.22;lg.gain.value=.006;lfo.connect(lg).connect(g.gain);   // 숨소리처럼 천천히 커졌다 작아진다
+      src.connect(f).connect(g).connect(AC.destination);src.start();lfo.start();const FT=TUNE.napFadeT;g.gain.setValueAtTime(.0001,t);g.gain.setTargetAtTime(.011,t+FT*.6,FT*.25);
+      // 잠드는 순간의 열차 소리: 낮은 주행음과 바퀴 이음매 소리가 한 번 또렷하게 들린 뒤 음량과 높은 소리가 함께 내려가 사라진다
+      const ab=AC.createBufferSource();ab.buffer=buf;ab.loop=true;const af=AC.createBiquadFilter();af.type="lowpass";af.frequency.setValueAtTime(2400,t);af.frequency.exponentialRampToValueAtTime(140,t+FT);
+      const ag=AC.createGain();ag.gain.setValueAtTime(.16,t);ag.gain.setValueAtTime(.16,t+.35);ag.gain.exponentialRampToValueAtTime(.0001,t+FT);ab.connect(af).connect(ag).connect(AC.destination);ab.start(t);ab.stop(t+FT+.2);
+      for(let a=.15;a<FT*.8;a+=.42+Math.random()*.12){const o=AC.createOscillator(),og=AC.createGain();o.type="square";o.frequency.value=90+Math.random()*25;const v=.07*Math.pow(1-a/FT,2.2);og.gain.setValueAtTime(v,t+a);og.gain.exponentialRampToValueAtTime(.0001,t+a+.07);o.connect(og).connect(af);o.start(t+a);o.stop(t+a+.09);}
+      NAPS={src,g,lfo,amb:{src:ab,g:ag}};}
   }catch(e){}}
-function napMurmur(d){   // 얕은 잠에서 들린 방송: 말소리 대역의 잡음을 음절처럼 끊은 웅얼거림 (마스터 필터에서 더 먹먹해져 말은 알아들을 수 없다)
-  try{if(!AC)return;const t=AC.currentTime,len=Math.ceil(AC.sampleRate*(d+.3)),buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
-    const src=AC.createBufferSource();src.buffer=buf;const bp=AC.createBiquadFilter();bp.type="bandpass";bp.frequency.value=520;bp.Q.value=1.2;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);
-    for(let a=.05;a<d;){const sy=rand(.09,.2);g.gain.setTargetAtTime(rand(.05,.11),t+a,.02);g.gain.setTargetAtTime(.0001,t+a+sy*.7,.03);a+=sy+(Math.random()<.18?rand(.15,.35):rand(.02,.06));}
-    src.connect(bp).connect(g).connect(sfxOut());src.start(t);src.stop(t+d+.3);}catch(e){}}
-function napThud(){   // 정차의 덜컹과 문 소리를 먹먹하게
-  try{if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(85,t);o.frequency.exponentialRampToValueAtTime(48,t+.35);
-    g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(sfxOut());o.start(t);o.stop(t+.5);}catch(e){}}
+function napThud(){   // 정차의 덜컹과 문 소리를 먹먹하게 (마스터를 거치지 않고 따로 낮게 걸러 작게)
+  try{if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;o.type="sine";o.frequency.setValueAtTime(85,t);o.frequency.exponentialRampToValueAtTime(48,t+.35);
+    g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+.5);}catch(e){}}
 function sfx(k){
   if(typeof G!=="undefined"&&G&&G.nap)return;   // v1.5 03-2: 눈을 감은 동안 평소 효과음은 내지 않는다 (단서 소리는 napMurmur·napThud)
   try{
