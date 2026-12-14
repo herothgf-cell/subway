@@ -2372,7 +2372,8 @@ function myCar(g,dt,movers){
   // 캐리어는 늘 몸(시선 방향)의 오른쪽 조금 뒤, 오른손 아래로 따라온다. 앉아 있으면 무릎 앞에 세워 둔다
   const gc=Math.cos(pl.gaze||0),gs=Math.sin(pl.gaze||0),tx=pl.seat?pl.x+gc*18:pl.x-gc*9-gs*15,ty=pl.seat?pl.y+gs*18:pl.y-gs*9+gc*15;
   let c=pl.car;if(!c||hyp(c.x-pl.x,c.y-pl.y)>70)c=pl.car={x:tx,y:ty,cd:0,v:0};
-  const ox=c.x,oy=c.y;{const k=Math.min(1,dt*8);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;}
+  const held=!pl.hands||pl.hands.R==="carrier"||!!pl.seat;   // 2026-12-14 오류 수정(손잡이를 잡으면 손을 뗀 캐리어가 따라다녔다): 오른손이 캐리어를 놓았으면(휴대폰과 손잡이를 함께 쥠) 그 자리에 세워 둔다
+  const ox=c.x,oy=c.y;if(held){const k=Math.min(1,dt*8);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;}
   const near=()=>{const dx=c.x-pl.x,dy=c.y-pl.y,d=hyp(dx,dy)||1;if(d>CAR_L){c.x=pl.x+dx/d*CAR_L;c.y=pl.y+dy/d*CAR_L;}else if(d<16){c.x=pl.x+dx/d*16;c.y=pl.y+dy/d*16;}};
   near();constrain(c);if(c.cd>0)c.cd-=dt;
   for(const q of movers){if(q.state==="gone"||q.state==="seated"||(q.state==="boarding"&&q.step===0))continue;

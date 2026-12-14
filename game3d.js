@@ -918,7 +918,7 @@ function syncMe(g,dt,time){
         if(g.myRing!=null&&R.rings[g.myRing])ring=R.rings[g.myRing];   // 규칙이 정한 내 고리 (2026-12-07: 승객이 쥔 고리는 못 잡음)
         else for(const o of R.rings){if(o.held===R.frame||o.src&&!gapOn(o.src))continue;const d=(o.home.x-hx)**2+(o.home.z-hz)**2;if(d<bd){bd=d;ring=o;}}
         if(ring)world=V(ring.home.x,ring.home.y-RR-.02,ring.home.z);}}   // 고리 아래쪽 테두리가 손바닥을 지나가게 쥔다
-    if(pole){me.hold.updateMatrixWorld(true);const lx=p3.torso.worldToLocal(world.clone()).x;ha=me.hoHa||first||(lx<0?-1:1);}   // 기둥: 가까운 쪽 손(다른 것을 쥔 손은 빼고). 한번 잡으면 놓을 때까지 그 손
+    if(pole){me.hold.updateMatrixWorld(true);const lx=p3.torso.worldToLocal(world.clone()).x;ha=me.hoHa||first||(car?1:lx<0?-1:1);}   // 기둥: 가까운 쪽 손(다른 것을 쥔 손은 빼고). 한번 잡으면 놓을 때까지 그 손. 2026-12-14 오류 수정: 캐리어를 끄는 날은 왼손부터 (오른손은 캐리어)
     else if(!ring)ha=me.hoHa||first||(sideBag?-1:1);
     if(on)me.hoHa=ha;
     // 2026-12-01: 몸은 옮기지 않는다(전에는 고리 옆으로 0.22m까지 미끄러지듯 비켜 섰다). 몸을 잡는 손 반대쪽으로 조금 기울이고,
