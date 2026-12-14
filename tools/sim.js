@@ -56,6 +56,8 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
   if(TUNE_IN&&!out.tune){const r=ctx.__tuneRes,n=Object.keys(r.set).length;out.tune=Object.assign({},r.set);   // 처음 한 번만 알린다 (봇마다 같은 값)
     console.log("수치 바꿈(--tune) "+n+"개"+(n?": "+vm.runInContext("devChangedText()",ctx):" (모두 기본값)"));
     if(r.unknown.length)console.error("--tune: 목록에 없음: "+r.unknown.join(", "));if(r.bad.length)console.error("--tune: 숫자가 아님: "+r.bad.join(", "));}{const ch=(flags.find(f=>f.startsWith("--char="))||"").split("=")[1];if(ch)vm.runInContext("profile.char="+JSON.stringify(ch)+";",ctx);}   // 캐릭터 (02)
+  {const sk=(flags.find(f=>f.startsWith("--skip="))||"").split("=")[1];if(sk)BOTS[name].skip=+sk;}   // 밸런스 측정(2026-12-14): --skip=N 통근마다 열차를 N대 보낸다
+  if(flags.includes("--lv1"))BOTS[name].skills=vm.runInContext("Object.fromEntries(SKILLS.map(s=>[s.k,1]))",ctx);   // --lv1: 모든 스킬 1단계만
   if(flags.includes("--allskills"))BOTS[name].skills=vm.runInContext("Object.fromEntries(SKILLS.map(s=>[s.k,s.cost.length]))",ctx);   // 모든 스킬 최대 단계
   if(flags.includes("--nogaze"))vm.runInContext("GAZE=false;",ctx);if(flags.includes("--nospecial"))vm.runInContext("SPECIALS=false;",ctx);
   const runs=[];for(let i=0;i<RUNS;i++)runs.push(ctx.__bot.runOne(BOTS[name],WEEKS));
@@ -89,6 +91,14 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
     "편도 체력 변화(완주, 시작→도착)":f1(avg(done.map(l=>l.start)))+" → "+f1(avg(done.map(l=>l.stamina))),
     "도착 체력 분포(완주) 0-29/30-69/70-99/100":(()=>{const a=done.map(l=>l.stamina),n=a.length||1;return [a.filter(v=>v<30).length,a.filter(v=>v>=30&&v<70).length,a.filter(v=>v>=70&&v<99.5).length,a.filter(v=>v>=99.5).length].map(v=>pct(v/n)).join(" / ");})(),
     "끝까지 못 앉은 편도":pct(legs.filter(l=>!l.seatStops).length/(legs.length||1)),
+    // 밸런스 측정(2026-12-14): 지각과 포인트 구성
+    "지각한 편도(완주 가운데)":pct(done.filter(l=>l.late).length/(done.length||1)),
+    "보낸 열차/편도":avg(legs.map(l=>l.trains||0)).toFixed(2),
+    "착석·찜·양보 포인트/편도(완주)":f1(avg(done.map(l=>l.seatPts||0))),
+    "무충돌 편도(완주 가운데)":pct(done.filter(l=>!l.bumps).length/(done.length||1)),
+    "지각 편도의 포인트 / 제시간 편도의 포인트":f1(avg(done.filter(l=>l.late).map(l=>l.gained||0)))+" / "+f1(avg(done.filter(l=>!l.late).map(l=>l.gained||0))),
+    "탈락 주차 분포(1주차부터)":Array.from({length:WEEKS+1},(_,i)=>runs.filter(r=>{const f=r.find(l=>l.fail);return (f?f.week:WEEKS+1)===i+1;}).length).join(" / "),
+    "버틴 편도 수 중앙값":(()=>{const a=runs.map(r=>r.filter(l=>!l.fail).length).sort((x,y)=>x-y);return a[Math.floor(a.length/2)];})(),
     "월요일 출근 체력(2주차부터 평균)":f1(avg(legs.filter(l=>l.day===0&&l.leg==="am"&&l.week>1).map(l=>l.start))),
   };
   if(PLAN){
@@ -103,7 +113,7 @@ for(const name in BOTS){if(ONLY&&!ONLY.split(",").includes(name))continue;
   {const fw=legs.filter(l=>l.field);r["외근 편도(전체/탈락)"]=fw.length+"/"+fw.filter(l=>l.fail).length+(fw.length?" · "+[...new Set(fw.map(l=>l.field))].join("·"):"");}   // v1.5 04 외근이 실제로 도는지
   r["탈락한 편도"]=legs.filter(l=>l.fail).map(l=>({week:l.week,day:l.day,leg:l.leg,mod:l.mod,start:Math.round(l.start),max:l.max,fat:Math.round(l.fat),seatStops:l.seatStops,bumps:l.bumps}));   // 어떤 날에 탈락하는지 (2026-12-01)
   r["날 종류별 편도(전체/탈락)"]=(()=>{const m={};for(const l of legs){const o=m[l.mod]||(m[l.mod]=[0,0]);o[0]++;if(l.fail)o[1]++;}return Object.keys(m).map(k=>k+" "+m[k][0]+"/"+m[k][1]).join(", ");})();
-  r["런당 포인트(끝난 뒤 지갑)"]=f1(avg(runs.map(r=>r.wallet||0)));   // 8단계 (2026-12-07): 스킬을 다 찍기까지 런 수 어림
+  r["런당 포인트(끝난 뒤 지갑)"]=f1(avg(runs.map(r=>r.wallet||0)));r["런당 포인트 최소/중앙/최대"]=(()=>{const a=runs.map(r=>r.wallet||0).sort((x,y)=>x-y);return a[0]+" / "+a[Math.floor(a.length/2)]+" / "+a[a.length-1];})();   // 8단계 (2026-12-07): 스킬을 다 찍기까지 런 수 어림
   r["고른 카드(회수)"]=(()=>{const m={};for(const l of legs)if(l.card)m[l.card]=(m[l.card]||0)+1;return Object.keys(m).sort((a,b)=>m[b]-m[a]).map(k=>k+" "+m[k]).join(", ");})();   // 8단계 (2026-12-07): 봇의 카드 규칙 비교용
   out.bots[name]=r;
   console.log("\n["+name+"]");for(const k in r)if(typeof r[k]!=="object")console.log("  "+k+": "+r[k]);

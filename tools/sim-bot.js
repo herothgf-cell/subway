@@ -9,8 +9,8 @@ var __bot=(function(){
   endLeg=function(fail){
     const b=run.points,pb=profile.points,g=G;
     last={fail:fail||null,stamina:g.stamina,nuis:g.nuis,bumps:g.bumps,seatStops:g.seatStops,planHits:g.planHits,yields:g.yields,st:g.st,
-      dp:(g.dp||[]).map(d=>[d.k,d.status]),planPts:g.planPts||0,planDone:g.planDone||0,planFail:g.planFail||0,planN:g.planN||0,meltdowns:g.meltdowns||0,eyeN:g.eyeN||0,soN:g.soN||0,soClean:(g.log||[]).filter(e=>e.k==="soClean").length,packHits:g.packHits||0,narrowSat:g.narrowSat||0,sweeps:g.sweeps||0,combo:run.combo||0};
-    _endLeg(fail);
+      dp:(g.dp||[]).map(d=>[d.k,d.status]),planPts:g.planPts||0,planDone:g.planDone||0,planFail:g.planFail||0,planN:g.planN||0,meltdowns:g.meltdowns||0,eyeN:g.eyeN||0,soN:g.soN||0,soClean:(g.log||[]).filter(e=>e.k==="soClean").length,packHits:g.packHits||0,narrowSat:g.narrowSat||0,sweeps:g.sweeps||0,combo:run.combo||0,seatPts:g.pts||0,trains:run.trains||0,slack:slackN(),carMoves:g.carMoves||0};   // seatPts·trains·slack: 밸런스 측정(2026-12-14)
+    _endLeg(fail);last.late=!!g.late;
     last.dp=(g.dp||[]).map(d=>[d.k,d.status]);last.planPts=g.planPts||0;last.planDone=g.planDone||0;last.planN=g.planN||0;last.combo=run?run.combo:0;
     last.gained=profile.points-pb;   // 15 이후: 번 포인트는 편도가 끝날 때 곧바로 지갑(profile.points)으로 들어간다
   };
@@ -135,6 +135,7 @@ var __bot=(function(){
       const info={week:run.week,day:run.day,leg:run.leg,field:fieldNow()?fieldNow().st:null,start:run.stamina,mod:run.mod&&run.mod.name,fat:run.fatigue||0,max:maxSta()},fw0=run.fullWeeks||0;   // mod·fat·max: --json의 탈락 편도 기록용 (2026-12-01)
       if(cfg.planPolicy)botPickPlans(cfg);
       if(run.picks&&run.picks.length<minPlans()){const c=run.cand.filter(k=>!run.picks.includes(k));while(run.picks.length<minPlans()&&c.length)run.picks.push(c.shift());}   // 집 카드 "루틴 점검": 2개 이상 적어야 출발한다
+      for(let i=0;i<(cfg.skip||0);i++)skipTrain();   // 밸런스 측정(2026-12-14): 통근마다 열차를 cfg.skip대 보낸다 (여유를 넘기면 지각)
       startLeg(pickDoor(cfg));st={};last=null;
       if(G.dp&&G.dp.some(d=>d.k==="stand"))st.noSit=()=>G.st<standHalf();
       info.standing=G.target;
