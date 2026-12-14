@@ -98,11 +98,17 @@ function buildEnds(add,slab,wm){
     const wall=(z0,z1)=>{if(z1-z0>.01)add(slab(.1,2.5,z1-z0,wm),x,1.2,(z0+z1)/2);};
     wall(-HW,DZ-CD_W/2);wall(DZ+CD_W/2,HW);add(slab(.1,2.45-CD_H,CD_W,wm),x,(CD_H+2.45)/2,DZ);   // 문 둘레 벽
     e.cab=add(slab(.1,CD_H,CD_W,wm),x,CD_H/2,DZ);   // 승무원실 쪽: 문 자리를 벽으로 막는다
-    const leaf=new THREE.Group(),bx=(h,w,y,z)=>{const m=C.box(.05,h,w,door);m.position.set(0,y,z);leaf.add(m);};
-    bx(.95,CD_W,.475,0);bx(CD_H-1.78,CD_W,(1.78+CD_H)/2,0);bx(.83,.12,1.365,-(CD_W/2-.06));bx(.83,.12,1.365,CD_W/2-.06);   // 문짝: 아래 판, 위 띠, 창 양옆
-    const gm=new THREE.MeshBasicMaterial({color:"#b7c6cf",transparent:true,opacity:.82,depthWrite:false,side:THREE.DoubleSide}),glass=new THREE.Mesh(new THREE.PlaneGeometry(CD_W-.24,.83),gm);
-    glass.rotation.y=Math.PI/2;glass.position.set(0,1.365,0);glass.renderOrder=2;leaf.add(glass);
-    const hd=C.box(.04,.26,.04,"#8b969c");hd.position.set(-s*.05,1.0,CD_W/2-.14);leaf.add(hd);   // 손잡이
+    // 2026-12-10 기획자 의견(가정집 문 같다): 지하철 통로문처럼. 스테인리스 미닫이 문짝, 세로로 긴 좁은 창과 검은 고무 테두리, 길쭉한 세로 손잡이, 아래 발판, 문틀의 어두운 테와 바닥 문턱판
+    const SS="#b4bdc3",DK="#363d44",WY0=.92,WY1=1.82,WW=CD_W-.44,SW=(CD_W-WW)/2;
+    const leaf=new THREE.Group(),bx=(d,h,w,y,z,c,px)=>{const m=C.box(d,h,w,c||SS);m.position.set(px||0,y,z);leaf.add(m);return m;};
+    bx(.05,.14,CD_W,.07,0,"#8c959c");bx(.05,WY0-.14,CD_W,(.14+WY0)/2,0);bx(.05,CD_H-WY1,CD_W,(WY1+CD_H)/2,0);   // 문짝: 아래 발판, 아래 판, 위 판
+    bx(.05,WY1-WY0,SW,(WY0+WY1)/2,-(CD_W/2-SW/2));bx(.05,WY1-WY0,SW,(WY0+WY1)/2,CD_W/2-SW/2);   // 창 양옆
+    for(const sd of[-1,1]){bx(.06,.03,WW+.05,sd<0?WY0:WY1,0,DK);bx(.06,WY1-WY0+.05,.03,(WY0+WY1)/2,sd*(WW/2),DK);}   // 창의 검은 고무 테두리
+    const gm=new THREE.MeshBasicMaterial({color:"#b7c6cf",transparent:true,opacity:.82,depthWrite:false,side:THREE.DoubleSide}),glass=new THREE.Mesh(new THREE.PlaneGeometry(WW,WY1-WY0),gm);
+    glass.rotation.y=Math.PI/2;glass.position.set(0,(WY0+WY1)/2,0);glass.renderOrder=2;leaf.add(glass);
+    for(const sd of[-1,1])bx(.04,.62,.035,1.0,CD_W/2-.09,DK,sd*.045);   // 길쭉한 세로 손잡이 (양면)
+    for(const sd of[-1,1])add(C.box(.04,CD_H+.06,.07,DK),x-s*.09,(CD_H+.06)/2,DZ+sd*(CD_W/2-.02));add(C.box(.04,.07,CD_W+.1,DK),x-s*.09,CD_H+.01,DZ);   // 문틀의 어두운 테 (문짝보다 안쪽이라 열릴 때 문짝이 그 뒤로 들어간다)
+    add(C.box(.34,.02,CD_W,"#9aa3ab"),x-s*.12,.01,DZ);   // 바닥 문턱판
     leaf.position.set(x-s*.035,0,DZ);add(leaf,x-s*.035,0,DZ);e.leaf=leaf;e.glass=gm;e.z0=DZ;
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(.78,.22),new THREE.MeshBasicMaterial({map:signTex("연결문")}));sign.rotation.y=-s*Math.PI/2;add(sign,x-s*.06,2.2,DZ);e.sign=sign;   // 문 위 표지: 옆 칸 번호
     // 창 너머 옆 칸: 바닥·천장·양옆 벽·좌석 줄. 조명 없이 옅은 색으로 칠한다(유리 너머라 흐리게 보인다)
