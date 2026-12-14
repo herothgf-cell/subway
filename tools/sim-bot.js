@@ -45,7 +45,6 @@ var __bot=(function(){
     if(P.seat&&P.seat.lean&&!P.seat.lean.spOff&&cfg.asksRoom)excuse();   // 기대어 잠든 승객 옆자리: "실례합니다"로 깨운다 (06 2차)
     if(P.seat){if(g.yieldEv&&g.yieldEv.active&&cfg.yields&&g.yieldEv.t>1)trySit(null);
       if(!P.seat)return;
-      if(heirReady()&&!g.heir&&cfg.yields){const s=P.seat;let b=null,bd=TUNE.heirR;for(const q of g.ps){if(q.state!=="standing"||(q.vis||0)<.5)continue;const d=hyp(q.x-s.fx,q.y-s.fy);if(d<bd&&(weary(q)||!b)){bd=d;b=q;}}if(b&&(weary(b)||cfg.archRead))pickHeir(b);}   // v1.5 01-9: 지친 사람에게 물려준다
       if(cfg.archRead&&!isEndSeat(P.seat)&&g.phase==="run"){const d=slideDir(),n=d&&seatNb(P.seat,d);if(n&&isEndSeat(n))playerSlide(d);}   // v1.5 01-6: 옆 끝자리가 비면 옮겨 앉는다
       return;}
     // v1.5 01-8: 양보한 뒤 끼어들려는 쪽에 선다 (읽는 봇만)

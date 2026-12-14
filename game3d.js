@@ -563,8 +563,6 @@ function overlay(g,time){
     // 2026-12-14: 누구와 겨루는지 이름표 (맞수 머리 위, 빈자리 위)
     const tag=(q,t,c,dy)=>{if(!q)return;ctx.font="800 14px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+14,y=Math.max(140,q[1]+dy);ctx.fillStyle=c;ctx.beginPath();ctx.roundRect?ctx.roundRect(q[0]-w/2,y,w,22,6):ctx.rect(q[0]-w/2,y,w,22);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],y+16);};
     tag(qs,"빈자리","#1f2a44",20);tag(qo,"맞수","#d9483b",-40);}   // 빈자리는 자리 표시 아래, 맞수는 머리 위 (겹쳐 보일 때 맞수가 위에 그려진다)
-  // v1.5 01-9: 자리를 물려줄 사람
-  if(g.heir&&g.ps.includes(g.heir)&&g.heir.state==="standing"){const q=proj(X(g.heir.x),1.95,Z(g.heir.y));if(q){ctx.fillStyle="#00a84d";ctx.strokeStyle="#14181c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q[0]-9,q[1]-14);ctx.lineTo(q[0]+9,q[1]-14);ctx.lineTo(q[0],q[1]-2);ctx.closePath();ctx.fill();ctx.stroke();}}
   // 보고 있는 승객
   if(focus&&focus.state!=="gone"&&g.ps.includes(focus)){const sx=focus.seat?focus.seat.x:focus.x,sy=focus.seat?focus.seat.y:focus.y,q=proj(X(sx),focus.seat?1.12:1.3,Z(sy));
     if(q){const r=34+Math.sin(time*6)*2;ctx.strokeStyle="rgba(31,42,68,.85)";ctx.lineWidth=3;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(q[0]+a*r-a*11,q[1]+b*r);ctx.lineTo(q[0]+a*r,q[1]+b*r);ctx.lineTo(q[0]+a*r,q[1]+b*r-b*11);ctx.stroke();}}}
