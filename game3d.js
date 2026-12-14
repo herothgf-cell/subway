@@ -548,7 +548,7 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
   const id=so?so.opp.id:A?A.id:null;
   if(R.soOppId!==id){const old=R.soOppId!=null&&R.units.get(R.soOppId);if(old)soLayer(old.p3.root,false);R.soOppId=id;R.soLay=false;}
   if(id!=null&&!R.soLay){const u=R.units.get(id);if(u){soLayer(u.p3.root,true,true);R.soLay=true;}}
-  R.soState=so?{so,u:soU(so),intro:so.intro>0,ph:soPhase(so)}:null;
+  R.soState=so?{so,u:soU(so),intro:so.stage!=="run",ph:soPhase(so)}:null;   // intro: 바늘이 가기 전(도입·고르기·준비)
   const hiT=so?1:A?Math.max(0,1-(time-A.t0)/1.2):0;R.soHi=(R.soHi||0)+(hiT-(R.soHi||0))*Math.min(1,dt*(hiT>(R.soHi||0)?8:4));
   F.dim.material.opacity=.62*R.soHi;F.dim.visible=R.soHi>.01;
   
@@ -558,7 +558,7 @@ function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 �
   const S=R.soState,A=R.soAfter,per=p.per,lookCam=()=>clamp(angTo(u.hold.rotation.y,Math.atan2(camX-u.hold.position.x,camZ-u.hold.position.z)),-1.3,1.3);
   if(S&&S.so.opp===p){const so=S.so,s=so.s,pn=S.ph.n,eye=!S.intro||pn>=2,it=!S.intro||pn>=3?1:pn===2?S.ph.f:0,uu=S.u,u0=so.u0;   // 도입 ①에는 아직 나를 보지 않고, ②에 눈이 마주친다
     let w=S.intro?0:clamp((uu-u0)/Math.max(.05,SO_C-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
-    if(per==="shy"&&!S.intro)w*=1-.12*(.5+.5*Math.sin(time*7));                                      // 소심함: 머뭇거린다
+    if(per==="shy"&&!S.intro)w*=1-.12*(.5+.5*Math.sin(time*7));else if(per==="shy"&&S.ph.choose)w=.06*(.5+.5*Math.sin(time*4.5));   // 고르는 동안 소심함은 다가갈 듯 말 듯 머뭇거린다                                      // 소심함: 머뭇거린다
     const turn=S.intro?0:clamp((uu-(SO_C-.08))/.16,0,1),sit=S.intro?0:clamp((uu-.72)/.28,0,1),e=w*w*(3-2*w);
     const y0=visY(p.x,p.y);let gx=p.x+(s.fx-p.x)*e,gy=y0+(s.fy-y0)*e;gx+=(s.x-gx)*sit;gy+=(s.y-gy)*sit*.85;
     u.hold.position.set(X(gx),0,Z(gy));
@@ -579,7 +579,7 @@ function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 �
     const lc=lookCam(),f=Math.max(0,1-age/1.4);
     if(A.z==="green"){if(A.per==="bold")p3.neck.rotation.y=-Math.sign(lc||1)*1.05*f;else if(A.per==="shy")p3.neck.rotation.x=.5*f;else p3.torso.rotation.x-=.16*f;}   // 깔끔: 멈칫하고 물러난다 (뻔뻔함은 고개를 홱, 소심함은 고개를 숙인다)
     else if(A.z==="early"||A.z==="late"){p3.root.rotation.z+=Math.sin(age*20)*.3*Math.exp(-age*3.5);if(age>.35)p3.neck.rotation.y=lc*f;}   // 밀치고 앉음: 휘청하고 나를 쳐다본다
-    else if(A.z==="miss"||A.z==="tooEarly"){if(age>.2)p3.neck.rotation.y=lc*f;}                                                       // 놓침·너무 이름: 앉으며 나를 힐끗
+    else if(A.z==="miss"||A.z==="tooEarly"||A.z==="hesi"){if(age>.2)p3.neck.rotation.y=lc*f;}                                                       // 놓침·너무 이름: 앉으며 나를 힐끗
     else if(A.z==="back")p3.neck.rotation.x+=.3*Math.max(0,1-age/.6);}}
 function soMe(g,P,dt,time){   // 내 몸: 같은 박자로 좌석 쪽으로 기운다. 너무 일렀으면 튕겨 나온다
   const S=R.soState,me=R.me,A=R.soAfter;if(P.seat||!me.hold.visible)return;

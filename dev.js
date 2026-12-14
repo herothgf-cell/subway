@@ -139,6 +139,7 @@ addEventListener("keydown",e=>{   // 캡처 단계: 게임의 키 처리보다 �
   if(e.code==="Backquote"||e.key==="`"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)toggle();return;}   // 키 코드가 비어 오는 환경도 있어 글자로도 받는다
   if(!isOpen)return;
   if(typeof G!=="undefined"&&G&&G.nap&&typeof NAP_KEYS!=="undefined"&&NAP_KEYS.includes(e.code)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){e.preventDefault();e.stopImmediatePropagation();close();napWakeTry();return;}   // 2026-12-14 오류 수정(E 눈 뜨기가 안 눌림): 패널이 열려 있으면 게임이 멈추고 키도 막혔다. 눈을 붙인 동안 눈 뜨기 키를 누르면 패널을 닫고 눈을 뜬다 (입력 칸에 글자를 칠 때는 빼고)
+  if(typeof G!=="undefined"&&G&&G.so&&["KeyE","KeyS","Digit1","Digit2","Numpad1","Numpad2"].includes(e.code)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){close();return;}   // 2026-12-14: 눈치 순간 키를 누르면 패널을 닫고 그 키는 게임으로 (패널이 열려 있으면 게임이 멈춘다)
   if(e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();close();return;}
   e.stopImmediatePropagation();   // 패널이 열려 있는 동안 키는 게임으로 보내지 않는다 (입력 칸의 글자는 그대로 들어간다)
 },true);
@@ -224,7 +225,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
     if(t.dataset.pv){profile.fpView=t.checked;saveProfile();tabs.show(el);refresh();return;}   // 1인칭 시점: 게임의 V 키와 같은 슬롯 설정
     if(!s)return;devShowSet(s,t.checked);tabs.show(el);refresh();};
   el.onclick=e=>{const sp=e.target.closest("button[data-sp]");if(sp){DEV_RT.speed=+sp.dataset.sp;tabs.show(el);refresh();return;}
-    const b=e.target.closest("button[data-a]");if(b){const ok=devAct(b.dataset.a);if(ok&&(b.dataset.a==="se_napGo"||b.dataset.a==="se_napDeep")&&isOpen){close();return;}if(isOpen){render();wasPlay=showKey();}refresh();}};   // 2026-12-14: 눈 붙이기 시작·깊은 잠으로는 패널을 닫는다 (패널이 열려 있으면 게임이 멈춰 시간이 흐르지 않고 E도 먹지 않았다)   // render()가 스크롤을 지킨다. 다음 프레임에 tick()이 다시 그리지 않게 버튼 상태를 맞춰 둔다   // 누른 뒤 버튼 상태(정차·앉음 등)가 바뀔 수 있어 다시 그린다. 다음 역으로가 통근을 끝내면 정산 화면 위에 패널이 그대로 열려 있다
+    const b=e.target.closest("button[data-a]");if(b){const ok=devAct(b.dataset.a);if(ok&&["se_napGo","se_napDeep","so_good","so_bad"].includes(b.dataset.a)&&isOpen){close();return;}if(isOpen){render();wasPlay=showKey();}refresh();}};   // 2026-12-14: 눈 붙이기 시작·깊은 잠으로는 패널을 닫는다 (패널이 열려 있으면 게임이 멈춰 시간이 흐르지 않고 E도 먹지 않았다)   // render()가 스크롤을 지킨다. 다음 프레임에 tick()이 다시 그리지 않게 버튼 상태를 맞춰 둔다   // 누른 뒤 버튼 상태(정차·앉음 등)가 바뀔 수 있어 다시 그린다. 다음 역으로가 통근을 끝내면 정산 화면 위에 패널이 그대로 열려 있다
 };
 
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */

@@ -54,7 +54,7 @@ var __bot=(function(){
     if(g.so){const so=g.so,o=so.opp;
       if(st.so!==so){st.so=so;st.soW=cfg.react;st.soCh=cfg.archRead&&weary(o)&&!desperate(o)?"back":"press";if(cfg.archRead&&(o.per==="shy"||o.per==="kind"))mouse.inside=true;}
       if(cfg.archRead){mouse.inside=true;mouse.x=o.x;mouse.y=o.y;}   // 읽는 봇은 상대를 쳐다보며 눈짓 준비
-      st.soW-=DT;
+      if(so.stage==="choose")st.soW-=DT;   // 2026-12-14 두 단계: 고르는 단계에서 앉기·물러서기를 정한다 (앉기면 초록 너비에 비례한 확률로 결과)
       if(st.soW<=0){if(st.soCh==="back")soResolve("back");
         else{const w=soGreenW(g,so),k=cfg.archRead?2.6:cfg.yields?1.8:1.1,pG=Math.min(.95,w*k),pN=Math.min(1-pG,.45),r=Math.random();
           soResolve("press",r<pG?"green":r<pG+pN?(Math.random()<.5?"early":"late"):Math.random()<.6?"miss":"tooEarly");}}
