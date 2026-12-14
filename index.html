@@ -109,6 +109,7 @@ kbd{display:inline-block;background:#2a3036;border-radius:5px;padding:2px 7px;fo
 #so .bar,#se .bar{height:4px;bottom:5px}
 #so .gz{position:relative;display:inline-block;width:300px;height:18px;border-radius:9px;overflow:hidden;background:#333}#so .gz i{position:absolute;top:0;bottom:0}   /* 2026-12-10 눈치 순간 타이밍 게이지 */
 #so .gz .z0{background:#7a2730}#so .gz .z1{background:#d9902a}#so .gz .z2{background:#18b25a;box-shadow:inset 0 0 8px #7dffb0}#so .gz .z3{background:#4a525c}#so .gz .nd{width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 5px #000}
+#so .vs{display:flex;flex-direction:column;line-height:1.15;margin-right:2px}#so .vs b{font-size:13px;color:#fff}#so .vs small{font-size:11px;color:#c9d2da;font-weight:700}#so .gz.dim{opacity:.45}   /* 2026-12-14 누구와 왜 */
 #so .res{font-size:18px;font-weight:900;padding:0 10px}#so .res.good{color:#2fe07a}#so .res.mid{color:#F2B705}#so .res.bad{color:#ff6b6b}
 body.cband #toasts{top:auto;bottom:168px;flex-direction:column-reverse}   /* 선택 띠가 떠 있으면 알림은 그 위로 (겹치지 않게) */
 #sa{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);z-index:3;display:none;gap:6px;align-items:center;background:rgba(20,24,28,.72);color:#aeb8c2;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}   /* v1.5 03-1 앉아서 할 일: 지금 하는 일만 밝게 */
@@ -854,6 +855,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"soReach",n:"01-4 이미 빈 자리에 봇과 함께 다가갈 때 눈치 순간이 뜨는 거리 (좌석 앞에서 px)",v:50,min:20,max:120,step:2,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSlow",n:"01-4 눈치 순간에 느려지는 배율 (0.25면 4배 느리게)",v:.25,min:.05,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soLook",n:"01-4 눈짓 준비: 상대를 이만큼 쳐다보고 있으면 초록이 가장 넓어진다 (실제 초. 뜨기 전 시선 게이지 1.5도 같다)",v:1,min:.1,max:4,step:.1,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soIntro",n:"01-4 눈치 순간 도입: 맞수와 빈자리를 보여 주는 시간 (실제 초, 그동안 바늘은 멈춤)",v:.9,min:0,max:3,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGauge",n:"01-4 타이밍 게이지: 바늘이 한 번 지나가는 시간 (실제 초)",v:1.6,min:.6,max:4,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soBoldFast",n:"01-4 상대가 뻔뻔함·필사적이면 게이지 시간 배수 (작을수록 빠름)",v:.85,min:.5,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soNear",n:"01-4 초록 양옆의 이름·늦음 구역 너비 (게이지 비율)",v:.12,min:.02,max:.3,step:.01,when:"now",doc:"v1.5 01"},
@@ -3442,7 +3444,7 @@ function soJudge(u,w){const z=soZones(w);return u<z.e0?"tooEarly":u<z.gs?"early"
 const soU=so=>Math.min(1,so.u0+so.t/so.T);
 function soStart(s,o,front,kind){const g=G,xf=sk("xfer")>=2&&g.phase==="dwell"&&xferAt(g.st);
   const T=TUNE.soGauge*(o.per==="bold"||desperate(o)?TUNE.soBoldFast:1);
-  g.so={s,opp:o,t:0,look:0,xf,front,kind,T,u0:Math.random()*Math.max(0,SO_C-TUNE.soGreenMax/2-.4/T)};   // 바늘의 시작을 매번 조금씩 달리하되 초록 앞까지 0.4초는 볼 시간을 둔다
+  g.so={s,opp:o,t:0,look:0,xf,front,kind,T,intro:TUNE.soIntro,u0:Math.random()*Math.max(0,SO_C-TUNE.soGreenMax/2-.4/T)};   // 바늘의 시작을 매번 조금씩 달리하되 초록 앞까지 0.4초는 볼 시간을 둔다
   g.soN=(g.soN||0)+1;g.soRes=null;sfx("tick");}
 function soMaybe(s,mine){
   const g=G,P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||spSeat(s)||(g.soCd||0)>0||s.soDone===g.st)return;   // 2026-12-10: 눈치 순간 사이 최소 간격, 같은 자리는 같은 구간에서 한 번
@@ -3466,13 +3468,14 @@ function soTick(rdt,dt){
   const aim=q=>g.ps.includes(q)&&!q.elder&&(q.state==="standing"&&q.contend===s||q.state==="toSeat"&&q.target===s);
   if(!aim(o)){const q=g.ps.find(aim);if(!q){g.so=null;g.soCd=TUNE.soGap;return;}so.opp=o=q;}   // 상대가 빠지면 그 자리를 노리는 다른 봇이 상대가 된다. 아무도 없으면 끝
   if(hyp(P.x-s.fx,P.y-s.fy)>TUNE.rivalR+24){soResolve("away");return;}   // 자리를 두고 떠났다
-  so.t+=rdt;
+  if(so.intro>0)so.intro-=rdt;else so.t+=rdt;   // 2026-12-14 도입: 맞수와 빈자리를 보여 준 뒤 바늘이 출발한다
   const a=Math.abs(angDiff(Math.atan2(o.y-P.y,o.x-P.x),P.gaze));
   if((focus===o||a<SIGHT_HALF/3)&&!P.phone)so.look+=rdt;else so.look=Math.max(0,so.look-rdt*.5);   // 눈짓 준비: 상대를 보고 있으면 초록이 넓어진다
   if(soU(so)>=1)soResolve("press","miss");   // 끝까지 누르지 않음 = 놓침
 }
 function soResolve(ch,zone){   // ch: "press"(E·1, zone은 시뮬레이션 봇이 정할 때만) · "back"(S·2) · "away"(떠남)
-  const g=G,so=g.so;if(!so)return;const w=soGreenW(g,so),u=soU(so);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음
+  const g=G,so=g.so;if(!so)return;if(ch==="press"&&!zone&&so.intro>0)return;   // 도입 중에 누른 E는 받지 않는다 (바늘이 아직 출발 전)
+  const w=soGreenW(g,so),u=soU(so);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음
   const oppSits=()=>{for(const q of g.ps)if(q!==o&&q.contend===s){q.contend=null;q.ct=null;}commitSeat(o,s);o.soWin=true;s.soTo=o;};
   const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(o.state==="toSeat"){o.state="standing";o.target=null;o.hx=o.x;o.hy=o.y;o.stk=0;o.lastD=null;}if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"밀치고 앉음 · 민폐 +"+Math.round(n)});}trySit(s,true);};
   const res=(txt,c)=>{g.soRes={txt,c,t:1.4};};
@@ -3521,7 +3524,8 @@ let soLast="";
 function soUI(g){   // 눈치 순간 표시 (2026-12-10 타이밍): 가로 게이지(너무 이름·이름·초록·늦음·놓침)와 바늘. 결과는 잠깐 글자로
   const so=g.so;let h="";
   if(so){const z=soZones(soGreenW(g,so)),u=soU(so),pc=v=>(clamp(v,0,1)*100).toFixed(1)+"%",seg=(c,a,b)=>`<i class="${c}" style="left:${pc(a)};width:${pc(Math.max(0,b-a))}"></i>`;
-    h=`<span class="t">눈치</span><span class="gz">${seg("z0",0,z.e0)}${seg("z1",z.e0,z.gs)}${seg("z2",z.gs,z.ge)}${seg("z1",z.ge,z.l1)}${seg("z3",z.l1,1)}<i class="nd" style="left:${pc(u)}"></i></span>${cbHtml(choiceOpts(g))}`;}
+    const al=ARCH[so.opp.arch],who=(al&&al.label)||"승객",why=(so.kind==="approach"?"같은 빈자리로":"자리가 비었다")+" · "+(so.front?"내가 정면 칸":"옆에서 도전");
+    h=`<span class="t">눈치</span><span class="vs"><b>vs ${who}</b><small>${why}${so.intro>0?" · 준비…":""}</small></span><span class="gz${so.intro>0?" dim":""}">${seg("z0",0,z.e0)}${seg("z1",z.e0,z.gs)}${seg("z2",z.gs,z.ge)}${seg("z1",z.ge,z.l1)}${seg("z3",z.l1,1)}<i class="nd" style="left:${pc(u)}"></i></span>${cbHtml(choiceOpts(g))}`;}
   else if(g.soRes&&mode==="play")h=`<span class="res ${g.soRes.c}">${g.soRes.txt}</span>`;
   if(h===soLast)return;soLast=h;const el=$("so");if(!el)return;el.style.display=h?"flex":"none";if(h)el.innerHTML=h;
 }
