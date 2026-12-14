@@ -122,6 +122,7 @@ body.cband #toasts{top:auto;bottom:168px;flex-direction:column-reverse}   /* 선
 #napfx em{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);color:#c9b3ab;font-style:normal;font-size:14px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .4s}
 #napfx em kbd{display:inline-block;min-width:20px;padding:1px 6px;margin-right:6px;border:1px solid rgba(201,179,171,.5);border-radius:5px;font:inherit;font-size:12px}
 #napfx.dark em{opacity:.42}
+#solb{position:absolute;inset:0;pointer-events:none;z-index:7}#solb i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .14s}#solb i:first-child{top:0}#solb i:last-child{bottom:0}#solb.on i{height:70px}   /* v1.5 01-4 눈치 순간 도입: 위아래 검은 띠 (영화 화면비) */
 #napwake{position:absolute;left:50%;top:176px;transform:translateX(-50%);z-index:8;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s;background:rgba(20,24,28,.86);color:#fff;padding:14px 26px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}   /* 03-2 눈을 뜬 순간: "○○에서 잠들었는데… 벌써 △△" */
 #napwake.on{opacity:1}#napwake b{display:block;font-size:26px;font-weight:900;letter-spacing:-.3px}#napwake small{display:block;margin-top:5px;font-size:15px;font-weight:700;color:#cfd6dd}#napwake.miss b{color:#ff8a80}
 .stop.missed{color:#E5484D!important}.stop.missed i{background:#E5484D!important;border-color:#E5484D!important}.stop.missed em{background:#E5484D!important}
@@ -731,7 +732,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
   <canvas id="gl" width="1280" height="720" style="display:none"></canvas>
   <canvas id="cv" width="1280" height="720"></canvas>
   <div id="hud">
-    <div id="meltfx"></div><div id="napfx"><b></b><i></i><em></em></div><div id="napwake"><b></b><small></small></div><div id="carfx"><b></b></div><div id="cartag"></div><div id="carpos"></div><div id="phonefx"><i></i><b>휴대폰 보는 척 · 시야가 좁아집니다</b></div>
+    <div id="meltfx"></div><div id="napfx"><b></b><i></i><em></em></div><div id="napwake"><b></b><small></small></div><div id="solb"><i></i><i></i></div><div id="carfx"><b></b></div><div id="cartag"></div><div id="carpos"></div><div id="phonefx"><i></i><b>휴대폰 보는 척 · 시야가 좁아집니다</b></div>
     <div id="top">
       <div class="plate" id="dayplate"><div id="roundel">2</div><div><b id="daytxt">월요일 출근</b><small id="weektxt">1주차</small></div></div>
       <div class="plate" id="routeplate"><div id="led"></div><div id="routewin"><div id="route"></div><span class="rtm l" id="rtL"><b></b></span><span class="rtm r" id="rtR"><b></b></span></div></div>
@@ -863,6 +864,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"soSlow",n:"01-4 눈치 순간에 느려지는 배율 (0.25면 4배 느리게)",v:.25,min:.05,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soLook",n:"01-4 눈짓 준비: 상대를 이만큼 쳐다보고 있으면 초록이 가장 넓어진다 (실제 초. 뜨기 전 시선 게이지 1.5도 같다)",v:1,min:.1,max:4,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soIntro",n:"01-4 눈치 순간 도입: 맞수와 빈자리를 보여 주는 시간 (실제 초, 그동안 바늘은 멈춤)",v:.9,min:0,max:3,step:.1,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soIntro2",n:"01-4 같은 통근에서 두 번째 눈치 순간부터의 도입 시간 (실제 초, 짧게 해서 흐름을 끊지 않는다)",v:.5,min:0,max:3,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGauge",n:"01-4 타이밍 게이지: 바늘이 한 번 지나가는 시간 (실제 초)",v:1.05,min:.6,max:4,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soBoldFast",n:"01-4 상대가 뻔뻔함·필사적이면 게이지 시간 배수 (작을수록 빠름)",v:.85,min:.5,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soShySlow",n:"01-4 상대가 소심함·양보형이면 게이지 시간 배수 (클수록 느림)",v:1.1,min:1,max:1.5,step:.1,when:"now",doc:"v1.5 01"},
@@ -3482,8 +3484,9 @@ function soJudge(u,w){const z=soZones(w);return u<z.e0?"tooEarly":u<z.gs?"early"
 const soU=so=>Math.min(1,so.u0+so.t/so.T);
 function soStart(s,o,front,kind){const g=G,xf=sk("xfer")>=2&&g.phase==="dwell"&&xferAt(g.st);
   const T=TUNE.soGauge*(o.per==="bold"||desperate(o)?TUNE.soBoldFast:o.per==="shy"||o.per==="kind"?TUNE.soShySlow:1)*(1+TUNE.soSelfT*soSelf(o).t)*(1+TUNE.soRollT*(Math.random()*2-1));   // 2026-12-14: 소심한 상대는 조금 느리고, 승객마다 타고난 빠르기가 다르고, 그때그때 또 다르다
-  g.so={s,opp:o,t:0,look:0,xf,front,kind,T,intro:TUNE.soIntro,u0:Math.random()*Math.max(0,SO_C-TUNE.soGreenMax/2-.4/T)};   // 바늘의 시작을 매번 조금씩 달리하되 초록 앞까지 0.4초는 볼 시간을 둔다
-  g.soN=(g.soN||0)+1;g.soRes=null;sfx("tick");}
+  const it=(g.soN||0)>=1?TUNE.soIntro2:TUNE.soIntro;   // 2026-12-14: 같은 통근의 두 번째부터는 도입을 짧게
+  g.so={s,opp:o,t:0,look:0,xf,front,kind,T,intro:it,introT:it,u0:Math.random()*Math.max(0,SO_C-TUNE.soGreenMax/2-.4/T)};   // 바늘의 시작을 매번 조금씩 달리하되 초록 앞까지 0.4초는 볼 시간을 둔다
+  g.soN=(g.soN||0)+1;g.soRes=null;sfx("soIn");}   // 2026-12-14: 긴장을 올리는 소리와 눈 마주침
 function soMaybe(s,mine){
   const g=G,P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||spSeat(s)||(g.soCd||0)>0||s.soDone===g.st)return;   // 2026-12-10: 눈치 순간 사이 최소 간격, 같은 자리는 같은 구간에서 한 번
   const me=mine===s||s.rival==="player"||canReach(s,true);if(!me)return;
@@ -3506,21 +3509,21 @@ function soTick(rdt,dt){
   const aim=q=>g.ps.includes(q)&&!q.elder&&(q.state==="standing"&&q.contend===s||q.state==="toSeat"&&q.target===s);
   if(!aim(o)){const q=g.ps.find(aim);if(!q){g.so=null;g.soCd=TUNE.soGap;return;}so.opp=o=q;}   // 상대가 빠지면 그 자리를 노리는 다른 봇이 상대가 된다. 아무도 없으면 끝
   if(hyp(P.x-s.fx,P.y-s.fy)>TUNE.rivalR+24){soResolve("away");return;}   // 자리를 두고 떠났다
-  if(so.intro>0)so.intro-=rdt;else so.t+=rdt;   // 2026-12-14 도입: 맞수와 빈자리를 보여 준 뒤 바늘이 출발한다
+  if(so.intro>0)so.intro-=rdt;else{so.t+=rdt;so.bt=(so.bt||0)-rdt;if(so.bt<=0){sfx("beat");so.bt=.42-.26*soU(so);}}   // 2026-12-14 도입: 맞수와 빈자리를 보여 준 뒤 바늘이 출발한다. 바늘이 가는 동안 빨라지는 박동
   const a=Math.abs(angDiff(Math.atan2(o.y-P.y,o.x-P.x),P.gaze));
   if((focus===o||a<SIGHT_HALF/3)&&!P.phone)so.look+=rdt;else so.look=Math.max(0,so.look-rdt*.5);   // 눈짓 준비: 상대를 보고 있으면 초록이 넓어진다
   if(soU(so)>=1)soResolve("press","miss");   // 끝까지 누르지 않음 = 놓침
 }
 function soResolve(ch,zone){   // ch: "press"(E·1, zone은 시뮬레이션 봇이 정할 때만) · "back"(S·2) · "away"(떠남)
   const g=G,so=g.so;if(!so)return;if(ch==="press"&&!zone&&so.intro>0)return;   // 도입 중에 누른 E는 받지 않는다 (바늘이 아직 출발 전)
-  const w=soGreenW(g,so),u=soU(so);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음
+  const w=soGreenW(g,so),u=soU(so);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soLast={id:o.id,z:ch==="press"?zone||soJudge(u,w):ch,per:o.per};   // 2026-12-14: 3D에서 맞수의 결과 반응g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음
   const oppSits=()=>{for(const q of g.ps)if(q!==o&&q.contend===s){q.contend=null;q.ct=null;}commitSeat(o,s);o.soWin=true;s.soTo=o;};
   const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(o.state==="toSeat"){o.state="standing";o.target=null;o.hx=o.x;o.hy=o.y;o.stk=0;o.lastD=null;}if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"밀치고 앉음 · 민폐 +"+Math.round(n)});}trySit(s,true);};
   const res=(txt,c)=>{g.soRes={txt,c,t:1.4};};
   if(ch==="press"){const z=zone||soJudge(u,w);
     if(z==="green"){say(o,pick(["(먼저 앉으세요)","…","(머쓱)"]));res("깔끔!","good");sfx("good");ev("soClean",{arch:o.arch});meSits(0);}
-    else if(z==="early"||z==="late"){const n=TUNE.soGrabNuis*(weary(o)?TUNE.soGrabNuisK:1);say(o,weary(o)?"(한숨)":"(밀려난다)");res("밀치고 앉았다","mid");sfx("tick");ev("soGrab",{arch:o.arch,weary:weary(o)});meSits(n);}
-    else if(z==="tooEarly"){const n=TUNE.soEarlyNuis;g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"너무 일렀다 · 민폐 +"+Math.round(n)});say(o,"(어이쿠)");res("너무 일렀다","bad");sfx("bad");ev("soEarly",{arch:o.arch});oppSits();}
+    else if(z==="early"||z==="late"){const n=TUNE.soGrabNuis*(weary(o)?TUNE.soGrabNuisK:1);say(o,weary(o)?"(한숨)":"(밀려난다)");res("밀치고 앉았다","mid");sfx("shove");ev("soGrab",{arch:o.arch,weary:weary(o)});meSits(n);}
+    else if(z==="tooEarly"){const n=TUNE.soEarlyNuis;g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"너무 일렀다 · 민폐 +"+Math.round(n)});say(o,"(어이쿠)");res("너무 일렀다","bad");sfx("bonk");ev("soEarly",{arch:o.arch});oppSits();}
     else{say(o,"(먼저 엉덩이를 붙인다)");res("놓쳤다","bad");sfx("bad");ev("soLost",{arch:o.arch});oppSits();}
     return;}
   if(ch==="back"){oppSits();say(o,weary(o)?"고마워요":"(꾸벅)");addPts(TUNE.soBackPts,"물러서기");res("물러섰다","mid");ev("soBack",{arch:o.arch});
@@ -4916,6 +4919,7 @@ function toast(t,c){
 function hud(){
   if(mode!=="play"){for(const id of["sa","se","so"]){const el=$(id);if(el&&el.style.display!=="none"){el.style.display="none";el.dataset.v="";}}seLast=soLast="";}   // 2026-12-10 오류 수정: 앉은 채 도착하면 "앉아서" 표시가 정산 화면 위에 남았다
   const g=G;if(!g)return;
+  {const lb=mode==="play"&&!!g.so&&g.so.intro>.1&&!g.pl.seat,el=$("solb");if(el&&el.classList.contains("on")!==lb)el.classList.toggle("on",lb);}   // v1.5 01-4 눈치 순간 도입의 검은 띠
   carHud(g);if(g.napRev&&mode==="play")napRevTick(g);else{const nw=$("napwake");if(nw&&nw.classList.contains("on"))nw.classList.remove("on");}   // v1.5 03-2 눈을 뜬 순간의 연출 (통근이 끝나면 지운다)   // v1.5 07-5 열차 안의 내 위치
   {const on=mode==="play"&&!!choiceOpts(g);if(document.body.classList.contains("cband")!==on)document.body.classList.toggle("cband",on);}   // 선택 띠가 떠 있는 동안 알림을 위로
   {const kv=$("kview"),t=fpView()?"어깨 너머":"1인칭";if(kv&&kv.textContent!==t)kv.textContent=t;}   // 아래 키 줄: V를 누르면 바뀔 시점
@@ -5588,6 +5592,10 @@ function sfx(k){
     else if(k==="good"){tone(660,.12,0);tone(990,.2,.1);}
     else if(k==="bad"){tone(300,.18,0,"triangle");tone(220,.3,.14,"triangle");}
     else if(k==="tick")tone(1200,.05,0,"square",.025);
+    else if(k==="soIn"){const o=AC.createOscillator(),g=AC.createGain();o.type="sawtooth";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(330,t+.45);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(g).connect(sfxOut());o.start(t);o.stop(t+.65);tone(1760,.09,.18,"sine",.05);tone(2350,.14,.24,"sine",.04);}   // v1.5 01-4 눈치 순간 도입: 차오르는 소리 + 눈이 마주치는 "팅"
+    else if(k==="beat"){tone(62,.1,0,"sine",.16);tone(54,.12,.13,"sine",.11);}   // 바늘이 가는 동안의 박동
+    else if(k==="shove"){tone(150,.12,0,"square",.06);tone(95,.18,.05,"triangle",.07);}   // 밀치고 앉음: 어깨가 부딪는 소리
+    else if(k==="bonk"){tone(240,.07,0,"square",.07);tone(120,.25,.06,"triangle",.08);}   // 너무 일러 부딪힘
     else if(k==="steps"){for(let i=0;i<6;i++)tone(95+i*6,.06,i*.13,"square",.03+i*.006);}   // 뛰어오는 발소리 (점점 커진다)
     else if(k==="buzz"){tone(140,.09,0,"square",.03);tone(140,.09,.14,"square",.03);}
     else if(k==="train"||k==="door"){const o=AC.createOscillator(),g=AC.createGain(),tr=k==="train",d=tr?3.3:.75;o.type=tr?"sawtooth":"triangle";   // 열차 진입음(낮아지는 굉음), 문 열림(공기 빠지는 소리)
