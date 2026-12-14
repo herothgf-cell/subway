@@ -918,9 +918,10 @@ function overlay(g,time){
   // v1.5 01-4 눈치 순간: 빈자리와 상대를 표시 (상대 머리 위 동그라미는 눈짓이 찬 만큼)
   if(g.so){const so=g.so,o=so.opp,qs=proj(X(so.s.x),1.05,Z(so.s.y)),qo=proj(X(o.x),1.95,Z(o.y)),pu=.5+.5*Math.sin(time*10);
     if(qs){ctx.strokeStyle="rgba(242,183,5,"+(.55+.4*pu)+")";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(qs[0],qs[1],30+4*pu,14+2*pu,0,0,TAU);ctx.stroke();}
-    if(qo){const k=Math.min(1,so.look/TUNE.soLook);ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(qo[0],qo[1],11,0,TAU);ctx.stroke();ctx.strokeStyle="#F2B705";ctx.beginPath();ctx.arc(qo[0],qo[1],11,-Math.PI/2,-Math.PI/2+TAU*k);ctx.stroke();}}
-  // v1.5 01-9: 자리를 물려줄 사람
-  if(g.heir&&g.ps.includes(g.heir)&&g.heir.state==="standing"){const q=proj(X(g.heir.x),1.95,Z(g.heir.y));if(q){ctx.fillStyle="#00a84d";ctx.strokeStyle="#14181c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q[0]-9,q[1]-14);ctx.lineTo(q[0]+9,q[1]-14);ctx.lineTo(q[0],q[1]-2);ctx.closePath();ctx.fill();ctx.stroke();}}
+    if(qo){const k=Math.min(1,so.look/TUNE.soLook);ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(qo[0],qo[1],11,0,TAU);ctx.stroke();ctx.strokeStyle="#F2B705";ctx.beginPath();ctx.arc(qo[0],qo[1],11,-Math.PI/2,-Math.PI/2+TAU*k);ctx.stroke();}
+    // 2026-12-14: 누구와 겨루는지 이름표 (맞수 머리 위, 빈자리 위)
+    const tag=(q,t,c,dy)=>{if(!q)return;ctx.font="800 14px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+14,y=Math.max(140,q[1]+dy);ctx.fillStyle=c;ctx.beginPath();ctx.roundRect?ctx.roundRect(q[0]-w/2,y,w,22,6):ctx.rect(q[0]-w/2,y,w,22);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],y+16);};
+    tag(qs,"빈자리","#1f2a44",20);tag(qo,"맞수","#d9483b",-40);}   // 빈자리는 자리 표시 아래, 맞수는 머리 위 (겹쳐 보일 때 맞수가 위에 그려진다)
   // 보고 있는 승객
   if(focus&&focus.state!=="gone"&&g.ps.includes(focus)){const sx=focus.seat?focus.seat.x:focus.x,sy=focus.seat?focus.seat.y:focus.y,q=proj(X(sx),focus.seat?1.12:1.3,Z(sy));
     if(q){const r=34+Math.sin(time*6)*2;ctx.strokeStyle="rgba(31,42,68,.85)";ctx.lineWidth=3;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(q[0]+a*r-a*11,q[1]+b*r);ctx.lineTo(q[0]+a*r,q[1]+b*r);ctx.lineTo(q[0]+a*r,q[1]+b*r-b*11);ctx.stroke();}}}
@@ -995,6 +996,9 @@ window.draw3D=function(time){
     R.fp+=((room<.42||fpv?1:0)-R.fp)*.2;
     if(R.fp>.5){cx=px+fx*.1;cy=1.6;cz=pz+fz*.1;tx=px+fx*2;ty=1.45-pt*2.4;tz=pz+fz*2;}
     else{cx=px+(cx-px)*room;cz=pz+(cz-pz)*room;cy=lerp(1.8,cy,room);}}
+  // 2026-12-14 기획자 의견(누구와 왜 눈치 순간인지 모르겠다): 눈치 순간에는 카메라가 빈자리와 맞수 쪽을 보게 돌린다. 도입 동안은 더 세게, 바늘이 가는 동안은 반쯤
+  if(g.so&&!P.seat){const so=g.so,o=so.opp;R.soM=[(X(so.s.x)+X(o.x))/2,(Z(so.s.y)+Z(visY(o.x,o.y)))/2];R.soK=(R.soK||0)+((so.intro>0?1:.55)-(R.soK||0))*Math.min(1,dt*7);}else R.soK=Math.max(0,(R.soK||0)-dt*3);
+  if(R.soK>.01&&R.soM){const k=R.soK;let dx=R.soM[0]-cx,dz=R.soM[1]-cz;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;const d=Math.max(1.6,dl);tx+=(cx+dx*d-tx)*k;ty+=(.85-ty)*k;tz+=(cz+dz*d-tz)*k;}   // 그 방향으로 1.6m 이상 앞, 높이 0.85m를 본다 (가까운 지점을 바로 보면 발밑을 내려다보게 된다)
   R.camPos.lerp(V(cx,cy,cz),P.seat?.35:.3);R.me.hide=!P.seat&&R.fp>.5;
   const sh=g.shake>0?(Math.random()-.5)*g.shake*.12:0,osh=R.oppSh>0?R.oppSh*.012:0;   // v1.5 08-2: 반대편 열차가 스칠 때 살짝 흔들림 (연출만)
   R.cam.position.set(R.camPos.x+sh+(Math.random()-.5)*osh,R.camPos.y+(Math.random()-.5)*osh*.6,R.camPos.z+(Math.random()-.5)*osh);R.cam.lookAt(tx,ty,tz);
@@ -1013,7 +1017,7 @@ window.draw3D=function(time){
   syncMe(g,dt,time);
   for(const o of R.rings)if(o.moved&&o.held!==R.frame&&o!==R.me.ring)restStrap(o);   // 아무도 쥐지 않은 고리는 제자리로
   {const zm=zoneMode(g);R.zoneG.visible=zm>0;if(zm)R.zoneG.userData.m.opacity=ZONE_A[zm];}   // 손잡이 영역 (20, 7단계): 늘 옅게(일시정지 설정으로 끔), 손잡이 키를 누르는 동안·흔들림 예고·튜토리얼·개발용은 진하게
-  {const fovT=P.phone?54:74;if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다
+  {const fovT=P.phone?54:g.so&&g.so.intro>0?64:74;if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   reflSync(g);   // v1.5 08-7 창문 반사 시선
   R.renderer.render(R.scene,R.cam);
