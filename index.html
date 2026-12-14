@@ -3068,8 +3068,9 @@ function endLeg(fail){
   const rows=[];let total=g.pts;
   if(!fail){
     rows.push(["도착","+10"]);total+=10;
-    if(g.bumps===0){rows.push(["무충돌 통근","+15"]);total+=15;}
-    const sb=Math.round(g.stamina/10);rows.push(["남은 체력 보너스","+"+sb]);total+=sb;
+    if(run.trains+(g.carFarT||0)>slackN()){if(g.bumps===0)rows.push(["무충돌 통근 (지각이라 없음)","0"]);rows.push(["남은 체력 보너스 (지각이라 없음)","0"]);}   // 2026-12-10 기획자 결정: 지각한 통근은 잘한 통근 보너스(무충돌·남은 체력)를 받지 않는다. 도착·계획 달성은 그대로, 합계 -30%도 그대로
+    else{if(g.bumps===0){rows.push(["무충돌 통근","+15"]);total+=15;}
+    const sb=Math.round(g.stamina/10);rows.push(["남은 체력 보너스","+"+sb]);total+=sb;}
   }
   rows.unshift(["착석·찜·양보",""+g.pts]);
   const dcnt=g.dp.filter(d=>d.status!=="void"),ddone=dcnt.filter(d=>d.status==="done");
