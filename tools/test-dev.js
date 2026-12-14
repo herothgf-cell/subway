@@ -33,7 +33,7 @@ const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.
   gapStep:1,gapEnd:0,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soGap:6,soReach:50,soSlow:.25,soLook:1,soIntro:.9,soGauge:1.05,soBoldFast:.85,soShySlow:1.1,soSelfW:.03,soSelfT:.1,soRollT:.15,soNear:.09,soGreen:.11,soGreenMin:.05,soGreenMax:.4,soGreenFront:.08,soGreenBack:.04,soGreenPlan:.05,soGreenShy:.06,soGreenBold:.06,soGreenHip:.03,soGreenXfer:.05,soGreenFat:.02,soGreenLook:.08,soEarlyNuis:6,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,   // v1.5 01 자리 경쟁 (2026-12-10)
   claimR:52,endSlide:.35,snatchP:.6,snatchAt:.8,snatchPtsK:.4,
   topCap:.45,pErrand:.3,errBoost:14,pAct:.65,pSettle:.45,pCard:.35,talkR:95,talkGap:9,flowFri:.35,flowRain:.4,flowVac:.5,flowNoise:.3,flowShow:.6,hubPre:2,hopK:2.2,fakeMove:.25,dozeMiss:.3,pPair:.12,pairSplit:.55,   // v1.5 02 단서와 읽기 (2026-12-10)
-  seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,napRec:1.6,napLate:2,napLightMin:2,napLightMax:5,napDeepMin:1.5,napDeepMax:4,napDeepStMin:.6,napDeepStMax:2,napDeep0:.3,napDeepUp:.15,napDeepCap:.85,napEase:1.2,napWakeMin:.6,napWakeMax:1.5,napDeepRec:2,napMissSta:30,napMissSlack:1,workSt:3,workRec:.5,slackCap:3,napMissFat:8,
+  seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,napRec:1.6,napLate:2,napLightMin:2,napLightMax:5,napDeepMin:1,napDeepMax:3.5,napDeepStMin:1,napDeepStMax:4,napLightSpdMin:.5,napLightSpdMax:1.5,napFirstMin:.5,napFirstMax:3,napClueP:.33,napDeep0:.3,napDeepUp:.15,napDeepCap:.85,napEase:1.2,napSpdEase:4,napWakeMin:.6,napWakeMax:1.5,napDeepRec:2,napMissSta:30,napMissSlack:1,workSt:3,workRec:.5,slackCap:3,napMissFat:8,
   vidT:40,vidRec:.7,leanPts:12,talkLong:12,talkSight:.6,candySta:5,elbowP:.6,elbowSta:2,pPet:.3,petK:1.5,petSta:3,scoldT:15,pScold:.7,scoldNuis:6,fakeR:150,fakeCatch:.7,fakeNuis:20,   // v1.5 03 앉아 있을 때 (2026-12-10)
   fieldWk0:2,fieldTries:2,pFieldWk:.4,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2,   // v1.5 04 외근 (2026-12-10)
   carMoveMax:2,carPassT:1.6,carGangSta:5,carPeekR:230,carEndCrowd:.85,carXferCrowd:1.35,carXferShare:.3,carNoise:.1,carDef:4,carFarN:4,carFarSec:40,carHeadSec:150,carBlindT:5,carBagNuis:8,carBusyN:60,carNpcIn:.3,carNpcOut:.2,winLamp:8,winSpeed:18,winVmax:26,winBlur:1.2,winOpp:.5,winOppDwell:.5,winOppSpd:22,winOppVol:.06,winOppShake:1,winLead:.3,winTint:1,winRain:1,winRefl:1,winReflA:.5};   // v1.5 07 칸 이동 (2026-12-10), v1.5 08 창밖 (2026-12-14)
@@ -102,7 +102,7 @@ test("so_timing_judge",()=>{const c=load();   // v1.5 01-4 눈치 순간 타이�
   eq(j(C,.18),"green","가운데는 초록");eq(j(C-.09+.001,.18),"green","초록 왼쪽 끝 안");eq(j(C-.09-.01,.18),"early","초록 바로 앞은 이름");eq(j(C+.09+.01,.18),"late","초록 바로 뒤는 늦음");
   eq(j(C-.09-n-.02,.18),"tooEarly","더 앞은 너무 이름");eq(j(C+.09+n+.02,.18),"miss","더 뒤는 놓침");eq(j(1,.18),"miss","끝까지 = 놓침");eq(j(0,.18),"tooEarly","처음 = 너무 이름");});
 test("so_green_width",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 초록 너비: 넓히는 조건·좁히는 조건·상한·하한
-  run(c,"window.__o={per:'norm',gz:0};window.__w=o=>soGreenW({plans:[]},Object.assign({s:{},opp:__o,look:0,front:false,xf:false},o||{}))");
+  run(c,"window.__o={per:'norm',gz:0,soSelf:{w:0,t:0}};window.__w=o=>soGreenW({plans:[]},Object.assign({s:{},opp:__o,look:0,front:false,xf:false},o||{}))");
   const w=e=>run(c,e),base=w("__w()");
   eq(w("__w({front:true})")>base,true,"정면 칸이면 넓다");eq(w("__o.per='shy';__w()")>base,true,"소심한 상대면 넓다");eq(w("__o.per='bold';__w()")<base,true,"뻔뻔한 상대면 좁다");
   eq(w("__o.per='shy';__w({look:99})")>w("__o.per='shy';__w()"),true,"눈짓 준비를 하면 넓다");eq(w("__o.per='bold';__w({look:99})"),w("__o.per='bold';__w()"),"뻔뻔한 상대에게 눈짓은 소용없다");
@@ -389,10 +389,19 @@ test("nap_irregular_time",()=>{const c=load({search:"?dev=1",store:realStore()})
   eq(run(c,"napShare({t:0})"),.3,"깊은 잠 비중 처음");eq(run(c,"Math.abs(napShare({t:20})-.6)<1e-9"),true,"10초마다 +0.15");eq(run(c,"napShare({t:999})"),run(c,"TUNE.napDeepCap"),"상한");
   run(c,"globalThis.__r=Math.random;Math.random=()=>0;napNext(G.nap);Math.random=__r");
   eq(run(c,"G.nap.ph"),"deep","비중만큼의 확률로 깊은 잠");eq(run(c,"G.nap.tgt>2"),true,"깊은 잠은 몇 배 빠르다");
-  run(c,"Math.random=()=>.999;G.nap.t=0;napNext(G.nap);Math.random=__r");eq(run(c,"G.nap.ph+'/'+G.nap.tgt"),"light/1","얕은 잠은 앉은 기본 배속");
+  run(c,"Math.random=()=>.999;G.nap.t=0;napNext(G.nap);Math.random=__r");eq(run(c,"G.nap.ph==='light'&&G.nap.tgt>=TUNE.napLightSpdMin&&G.nap.tgt<=TUNE.napLightSpdMax"),true,"얕은 잠은 앉은 기본 배속의 0.5~1.5배");
   run(c,"G.nap.ph='deep';G.nap.tgt=4;G.nap.phT=99;napLoop(1/30)");eq(run(c,"G.nap.spd>1&&G.nap.spd<1.5&&G.nap.aw<1&&G.nap.aw>.9"),true,"빠르기와 들리는 정도는 서서히 바뀐다");
   run(c,"G.ff=true;DEV_RT.speed=8;profile.seatSpeed=8");const st=run(c,"G.st");for(let i=0;i<30;i++)run(c,"napLoop(1/30)");
   eq(run(c,"G.st-"+st+"<=1"),true,"X 건너뛰기·배속을 받지 않는다");});
+test("nap_quiet_and_cut",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 2026-12-14 플레이 의견: 눈을 감은 동안 안내 음성·신호음·도착 음악을 틀지 않고, 깊은 잠 동안 지나간 역은 단서가 없다
+  run(c,"globalThis.__say=0;globalThis.__au=0;window.speechSynthesis={speak(){__say++;},cancel(){},pause(){},resume(){},getVoices(){return [];}};annSay=function(){__say++;return true;};Audio=function(){__au++;return {play(){return {catch(){}};},pause(){},load(){}};};profile.voice=true");
+  run(c,"announceNext('사당',false)");eq(run(c,"__say"),1,"평소에는 안내 음성이 나온다");
+  run(c,"__say=0;__au=0;saPick('nap');announceNext('사당',false);bell();playArriveMusic()");eq(run(c,"__say+'/'+__au"),"0/0","눈을 감은 동안 안내 음성·신호음·도착 음악을 틀지 않는다");
+  run(c,"G.nap.ph='light';G.nap.phT=99;G.nap.tgt=1");for(let i=0;i<900&&run(c,"!!G.nap&&G.st<G.N-1");i++)run(c,"napLoop(1/30)");eq(run(c,"__say+'/'+__au"),"0/0","역을 지나도 마찬가지");
+  run(c,"G.nap.ph='deep';G.nap.clue={}");eq(run(c,"napClue(G.nap,99)"),null,"깊은 잠 동안 지나간 역은 단서가 없다");
+  run(c,"G.nap.ph='light';G.nap.aw=1;globalThis.__r=Math.random;Math.random=()=>.99");eq(run(c,"napClue(G.nap,98)"),null,"얕은 잠이어도 단서가 없는 역이 많다");
+  run(c,"Math.random=()=>0");eq(run(c,"napClue(G.nap,97)"),"murmur","단서는 한 가지");run(c,"Math.random=__r");
+  eq(run(c,"NAP_FRAG.some(t=>G.route.some(r=>t.includes(r)))"),false,"자막 조각에 역 이름이 없다");});
 test("nap_wake_judge",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);run(c,"saPick('nap');G.nap.aw=1;napWakeTry()");
   eq(run(c,"G.nap"),null,"얕은 잠에서는 바로 떠진다");eq(run(c,"G.log.some(e=>e.k==='napWake')"),true,"눈을 뜬 기록");eq(run(c,"!!G.napMissed"),false,"내릴 역 전이면 성공");eq(run(c,"napOk()"),false,"한 번 뜨면 끝");
   napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';napWakeTry()");const w=run(c,"G.nap&&G.nap.wake");
