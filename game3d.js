@@ -548,7 +548,7 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
   const id=so?so.opp.id:A?A.id:null;
   if(R.soOppId!==id){const old=R.soOppId!=null&&R.units.get(R.soOppId);if(old)soLayer(old.p3.root,false);R.soOppId=id;R.soLay=false;}
   if(id!=null&&!R.soLay){const u=R.units.get(id);if(u){soLayer(u.p3.root,true,true);R.soLay=true;}}
-  R.soState=so?{so,u:soU(so),intro:so.intro>0,i0:so.intro>0?so.intro/(so.introT||TUNE.soIntro):0}:null;
+  R.soState=so?{so,u:soU(so),intro:so.intro>0,ph:soPhase(so)}:null;
   const hiT=so?1:A?Math.max(0,1-(time-A.t0)/1.2):0;R.soHi=(R.soHi||0)+(hiT-(R.soHi||0))*Math.min(1,dt*(hiT>(R.soHi||0)?8:4));
   F.dim.material.opacity=.62*R.soHi;F.dim.visible=R.soHi>.01;
   
@@ -556,7 +556,7 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
   if(s){F.seatG.position.set(X(s.x),.5,Z(s.y));F.gm.opacity=(.35+.25*Math.sin(time*8))*R.soHi;}}
 function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 맞춘 다가가기·돌기·앉으려 함, 도입의 눈 마주침과 성격 몸짓, 결과 반응
   const S=R.soState,A=R.soAfter,per=p.per,lookCam=()=>clamp(angTo(u.hold.rotation.y,Math.atan2(camX-u.hold.position.x,camZ-u.hold.position.z)),-1.3,1.3);
-  if(S&&S.so.opp===p){const so=S.so,s=so.s,it=S.intro?1-S.i0:1,uu=S.u,u0=so.u0;
+  if(S&&S.so.opp===p){const so=S.so,s=so.s,pn=S.ph.n,eye=!S.intro||pn>=2,it=!S.intro||pn>=3?1:pn===2?S.ph.f:0,uu=S.u,u0=so.u0;   // 도입 ①에는 아직 나를 보지 않고, ②에 눈이 마주친다
     let w=S.intro?0:clamp((uu-u0)/Math.max(.05,SO_C-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
     if(per==="shy"&&!S.intro)w*=1-.12*(.5+.5*Math.sin(time*7));                                      // 소심함: 머뭇거린다
     const turn=S.intro?0:clamp((uu-(SO_C-.08))/.16,0,1),sit=S.intro?0:clamp((uu-.72)/.28,0,1),e=w*w*(3-2*w);
@@ -568,9 +568,10 @@ function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 �
     if(sit>0){p3.root.position.y=lerp(.86*h,.46+.07*h,sit);for(const l of p3.legs){l.th.rotation.x=-Math.PI/2*sit;l.shn.rotation.x=Math.PI/2*sit;}p3.torso.rotation.x+=.3*Math.sin(Math.PI*Math.min(1,sit*1.2));}
     else if(!S.intro)p3.torso.rotation.x+=.14*w;
     const lc=lookCam();
-    if(S.intro){p3.neck.rotation.y=per==="shy"&&it>.4?-Math.sign(lc||1)*.85:lc;p3.neck.rotation.x=per==="bold"?-.24:per==="shy"&&it>.4?.38:0;}   // 눈이 마주친다. 소심함은 곧 눈을 피한다
+    if(S.intro&&!eye){p3.neck.rotation.y=lc*.15;p3.neck.rotation.x=0;}
+    else if(S.intro){p3.neck.rotation.y=per==="shy"&&it>.4?-Math.sign(lc||1)*.85:lc;p3.neck.rotation.x=per==="bold"?-.24:per==="shy"&&it>.4?.38:0;}   // 눈이 마주친다. 소심함은 곧 눈을 피한다
     else{p3.neck.rotation.y=turn>0?0:lc*.25;p3.neck.rotation.x=per==="bold"?-.15:0;}
-    if(per==="kind"&&turn<.5)C.reach(p3.arms[1],V(.2,.24,.36));                                    // 양보형: 손바닥을 살짝 내보인다
+    if(per==="kind"&&turn<.5&&eye)C.reach(p3.arms[1],V(.2,.24,.36));                                    // 양보형: 손바닥을 살짝 내보인다
     if(per==="tired"){p3.torso.rotation.x+=.22;p3.neck.rotation.x+=.22;}                              // 지침: 어깨가 처진 채
     R.soVis={id:p.id,x:u.hold.position.x,z:u.hold.position.z};return;}
   if(A&&A.id===p.id){const age=time-A.t0;
@@ -975,8 +976,8 @@ function overlay(g,time){
   for(const pl of g.plans){const s=pl.seat,q=proj(X(s.x),1.72,Z(s.y));if(!q)continue;
     ctx.fillStyle="#ffe34d";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],17,0,TAU);ctx.fill();ctx.stroke();
     ctx.fillStyle="#1f2a44";ctx.font="800 15px "+FONT;ctx.textAlign="center";ctx.fillText("찜",q[0],q[1]+1);}
-  {const S=R.soState;if(S&&S.intro){const it=1-S.i0;   // v1.5 01-4 도입 (위아래 검은 띠는 화면 글자 위에 덮어야 해서 index.html #solb)
-      const o=R.units.get(R.soOppId);if(o&&it<.7){const hd=new THREE.Vector3();o.p3.neck.getWorldPosition(hd);const q=proj(hd.x,hd.y+.52,hd.z);if(q){const pop=1+.6*Math.max(0,1-it/.12);ctx.save();ctx.translate(q[0],Math.max(150,q[1]));ctx.scale(pop,pop);ctx.font="900 40px "+FONT;ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#fff";ctx.fillStyle="#e5484d";ctx.strokeText("!",0,0);ctx.fillText("!",0,0);ctx.restore();}}}   // 눈이 마주친 순간 맞수 머리 위 "!"
+  {const S=R.soState;if(S&&S.intro){const ph=S.ph;   // v1.5 01-4 도입 (위아래 검은 띠는 화면 글자 위에 덮어야 해서 index.html #solb)
+      const o=R.units.get(R.soOppId);if(o&&ph.n===2){const hd=new THREE.Vector3();o.p3.neck.getWorldPosition(hd);const q=proj(hd.x,hd.y+.52,hd.z);if(q){const pop=1+.6*Math.max(0,1-ph.t/.12);ctx.save();ctx.translate(q[0],Math.max(150,q[1]));ctx.scale(pop,pop);ctx.font="900 40px "+FONT;ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#fff";ctx.fillStyle="#e5484d";ctx.strokeText("!",0,0);ctx.fillText("!",0,0);ctx.restore();}}}   // 눈이 마주친 순간 맞수 머리 위 "!"
     const pr=R.pRect;if(pr){ctx.strokeStyle="#ffb020";ctx.lineWidth=5;ctx.strokeRect(pr.x,pr.y,pr.w,pr.h);ctx.fillStyle="#ffb020";ctx.fillRect(pr.x,pr.y+pr.h,92,26);ctx.fillStyle="#14181c";ctx.font="900 16px "+FONT;ctx.textAlign="left";ctx.fillText("맞수",pr.x+10,pr.y+pr.h+19);}}
   // v1.5 01-4 눈치 순간: 빈자리와 상대를 표시 (상대 머리 위 동그라미는 눈짓이 찬 만큼)
   if(g.so){const so=g.so,o=so.opp,qs=proj(X(so.s.x),1.05,Z(so.s.y)),qo=proj(X(o.x),1.95,Z(o.y)),pu=.5+.5*Math.sin(time*10);
@@ -1034,8 +1035,8 @@ function soPasses(g){const r=R.renderer,F=R.soFx;R.pRect=null;if(!F||R.soHi<=.01
   const bg=R.scene.background;R.scene.background=null;r.autoClear=false;r.clearDepth();
   const o=R.soOppId!=null&&R.units.get(R.soOppId);if(o&&F.ring.visible)F.ring.position.set(o.hold.position.x,.02,o.hold.position.z);
   R.cam.layers.set(1);r.render(R.scene,R.cam);R.cam.layers.set(0);
-  const S=R.soState;if(S&&S.intro&&o&&o.hold.visible){   // 도입: 오른쪽에서 맞수 얼굴 컷이 밀려 들어왔다 나간다
-    const it=1-S.i0,k=Math.min(1,it/.18)*Math.min(1,S.i0/.14),pw=300,ph=230,x=Math.round(W-(pw+28)*k*(k*(3-2*k))),ty=196;
+  const S=R.soState;if(S&&S.intro&&o&&o.hold.visible&&S.ph.n>=2&&S.ph.n<=4){   // 도입: 오른쪽에서 맞수 얼굴 컷이 밀려 들어왔다 나간다
+    const B=S.ph,k=B.n<2?0:B.n===2?Math.min(1,B.t/.18):B.n===3?1:Math.max(0,1-B.t/.15),pw=300,ph=230,x=Math.round(W-(pw+28)*k*(k*(3-2*k))),ty=196;
     const hd=new THREE.Vector3();o.p3.neck.getWorldPosition(hd);hd.y+=.08;let dx=R.camPos.x-hd.x,dz=R.camPos.z-hd.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
     const pc=F.pcam;pc.position.set(hd.x+dx*1.2-dz*.18,hd.y+.06,hd.z+dz*1.2+dx*.18);pc.lookAt(hd.x,hd.y-.12,hd.z);pc.aspect=pw/ph;pc.updateProjectionMatrix();
     r.getClearColor(F.col);const ca=r.getClearAlpha();r.setScissorTest(true);r.setScissor(x,H-ty-ph,pw,ph);r.setViewport(x,H-ty-ph,pw,ph);r.setClearColor(F.pbg,1);r.clear(true,true,false);
