@@ -11,9 +11,9 @@ function load({search="",store={}}={}){
   const hole=new Proxy(function(){},{
     get(t,k){if(k===Symbol.toPrimitive)return()=>0;if(k==="then")return undefined;if(k==="length"||k==="offsetHeight")return 0;if(k==="children")return{length:0};return hole;},
     set(){return true;},apply(){return hole;},construct(){return hole;}});
-  const mem=Object.assign({},store);
+  const mem=Object.assign({},store),L={};   // L: window에 단 이벤트 처리 (키 이벤트를 진짜 경로로 보내는 시험용)
   const ctx={console,document:{getElementById:()=>hole,querySelectorAll:()=>[],createElement:()=>hole,body:hole,addEventListener(){},pointerLockElement:null},
-    addEventListener(){},requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},innerWidth:1280,innerHeight:720,performance:{now:()=>0},
+    addEventListener(t,f){(L[t]=L[t]||[]).push(f);},__L:L,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},innerWidth:1280,innerHeight:720,performance:{now:()=>0},
     localStorage:{getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v);},removeItem:k=>{delete mem[k];}},Audio:function(){return hole;},
     location:{search}};
   ctx.window=ctx;
@@ -405,6 +405,13 @@ test("nap_quiet_and_cut",()=>{const c=load({search:"?dev=1",store:realStore()});
   run(c,"G.nap.ph='light';G.nap.aw=1;globalThis.__r=Math.random;Math.random=()=>.99");eq(run(c,"napClue(G.nap,98)"),null,"얕은 잠이어도 단서가 없는 역이 많다");
   run(c,"Math.random=()=>0");eq(run(c,"napClue(G.nap,97)"),"bright","단서는 한 가지");eq(run(c,"G.nap.ann={};napAnnRoll(G.nap,'a96')"),true,"얕은 잠의 역 방송은 대개 들린다");run(c,"G.nap.ph='deep'");eq(run(c,"napAnnRoll(G.nap,'a95')"),false,"깊은 잠으로 건너뛴 역은 방송이 없다");run(c,"G.nap.ph='light'");run(c,"Math.random=__r");
 });
+test("nap_wake_key_event",()=>{const c=load({search:"?dev=1",store:realStore()});   // 2026-12-14 오류(E 눈 뜨기가 안 눌림): 눈을 감은 상태에서 진짜 keydown 처리로 E·Space·1을 보내면 눈이 떠진다
+  run(c,"globalThis.__key=k=>{const e={code:k,key:k,repeat:false,preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};for(const f of __L.keydown||[])f(e);}");
+  napScene(c);run(c,"saPick('nap')");eq(run(c,"!!G.nap&&G.nap.t===0"),true,"잠드는 페이드가 막 시작됨");run(c,"__key('KeyE')");eq(run(c,"G.nap"),null,"페이드 중·얕은 잠: E로 바로 떠진다");
+  napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';__key('KeyE')");eq(run(c,"!!G.nap&&G.nap.wake>0&&G.nap.press>0"),true,"깊은 잠: E가 받아들여지고 눌림이 보인다");
+  for(let i=0;i<60&&run(c,"!!G.nap");i++)run(c,"napLoop(1/30)");eq(run(c,"G.nap"),null,"한 번 누르면 반드시 떠진다");
+  napScene(c);run(c,"devSE('napGo');__key('Space')");eq(run(c,"G.nap"),null,"Space로도");
+  napScene(c);run(c,"devSE('napGo');G.yieldEv={active:true,t:0,p:{}};__key('Digit1')");eq(run(c,"G.nap"),null,"1로도 (선택 띠의 번호 키보다 먼저)");});
 test("nap_wake_judge",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);run(c,"saPick('nap');G.nap.aw=1;napWakeTry()");
   eq(run(c,"G.nap"),null,"얕은 잠에서는 바로 떠진다");eq(run(c,"G.log.some(e=>e.k==='napWake')"),true,"눈을 뜬 기록");eq(run(c,"!!G.napMissed"),false,"내릴 역 전이면 성공");eq(run(c,"napOk()"),false,"한 번 뜨면 끝");
   napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';napWakeTry()");const w=run(c,"G.nap&&G.nap.wake");

@@ -121,7 +121,7 @@ body.cband #toasts{top:auto;bottom:168px;flex-direction:column-reverse}   /* 선
 #napfx i{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);color:#ead7cf;font-style:normal;font-size:21px;font-weight:700;letter-spacing:.5px;white-space:nowrap;filter:blur(.8px);opacity:0;transition:opacity .6s;text-shadow:0 0 8px rgba(0,0,0,.6)}   /* 03-2 어둠 속에서 들린 방송 (흐릿한 자막) */
 #napfx em{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);color:#c9b3ab;font-style:normal;font-size:14px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .4s}
 #napfx em kbd{display:inline-block;min-width:20px;padding:1px 6px;margin-right:6px;border:1px solid rgba(201,179,171,.5);border-radius:5px;font:inherit;font-size:12px}
-#napfx.dark em{opacity:.42}
+#napfx.dark em{opacity:.75}#napfx em small{font-size:11px;opacity:.8}
 #sndm{position:absolute;right:8px;bottom:58px;z-index:9;display:none;font:700 11px var(--font);color:#fff;background:rgba(20,24,28,.75);border-radius:6px;padding:3px 7px;pointer-events:none}#sndm i{display:inline-block;height:7px;background:#2fe07a;margin-left:5px;vertical-align:middle;border-radius:2px}   /* 2026-12-14 개발용: 지금 소리가 나고 있는지 (?dev=1) */
 #solb{position:absolute;inset:0;pointer-events:none;z-index:7}#solb i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .14s}#solb i:first-child{top:0}#solb i:last-child{bottom:0}#solb.on i{height:70px}   /* v1.5 01-4 눈치 순간 도입: 위아래 검은 띠 (영화 화면비) */
 #napwake{position:absolute;left:50%;top:176px;transform:translateX(-50%);z-index:8;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s;background:rgba(20,24,28,.86);color:#fff;padding:14px 26px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}   /* 03-2 눈을 뜬 순간: "○○에서 잠들었는데… 벌써 △△" */
@@ -3651,9 +3651,10 @@ function napLoop(rdt){   // 한 화면(실제 rdt초): 잠의 결을 넘기고, 
   napSnd();
   n.acc+=n.spd;const t0=performance.now();
   for(let i=0;n.acc>=1&&i<60;i++){n.acc-=1;if(i>=4&&performance.now()-t0>22){n.acc=0;break;}update(rdt);if(!(mode==="play"&&G===g&&g.nap===n))return;}   // 한 화면에 22ms 안에서
-  n.shake=Math.max(0,n.shake-rdt);if(n.sub)n.sub.t-=rdt;
+  n.shake=Math.max(0,n.shake-rdt);if(n.press>0)n.press-=rdt;if(n.sub)n.sub.t-=rdt;
   if(n.wake!=null){n.wake-=rdt;if(n.wake<=0)napWake();}}
-function napWakeTry(){const n=G&&G.nap;if(!n||n.wake!=null)return;   // E: 눈 뜨기. 깊은 잠 한가운데라면 바로 떠지지 않는다 (그사이에도 깊은 잠 빠르기로 흐른다)
+const NAP_KEYS=["KeyE","Space","Digit1","Numpad1"];   // 눈 뜨기 키
+function napWakeTry(){const n=G&&G.nap;if(!n||n.wake!=null)return;n.press=.6;sfx2("tick");   // 누른 즉시 눈꺼풀이 떨리며 살짝 밝아진다(깊은 잠이라 늦게 떠질 때도 눌렸음이 보인다)   // E: 눈 뜨기. 깊은 잠 한가운데라면 바로 떠지지 않는다 (그사이에도 깊은 잠 빠르기로 흐른다)
   if(n.aw<.5){n.wake=rand(TUNE.napWakeMin,TUNE.napWakeMax);return;}
   napWake();}
 const KNUM=["영","한","두","세","네","다섯","여섯","일곱","여덟","아홉","열"];
@@ -3709,13 +3710,13 @@ function napLidLit(g,n){   // 눈꺼풀 너머가 밝아지는 것은 "밝아짐
   return typeof g.winLit==="number"?g.winLit:g.phase==="dwell"?1:clamp(1-Math.min(g.t,runT()-g.t)/2.5,0,1);}
 function napFx(nf,n,g){   // 눈꺼풀 안쪽 같은 어두운 붉은빛. 깊은 잠이면 더 어둡고 아무 변화도 없다
   const lit=n.ph==="deep"?0:napLidLit(g,n);
-  const fd=clamp(n.t/TUNE.napFadeT,0,1);n.lid+=(lerp(.42,(.08+.5*lit)*(.4+.6*n.aw),fd)-n.lid)*.12;const L=n.lid;   // 잠드는 몇 초 동안 눈꺼풀 너머가 서서히 어두워진다
+  const fd=clamp(n.t/TUNE.napFadeT,0,1);n.lid+=(lerp(.42,(.08+.5*lit)*(.4+.6*n.aw),fd)-n.lid)*.12;const L=Math.min(1,n.lid+(n.press>0?.35*n.press/.6*(.6+.4*Math.sin(performance.now()*.06)):0)+(n.wake!=null?.12:0));   // 눈 뜨기를 누르면 눈꺼풀이 떨리며 밝아지고, 늦게 떠지는 동안 조금 밝은 채로   // 잠드는 몇 초 동안 눈꺼풀 너머가 서서히 어두워진다
   const bg="radial-gradient(ellipse 75% 65% at 50% 46%,rgb("+Math.round(16+120*L)+","+Math.round(4+34*L)+","+Math.round(5+26*L)+") 0%,rgb("+Math.round(8+40*L)+","+Math.round(2+10*L)+","+Math.round(3+8*L)+") 62%,#030102 100%)";
   if(nf.dataset.bg!==bg){nf.dataset.bg=bg;nf.style.background=bg;}
   const tr=n.shake>0?"translate(0,"+(Math.sin(performance.now()*.045)*6*n.shake).toFixed(1)+"px) scale(1.03)":"";if(nf.style.transform!==tr)nf.style.transform=tr;
   const i=nf.querySelector("i"),st=n.sub&&n.sub.t>0?n.sub:null,tx=st?st.txt:"";if(i.dataset.t!==tx){i.dataset.t=tx;if(tx)i.textContent=tx;}
   const io=st?String(Math.round(Math.min(1,st.t)*st.a*100)/100):"0";if(i.style.opacity!==io)i.style.opacity=io;
-  const em=nf.querySelector("em"),eh=n.wake!=null?"(눈꺼풀이 무겁다…)":"<kbd>E</kbd>눈 뜨기";if(em.dataset.h!==eh){em.dataset.h=eh;em.innerHTML=eh;}}
+  const em=nf.querySelector("em"),eh=n.wake!=null?"(눈꺼풀이 무겁다… 곧 떠진다)":"<kbd>E</kbd>눈 뜨기 <small>(Space · 1)</small>";if(em.dataset.h!==eh){em.dataset.h=eh;em.innerHTML=eh;}}
 const saRecK=()=>napping()?TUNE.napRec*(G.nap&&G.nap.aw<.5?TUNE.napDeepRec:1):working()?TUNE.workRec:1;   // 03-1 눈 붙이기 회복 (자는 동안), 미리 일하는 동안 회복 절반
 /* v1.5 03-1 휴대폰 보기 = 미리 일하기 (2026-12-10 기획자 결정, A안). 앉아서 고르는 셋이 체력(눈 붙이기)·계획(휴대폰)·관찰(둘러보기)로 갈린다.
    업무를 TUNE.workSt정거장 분량(게임 시간) 붙잡고 있으면 끝난다. 출근길에 끝내면 그날 회사 카드 +1장(run.workCard), 퇴근길에 끝내면 다음 출근 여유 +1대(run.workNext, 다음 출근이 외근이면 대신 그날 회사 카드 +1장).
@@ -5623,6 +5624,7 @@ function napSnd(on){   // on=true 눈을 감음(열차 소리가 한 번 또렷�
       for(let a=.1;a<FT*.85;a+=.38+Math.random()*.1){for(const d of[0,.09]){const o=AC.createOscillator(),og=AC.createGain();o.type="square";o.frequency.value=150+Math.random()*60;og.gain.setValueAtTime(.25,t+a+d);og.gain.exponentialRampToValueAtTime(.0001,t+a+d+.06);o.connect(og).connect(af);o.start(t+a+d);o.stop(t+a+d+.08);}}   // 덜컹-덜컹 (주행음과 같은 필터·음량을 지나 함께 사라진다)
       NAPS={src,g,lfo,hum,amb:{src:ab,g:ag}};}
   }catch(e){}}
+function sfx2(k){try{if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=660;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g).connect(acOut());o.start(t);o.stop(t+.14);}catch(e){}}   // 눈을 감은 동안에도 들리는 짧은 확인음 (눈 뜨기를 눌렀을 때)
 function napThud(){   // 정차의 덜컹과 문 소리를 먹먹하게 (마스터를 거치지 않고 따로 낮게 걸러 작게)
   try{if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;o.type="sine";o.frequency.setValueAtTime(85,t);o.frequency.exponentialRampToValueAtTime(48,t+.35);
     g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(f).connect(g).connect(acOut());o.start(t);o.stop(t+.5);}catch(e){}}
@@ -5928,13 +5930,14 @@ addEventListener("keydown",e=>{
   if(e.code==="F2"){e.preventDefault();shotTake();return;}   // 스크린샷 (오류 제보용)
   if(["Tab","Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
   if(e.repeat)return;keys[e.code]=true;
+  if(mode==="play"&&!paused&&G&&G.nap&&NAP_KEYS.includes(e.code)){e.preventDefault();napWakeTry();return;}   // v1.5 03-2 눈 뜨기: E·Space·1 (선택 띠의 번호 키보다 먼저)
   {const m=/^(Digit|Numpad)([1-9])$/.exec(e.code);if(m&&mode==="play"&&!paused&&G&&choiceOpts(G)){e.preventDefault();choicePick(+m[2]-1);return;}}   // 2026-12-10 선택 띠: 번호 키 (띠가 떠 있는 동안은 개발용 숫자 시험 키가 동작하지 않는다)
   if(DEBUG&&G&&mode==="play"){   // 시험용 키 (주소 뒤에 ?dev=1): 1 붕괴 스택 +1, 2 체력 -20, 3 민폐 +20
     const a={Digit1:"collapse",Digit2:"sta",Digit3:"nuis"}[e.code];if(a){devAct(a);return;}}
   if(e.code==="Tab"){e.preventDefault();if(mode==="play"){profile.dpFold=!profile.dpFold;saveProfile();if(G&&G.tut)G.tut.tab++;}return;}   // 계획표 접기
   if(e.code==="Escape"||e.code==="KeyP"){if(mode==="play")setPause(!paused);return;}
   if(mode!=="play"||paused)return;
-  if(G&&G.nap){if(e.code==="KeyE")napWakeTry();return;}   // v1.5 03-2: 눈을 붙인 동안은 E(눈 뜨기)만 받는다. X 건너뛰기·배속도 받지 않는다
+  if(G&&G.nap)return;   // v1.5 03-2: 눈을 붙인 동안은 눈 뜨기 키만 받는다(위). X 건너뛰기·배속도 받지 않는다
   if(e.code==="KeyE"){if(catchCarrier()||catchHurt()||carTry())return;trySit(null);}   // 눈치 순간(v1.5 01-4)에는 "바로 앉기"
   if(e.code==="KeyS"&&G&&G.so){soResolve("back");}   // v1.5 01-4 눈치 순간: 물러서기 (그대로 뒤로 반 걸음)
   if(e.code==="KeyS"&&G&&G.pl.seat&&!G.tut){if(G.se&&SE_TXT[G.se.k].sleep)seResolve("sleep");else if(G.yieldEv&&G.yieldEv.active)fakeSleep();}   // v1.5 03-7 어르신 이야기에 자는 척, 03-11 양보 앞에서 자는 척
