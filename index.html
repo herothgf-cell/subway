@@ -860,11 +860,12 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"soSlow",n:"01-4 눈치 순간에 느려지는 배율 (0.25면 4배 느리게)",v:.25,min:.05,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soLook",n:"01-4 눈짓 준비: 상대를 이만큼 쳐다보고 있으면 초록이 가장 넓어진다 (실제 초. 뜨기 전 시선 게이지 1.5도 같다)",v:1,min:.1,max:4,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soIntro",n:"01-4 눈치 순간 도입: 맞수와 빈자리를 보여 주는 시간 (실제 초, 그동안 바늘은 멈춤)",v:.9,min:0,max:3,step:.1,when:"now",doc:"v1.5 01"},
- {g:"자리 경쟁",k:"soGauge",n:"01-4 타이밍 게이지: 바늘이 한 번 지나가는 시간 (실제 초)",v:1.25,min:.6,max:4,step:.05,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soGauge",n:"01-4 타이밍 게이지: 바늘이 한 번 지나가는 시간 (실제 초)",v:1.05,min:.6,max:4,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soBoldFast",n:"01-4 상대가 뻔뻔함·필사적이면 게이지 시간 배수 (작을수록 빠름)",v:.85,min:.5,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soShySlow",n:"01-4 상대가 소심함·양보형이면 게이지 시간 배수 (클수록 느림)",v:1.1,min:1,max:1.5,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSelfW",n:"01-4 승객마다 타고난 초록 너비 차이 (±, 승객마다 한 번 정해져 그 승객과는 늘 같다)",v:.03,min:0,max:.1,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSelfT",n:"01-4 승객마다 타고난 바늘 빠르기 차이 (±, 게이지 시간 배수)",v:.1,min:0,max:.3,step:.01,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soRollT",n:"01-4 눈치 순간마다 바늘 빠르기가 그때그때 달라지는 폭 (±, 게이지 시간 배수)",v:.15,min:0,max:.4,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soNear",n:"01-4 초록 양옆의 이름·늦음 구역 너비 (게이지 비율)",v:.09,min:.02,max:.3,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreen",n:"01-4 초록 구역 기준 너비 (게이지 비율)",v:.11,min:.04,max:.5,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreenMin",n:"01-4 초록 너비 하한",v:.05,min:.02,max:.3,step:.01,when:"now",doc:"v1.5 01"},
@@ -3471,7 +3472,7 @@ const soZones=w=>({e0:SO_C-w/2-TUNE.soNear,gs:SO_C-w/2,ge:SO_C+w/2,l1:SO_C+w/2+T
 function soJudge(u,w){const z=soZones(w);return u<z.e0?"tooEarly":u<z.gs?"early":u<=z.ge?"green":u<=z.l1?"late":"miss";}
 const soU=so=>Math.min(1,so.u0+so.t/so.T);
 function soStart(s,o,front,kind){const g=G,xf=sk("xfer")>=2&&g.phase==="dwell"&&xferAt(g.st);
-  const T=TUNE.soGauge*(o.per==="bold"||desperate(o)?TUNE.soBoldFast:o.per==="shy"||o.per==="kind"?TUNE.soShySlow:1)*(1+TUNE.soSelfT*soSelf(o).t);   // 2026-12-14: 소심한 상대는 조금 느리고, 승객마다 타고난 빠르기가 다르다
+  const T=TUNE.soGauge*(o.per==="bold"||desperate(o)?TUNE.soBoldFast:o.per==="shy"||o.per==="kind"?TUNE.soShySlow:1)*(1+TUNE.soSelfT*soSelf(o).t)*(1+TUNE.soRollT*(Math.random()*2-1));   // 2026-12-14: 소심한 상대는 조금 느리고, 승객마다 타고난 빠르기가 다르고, 그때그때 또 다르다
   g.so={s,opp:o,t:0,look:0,xf,front,kind,T,intro:TUNE.soIntro,u0:Math.random()*Math.max(0,SO_C-TUNE.soGreenMax/2-.4/T)};   // 바늘의 시작을 매번 조금씩 달리하되 초록 앞까지 0.4초는 볼 시간을 둔다
   g.soN=(g.soN||0)+1;g.soRes=null;sfx("tick");}
 function soMaybe(s,mine){
