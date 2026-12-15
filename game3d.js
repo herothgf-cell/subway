@@ -557,9 +557,9 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
 function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 맞춘 다가가기·돌기·앉으려 함, 도입의 눈 마주침과 성격 몸짓, 결과 반응
   const S=R.soState,A=R.soAfter,per=p.per,lookCam=()=>clamp(angTo(u.hold.rotation.y,Math.atan2(camX-u.hold.position.x,camZ-u.hold.position.z)),-1.3,1.3);
   if(S&&S.so.opp===p){const so=S.so,s=so.s,pn=S.ph.n,eye=!S.intro||pn>=2,it=!S.intro||pn>=3?1:pn===2?S.ph.f:0,uu=S.u,u0=so.u0;   // 도입 ①에는 아직 나를 보지 않고, ②에 눈이 마주친다
-    const C=S.c;let w=S.intro?0:clamp((uu-u0)/Math.max(.05,C-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
+    const gc=S.c;let w=S.intro?0:clamp((uu-u0)/Math.max(.05,gc-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
     if(per==="shy"&&!S.intro)w*=1-.12*(.5+.5*Math.sin(time*7));else if(per==="shy"&&S.ph.choose)w=.06*(.5+.5*Math.sin(time*4.5));   // 고르는 동안 소심함은 다가갈 듯 말 듯 머뭇거린다                                      // 소심함: 머뭇거린다
-    const turn=S.intro?0:clamp((uu-(C-.08))/.16,0,1),sit=S.intro?0:clamp((uu-(C+.12))/Math.max(.05,.88-C),0,1),e=w*w*(3-2*w);
+    const turn=S.intro?0:clamp((uu-(gc-.08))/.16,0,1),sit=S.intro?0:clamp((uu-(gc+.12))/Math.max(.05,.88-gc),0,1),e=w*w*(3-2*w);
     const y0=visY(p.x,p.y);let gx=p.x+(s.fx-p.x)*e,gy=y0+(s.fy-y0)*e;gx+=(s.x-gx)*sit;gy+=(s.y-gy)*sit*.85;
     u.hold.position.set(X(gx),0,Z(gy));
     const dx=X(s.fx)-X(p.x),dz=Z(s.fy)-Z(y0),wy=Math.hypot(dx,dz)>.08?Math.atan2(dx,dz):u.hold.rotation.y,sy=s.side==="top"?0:Math.PI,ry=wy+angTo(wy,sy)*turn;
