@@ -557,9 +557,9 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
 function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 맞춘 다가가기·돌기·앉으려 함, 도입의 눈 마주침과 성격 몸짓, 결과 반응
   const S=R.soState,A=R.soAfter,per=p.per,lookCam=()=>clamp(angTo(u.hold.rotation.y,Math.atan2(camX-u.hold.position.x,camZ-u.hold.position.z)),-1.3,1.3);
   if(S&&S.so.opp===p){const so=S.so,s=so.s,pn=S.ph.n,eye=!S.intro||pn>=2,it=!S.intro||pn>=3?1:pn===2?S.ph.f:0,uu=S.u,u0=so.u0;   // 도입 ①에는 아직 나를 보지 않고, ②에 눈이 마주친다
-    const C=S.c;let w=S.intro?0:clamp((uu-u0)/Math.max(.05,C-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
+    const gc=S.c;let w=S.intro?0:clamp((uu-u0)/Math.max(.05,gc-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
     if(per==="shy"&&!S.intro)w*=1-.12*(.5+.5*Math.sin(time*7));else if(per==="shy"&&S.ph.choose)w=.06*(.5+.5*Math.sin(time*4.5));   // 고르는 동안 소심함은 다가갈 듯 말 듯 머뭇거린다                                      // 소심함: 머뭇거린다
-    const turn=S.intro?0:clamp((uu-(C-.08))/.16,0,1),sit=S.intro?0:clamp((uu-(C+.12))/Math.max(.05,.88-C),0,1),e=w*w*(3-2*w);
+    const turn=S.intro?0:clamp((uu-(gc-.08))/.16,0,1),sit=S.intro?0:clamp((uu-(gc+.12))/Math.max(.05,.88-gc),0,1),e=w*w*(3-2*w);
     const y0=visY(p.x,p.y);let gx=p.x+(s.fx-p.x)*e,gy=y0+(s.fy-y0)*e;gx+=(s.x-gx)*sit;gy+=(s.y-gy)*sit*.85;
     u.hold.position.set(X(gx),0,Z(gy));
     const dx=X(s.fx)-X(p.x),dz=Z(s.fy)-Z(y0),wy=Math.hypot(dx,dz)>.08?Math.atan2(dx,dz):u.hold.rotation.y,sy=s.side==="top"?0:Math.PI,ry=wy+angTo(wy,sy)*turn;
@@ -981,7 +981,7 @@ function overlay(g,time){
     ctx.fillStyle="#1f2a44";ctx.font="800 15px "+FONT;ctx.textAlign="center";ctx.fillText("찜",q[0],q[1]+1);}
   {const S=R.soState;if(S&&S.intro){const ph=S.ph;   // v1.5 01-4 도입 (위아래 검은 띠는 화면 글자 위에 덮어야 해서 index.html #solb)
       const o=R.units.get(R.soOppId);if(o&&ph.n===2){const hd=new THREE.Vector3();o.p3.neck.getWorldPosition(hd);const q=proj(hd.x,hd.y+.52,hd.z);if(q){const pop=1+.6*Math.max(0,1-ph.t/.12);ctx.save();ctx.translate(q[0],Math.max(150,q[1]));ctx.scale(pop,pop);ctx.font="900 40px "+FONT;ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#fff";ctx.fillStyle="#e5484d";ctx.strokeText("!",0,0);ctx.fillText("!",0,0);ctx.restore();}}}   // 눈이 마주친 순간 맞수 머리 위 "!"
-    const pr=R.pRect;if(pr){ctx.strokeStyle="#ffb020";ctx.lineWidth=5;ctx.strokeRect(pr.x,pr.y,pr.w,pr.h);ctx.fillStyle="#ffb020";ctx.fillRect(pr.x,pr.y+pr.h,92,26);ctx.fillStyle="#14181c";ctx.font="900 16px "+FONT;ctx.textAlign="left";ctx.fillText("맞수",pr.x+10,pr.y+pr.h+19);}}
+    const pr=R.pRect;if(pr){ctx.save();ctx.fillStyle="#ffb020";ctx.fillRect(pr.x,pr.y+pr.h-30,76,30);ctx.strokeStyle="#ffb020";ctx.lineWidth=5;ctx.strokeRect(pr.x,pr.y,pr.w,pr.h);ctx.fillStyle="#14181c";ctx.font="900 16px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("맞수",pr.x+38,pr.y+pr.h-15);ctx.restore();}}   // 2026-12-15 플레이 의견(글 위치): "맞수" 이름표를 컷 틀 안 왼쪽 아래에, 글은 가운데로
   // v1.5 01-4 눈치 순간: 빈자리와 상대를 표시 (상대 머리 위 동그라미는 눈짓이 찬 만큼)
   if(g.so){const so=g.so,o=so.opp,qs=proj(X(so.s.x),1.05,Z(so.s.y)),qo=proj(X(o.x),1.95,Z(o.y)),pu=.5+.5*Math.sin(time*10);
     if(qs){ctx.strokeStyle="rgba(242,183,5,"+(.55+.4*pu)+")";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(qs[0],qs[1],30+4*pu,14+2*pu,0,0,TAU);ctx.stroke();}
