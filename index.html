@@ -127,8 +127,8 @@ body.cband #toasts{top:auto;bottom:168px;flex-direction:column-reverse}   /* 선
 #napwake{position:absolute;left:50%;top:176px;transform:translateX(-50%);z-index:8;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s;background:rgba(20,24,28,.86);color:#fff;padding:14px 26px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}   /* 03-2 눈을 뜬 순간: "○○에서 잠들었는데… 벌써 △△" */
 #napwake.on{opacity:1}#napwake b{display:block;font-size:26px;font-weight:900;letter-spacing:-.3px}#napwake small{display:block;margin-top:5px;font-size:15px;font-weight:700;color:#cfd6dd}#napwake.miss b{color:#ff8a80}
 .stop.missed{color:#E5484D!important}.stop.missed i{background:#E5484D!important;border-color:#E5484D!important}.stop.missed em{background:#E5484D!important}
-#toasts{z-index:7;position:absolute;left:50%;top:526px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
-.toast{background:rgba(20,24,28,.92);color:#fff;padding:7px 16px;border-radius:8px;font-size:14px;font-weight:600;animation:pop .25s ease-out}
+#toasts{z-index:7;position:absolute;left:50%;bottom:160px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}   /* 2026-12-15: 알림이 여러 줄이 되어 아래(조작 띠)로 넘치지 않게, 예전 한 줄 알림의 아래 끝(560)에서 위로 쌓는다 */
+.toast{background:rgba(20,24,28,.92);color:#fff;padding:7px 16px;border-radius:8px;font-size:14px;font-weight:600;animation:pop .25s ease-out;white-space:pre-line;max-width:600px;line-height:1.45}   /* 2026-12-15: 문장마다 줄바꿈 (brk) */
 .toast.good{background:var(--line)}.toast.bad{background:var(--bad)}
 @keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 #prompt{position:absolute;left:50%;top:112px;z-index:2;transform:translateX(-50%);background:var(--card);border:3px solid var(--ink);border-radius:10px;padding:9px 18px;font-weight:800;font-size:15px;display:none}
@@ -2449,7 +2449,7 @@ function updateSpecials(dt){
     }
     if(p.sp==="leaner"&&p.state==="seated"&&!p.spOff){p.lnT-=dt;   // 졸다가 기대기(약 3초)와 바로 앉기(4~7초)를 되풀이한다
       if(p.lnT<=0){p.lnOn=!p.lnOn;p.lnT=p.lnOn?rand(2.5,3.5):rand(4,7);
-        if(p.lnOn&&p.lnSeat.occ==="player"){g.leanN=(g.leanN||0)+1;say(p,"(쿨…)");if(g.leanN===1)toast("옆 승객이 어깨에 기대 잠들었습니다. 기대 있는 동안은 회복이 멈춥니다. Q “실례합니다”로 깨우거나, 내릴 때까지 버티면 인사를 받습니다.");ev("leanOn");
+        if(p.lnOn&&p.lnSeat.occ==="player"){g.leanN=(g.leanN||0)+1;say(p,"(쿨…)");if(g.leanN===1)toast("옆 승객이 어깨에 기대 잠들었습니다. 그동안 회복이 멈춥니다. Q로 깨우거나, 내릴 때까지 버티면 인사를 받습니다.");ev("leanOn");
           if(!p.lnMe){p.lnMe=true;if(seFree(g)&&seRoom(g)&&!seToday("lean"))seStart("lean",p);}}   // v1.5 03-6: 처음 기댈 때 띠 (버티기 · Q 깨우기 · E 자리 옮기기)
         else if(p.lnOn&&p.lnSeat.occ&&p.lnSeat.occ!=="player"&&Math.random()<.3)say(p.lnSeat.occ,pick(["(움찔)","…","(어깨를 살짝 뺀다)"]));}}
     if(p.sp==="call"&&p.state==="seated"){p.callT-=dt;if(p.callT<=0){p.callT=rand(3.5,6.5);if(!eq("earphone")){say(p,pick(CALL_LINES));p.bt=2.6;}}}
@@ -2938,9 +2938,9 @@ function carHud(g){   // 07-5 열차 안의 내 위치: 10칸 띠와 "3-2 문". 
 /* v1.5 09-6·09-7 처음 안내 (2026-12-15 기획자 결정: 새 틀(09-4) 없이 지금 있는 한 줄 알림으로 처음 한 번만). 본 것은 슬롯 프로필 profile.tips에 남는다(예전 슬롯은 빈 것으로 시작).
    튜토리얼 통근에서는 뜨지 않고, 눈을 감은 동안은 알림이 안 보이므로 본 것으로 치지 않는다. 같은 글은 가이드("칸 옮기기")에서도 읽는다 */
 const TIP_TXT={
-  carStrip:()=>"어느 칸에 탈지도 고릅니다. 10칸 띠에서 칸을 누르면 아래 문 네 개가 그 칸 것으로 바뀝니다. 막대는 그 칸의 붐빔, ▲는 내릴 역 계단 앞 칸입니다. 끝 칸은 한산하고, 환승 계단 칸은 붐비지만 환승역에서 한꺼번에 빕니다.",
-  carDoor:()=>"연결문입니다. E로 옆 칸에 갑니다(한 통근에 "+TUNE.carMoveMax+"번, 맨 끝 칸은 한쪽만). 연결문 가까이에서 창 너머를 쳐다보면 옆 칸이 얼마나 붐비는지 보이고, 빈자리와 낌새는 가 봐야 압니다. 옮기면 찜은 풀립니다.",
-  carFar:()=>"내릴 역 계단(▲ "+(run&&run.stairCar||"")+"번 칸)에서 먼 칸입니다. 내리면 계단까지 "+TUNE.carFarSec+"초쯤 더 걷습니다. 열차 여유를 다 쓴 날에는 이것만으로 지각이 됩니다."};
+  carStrip:()=>"탈 칸도 고릅니다. 10칸 띠에서 칸을 누르면 그 칸의 문 네 개가 보입니다. 막대는 붐빔, ▲는 내릴 역 계단 칸입니다. 끝 칸은 한산합니다.",
+  carDoor:()=>"연결문입니다. E로 옆 칸에 갑니다(한 통근에 "+TUNE.carMoveMax+"번). 창 너머를 보면 옆 칸의 붐빔이 보입니다. 옮기면 찜은 풀립니다.",
+  carFar:()=>"계단(▲ "+(run&&run.stairCar||"")+"번 칸)에서 먼 칸입니다. 내리면 "+TUNE.carFarSec+"초쯤 더 걷습니다. 여유가 없는 날엔 지각할 수 있습니다."};
 const tipMs=t=>Math.round(clamp(String(t).length*70,2600,12000));   // 처음 안내가 떠 있는 시간: 한 글자 0.07초, 2.6~12초
 function tipOnce(k){const g=G;if(g&&mode==="play"&&(g.tut||g.nap))return false;const tp=profile.tips||(profile.tips={});if(tp[k]||!TIP_TXT[k])return false;tp[k]=1;saveProfile();const tx=TIP_TXT[k]();toast(tx,"",tipMs(tx));return true;}
 function carSat(g,s){if(g.carMoves&&!g.carWon&&!spSeat(s)&&g.carFrom){g.carWon=true;ev("carWin",{c0:g.carFrom,c1:g.car});dpSet("carwin",true);}}   // 칸을 옮긴 뒤 그 칸에서 앉았다 (일기·계획표)
@@ -3153,7 +3153,7 @@ function tutCard(S,t,st){   // 화면 가운데 아래의 조작 카드
   const el=$("tutcard");if(!S){el.style.display="none";t&&(t.html="");return;}
   const g=G,end=S.k==="end",n=t.i+2;
   const k2=st!=="wait"&&tutVal(S.key2,t,g),keys=(st==="wait"?[]:tutVal(S.key,t,g)).map(k=>`<kbd>${k}</kbd>`).join("")+(k2?`<span class="or">또는</span><kbd>${k2}</kbd>`:"");
-  const body=st==="ok"?`<b class="ok">계획대로! ✓</b>`:`${keys?`<div class="tk">${keys}</div>`:""}<div class="tx">${st==="wait"?tutVal(S.waitTxt,t,g):tutVal(S.txt,t,g)}</div>`;
+  const body=st==="ok"?`<b class="ok">계획대로! ✓</b>`:`${keys?`<div class="tk">${keys}</div>`:""}<div class="tx">${brkH(st==="wait"?tutVal(S.waitTxt,t,g):tutVal(S.txt,t,g))}</div>`;
   const html=`<div class="tp">${end?"튜토리얼 완료":`튜토리얼 ${n}/${TUT_TOTAL}`}${t.hold&&st!=="ok"?` · <span class="hz">열차가 기다리는 중</span>`:""}</div>${body}`;
   if(html!==t.html){t.html=html;el.innerHTML=html;el.className=st==="wait"?"wait":"";}
   if(el.style.display!=="block")el.style.display="block";   // 일시정지 화면이 숨긴 뒤에도 다시 보이게
@@ -3287,7 +3287,7 @@ function finishRun(why,rows,total){
   const why2=why;
   // 22 UI 컨셉 C 4단계 (2026-12-02): 머리 띠에 주차와 단계, 왼쪽은 남색 안내판(무슨 일이 있었나 + 다음엔), 오른쪽은 J의 정산 종이, 아래는 추천 스킬 노선 판
   sheet(`<span class="tag">${run.week}주차 ${DAYS[run.day]||""} · ${run.legs}회 이동<span class="flow"><b class="done">① 정산</b><i>→</i><b class="on">② 스킬 찍기</b><i>→</i><b>③ 다시 출근</b></span></span>
-   <div class="ovg"><div class="overhd ${why==="quit"?"":"bad"}"><span class="ovk">${why==="quit"?"이번 주 끝":"탈락"}</span><h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${OVER_TIP[why]?`<p class="otip"><b>다음엔</b>${why==="exhaust"&&G&&G.napMissed?"눈 붙이기는 남은 정거장이 많을수록 내릴 역을 지나치기 쉽고, 지나치면 체력을 크게 잃습니다. 내릴 역이 가까울 때 쓰세요.":OVER_TIP[why]}</p>`:""}</div>
+   <div class="ovg"><div class="overhd ${why==="quit"?"":"bad"}"><span class="ovk">${why==="quit"?"이번 주 끝":"탈락"}</span><h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${OVER_TIP[why]?`<p class="otip"><b>다음엔</b>${brkH(why==="exhaust"&&G&&G.napMissed?"눈 붙이기는 남은 정거장이 많을수록 내릴 역을 지나치기 쉽고, 지나치면 체력을 크게 잃습니다. 내릴 역이 가까울 때 쓰세요.":OVER_TIP[why])}</p>`:""}</div>
    <div class="arrp ovp"><h4>이번 주 정산</h4><div class="rows"><div><span>앉아서 지난 역 · 계획대로 · 양보</span><span>${run.seats} · ${run.plans} · ${run.yields}</span></div><div><span>계획표로 번 포인트</span><span>${wl.planPts} P</span></div><div><span>버틴 날 보너스 (${dd}일${run.fullWeeks?" · 개근 "+run.fullWeeks+"주 ×"+mul.toFixed(1):""})</span><span>+${bonus} P</span></div><div class="sum"><span>보유 포인트</span><span id="ovpts">${profile.points} P</span></div></div></div></div>
    <div class="recbox"><div class="rh"><b>② 스킬 찍기</b><span>찍은 스킬은 다음 런부터 계속 적용됩니다</span></div><div id="recs"></div></div>
    ${rows&&lastDiary?diaryHTML(lastDiary):""}
@@ -3697,7 +3697,7 @@ function saSet(k,why){const g=G;if(!g)return;const was=g.sa||"look";if(was===k)r
   if(was==="nap")g.wakeBlur=1.2;   // 03-2: 졸다 깨면 화면이 잠깐 흐리다
   if(why)toast(why,"",tipMs(why));sfx("tick");}
 const SA_TIP={   // v1.5 09-7 (2026-12-15): 처음 고를 때 한 번 뜨는 한 줄 알림. 수치는 지금 조정값으로 (가이드 "앉아 있을 때"에도 같은 글)
-  phone:()=>"휴대폰 보기 = 미리 일하기. 업무 메일을 "+TUNE.workSt+"정거장쯤 붙잡고 있으면 끝납니다: 출근길이면 오늘 회사 카드 +1장, 퇴근길이면 다음 출근 여유 +1대. 그동안 회복은 절반이고 주변이 잘 안 보이며, 양보할 일도 늦게 알아챕니다. 옆 사람이 내 화면을 흘끗거리기도 합니다."};   // 2026-12-15 기획자 의견: 눈 붙이기 처음 안내 글은 뺐다(암전 화면 위에 설명이 뜨지 않게). 처음 눈 붙인 통근의 또렷한 방송은 그대로
+  phone:()=>"휴대폰 보기 = 미리 일하기. "+TUNE.workSt+"정거장쯤 보면 업무가 끝납니다. 출근길이면 오늘 회사 카드 +1장, 퇴근길이면 다음 출근 여유 +1대. 그동안 회복은 절반이고 주변이 잘 안 보입니다."};   // 2026-12-15 기획자 의견: 눈 붙이기 처음 안내 글은 뺐다(암전 화면 위에 설명이 뜨지 않게). 처음 눈 붙인 통근의 또렷한 방송은 그대로
 /* 2026-12-10 기획자 결정: 앉아서 할 일은 앉을 때 한 번만 고른다(R로 돌려 바꾸기 없앰). 앉으면 선택 띠에 1 둘러보기 · 2 휴대폰 보기 · 3 눈 붙이기, 고르기 전에는 둘러보는 상태.
    고른 것은 run.saLock에 그 통근·역 구간과 함께 남는다: 같은 구간 안에서 일어났다 다시 앉으면 그대로(E를 되풀이해 바꾸지 못하게), 다음 역을 지난 뒤 다시 앉아야 새로 고른다.
    칸이 바뀌어도(05 칸 이동) run에 있어 이어진다. 눈 붙이기 통근당 1번, 미리 일하기 진행은 그대로 */
@@ -3863,7 +3863,7 @@ function seStart(k,p){const g=G,P=g.pl;if(!p||!P.seat||g.nap)return false;   // 
   else if(k==="talk"){say(p,pick(TALK_OPEN));p.bt=2.6;}
   else if(k==="scold"){say(p,"젊은 사람이 왜 노약자석에 앉아 있어?");p.bt=3;}
   if(!g.se.wait){seLookAt(p);g.se.g0=P.gazeT;}
-  if(!profile.seTold){profile.seTold=1;saveProfile();toast("옆자리에 일이 생기면 화면 아래 띠에서 고릅니다: 가만히 있으면 참기, Q 한마디, 상대를 쳐다보면 눈치 주기, E 자리 옮기기.");}   // 처음 한 번만 (띠가 스스로 설명한다)
+  if(!profile.seTold){profile.seTold=1;saveProfile();toast("옆자리에 일이 생기면 아래 띠에서 고릅니다: 참기 · Q 한마디 · 쳐다보기 · E 자리 옮기기.");}   // 처음 한 번만 (띠가 스스로 설명한다)
   sfx("tick");return true;}
 function seCamPerson(){const g=G,P=g.pl;if(!g||!P.seat)return null;   // 3D: 앉은 시점에서 옆자리 사건 상대 쪽으로 몸을 조금 비켜 보게 할 사람 (game3d.js)
   const nb=sePeople(P.seat),c=g.se&&g.se.p||g.talk&&g.talk.p||nb.find(q=>q.elbowT>0||q.seRole==="peek"||q.vid)||(leanOn(P.seat)?P.seat.lean:null);return c&&nb.includes(c)?c:null;}
@@ -4080,7 +4080,7 @@ function trySit(target,force){   // force: 눈치 순간(v1.5 01-4)에서 이긴
   g.xferStand=false;
   s.occ="player";pl.seat=s;pl.x=s.x;pl.y=s.y;pl.vx=pl.vy=0;pl.wx=pl.wy=0;pl.face=s.side==="top"?Math.PI/2:-Math.PI/2;pl.gazeT=pl.face;pl.gazeHold=0;
   g.sa="look";g.doze=0;g.seSit=0;g.esT=0;g.scoldTry=0;   // v1.5 03-1: 앉으면 둘러보기부터. 사건 수는 앉을 때마다 다시 센다
-  if(!g.tut&&!profile.saTips){profile.saTips={};saveProfile();toast("앉으면 화면 아래 띠에서 번호로 할 일을 하나 고릅니다: 1 둘러보기 · 2 휴대폰 보기 · 3 눈 붙이기. 한 번 고르면 일어설 때까지 바꿀 수 없습니다.","",6000);}   // v1.5 09-7: 낡은 문구(R로 바꾸기)를 지금 조작으로
+  if(!g.tut&&!profile.saTips){profile.saTips={};saveProfile();toast("앉아서 할 일을 번호로 고르세요: 1 둘러보기 · 2 휴대폰 보기 · 3 눈 붙이기. 일어설 때까지 못 바꿉니다.","",6000);}   // v1.5 09-7: 낡은 문구(R로 바꾸기)를 지금 조작으로
   const i=g.plans.findIndex(p=>p.seat===s);
   if(s.lean&&!s.lean.spOff)toast("옆 승객이 졸다가 이쪽으로 기댑니다. 기대는 동안 회복이 멈춥니다. Q로 “실례합니다”.");
   if(s.narrow&&s.narrow.pet){g.narrowSat++;const k=s.narrow.pet==="cat"?"고양이":"강아지";if(!g.petHeal){g.petHeal=1;g.stamina=Math.min(maxSta(),g.stamina+TUNE.petSta);ev("petSeat",{pet:k});}   // v1.5 03-9
@@ -5038,10 +5038,13 @@ function stamp(t,sub){   // 22 UI 컨셉 C: "계획대로!"는 빨간 펜 도장
   const s=$("stamp");s.classList.remove("on");void s.offsetWidth;s.innerHTML="";s.append(t);if(sub){const m=document.createElement("small");m.textContent=sub;s.append(m);}
   s.classList.add("on");clearTimeout(stampT);stampT=setTimeout(()=>s.classList.remove("on"),1600);
 }
+/* 2026-12-15 기획자 의견(문장이 길다): 알림·튜토리얼·가이드·탈락 화면의 글은 문장마다 줄을 바꾼다. 괄호 안의 문장은 그대로 잇는다 */
+function brk(t){const s=String(t);let o="",d=0;for(let i=0;i<s.length;i++){const ch=s[i];if(ch==="(")d++;else if(ch===")")d=Math.max(0,d-1);if(!d&&(ch==="."||ch==="!"||ch==="?")&&s[i+1]===" "&&i+2<s.length){o+=ch+"\n";i++;continue;}o+=ch;}return o;}
+const brkH=t=>brk(t).replace(/\n/g,"<br>");
 function toast(t,c,ms){   // ms: 떠 있는 시간 (기본 2.6초). 처음 안내처럼 긴 글은 tipMs로 길게 (v1.5 09-6·09-7)
   if(G&&G.nap&&mode==="play")return;   // v1.5 03-2: 눈을 붙인 동안 생긴 일은 알 수 없다
   {const m=c==="good"&&/^(환승 |완벽한 )?계획대로!/.exec(t);if(m){const p=/\(\+(\d+)P\)/.exec(t);stamp("계획대로!",[(m[1]||"").trim(),p?"+"+p[1]+"P":""].filter(Boolean).join(" "));return;}}
-  const d=document.createElement("div");d.className="toast "+(c||"");d.textContent=t;const box=$("toasts");box.appendChild(d);
+  const d=document.createElement("div");d.className="toast "+(c||"");d.textContent=brk(t);const box=$("toasts");box.appendChild(d);
   while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),ms||2600);
 }
 function hud(){
@@ -5423,7 +5426,7 @@ const GUIDE=[
 ];
 function showGuide(back){
   sheet(`<span class="tag">가이드</span><h2>출퇴근길 안내</h2>
-   <div class="guide">${GUIDE.map(([t,d])=>`<div><b>${t}</b><p>${typeof d==="function"?d():d}</p></div>`).join("")}</div>
+   <div class="guide">${GUIDE.map(([t,d])=>`<div><b>${t}</b><p>${brkH(typeof d==="function"?d():d)}</p></div>`).join("")}</div>
    <div class="btns"><button class="btn go" id="b1">돌아가기</button></div>`);
   $("b1").onclick=back;
 }
