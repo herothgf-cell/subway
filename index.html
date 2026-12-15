@@ -3612,7 +3612,8 @@ function soResolve(ch,zone){   // ch: "press"(E·1, zone은 시뮬레이션 봇�
     if(ch==="back"){so.tMsg="back";sfx("tick");return;}
     if(ch!=="press")return;
     const z=zone||soJudge(soU(so),soGreenW(g,so));if(z!=="green"){so.tMsg=z;so.tTry=(so.tTry||0)+1;so.stage="ready";so.rd=so.rdT=TUNE.soIntroReady+.5;so.t=0;so.armed=false;so.flash=0;sfx(z==="tooEarly"?"bonk":"bad");return;}}
-  const w=soGreenW(g,so),u=soU(so);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soLast={id:o.id,z:ch==="press"?zone||soJudge(u,w):ch,per:o.per};   // 2026-12-14: 3D에서 맞수의 결과 반응g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음
+  const w=soGreenW(g,so),u=soU(so);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soLast={id:o.id,z:ch==="press"?zone||soJudge(u,w):ch,per:o.per};   // 2026-12-14: 3D에서 맞수의 결과 반응
+  g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음 (2026-12-15 오류 수정: 502de67부터 위 줄 주석 뒤에 붙어 실행되지 않았다)
   const oppSits=()=>{for(const q of g.ps)if(q!==o&&q.contend===s){q.contend=null;q.ct=null;}commitSeat(o,s);o.soWin=true;s.soTo=o;};
   const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(o.state==="toSeat"){o.state="standing";o.target=null;o.hx=o.x;o.hy=o.y;o.stk=0;o.lastD=null;}if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"밀치고 앉음 · 민폐 +"+Math.round(n)});}trySit(s,true);};
   const res=(txt,c)=>{g.soRes={txt,c,t:1.4};};

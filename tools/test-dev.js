@@ -433,6 +433,12 @@ test("so_two_stage_keys",()=>{const c=load({search:"?dev=1",store:realStore()});
   run(c,"__ev('keyup','KeyE');update(1/30);__ev('keydown','KeyE')");eq(run(c,"G.so===null&&['green','early','late','tooEarly','miss'].includes(G.soLast.z)"),true,"뗐다 다시 누르면 판정");
   start();run(c,"__to('choose');__ev('keyup','KeyE');__ev('keydown','Digit2')");eq(run(c,"G.so===null&&G.soLast.z"),"back","고르는 단계의 2 = 물러서기");
   start();run(c,"__to('choose')");run(c,"for(let i=0;i<300&&G.so;i++)update(1/30)");eq(run(c,"G.soLast&&G.soLast.z"),"hesi","안 고르면 머뭇거림으로 상대가 앉는다");eq(run(c,"G.soRes&&G.soRes.txt"),"머뭇거리는 사이 자리를 내줬다");});
+test("so_gap_after_resolve",()=>{const c=load({search:"?dev=1",store:realStore()});   // 2026-12-15 오류 수정: 눈치 순간이 끝나면 다음까지 간격(soGap)이 걸리고, 같은 자리는 같은 구간에서 다시 뜨지 않는다 (502de67부터 이 줄이 주석에 묻혀 있었다)
+  for(const ch of["back","press"]){run(c,"devStartScene({week:1,day:1,leg:'am',door:-1})");run(c,"startLeg(1)");run(c,"for(let i=0;i<60;i++)update(1/30)");run(c,"G.soCd=0;G.so=null;devAct('so_bad')");
+    run(c,"for(let i=0;i<900&&G.so&&G.so.stage!=='choose';i++)update(1/30);globalThis.__s=G.so.s");eq(run(c,"G.so.stage"),"choose");
+    run(c,ch==="back"?"soResolve('back')":"soResolve('press');soResolve('press','green')");
+    eq(run(c,"G.so"),null,ch+": 끝남");eq(run(c,"G.soCd"),run(c,"TUNE.soGap"),ch+": 다음 눈치 순간까지 간격");eq(run(c,"__s.soDone===G.st"),true,ch+": 같은 자리는 이 구간에서 한 번");
+    run(c,"__s.occ=null;__s.exiting=null;soMaybe(__s,null)");eq(run(c,"G.so"),null,ch+": 간격 동안·같은 구간에는 다시 뜨지 않는다");}});
 test("nap_wake_judge",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);run(c,"saPick('nap');G.nap.aw=1;napWakeTry()");
   eq(run(c,"G.nap"),null,"얕은 잠에서는 바로 떠진다");eq(run(c,"G.log.some(e=>e.k==='napWake')"),true,"눈을 뜬 기록");eq(run(c,"!!G.napMissed"),false,"내릴 역 전이면 성공");eq(run(c,"napOk()"),false,"한 번 뜨면 끝");
   napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';napWakeTry()");const w=run(c,"G.nap&&G.nap.wake");
