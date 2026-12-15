@@ -4078,7 +4078,7 @@ function trySit(target,force){   // force: 눈치 순간(v1.5 01-4)에서 이긴
   if(isEndSeat(s))dpSet("end",true);
   if(!spSeat(s)&&g.phase==="dwell"&&xferAt(g.st))dpSet("xfer",true);
   g.xferStand=false;
-  s.occ="player";pl.seat=s;pl.x=s.x;pl.y=s.y;pl.vx=pl.vy=0;pl.wx=pl.wy=0;pl.face=s.side==="top"?Math.PI/2:-Math.PI/2;pl.gazeT=pl.face;pl.gazeHold=0;
+  s.occ="player";pl.seat=s;pl.phoneOn=false;pl.x=s.x;pl.y=s.y;pl.vx=pl.vy=0;pl.wx=pl.wy=0;pl.face=s.side==="top"?Math.PI/2:-Math.PI/2;pl.gazeT=pl.face;pl.gazeHold=0;
   g.sa="look";g.doze=0;g.seSit=0;g.esT=0;g.scoldTry=0;   // v1.5 03-1: 앉으면 둘러보기부터. 사건 수는 앉을 때마다 다시 센다
   if(!g.tut&&!profile.saTips){profile.saTips={};saveProfile();toast("앉아서 할 일을 번호로 고르세요: 1 둘러보기 · 2 휴대폰 보기 · 3 눈 붙이기. 일어설 때까지 못 바꿉니다.","",6000);}   // v1.5 09-7: 낡은 문구(R로 바꾸기)를 지금 조작으로
   const i=g.plans.findIndex(p=>p.seat===s);
@@ -4362,7 +4362,7 @@ function update(rdt){
     g.myRing=ok&&ring?ring.i:null;   // 내가 쥔 고리 (기둥이면 없음). 승객은 이 고리를 가져가지 않는다
     if(want&&!ok&&!grip&&!pl.noHandle){pl.noHandle=true;toast(taken?"가까운 손잡이를 다른 승객이 모두 잡고 있습니다. 빈 고리 쪽이나 문 옆 기둥으로 가세요.":"여기에는 잡을 손잡이가 없습니다. 좌석 앞이나 문 옆 기둥으로 가세요.");}
       if(!want)pl.noHandle=false;
-      const hr=handRule(g,pl,ok||grip,!!keys.KeyR);
+      const hr=handRule(g,pl,ok||grip,!!pl.phoneOn);if(pl.phoneOn&&!hr.phone&&!(pl.sip>0))pl.phoneOn=false;   // 2026-12-15 기획자 의견: 서 있을 때 휴대폰은 R을 누를 때마다 켜고 끈다. 서류 가방 날 손잡이를 나중에 잡으면 휴대폰을 넣는다(꺼짐)
       pl.brace=ok&&hr.hold;pl.grip=grip&&hr.hold;pl.phone=hr.phone;}   // 휴대용 손잡이 (10): 손잡이가 없는 곳에서 절반 효과. 손이 모자라면 손잡이나 휴대폰 중 하나가 꺼진다 (20)
     let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iy=(keys.KeyS?1:0)-(keys.KeyW?1:0);
     if(view==="q"){const fw=-iy,rt=ix,gc=Math.cos(pl.gaze),gs=Math.sin(pl.gaze);ix=gc*fw-gs*rt;iy=gs*fw+gc*rt;if(Math.abs(ix)<1e-6)ix=0;if(Math.abs(iy)<1e-6)iy=0;}   // 3D: W는 시선 방향으로
@@ -5606,7 +5606,7 @@ function showItemShop(after){   // 상점: 진열 4개 (런이 끝날 때마다 
 }
 function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
-  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기 · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],["우클릭 / Shift·Space","손잡이"],["R","서 있을 때 휴대폰 보는 척 (앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
+  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기 · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],["우클릭 / Shift·Space","손잡이"],["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
       <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label>
@@ -6036,6 +6036,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyE"){if(catchCarrier()||catchHurt()||carTry())return;trySit(null);}   // 눈치 순간(v1.5 01-4)에는 "바로 앉기"
   if(e.code==="KeyS"&&G&&G.so){soResolve("back");}   // v1.5 01-4 눈치 순간: 물러서기 (그대로 뒤로 반 걸음)
   if(e.code==="KeyS"&&G&&G.pl.seat&&!G.tut){if(G.se&&SE_TXT[G.se.k].sleep)seResolve("sleep");else if(G.yieldEv&&G.yieldEv.active)fakeSleep();}   // v1.5 03-7 어르신 이야기에 자는 척, 03-11 양보 앞에서 자는 척
+  if(e.code==="KeyR"&&G&&!G.pl.seat){G.pl.phoneOn=!G.pl.phoneOn;sfx("tick");}   // 서 있을 때 휴대폰 보는 척: 켜고 끄기 (2026-12-15)
   if(e.code==="KeyR"&&G&&G.pl.seat&&!G.tut&&!G.saRTip){G.saRTip=1;toast(G.saPick?"앉아서 할 일은 다시 일어났다 다음 역을 지나 앉아야 바꿀 수 있습니다.":"앉아서 할 일은 화면 아래에서 번호로 한 번 고릅니다.");}   // 2026-12-10: R로 돌려 바꾸기는 없앰 (앉을 때 한 번 고른다)   // v1.5 03-1 앉아서 할 일: 둘러보기 → 휴대폰 보기 → 눈 붙이기
   if((e.code==="KeyA"||e.code==="KeyD")&&G&&G.pl.seat){   // v1.5 01-6: 앉은 채 옆 빈자리로 옮겨 앉기 (3D는 앉은 몸 기준 왼쪽·오른쪽)
     const s=G.pl.seat,d=(e.code==="KeyD"?1:-1)*(view==="q"&&s.side==="top"?-1:1);playerSlide(d);}

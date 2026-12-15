@@ -415,6 +415,12 @@ test("nap_quiet_and_cut",()=>{const c=load({search:"?dev=1",store:realStore()});
   run(c,"G.nap.ph='light';G.nap.aw=1;globalThis.__r=Math.random;Math.random=()=>.99");eq(run(c,"napClue(G.nap,98)"),null,"얕은 잠이어도 단서가 없는 역이 많다");
   run(c,"Math.random=()=>0");eq(run(c,"napClue(G.nap,97)"),"bright","단서는 한 가지");eq(run(c,"G.nap.ann={};napAnnRoll(G.nap,'a96')"),true,"얕은 잠의 역 방송은 대개 들린다");run(c,"G.nap.ph='deep'");eq(run(c,"napAnnRoll(G.nap,'a95')"),false,"깊은 잠으로 건너뛴 역은 방송이 없다");run(c,"G.nap.ph='light'");run(c,"Math.random=__r");
 });
+test("stand_phone_toggle",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 2026-12-15 기획자 의견: 서 있을 때 R은 누를 때마다 휴대폰을 켜고 끈다 (누르고 있지 않아도 유지)
+  run(c,"globalThis.__key=k=>{const e={code:k,key:k,repeat:false,preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};for(const f of __L.keydown||[])f(e);for(const f of __L.keyup||[])f(e);}");
+  run(c,"G.pl.seat.occ=null;G.pl.seat=null;G.pl.y=MID_Y;profile.equip.bag=null;__key('KeyR');for(let i=0;i<30;i++)update(1/30)");eq(run(c,"!!G.pl.phone&&!keys.KeyR"),true,"한 번 누르고 떼도 휴대폰을 계속 본다");
+  run(c,"__key('KeyR');update(1/30)");eq(run(c,"!!G.pl.phone"),false,"다시 누르면 넣는다");
+  run(c,"__key('KeyR');update(1/30);const s=G.seats.find(s=>!s.occ);trySit(s);update(1/30)");eq(run(c,"!G.pl.seat||G.pl.phoneOn===false"),true,"앉으면 서서 보던 휴대폰은 꺼진다");
+  eq(run(c,"'phone' in SA_TIP"),false,"휴대폰 보기 처음 안내 글은 없다 (2026-12-15 기획자 의견)");});
 test("doze_stare_no_nuis",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 2026-12-15 기획자 의견: 꾸벅꾸벅 조는 승객은 쳐다봐도 눈이 마주치지 않는다 (깨면 평소대로)
   run(c,"G.pl.seat.occ=null;G.pl.seat=null;G.pl.y=MID_Y;globalThis.__p=G.ps.find(p=>p.state==='seated');__p.act='doze';__p.settle=null;__p.cardHold=false;__p.wakeT=null;__p.sens='edgy';__p.gz=0;__p.caught=0;__p.vis=1;G.pl.x=__p.x;G.pl.gaze=Math.atan2(__p.y-G.pl.y,__p.x-G.pl.x);focus=__p;globalThis.__n0=G.nuis");
   eq(run(c,"stareCenter(__p)"),true,"정면으로 보고 있다");
