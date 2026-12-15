@@ -421,7 +421,8 @@ test("nap_wake_key_event",()=>{const c=load({search:"?dev=1",store:realStore()})
   napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';__key('KeyE')");eq(run(c,"!!G.nap&&G.nap.wake>0&&G.nap.press>0"),true,"깊은 잠: E가 받아들여지고 눌림이 보인다");
   for(let i=0;i<60&&run(c,"!!G.nap");i++)run(c,"napLoop(1/30)");eq(run(c,"G.nap"),null,"한 번 누르면 반드시 떠진다");
   napScene(c);run(c,"devSE('napGo');__key('Space')");eq(run(c,"G.nap"),null,"Space로도");
-  napScene(c);run(c,"devSE('napGo');G.yieldEv={active:true,t:0,p:{}};__key('Digit1')");eq(run(c,"G.nap"),null,"1로도 (선택 띠의 번호 키보다 먼저)");});
+  napScene(c);run(c,"devSE('napGo');G.yieldEv={active:true,t:0,p:{}};__key('Digit1')");eq(run(c,"!!G.nap&&G.nap.wake==null&&!!G.yieldEv"),true,"1은 눈을 뜨지도 띠를 고르지도 않는다 (2026-12-15: E·Space만)");
+  eq(run(c,"napFx.toString().includes('<kbd>E</kbd><kbd>Space</kbd>')&&!napFx.toString().includes('· 1')"),true,"안내는 E·Space 키 모양");});
 test("so_two_stage_keys",()=>{const c=load({search:"?dev=1",store:realStore()});   // 2026-12-14 두 단계: 도입 → 고르기(앉기·물러서기, 안 고르면 머뭇거림) → 준비 → 바늘. 진짜 keydown·keyup 경로로
   run(c,"globalThis.__ev=(t,k)=>{const e={code:k,key:k,repeat:false,preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};for(const f of __L[t]||[])f(e);};globalThis.__to=st=>{for(let i=0;i<900&&G.so&&G.so.stage!==st;i++)update(1/30);return G.so&&G.so.stage;}");
   const start=()=>{run(c,"devStartScene({week:1,day:1,leg:'am',door:-1})");run(c,"startLeg(1)");run(c,"for(let i=0;i<60;i++)update(1/30)");run(c,"G.soCd=0;G.so=null;devAct('so_bad')");return run(c,"!!G.so&&G.so.stage");};
@@ -502,12 +503,12 @@ test("first_tips_once",()=>{const c=load({search:"?dev=1",store:realStore()});ca
   eq(run(c,"TIP_TXT.carDoor().includes(TUNE.carMoveMax+'번')&&TIP_TXT.carFar().includes(TUNE.carFarSec+'초')"),true,"횟수·시간은 지금 조정값");
   const t=tutStart("han");run(t,"G.pl.x=CAR.x+24;G.pl.y=MID_Y;carTick(G,1/30)");eq(run(t,"!!(profile.tips&&profile.tips.carDoor)"),false,"튜토리얼에서는 연결문 안내 없음");});
 test("nap_clear_first_time",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 09-7: 처음 눈을 붙인 통근에서만 내릴 역 한 정거장 전 방송을 또렷하게
-  run(c,"delete profile.saTips;saPick('nap')");eq(run(c,"G.nap.clear"),true,"처음 눈 붙이기");eq(run(c,"!!profile.saTips.nap"),true);
+  run(c,"delete profile.saTips;globalThis.__tw=[];const _t=toast;toast=(m,...a)=>{__tw.push(m);return _t(m,...a);};saPick('nap');toast=_t");eq(run(c,"G.nap.clear"),true,"처음 눈 붙이기");eq(run(c,"__tw.length"),0,"설명 알림이 뜨지 않는다");eq(run(c,"!!profile.saTips.nap"),true);
   run(c,"G.st=G.N-1;G.nap.ph='deep';G.nap.aw=.15;napHear('ann',G.route[G.N])");eq(run(c,"G.nap.clearDone&&G.nap.ph==='light'&&G.nap.aw===1"),true,"깊은 잠이어도 또렷하게 들린다");
   eq(run(c,"G.nap.sub.txt.includes('…')"),false,"끊긴 조각 없음");eq(run(c,"G.nap.sub.txt.includes(G.route[G.N])"),true,"역 이름이 그대로");
   run(c,"G.nap.sub=null;napHear('ann',G.route[G.N])");eq(run(c,"!!(G.nap.sub&&G.nap.sub.a===1)"),false,"한 번만");
   run(c,"napWake();G.saPick=null;G.napUsed=false;G.st=0;saPick('nap')");eq(run(c,"!!G.nap&&G.nap.clear"),false,"두 번째부터는 평소 규칙");
-  eq(run(c,"SA_TIP.nap().includes('-'+TUNE.napMissSta)&&SA_TIP.nap().includes('70%')&&SA_TIP.nap().includes('E')"),true,"눈 붙이기 처음 안내: 귀로 읽기·E·지나친 값");
+  eq(run(c,"'nap' in SA_TIP"),false,"눈 붙이기 처음 안내 글은 없다 (2026-12-15 기획자 의견)");
   eq(run(c,"trySit.toString().includes('R로 바꿉니다')"),false,"낡은 문구(R로 바꿉니다)가 없다");});
 test("guide_v15_items",()=>{const c=load();   // 09-9: 새 항목과 조작, 수치는 지금 조정값
   const names=run(c,"GUIDE.map(g=>g[0]).join()");for(const n of["조작","눈치 순간과 맞수","앉아 있을 때","칸 옮기기","외근"])eq(names.split(",").includes(n),true,n);
