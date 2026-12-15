@@ -450,8 +450,10 @@ test("nap_wake_judge",()=>{const c=load({search:"?dev=1",store:realStore()});nap
   napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';napWakeTry()");const w=run(c,"G.nap&&G.nap.wake");
   eq(w>=run(c,"TUNE.napWakeMin")&&w<=run(c,"TUNE.napWakeMax"),true,"깊은 잠에서는 늦게 떠진다");run(c,"napWakeTry()");eq(run(c,"G.nap.wake"),w,"다시 눌러도 그대로");
   for(let i=0;i<60&&run(c,"!!G.nap");i++)run(c,"napLoop(1/30)");eq(run(c,"G.nap"),null,"늦게라도 떠진다");
-  napScene(c);run(c,"devSE('napGo');globalThis.__s0=run.trains||0");for(let i=0;i<6000&&run(c,"!!G.nap");i++)run(c,"napLoop(1/30)");
-  eq(run(c,"!!G.napMissed&&G.log.some(e=>e.k==='napMiss')"),true,"끝까지 안 뜨면 내릴 역을 지나친다");eq(run(c,"run.trains-__s0"),run(c,"TUNE.napMissSlack"),"여유 1대");});
+  napScene(c);run(c,"G.stamina=60;devSE('napGo');globalThis.__s0=run.trains||0;globalThis.__st0=G.nap.sta0;globalThis.__top=0");for(let i=0;i<6000&&run(c,"!!G.nap");i++)run(c,"__top=Math.max(__top,G.stamina);napLoop(1/30)");
+  eq(run(c,"!!G.napMissed&&G.log.some(e=>e.k==='napMiss')"),true,"끝까지 안 뜨면 내릴 역을 지나친다");eq(run(c,"run.trains-__s0"),run(c,"TUNE.napMissSlack"),"여유 1대");
+  eq(run(c,"__top>__st0+5"),true,"자는 동안 체력이 올랐다");eq(run(c,"run.trains<=slackN()"),true,"여유가 남아 지각은 아니다");   // 2026-12-15 기획자 결정: 지나치면 지각이 아니어도 잠으로 얻은 회복 무효
+  eq(run(c,"Math.abs(G.stamina-(__st0-TUNE.napMissSta))<2"),true,"지나치면 잠들기 전 체력 - 30 (잠으로 얻은 회복 무효)");});
 // v1.5 09 튜토리얼과 처음 안내 (2026-12-15). 튜토리얼은 화면 없이 단계마다 그 조작을 대신 해 주는 운전으로 끝까지 돌린다
 const TUT_DRIVE=`function tutDrive(pick){const log=[],seen=new Set(),R={log:"",so:{}};let backDone=false,missDone=false,waited=false;
   const look=o=>{const P=G.pl,a=Math.atan2(o.y-P.y,o.x-P.x);P.gaze=P.gazeT=a;P.gazeHold=2;focus=o;focusT=1;};
