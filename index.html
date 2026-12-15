@@ -877,6 +877,8 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"soSelfW",n:"01-4 승객마다 타고난 초록 너비 차이 (±, 승객마다 한 번 정해져 그 승객과는 늘 같다)",v:.03,min:0,max:.1,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSelfT",n:"01-4 승객마다 타고난 바늘 빠르기 차이 (±, 게이지 시간 배수)",v:.1,min:0,max:.3,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soRollT",n:"01-4 눈치 순간마다 바늘 빠르기가 그때그때 달라지는 폭 (±, 게이지 시간 배수)",v:.15,min:0,max:.4,step:.01,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soReact",n:"01-4 바늘이 출발해 초록에 닿기까지 최소 시간 (실제 초, 사람이 반응할 수 있는 만큼). 초록 자리는 이 뒤에서 매번 무작위",v:.25,min:.1,max:.8,step:.05,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soCMax",n:"01-4 초록 가운데가 놓일 수 있는 가장 오른쪽 (게이지 비율)",v:.78,min:.5,max:.9,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soNear",n:"01-4 초록 양옆의 이름·늦음 구역 너비 (게이지 비율)",v:.09,min:.02,max:.3,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreen",n:"01-4 초록 구역 기준 너비 (게이지 비율)",v:.09,min:.04,max:.5,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreenMin",n:"01-4 초록 너비 하한",v:.05,min:.02,max:.3,step:.01,when:"now",doc:"v1.5 01"},
@@ -3547,7 +3549,7 @@ const seatFree=s=>!s.occ&&!s.exiting&&!s.yg&&!s.mvBy&&!(s.soTo&&G.ps.includes(s.
    바늘이 왼쪽에서 오른쪽으로 한 번 지나간다(TUNE.soGauge 실제 초). 구역: 너무 이름 / 이름 / 초록 / 늦음 / 놓침. E(또는 1)를 누른 순간 바늘이 있는 구역으로 정한다:
    초록 = 깔끔하게 앉음, 이름·늦음 = 밀치고 앉음(민폐), 놓침·누르지 않음 = 상대가 앉음, 너무 이름 = 부딪혀 못 앉음(민폐). S(또는 2) = 물러서기(포인트).
    초록 너비가 곧 내 유리함(정면 칸·찜·상대 성격·스킬·피로·눈짓 준비). 반응 속도만이 아니라 읽은 만큼 쉬워진다 */
-const SO_C=.6;   // 초록 구역의 가운데 (게이지 비율)
+const SO_C=.6;   // 초록 구역의 가운데 (게이지 비율). 튜토리얼 연습은 늘 여기, 실제 눈치 순간은 soC로 매번 다르다
 function soGreenW(g,so){const o=so.opp,per=o.per,desp=desperate(o);let w=TUNE.soGreen;
   w+=so.front?TUNE.soGreenFront:-TUNE.soGreenBack;
   if(g.plans&&g.plans.some(pl=>pl.seat===so.s))w+=TUNE.soGreenPlan;
@@ -3558,8 +3560,11 @@ function soGreenW(g,so){const o=so.opp,per=o.per,desp=desperate(o);let w=TUNE.so
   if(so.tut)w=Math.max(w,TUT_SO_W);   // v1.5 09-2 튜토리얼 연습: 초록을 넓게
   return clamp(w,TUNE.soGreenMin,TUNE.soGreenMax);}
 const soSelf=o=>o.soSelf||(o.soSelf={w:Math.random()*2-1,t:Math.random()*2-1});   // 2026-12-14 기획자 의견(승객마다 범위를 더 다르게): 승객마다 한 번 정하는 초록 너비·바늘 빠르기 차이 (-1~1)
-const soZones=w=>({e0:SO_C-w/2-TUNE.soNear,gs:SO_C-w/2,ge:SO_C+w/2,l1:SO_C+w/2+TUNE.soNear});
-function soJudge(u,w){const z=soZones(w);return u<z.e0?"tooEarly":u<z.gs?"early":u<=z.ge?"green":u<=z.l1?"late":"miss";}
+/* 2026-12-15 플레이 의견(초록이 늘 오른쪽쯤이라 쉽다): 초록 자리를 눈치 순간마다 무작위로. 가장 왼쪽은 바늘이 출발해 TUNE.soReact 초 뒤에 초록이 시작하는 곳(사람이 반응할 수 있는 만큼),
+   가장 오른쪽은 TUNE.soCMax(늦음 구역이 게이지 안에 남게). so.cr(0~1)로 그 사이 어디인지 정해 두고, 초록 너비가 바뀌어도 범위 안에 있다 */
+function soC(so,w){if(!so||so.tut||so.cr==null)return SO_C;const lo=so.u0+TUNE.soReact/so.T+w/2,hi=Math.min(TUNE.soCMax,1-w/2-TUNE.soNear-.02);return hi>lo?lo+so.cr*(hi-lo):lo;}
+const soZones=(w,c=SO_C)=>({e0:c-w/2-TUNE.soNear,gs:c-w/2,ge:c+w/2,l1:c+w/2+TUNE.soNear});
+function soJudge(u,w,c=SO_C){const z=soZones(w,c);return u<z.e0?"tooEarly":u<z.gs?"early":u<=z.ge?"green":u<=z.l1?"late":"miss";}
 const soU=so=>Math.min(1,so.u0+so.t/so.T);
 function soPhase(so){if(!so)return {n:0,f:1,t:0};   // 2026-12-14 두 단계(기획자 의견: 고를 시간을 주고, 앉기를 누르면 그때 타이밍): 도입 1 카메라, 2 눈 마주침, 3 정적 → 고르기(3과 같은 그림) → 4 준비 → 0 바늘
   if(so.stage==="choose")return {n:3,f:1,t:0,choose:true};
@@ -3570,7 +3575,7 @@ const soArm=so=>{if(!so.armed&&!keys.KeyE&&!keys.Digit1&&!keys.Numpad1)so.armed=
 function soStart(s,o,front,kind){const g=G,xf=sk("xfer")>=2&&g.phase==="dwell"&&xferAt(g.st);
   const T=TUNE.soGauge*(o.per==="bold"||desperate(o)?TUNE.soBoldFast:o.per==="shy"||o.per==="kind"?TUNE.soShySlow:1)*(1+TUNE.soSelfT*soSelf(o).t)*(1+TUNE.soRollT*(Math.random()*2-1));   // 2026-12-14: 소심한 상대는 조금 느리고, 승객마다 타고난 빠르기가 다르고, 그때그때 또 다르다
   const ph0=[TUNE.soIntroCam,TUNE.soIntroEye,TUNE.soIntroHold],full=ph0.reduce((a,b)=>a+b,0),pk=(g.soN||0)>=1&&full>0?Math.min(1,TUNE.soIntro2/full):1,ph=ph0.map(v=>v*pk),it=full*pk;   // 2026-12-14 두 번째 플레이 의견(눈 마주침과 게이지 시작 사이가 너무 빠르다): 도입을 네 박자로 나눈다. 같은 통근의 두 번째부터는 같은 비율로 짧게
-  g.so={s,opp:o,t:0,look:0,xf,front,kind,T,intro:it,introT:it,ph,pn:1,stage:"intro",flash:0,u0:Math.random()*Math.max(0,SO_C-TUNE.soGreenMax/2-.4/T)};   // 바늘의 시작을 매번 조금씩 달리하되 초록 앞까지 0.4초는 볼 시간을 둔다
+  g.so={s,opp:o,t:0,look:0,xf,front,kind,T,intro:it,introT:it,ph,pn:1,stage:"intro",flash:0,u0:Math.random()*.05,cr:Math.random()};   // 바늘의 시작을 매번 조금씩 달리하고, 초록 자리도 매번 다르다(soC)
   g.soN=(g.soN||0)+1;g.soRes=null;sfx("soIn");}   // 2026-12-14: 긴장을 올리는 소리와 눈 마주침
 function soMaybe(s,mine){
   const g=G,P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||spSeat(s)||(g.soCd||0)>0||s.soDone===g.st)return;   // 2026-12-10: 눈치 순간 사이 최소 간격, 같은 자리는 같은 구간에서 한 번
@@ -3613,13 +3618,13 @@ function soResolve(ch,zone){   // ch: "press"(E·1, zone은 시뮬레이션 봇�
   if(so.tut){   // v1.5 09-2 튜토리얼 연습: 물러서기는 알려 주고 다시 고르게, 초록이 아니면 바늘이 다시 돈다. 머뭇거림·떠남은 없다. 벌(민폐)은 없다
     if(ch==="back"){so.tMsg="back";sfx("tick");return;}
     if(ch!=="press")return;
-    const z=zone||soJudge(soU(so),soGreenW(g,so));if(z!=="green"){so.tMsg=z;so.tTry=(so.tTry||0)+1;so.stage="ready";so.rd=so.rdT=TUNE.soIntroReady+.5;so.t=0;so.armed=false;so.flash=0;sfx(z==="tooEarly"?"bonk":"bad");return;}}
-  const w=soGreenW(g,so),u=soU(so);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soLast={id:o.id,z:ch==="press"?zone||soJudge(u,w):ch,per:o.per};   // 2026-12-14: 3D에서 맞수의 결과 반응
+    const z=zone||soJudge(soU(so),soGreenW(g,so),soC(so,soGreenW(g,so)));if(z!=="green"){so.tMsg=z;so.tTry=(so.tTry||0)+1;so.stage="ready";so.rd=so.rdT=TUNE.soIntroReady+.5;so.t=0;so.armed=false;so.flash=0;sfx(z==="tooEarly"?"bonk":"bad");return;}}
+  const w=soGreenW(g,so),u=soU(so),gc=soC(so,w);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soLast={id:o.id,z:ch==="press"?zone||soJudge(u,w,gc):ch,per:o.per};   // 2026-12-14: 3D에서 맞수의 결과 반응
   g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음 (2026-12-15 오류 수정: 502de67부터 위 줄 주석 뒤에 붙어 실행되지 않았다)
   const oppSits=()=>{for(const q of g.ps)if(q!==o&&q.contend===s){q.contend=null;q.ct=null;}commitSeat(o,s);o.soWin=true;s.soTo=o;};
   const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(o.state==="toSeat"){o.state="standing";o.target=null;o.hx=o.x;o.hy=o.y;o.stk=0;o.lastD=null;}if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"밀치고 앉음 · 민폐 +"+Math.round(n)});}trySit(s,true);};
   const res=(txt,c)=>{g.soRes={txt,c,t:1.4};};
-  if(ch==="press"){const z=zone||soJudge(u,w);
+  if(ch==="press"){const z=zone||soJudge(u,w,gc);
     if(z==="green"){say(o,pick(["(먼저 앉으세요)","…","(머쓱)"]));res("깔끔!","good");sfx("good");ev("soClean",{arch:o.arch});meSits(0);}
     else if(z==="early"||z==="late"){const n=TUNE.soGrabNuis*(weary(o)?TUNE.soGrabNuisK:1);say(o,weary(o)?"(한숨)":"(밀려난다)");res("밀치고 앉았다","mid");sfx("shove");ev("soGrab",{arch:o.arch,weary:weary(o)});meSits(n);}
     else if(z==="tooEarly"){const n=TUNE.soEarlyNuis;g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"너무 일렀다 · 민폐 +"+Math.round(n)});say(o,"(어이쿠)");res("너무 일렀다","bad");sfx("bonk");ev("soEarly",{arch:o.arch});oppSits();}
@@ -3654,7 +3659,7 @@ function yieldSide(dir){const g=G,y=g.yieldGo,P=g.pl;if(!y||P.seat)return;const 
 let soLast="";
 function soUI(g){   // 눈치 순간 표시 (2026-12-10 타이밍): 가로 게이지(너무 이름·이름·초록·늦음·놓침)와 바늘. 결과는 잠깐 글자로
   const so=g.so;let h="";
-  if(so){const z=soZones(soGreenW(g,so)),u=soU(so),pc=v=>(clamp(v,0,1)*100).toFixed(1)+"%",seg=(c,a,b)=>`<i class="${c}" style="left:${pc(a)};width:${pc(Math.max(0,b-a))}"></i>`;
+  if(so){const gw=soGreenW(g,so),z=soZones(gw,soC(so,gw)),u=soU(so),pc=v=>(clamp(v,0,1)*100).toFixed(1)+"%",seg=(c,a,b)=>`<i class="${c}" style="left:${pc(a)};width:${pc(Math.max(0,b-a))}"></i>`;
     const al=ARCH[so.opp.arch],who=(al&&al.label)||"승객",why=(so.kind==="approach"?"같은 빈자리로":"자리가 비었다")+" · "+(so.front?"내가 정면 칸":"옆에서 도전");
     const st=so.stage,segs=z=>`${seg("z0",0,z.e0)}${seg("z1",z.e0,z.gs)}${seg("z2",z.gs,z.ge)}${seg("z1",z.ge,z.l1)}${seg("z3",z.l1,1)}`;
     const gz=st==="choose"?`<span class="pvw"><small>이번 초록</small><span class="gz pv" style="width:${TUNE.soPrevW}px">${segs(z)}</span></span>`:`<span class="gz${st==="intro"?" hid":st==="ready"?" dim":so.flash>0?" go":""}">${segs(z)}<i class="nd" style="left:${pc(u)}"></i></span>`;   // 고르는 단계: 이번 초록을 작게 미리 (눈짓을 하면 넓어지는 것이 보인다)

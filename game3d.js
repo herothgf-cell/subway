@@ -548,7 +548,7 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
   const id=so?so.opp.id:A?A.id:null;
   if(R.soOppId!==id){const old=R.soOppId!=null&&R.units.get(R.soOppId);if(old)soLayer(old.p3.root,false);R.soOppId=id;R.soLay=false;}
   if(id!=null&&!R.soLay){const u=R.units.get(id);if(u){soLayer(u.p3.root,true,true);R.soLay=true;}}
-  R.soState=so?{so,u:soU(so),intro:so.stage!=="run",ph:soPhase(so)}:null;   // intro: 바늘이 가기 전(도입·고르기·준비)
+  R.soState=so?{so,u:soU(so),intro:so.stage!=="run",ph:soPhase(so),c:soC(so,soGreenW(g,so))}:null;   // intro: 바늘이 가기 전(도입·고르기·준비)
   const hiT=so?1:A?Math.max(0,1-(time-A.t0)/1.2):0;R.soHi=(R.soHi||0)+(hiT-(R.soHi||0))*Math.min(1,dt*(hiT>(R.soHi||0)?8:4));
   F.dim.material.opacity=.62*R.soHi;F.dim.visible=R.soHi>.01;
   
@@ -557,9 +557,9 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
 function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 맞춘 다가가기·돌기·앉으려 함, 도입의 눈 마주침과 성격 몸짓, 결과 반응
   const S=R.soState,A=R.soAfter,per=p.per,lookCam=()=>clamp(angTo(u.hold.rotation.y,Math.atan2(camX-u.hold.position.x,camZ-u.hold.position.z)),-1.3,1.3);
   if(S&&S.so.opp===p){const so=S.so,s=so.s,pn=S.ph.n,eye=!S.intro||pn>=2,it=!S.intro||pn>=3?1:pn===2?S.ph.f:0,uu=S.u,u0=so.u0;   // 도입 ①에는 아직 나를 보지 않고, ②에 눈이 마주친다
-    let w=S.intro?0:clamp((uu-u0)/Math.max(.05,SO_C-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
+    const C=S.c;let w=S.intro?0:clamp((uu-u0)/Math.max(.05,C-.04-u0),0,1);if(per==="bold")w=Math.max(w,.14*it);   // 뻔뻔함: 도입에 먼저 한 발 내딛는다
     if(per==="shy"&&!S.intro)w*=1-.12*(.5+.5*Math.sin(time*7));else if(per==="shy"&&S.ph.choose)w=.06*(.5+.5*Math.sin(time*4.5));   // 고르는 동안 소심함은 다가갈 듯 말 듯 머뭇거린다                                      // 소심함: 머뭇거린다
-    const turn=S.intro?0:clamp((uu-(SO_C-.08))/.16,0,1),sit=S.intro?0:clamp((uu-.72)/.28,0,1),e=w*w*(3-2*w);
+    const turn=S.intro?0:clamp((uu-(C-.08))/.16,0,1),sit=S.intro?0:clamp((uu-(C+.12))/Math.max(.05,.88-C),0,1),e=w*w*(3-2*w);
     const y0=visY(p.x,p.y);let gx=p.x+(s.fx-p.x)*e,gy=y0+(s.fy-y0)*e;gx+=(s.x-gx)*sit;gy+=(s.y-gy)*sit*.85;
     u.hold.position.set(X(gx),0,Z(gy));
     const dx=X(s.fx)-X(p.x),dz=Z(s.fy)-Z(y0),wy=Math.hypot(dx,dz)>.08?Math.atan2(dx,dz):u.hold.rotation.y,sy=s.side==="top"?0:Math.PI,ry=wy+angTo(wy,sy)*turn;
@@ -583,7 +583,7 @@ function soBody(p,p3,u,time,h,camX,camZ){   // 맞수의 몸: 바늘 진행에 �
     else if(A.z==="back")p3.neck.rotation.x+=.3*Math.max(0,1-age/.6);}}
 function soMe(g,P,dt,time){   // 내 몸: 같은 박자로 좌석 쪽으로 기운다. 너무 일렀으면 튕겨 나온다
   const S=R.soState,me=R.me,A=R.soAfter;if(P.seat||!me.hold.visible)return;
-  const s=S?S.so.s:A&&R.soSeat;if(s){const lean=S?(S.intro?0:clamp((S.u-S.so.u0)/Math.max(.05,SO_C-S.so.u0),0,1)):0,sy=Math.atan2(X(s.fx)-me.hold.position.x,Z(s.fy)-me.hold.position.z);
+  const s=S?S.so.s:A&&R.soSeat;if(s){const lean=S?(S.intro?0:clamp((S.u-S.so.u0)/Math.max(.05,S.c-S.so.u0),0,1)):0,sy=Math.atan2(X(s.fx)-me.hold.position.x,Z(s.fy)-me.hold.position.z);
     me.hold.rotation.y+=angTo(me.hold.rotation.y,sy)*.75*R.soK;me.p3.torso.rotation.x+=.3*lean;}   // 결과 반응 동안에도 좌석 쪽을 본다
   if(A&&A.z==="tooEarly"){const age=time-A.t0;if(age<.6){const k=Math.sin(Math.min(1,age/.6)*Math.PI)*.28,ry=me.hold.rotation.y;me.hold.position.x-=Math.sin(ry)*k;me.hold.position.z-=Math.cos(ry)*k;me.p3.torso.rotation.x-=.25*k/.28;}}}
 function syncPerson(p,dt,time,camX,camZ,fx,fz){
@@ -1077,7 +1077,7 @@ window.draw3D=function(time){
   // v1.5 01-4 눈치 순간 (2026-12-14, 두 번째 플레이 의견으로 고침): 겨루는 동안 내내 내 어깨·빈자리·맞수가 한 화면에 들어오게, 둘의 가운데를 보는 어깨 너머 자리로 옮긴다(맞수가 뒤에 있으면 그쪽으로 돈다). 1인칭이면 그쪽을 보고 바늘에 맞춰 좌석 쪽으로 다가간다
   soPrep(g,P,dt,time);
   {const S=R.soState,keep=!S&&R.soAfter&&time-R.soAfter.t0<1.1;R.soK=(R.soK||0)+((S||keep?1:0)-(R.soK||0))*Math.min(1,dt*(S||keep?6:2.5));
-    if(S){const s=S.so.s,o=S.so.opp;R.soSeat=s;const ox=R.soVis&&R.soVis.id===o.id?R.soVis.x:X(o.x),oz=R.soVis&&R.soVis.id===o.id?R.soVis.z:Z(visY(o.x,o.y));R.soM=[(X(s.x)+ox)/2,(Z(s.y)+oz)/2];R.soSep=Math.hypot(X(s.x)-ox,Z(s.y)-oz);R.soLean=S.intro?0:clamp((S.u-S.so.u0)/Math.max(.05,SO_C-S.so.u0),0,1);}
+    if(S){const s=S.so.s,o=S.so.opp;R.soSeat=s;const ox=R.soVis&&R.soVis.id===o.id?R.soVis.x:X(o.x),oz=R.soVis&&R.soVis.id===o.id?R.soVis.z:Z(visY(o.x,o.y));R.soM=[(X(s.x)+ox)/2,(Z(s.y)+oz)/2];R.soSep=Math.hypot(X(s.x)-ox,Z(s.y)-oz);R.soLean=S.intro?0:clamp((S.u-S.so.u0)/Math.max(.05,S.c-S.so.u0),0,1);}
     if(R.soK>.01&&R.soM&&!P.seat){const k=R.soK,mx=R.soM[0],mz=R.soM[1],S0=R.soState?R.soState.so.s:R.soSeat||null,wz=S0?Math.sign(Z(S0.y))||1:Math.sign(fz)||1,sep=R.soSep||0;let ax=mx-px,az=mz-pz+wz*.9;const al=Math.hypot(ax,az)||1;ax/=al;az/=al;const bx=-az,bz=ax;   // 통로에서 좌석 벽 쪽을 보는 방향으로 기울여 빈자리와 맞수가 함께 들어오게
       let c2x,c2y,c2z,t2y;if(R.fp>.5){const ap=.1+.3*(R.soLean||0);c2x=px+ax*ap;c2y=1.6;c2z=pz+az*ap;t2y=.95;}
       else{const cd=1.5+.5*Math.min(2,sep),ls=S0?(X(S0.x)-px)*bx+(Z(S0.y)-pz)*bz:1,off=.85*(ls<0?-1:1);c2x=px-ax*cd+bx*off;c2y=1.95;c2z=pz-az*cd+bz*off;t2y=1.02;c2x=clamp(c2x,-HL+.2,HL-.2);c2z=clamp(c2z,-HW+.16,HW-.16);}   // 내 몸이 빈자리를 가리지 않게 빈자리 쪽으로 비켜 선다

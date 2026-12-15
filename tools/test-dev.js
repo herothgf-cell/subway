@@ -30,7 +30,7 @@ const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.
   fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:52,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,hardCurve:0,jamFeel:0,hardCap:170,
   pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pBadge:.15,pStroller:.15,pHurt:.15,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,spMonMax:1,spMonK:.6,spBusyK:1.4,spZoneK:1.5,bSindorim:1.5,bGangnamPm:1.4,bHongdae:1.5,bDosim:1.2,gapDosim:.75,pZoneArch:.25,pGame:.4,xferApp:.4,xferAppFake:.2,rushFast:.5,rushSeat:.15,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
   bonusDay:15,bonusWk:.1,paydayPts:30,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3,
-  gapStep:1,gapEnd:0,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soGap:6,soReach:50,soSlow:.25,soLook:1,soIntroCam:.8,soIntroEye:1,soIntroHold:.8,soIntroReady:.4,soIntro2:1.8,soChoose:4,soPrevW:120,soGauge:.9,soBoldFast:.85,soShySlow:1.1,soSelfW:.03,soSelfT:.1,soRollT:.15,soNear:.09,soGreen:.09,soGreenMin:.05,soGreenMax:.3,soGreenFront:.08,soGreenBack:.04,soGreenPlan:.05,soGreenShy:.06,soGreenBold:.06,soGreenHip:.03,soGreenXfer:.05,soGreenFat:.02,soGreenLook:.08,soEarlyNuis:6,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,   // v1.5 01 자리 경쟁 (2026-12-10)
+  gapStep:1,gapEnd:0,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soGap:6,soReach:50,soSlow:.25,soLook:1,soIntroCam:.8,soIntroEye:1,soIntroHold:.8,soIntroReady:.4,soIntro2:1.8,soChoose:4,soPrevW:120,soGauge:.9,soBoldFast:.85,soShySlow:1.1,soSelfW:.03,soSelfT:.1,soRollT:.15,soReact:.25,soCMax:.78,soNear:.09,soGreen:.09,soGreenMin:.05,soGreenMax:.3,soGreenFront:.08,soGreenBack:.04,soGreenPlan:.05,soGreenShy:.06,soGreenBold:.06,soGreenHip:.03,soGreenXfer:.05,soGreenFat:.02,soGreenLook:.08,soEarlyNuis:6,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,   // v1.5 01 자리 경쟁 (2026-12-10)
   claimR:52,endSlide:.35,snatchP:.6,snatchAt:.8,snatchPtsK:.4,
   topCap:.45,pErrand:.3,errBoost:14,pAct:.65,pSettle:.45,pCard:.35,talkR:95,talkGap:9,flowFri:.35,flowRain:.4,flowVac:.5,flowNoise:.3,flowShow:.6,hubPre:2,hopK:2.2,fakeMove:.25,dozeMiss:.3,pPair:.12,pairSplit:.55,   // v1.5 02 단서와 읽기 (2026-12-10)
   seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,napRec:1.6,napLate:2,napLightMin:2,napLightMax:5,napDeepMin:1,napDeepMax:3.5,napDeepStMin:1,napDeepStMax:4,napLightSpdMin:.5,napLightSpdMax:1.5,napFirstMin:.5,napFirstMax:3,napClueP:.33,napAnnP:.7,napAmbVol:.1,napHumVol:.01,napAnnBell:.5,napFadeT:3.5,napAnnMin:.15,napAnnMax:.3,napAnnDropW:.5,napAnnVol:.7,napDeep0:.4,napDeepUp:.15,napDeepCap:.85,napEase:1.2,napSpdEase:4,napWakeMin:.6,napWakeMax:1.5,napDeepRec:2,napMissSta:30,napMissSlack:1,workSt:3,workRec:.5,slackCap:3,napMissFat:8,
@@ -101,6 +101,14 @@ test("so_timing_judge",()=>{const c=load();   // v1.5 01-4 눈치 순간 타이�
   const j=(u,w)=>run(c,"soJudge("+u+","+w+")");const C=run(c,"SO_C"),n=run(c,"TUNE.soNear");
   eq(j(C,.18),"green","가운데는 초록");eq(j(C-.09+.001,.18),"green","초록 왼쪽 끝 안");eq(j(C-.09-.01,.18),"early","초록 바로 앞은 이름");eq(j(C+.09+.01,.18),"late","초록 바로 뒤는 늦음");
   eq(j(C-.09-n-.02,.18),"tooEarly","더 앞은 너무 이름");eq(j(C+.09+n+.02,.18),"miss","더 뒤는 놓침");eq(j(1,.18),"miss","끝까지 = 놓침");eq(j(0,.18),"tooEarly","처음 = 너무 이름");});
+test("so_green_place",()=>{const c=load();   // 2026-12-15 플레이 의견: 초록 자리가 눈치 순간마다 다르고, 바늘 출발 뒤 사람이 반응할 시간(soReact)보다 앞에는 오지 않는다
+  run(c,"window.__pl=(cr,w,T)=>{const so={u0:.05,T,cr};const C=soC(so,w),z=soZones(w,C);return {C,gs:z.gs,l1:z.l1,t:(z.gs-so.u0)*T};}");
+  const r=run(c,"TUNE.soReact"),mx=run(c,"TUNE.soCMax");
+  for(const w of[.05,.09,.3])for(const T of[.7,.9,1.2]){const a=run(c,"__pl(0,"+w+","+T+")"),b=run(c,"__pl(1,"+w+","+T+")");
+    eq(Math.abs(a.t-r)<1e-9,true,"가장 왼쪽은 바늘 출발 "+r+"초 뒤에 초록 시작 (w "+w+", T "+T+")");eq(b.C<=mx+1e-9&&b.l1<=1,true,"가장 오른쪽도 늦음 구역이 게이지 안");eq(a.C<b.C,true,"범위가 있다");}
+  eq(run(c,"__pl(0,.09,.9).C")<.45,true,"기본값이면 가운데보다 왼쪽에도 놓인다");
+  eq(run(c,"soC({u0:0,T:.9,cr:0,tut:true},.3)"),run(c,"SO_C"),"튜토리얼 연습은 늘 같은 자리");
+  eq(run(c,"soJudge(.4,.09,.4)"),"green","판정도 그 자리 기준");eq(run(c,"soJudge(.6,.09,.4)"),"miss");});
 test("so_green_width",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 초록 너비: 넓히는 조건·좁히는 조건·상한·하한
   run(c,"window.__o={per:'norm',gz:0,soSelf:{w:0,t:0}};window.__w=o=>soGreenW({plans:[]},Object.assign({s:{},opp:__o,look:0,front:false,xf:false},o||{}))");
   const w=e=>run(c,e),base=w("__w()");
