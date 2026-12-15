@@ -795,7 +795,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"누적 피로",k:"fatS2",n:"지침: 서 있을 때 소모 더하기",v:.2,min:0,max:.8,step:.05,when:"leg",doc:"16"},
  {g:"누적 피로",k:"fatS3",n:"녹초: 서 있을 때 소모 더하기",v:.3,min:0,max:.8,step:.05,when:"leg",doc:"16"},
  {g:"누적 피로",k:"fatWalk",n:"녹초: 걸음 줄이기",v:.05,min:0,max:.3,step:.01,when:"leg",doc:"16"},
- {g:"혼잡",k:"crowdBase",n:"서 있는 승객 기본",v:46,min:10,max:100,step:1,when:"leg",doc:"16"},
+ {g:"혼잡",k:"crowdBase",n:"서 있는 승객 기본",v:52,min:10,max:100,step:1,when:"leg",doc:"16"},
  {g:"혼잡",k:"crowdLv",n:"서 있는 승객 레벨당",v:3.2,min:0,max:8,step:.1,when:"leg",doc:"16"},
  {g:"혼잡",k:"crowdPm",n:"서 있는 승객 퇴근 더하기",v:6,min:0,max:30,step:1,when:"leg",doc:"16"},
  {g:"혼잡",k:"capNormal",n:"서 있는 승객 상한 (평소)",v:104,min:40,max:200,step:4,when:"leg",doc:"16"},
@@ -871,16 +871,16 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"soIntro2",n:"01-4 같은 통근에서 두 번째 눈치 순간부터의 도입 연출(①~③) 전체 시간 (실제 초, 같은 비율로 줄인다. 고르는 시간과 준비는 줄이지 않는다)",v:1.8,min:0,max:3,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soChoose",n:"01-4 고르는 단계: 앉을지 물러설지 고르는 시간 (실제 초. 그동안 시간은 느린 채, 맞수와 봇은 멈춤. 안 고르면 머뭇거린 것으로 상대가 앉는다)",v:4,min:1,max:10,step:.5,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soPrevW",n:"01-4 고르는 단계의 초록 미리 보기 게이지 너비 (px)",v:120,min:60,max:300,step:10,when:"now",doc:"v1.5 01"},
- {g:"자리 경쟁",k:"soGauge",n:"01-4 타이밍 게이지: 바늘이 한 번 지나가는 시간 (실제 초)",v:1.05,min:.6,max:4,step:.05,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soGauge",n:"01-4 타이밍 게이지: 바늘이 한 번 지나가는 시간 (실제 초)",v:.9,min:.6,max:4,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soBoldFast",n:"01-4 상대가 뻔뻔함·필사적이면 게이지 시간 배수 (작을수록 빠름)",v:.85,min:.5,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soShySlow",n:"01-4 상대가 소심함·양보형이면 게이지 시간 배수 (클수록 느림)",v:1.1,min:1,max:1.5,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSelfW",n:"01-4 승객마다 타고난 초록 너비 차이 (±, 승객마다 한 번 정해져 그 승객과는 늘 같다)",v:.03,min:0,max:.1,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSelfT",n:"01-4 승객마다 타고난 바늘 빠르기 차이 (±, 게이지 시간 배수)",v:.1,min:0,max:.3,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soRollT",n:"01-4 눈치 순간마다 바늘 빠르기가 그때그때 달라지는 폭 (±, 게이지 시간 배수)",v:.15,min:0,max:.4,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soNear",n:"01-4 초록 양옆의 이름·늦음 구역 너비 (게이지 비율)",v:.09,min:.02,max:.3,step:.01,when:"now",doc:"v1.5 01"},
- {g:"자리 경쟁",k:"soGreen",n:"01-4 초록 구역 기준 너비 (게이지 비율)",v:.11,min:.04,max:.5,step:.01,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soGreen",n:"01-4 초록 구역 기준 너비 (게이지 비율)",v:.09,min:.04,max:.5,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreenMin",n:"01-4 초록 너비 하한",v:.05,min:.02,max:.3,step:.01,when:"now",doc:"v1.5 01"},
- {g:"자리 경쟁",k:"soGreenMax",n:"01-4 초록 너비 상한",v:.4,min:.1,max:.6,step:.01,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soGreenMax",n:"01-4 초록 너비 상한",v:.3,min:.1,max:.6,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreenFront",n:"01-4 초록 +: 내가 정면 칸의 앞사람 (아니면 사이 칸·뒤에서 도전: 아래 값만큼 -)",v:.08,min:0,max:.3,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreenBack",n:"01-4 초록 -: 사이 칸이나 뒤에서 도전",v:.04,min:0,max:.2,step:.01,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGreenPlan",n:"01-4 초록 +: 그 자리를 미리 찜(F)",v:.05,min:0,max:.2,step:.01,when:"now",doc:"v1.5 01"},
@@ -983,7 +983,8 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"앉아 있을 때",k:"fakeNuis",n:"03-11 자는 척을 들키면 민폐",v:20,min:0,max:60,step:1,when:"now",doc:"v1.5 03"},
  {g:"외근",k:"fieldWk0",n:"04-1 외근이 나오기 시작하는 주차",v:2,min:1,max:12,step:1,when:"week",doc:"v1.5 04"},
  {g:"외근",k:"fieldTries",n:"04-1 한 주에 외근을 뽑는 번 수 (외근 날 최대 수)",v:2,min:0,max:5,step:1,when:"week",doc:"v1.5 04"},
- {g:"외근",k:"pFieldWk",n:"04-1 한 번 뽑을 때 외근이 잡힐 확률 (한계획·오신입·유감각)",v:.4,min:0,max:1,step:.05,when:"week",doc:"v1.5 04"},
+ {g:"외근",k:"pFieldWk",n:"04-1 한 번 뽑을 때 외근이 잡힐 확률 (한계획·오신입·유감각)",v:.6,min:0,max:1,step:.05,when:"week",doc:"v1.5 04"},
+ {g:"외근",k:"fieldFirstSure",n:"04-1 외근이 나오기 시작하는 주에는 반드시 한 번 잡힌다 (1 켬)",v:1,min:0,max:1,step:1,when:"week",doc:"v1.5 04"},
  {g:"외근",k:"pFieldJung",n:"04-2 정부장이 한 번 뽑을 때 외근이 잡힐 확률",v:.75,min:0,max:1,step:.05,when:"week",doc:"v1.5 04"},
  {g:"외근",k:"fieldMinN",n:"04-2 거래처는 집에서 이 정거장 이상",v:3,min:1,max:10,step:1,when:"week",doc:"v1.5 04"},
  {g:"외근",k:"fieldMaxN",n:"04-4 거래처는 집에서 이 정거장 이하",v:15,min:5,max:21,step:1,when:"week",doc:"v1.5 04"},
@@ -1001,7 +1002,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"칸 이동",k:"carPassT",n:"07-1 연결 통로를 지나는 시간 (초, 그동안 화면이 어둡다)",v:1.6,min:.6,max:4,step:.1,when:"now",doc:"v1.5 07"},
  {g:"칸 이동",k:"carGangSta",n:"07-1 연결 통로에서 덜컹하면 더 빠지는 체력",v:5,min:0,max:20,step:1,when:"now",doc:"v1.5 07"},
  {g:"칸 이동",k:"carPeekR",n:"07-2 연결문 창으로 옆 칸이 보이는 거리 (px)",v:230,min:80,max:500,step:10,when:"now",doc:"v1.5 07"},
- {g:"칸 이동",k:"carEndCrowd",n:"07-4 끝 칸(1·10번) 서 있는 승객 배수",v:.85,min:.3,max:1.2,step:.05,when:"leg",doc:"v1.5 07"},
+ {g:"칸 이동",k:"carEndCrowd",n:"07-4 끝 칸(1·10번) 서 있는 승객 배수",v:.92,min:.3,max:1.2,step:.01,when:"leg",doc:"v1.5 07"},
  {g:"칸 이동",k:"carXferCrowd",n:"07-4 환승 계단 앞 칸 서 있는 승객 배수",v:1.35,min:1,max:2,step:.05,when:"leg",doc:"v1.5 07"},
  {g:"칸 이동",k:"carXferShare",n:"07-4 환승 계단 앞 칸의 환승 검색 승객 비율",v:.3,min:0,max:.8,step:.05,when:"leg",doc:"v1.5 07"},
  {g:"칸 이동",k:"carNoise",n:"07-4 나머지 칸의 붐빔 흔들림 (±)",v:.1,min:0,max:.5,step:.05,when:"leg",doc:"v1.5 07"},
@@ -1231,6 +1232,7 @@ function fieldWeek(){   // 04-1: 주 초에 이번 주 외근 날을 정한다. 
   if(run.week<Math.max(2,TUNE.fieldWk0)||!fieldClients().length)return;
   const p=CH().k==="jung"?TUNE.pFieldJung:TUNE.pFieldWk,c=run.sched.filter(o=>o.d<5&&!o.hol&&!o.event);let n=0;
   for(let i=0;i<TUNE.fieldTries;i++)if(Math.random()<p)n++;
+  if(!n&&TUNE.fieldFirstSure&&TUNE.fieldTries>0&&run.week===Math.max(2,TUNE.fieldWk0))n=1;   // 2026-12-15 기획자 결정: 외근이 나오기 시작하는 주(2주차)에는 반드시 한 번
   for(let i=0;i<n&&c.length;i++){const o=c.splice(irand(0,c.length-1),1)[0];o.field=fieldMake();}
 }
 function fieldNextOk(){   // 회사 카드 "내일 외근"이 나올 수 있는가: 내일이 출근일이고 아직 외근이 아닐 때
@@ -3109,7 +3111,7 @@ const tutCanSit=()=>{const P=G.pl;return !G.seats.some(x=>x.exiting&&hyp(P.x-x.f
 /* v1.5 09 튜토리얼 (2026-12-15 기획자 승인 09-1·09-2·09-3, plan/v1.5/09_tutorial_v15.html).
    튜토리얼 통근에서 꺼 둔 것 가운데 이 둘째 자리의 맞수와 눈치 순간만 켠다. 다른 눈치 순간·특수 승객·칸 이동은 그대로 끈다.
    맞수(t.rv)는 둘째 자리 옆 사이 칸에 세우고 fixed로 다른 빈자리 다툼에서 뺀다. 눈치 순간은 자리가 비고 내가 가까이 있으면 tutSoGo가 바로 띄운다(g.so.tut) */
-const TUT_SO_W=.3;   // 연습 눈치 순간의 초록 너비 (게이지 비율, 실제 기본 .11)
+const TUT_SO_W=.3;   // 연습 눈치 순간의 초록 너비 (게이지 비율, 실제 기본 .09, 상한 .3)
 const tutGap2=(g,s)=>(g.gaps||[]).find(q=>gapOn(q.ring)&&q.seats.includes(s))||null;   // 그 좌석에 걸친 사이 칸
 function tutRivalSet(t,g){   // 09-1: 곧 비는 둘째 자리(예전 "다시 앉기"와 같은 자리)와 그 옆 사이 칸의 맞수
   const P=g.pl,c=g.seats.filter(s=>s.occ&&s.occ!=="player"&&!spSeat(s)&&s.occ.state==="seated"&&!s.occ.elder&&s!==t.seat&&s.occ.arch!=="sleeper"&&tutGap2(g,s));

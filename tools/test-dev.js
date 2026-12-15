@@ -27,16 +27,16 @@ function eq(a,b,label){if(!Object.is(a,b))throw new Error((label?label+": ":"")+
 function test(name,fn){try{fn();pass++;console.log("  통과  "+name);}catch(e){fail++;console.log("  실패  "+name+" — "+e.message);}}
 
 const WANT={standBase:.22,standNear:.015,seatRec:.8,seatCap:1,endRec:1.3,leanK:.6,workBase:0,homeBase:35,
-  fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:46,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,hardCurve:0,jamFeel:0,hardCap:170,
+  fatPer:3,fatFloor:60,fatRest:15,fatStep:20,fatS1:.1,fatS2:.2,fatS3:.3,fatWalk:.05,crowdBase:52,crowdLv:3.2,crowdPm:6,capNormal:104,capPacked:128,pressCrowd:.08,hardCurve:0,jamFeel:0,hardCap:170,
   pCarrier:.3,pCall:.35,pRunner:.2,pHikers:.4,pField:.4,pLeaner:.4,pBadge:.15,pStroller:.15,pHurt:.15,pVendor:.4,pDrunk:.4,drunkDrain:.5,drunkR:58,spMax:3,spOff:.25,spMonMax:1,spMonK:.6,spBusyK:1.4,spZoneK:1.5,bSindorim:1.5,bGangnamPm:1.4,bHongdae:1.5,bDosim:1.2,gapDosim:.75,pZoneArch:.25,pGame:.4,xferApp:.4,xferAppFake:.2,rushFast:.5,rushSeat:.15,pRain:.2,pQuiet:.25,pPacked:.15,pEvent:.1,
   bonusDay:15,bonusWk:.1,paydayPts:30,rerollP:20,tRun:14,tDwell:7.5,seatSpeed:3,
-  gapStep:1,gapEnd:0,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soGap:6,soReach:50,soSlow:.25,soLook:1,soIntroCam:.8,soIntroEye:1,soIntroHold:.8,soIntroReady:.4,soIntro2:1.8,soChoose:4,soPrevW:120,soGauge:1.05,soBoldFast:.85,soShySlow:1.1,soSelfW:.03,soSelfT:.1,soRollT:.15,soNear:.09,soGreen:.11,soGreenMin:.05,soGreenMax:.4,soGreenFront:.08,soGreenBack:.04,soGreenPlan:.05,soGreenShy:.06,soGreenBold:.06,soGreenHip:.03,soGreenXfer:.05,soGreenFat:.02,soGreenLook:.08,soEarlyNuis:6,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,   // v1.5 01 자리 경쟁 (2026-12-10)
+  gapStep:1,gapEnd:0,frontAdv:.3,rivalR:72,rivalFar:280,perBold:.15,perNorm:.45,perShy:.2,perKind:.1,perTired:.1,tiredT:45,aimP:.6,aimAdv:.15,soOn:1,soGap:6,soReach:50,soSlow:.25,soLook:1,soIntroCam:.8,soIntroEye:1,soIntroHold:.8,soIntroReady:.4,soIntro2:1.8,soChoose:4,soPrevW:120,soGauge:.9,soBoldFast:.85,soShySlow:1.1,soSelfW:.03,soSelfT:.1,soRollT:.15,soNear:.09,soGreen:.09,soGreenMin:.05,soGreenMax:.3,soGreenFront:.08,soGreenBack:.04,soGreenPlan:.05,soGreenShy:.06,soGreenBold:.06,soGreenHip:.03,soGreenXfer:.05,soGreenFat:.02,soGreenLook:.08,soEarlyNuis:6,soGrabNuis:8,soGrabNuisK:2,soBackPts:8,   // v1.5 01 자리 경쟁 (2026-12-10)
   claimR:52,endSlide:.35,snatchP:.6,snatchAt:.8,snatchPtsK:.4,
   topCap:.45,pErrand:.3,errBoost:14,pAct:.65,pSettle:.45,pCard:.35,talkR:95,talkGap:9,flowFri:.35,flowRain:.4,flowVac:.5,flowNoise:.3,flowShow:.6,hubPre:2,hopK:2.2,fakeMove:.25,dozeMiss:.3,pPair:.12,pairSplit:.55,   // v1.5 02 단서와 읽기 (2026-12-10)
   seOn:1,seP:.45,seMax:2,seGap:2,seDur:7,seLook:1,seWeekK:.35,seSayNuis:3,seBoldSay:.4,seEndureK:.7,napRec:1.6,napLate:2,napLightMin:2,napLightMax:5,napDeepMin:1,napDeepMax:3.5,napDeepStMin:1,napDeepStMax:4,napLightSpdMin:.5,napLightSpdMax:1.5,napFirstMin:.5,napFirstMax:3,napClueP:.33,napAnnP:.7,napAmbVol:.1,napHumVol:.01,napAnnBell:.5,napFadeT:3.5,napAnnMin:.15,napAnnMax:.3,napAnnDropW:.5,napAnnVol:.7,napDeep0:.4,napDeepUp:.15,napDeepCap:.85,napEase:1.2,napSpdEase:4,napWakeMin:.6,napWakeMax:1.5,napDeepRec:2,napMissSta:30,napMissSlack:1,workSt:3,workRec:.5,slackCap:3,napMissFat:8,
   vidT:40,vidRec:.7,leanPts:12,talkLong:12,talkSight:.6,candySta:5,elbowP:.6,elbowSta:2,pPet:.3,petK:1.5,petSta:3,scoldT:15,pScold:.7,scoldNuis:6,fakeR:150,fakeCatch:.7,fakeNuis:20,   // v1.5 03 앉아 있을 때 (2026-12-10)
-  fieldWk0:2,fieldTries:2,pFieldWk:.4,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2,   // v1.5 04 외근 (2026-12-10)
-  carMoveMax:2,carPassT:1.6,carGangSta:5,carPeekR:230,carEndCrowd:.85,carXferCrowd:1.35,carXferShare:.3,carNoise:.1,carDef:4,carFarN:4,carFarSec:40,carHeadSec:150,carBlindT:5,carBagNuis:8,carBusyN:60,carNpcIn:.3,carNpcOut:.2,winLamp:8,winSpeed:18,winVmax:26,winBlur:1.2,winOpp:.5,winOppDwell:.5,winOppSpd:22,winOppVol:.06,winOppShake:1,winLead:.3,winTint:1,winRain:1,winRefl:1,winReflA:.5};   // v1.5 07 칸 이동 (2026-12-10), v1.5 08 창밖 (2026-12-14)
+  fieldWk0:2,fieldTries:2,pFieldWk:.6,fieldFirstSure:1,pFieldJung:.75,fieldMinN:3,fieldMaxN:15,fieldKnowN:3,fieldSlack:1,fieldPts:20,fieldPtsPer:4,fieldFatFull:1,fieldWinPts:25,fieldEarlyCrowd:.6,fieldLateCrowd:1,fieldLateDrunk:2,   // v1.5 04 외근 (2026-12-10)
+  carMoveMax:2,carPassT:1.6,carGangSta:5,carPeekR:230,carEndCrowd:.92,carXferCrowd:1.35,carXferShare:.3,carNoise:.1,carDef:4,carFarN:4,carFarSec:40,carHeadSec:150,carBlindT:5,carBagNuis:8,carBusyN:60,carNpcIn:.3,carNpcOut:.2,winLamp:8,winSpeed:18,winVmax:26,winBlur:1.2,winOpp:.5,winOppDwell:.5,winOppSpd:22,winOppVol:.06,winOppShake:1,winLead:.3,winTint:1,winRain:1,winRefl:1,winReflA:.5};   // v1.5 07 칸 이동 (2026-12-10), v1.5 08 창밖 (2026-12-14)
 const saved=c=>JSON.parse(run(c,"localStorage.getItem('plan-line2-dev')"));
 
 test("defaults_match_old_constants",()=>{const c=load();
@@ -104,7 +104,7 @@ test("so_timing_judge",()=>{const c=load();   // v1.5 01-4 눈치 순간 타이�
 test("so_green_width",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 초록 너비: 넓히는 조건·좁히는 조건·상한·하한
   run(c,"window.__o={per:'norm',gz:0,soSelf:{w:0,t:0}};window.__w=o=>soGreenW({plans:[]},Object.assign({s:{},opp:__o,look:0,front:false,xf:false},o||{}))");
   const w=e=>run(c,e),base=w("__w()");
-  eq(w("__w({front:true})")>base,true,"정면 칸이면 넓다");eq(w("__o.per='shy';__w()")>base,true,"소심한 상대면 넓다");eq(w("__o.per='bold';__w()")<base,true,"뻔뻔한 상대면 좁다");
+  eq(w("__w({front:true})")>base,true,"정면 칸이면 넓다");eq(w("__o.per='shy';__w()")>base,true,"소심한 상대면 넓다");eq(w("__o.per='bold';__w({front:true})")<w("__o.per='norm';__w({front:true})"),true,"뻔뻔한 상대면 좁다 (정면 칸 기준: 뒤에서 도전하면 보통 상대도 하한이다)");
   eq(w("__o.per='shy';__w({look:99})")>w("__o.per='shy';__w()"),true,"눈짓 준비를 하면 넓다");eq(w("__o.per='bold';__w({look:99})"),w("__o.per='bold';__w()"),"뻔뻔한 상대에게 눈짓은 소용없다");
   w("TUNE.soGreen=5");eq(w("__o.per='norm';__w()"),w("TUNE.soGreenMax"),"상한");w("TUNE.soGreen=-5");eq(w("__w()"),w("TUNE.soGreenMin"),"하한");});
 test("so_self_diff",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 2026-12-14 승객마다 타고난 초록 너비 차이: 같은 승객은 늘 같고, 승객끼리는 다르다
@@ -307,7 +307,10 @@ test("field_week_schedule",()=>{const c=load();   // 04-1: 1주차에는 없고,
   run(c,"profile.char='jung';run=newRun();run.tut=false;");let n1=0,n2=0,max=0,we=0;
   for(let i=0;i<60;i++){run(c,"run.week=1;run.sched=null;makeWeek()");n1+=run(c,"run.sched.filter(o=>o.field).length");
     run(c,"run.week=2+("+i+"%5);run.sched=null;makeWeek()");const k=run(c,"run.sched.filter(o=>o.field).length");n2+=k;max=Math.max(max,k);we+=run(c,"run.sched.filter(o=>o.field&&(o.d>=5||o.hol)).length");}
-  eq(n1,0,"1주차 외근 없음");eq(n2>0,true,"2주차부터 외근 있음");eq(max<=2,true,"주 2회까지");eq(we,0,"평일에만");});
+  eq(n1,0,"1주차 외근 없음");eq(n2>0,true,"2주차부터 외근 있음");eq(max<=2,true,"주 2회까지");eq(we,0,"평일에만");
+  let lo=9,z3=0;run(c,"profile.char='han';run=newRun();run.tut=false;TUNE.pFieldWk=0");   // 2026-12-15 기획자 결정: 외근이 나오기 시작하는 주(2주차)에는 반드시 한 번
+  for(let i=0;i<20;i++){run(c,"run.week=2;run.sched=null;makeWeek()");lo=Math.min(lo,run(c,"run.sched.filter(o=>o.field).length"));run(c,"run.week=3;run.sched=null;makeWeek()");z3+=run(c,"run.sched.filter(o=>o.field).length");}
+  eq(lo,1,"확률이 0이어도 2주차에는 한 번");eq(z3,0,"3주차부터는 확률대로");run(c,"TUNE.fieldFirstSure=0;run.week=2;run.sched=null;makeWeek()");eq(run(c,"run.sched.filter(o=>o.field).length"),0,"끄면 보장 없음");});
 test("field_day_flow",()=>{const c=load({store:{}});   // 외근 날: 경로, 여유, 회사 카드(외근 성과·저녁 접대·기준 카드), 지각이면 한 장 줄어듦, 퇴근 열차
   run(c,"profile.char='han';run=newRun();run.tut=false;run.week=2;run.day=1;run.leg='am';run.sched=null;makeWeek();for(const o of run.sched)delete o.field;run.sched[1].field={st:'홍대입구',t:'10:00'}");
   eq(run(c,"legRoute().join('>')"),"신림>신대방>구로디지털단지>대림>신도림>문래>영등포구청>당산>합정>홍대입구","출근: 집 → 거래처");
