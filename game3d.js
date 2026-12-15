@@ -981,7 +981,7 @@ function overlay(g,time){
     ctx.fillStyle="#1f2a44";ctx.font="800 15px "+FONT;ctx.textAlign="center";ctx.fillText("찜",q[0],q[1]+1);}
   {const S=R.soState;if(S&&S.intro){const ph=S.ph;   // v1.5 01-4 도입 (위아래 검은 띠는 화면 글자 위에 덮어야 해서 index.html #solb)
       const o=R.units.get(R.soOppId);if(o&&ph.n===2){const hd=new THREE.Vector3();o.p3.neck.getWorldPosition(hd);const q=proj(hd.x,hd.y+.52,hd.z);if(q){const pop=1+.6*Math.max(0,1-ph.t/.12);ctx.save();ctx.translate(q[0],Math.max(150,q[1]));ctx.scale(pop,pop);ctx.font="900 40px "+FONT;ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#fff";ctx.fillStyle="#e5484d";ctx.strokeText("!",0,0);ctx.fillText("!",0,0);ctx.restore();}}}   // 눈이 마주친 순간 맞수 머리 위 "!"
-    const pr=R.pRect;if(pr){ctx.strokeStyle="#ffb020";ctx.lineWidth=5;ctx.strokeRect(pr.x,pr.y,pr.w,pr.h);ctx.fillStyle="#ffb020";ctx.fillRect(pr.x,pr.y+pr.h,92,26);ctx.fillStyle="#14181c";ctx.font="900 16px "+FONT;ctx.textAlign="left";ctx.fillText("맞수",pr.x+10,pr.y+pr.h+19);}}
+    const pr=R.pRect;if(pr){ctx.save();ctx.fillStyle="#ffb020";ctx.fillRect(pr.x,pr.y+pr.h-30,76,30);ctx.strokeStyle="#ffb020";ctx.lineWidth=5;ctx.strokeRect(pr.x,pr.y,pr.w,pr.h);ctx.fillStyle="#14181c";ctx.font="900 16px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("맞수",pr.x+38,pr.y+pr.h-15);ctx.restore();}}   // 2026-12-15 플레이 의견(글 위치): "맞수" 이름표를 컷 틀 안 왼쪽 아래에, 글은 가운데로
   // v1.5 01-4 눈치 순간: 빈자리와 상대를 표시 (상대 머리 위 동그라미는 눈짓이 찬 만큼)
   if(g.so){const so=g.so,o=so.opp,qs=proj(X(so.s.x),1.05,Z(so.s.y)),qo=proj(X(o.x),1.95,Z(o.y)),pu=.5+.5*Math.sin(time*10);
     if(qs){ctx.strokeStyle="rgba(242,183,5,"+(.55+.4*pu)+")";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(qs[0],qs[1],30+4*pu,14+2*pu,0,0,TAU);ctx.stroke();}
