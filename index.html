@@ -3945,7 +3945,7 @@ function seUI(g){   // 사건 띠 (03-3)와 앉아서 할 일 표시 (03-1). 202
     if(se.wait>0)h=`<span class="t">${o.t}</span><span>${working()?"(메일을 보느라 늦게 알아챔…)":"(졸다가 깨는 중…)"}</span>`;
     else{const r=Math.max(0,1-se.t/se.dur),k=Math.min(1,se.look/TUNE.seLook);
       h=`<span class="t">${o.t}</span>${cbHtml(choiceOpts(g),{look:k})}<span class="en">가만히 있으면 ${o.end}</span><i class="bar"><i style="width:${Math.round(r*20)*5}%"></i></i>`;}}
-  else if(mode==="play"&&g.pl.seat&&saOn(g)&&!g.saPick&&!g.nap&&!(g.yieldEv&&g.yieldEv.active)&&choiceOpts(g)){h=`<span class="t">앉아서 할 일</span>${cbHtml(choiceOpts(g))}<span class="en">한 번 고르면 일어설 때까지 그대로</span>`;}
+  else if(mode==="play"&&g.pl.seat&&saOn(g)&&!g.saPick&&!g.nap&&!(g.yieldEv&&g.yieldEv.active)&&choiceOpts(g)){h=`<span class="t">앉아서 할 일</span>${cbHtml(choiceOpts(g))}`;}   // 2026-12-15 플레이 의견: 띠의 "한 번 고르면 일어설 때까지 그대로" 글은 뺌
   else if(g.yieldEv&&g.yieldEv.active&&g.pl.seat&&mode==="play"){const y=g.yieldEv;h=`<span class="t">${y.slept?"(졸고 있어 몰랐다) ":""}${y.fake?(y.fake===2?"자는 척을 들킴":"자는 척하는 중"):y.kind==="badge"?"임산부 승객이 앞에":y.kind==="hurt"?"다친 승객이 앞에":"어르신이 앞에"}</span>${cbHtml(choiceOpts(g))}`;}
   if(h!==seLast){seLast=h;const el=$("se");if(el){el.style.display=h?"flex":"none";if(h)el.innerHTML=h;}}
   const sa=mode==="play"&&g.pl.seat&&saOn(g)&&g.saPick?(g.sa||"look"):"",a=sa?`<span class="t">앉아서</span>${SA_ORDER.map(k=>`<span class="${k===sa?"on":""}">${SA_NAME[k]}</span>`).join("<i>/</i>")}${sa==="phone"?`<span class="k">${workTxt()}</span>`:""}`:"";   // 2026-12-10: 세 낱말만, 고른 것만 밝게. 휴대폰 보기 중에만 미리 일하기 진행
