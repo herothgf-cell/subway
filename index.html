@@ -4506,14 +4506,14 @@ let GAZE=true;   // 시뮬레이션에서 규칙을 끄고 비교할 때 쓴다
 const SENS_MUL={calm:.6,normal:1,edgy:1.6,asleep:0};   // 무던함, 보통, 예민함, 잠듦
 function rollSens(){const r=Math.random(),w=G&&G.L<1?[.5,.9]:[.33,.83];return r<w[0]?"calm":r<w[1]?"normal":"edgy";}   // 월요일 출근은 무던한 쪽으로
 function stareCenter(p){const P=G.pl;return !!p&&p.state==="seated"&&(p.vis||0)>.6&&Math.abs(angDiff(Math.atan2(p.y-P.y,p.x-P.x),P.gaze))<SIGHT_HALF/3;}
-function updateStare(rdt){
+function updateStare(rdt){   // 2026-12-15 기획자 의견: 꾸벅꾸벅 조는 승객(행동 doze, 깨기 전)은 잠든 승객처럼 쳐다봐도 눈이 마주치지 않는다
   const g=G,P=g.pl,tgt=GAZE&&stareCenter(focus)&&!eyesShut()?focus:null;   // v1.5 03: 눈을 감고 있으면(눈 붙이기·자는 척) 아무도 빤히 보지 않는다
   for(const p of g.ps){
     if(p.hide>0)p.hide-=rdt;
     if(p!==tgt){if(p.gz>0){p.gz=Math.max(0,p.gz-.5*rdt);if(p.gz<1)p.caught=0;}p.pk=0;continue;}   // 시선을 떼면 초당 0.5씩 줄어든다
     const nbp=nbPeekable(p),peeking=p.peek&&!p.known&&hyp(p.x-P.x,p.y-P.y)<=120||nbp;   // 어깨너머 화면: 가까이서 2초 연속 주시, 그동안 게이지 2배. v1.5 03-4: 앉아서 옆 사람 화면도 (둘째 단서)
     if(peeking){p.pk=(p.pk||0)+rdt;if(p.pk>=2){if(nbp){p.nbKnown=true;ev("nbPeek");}else p.known=true;}}else p.pk=0;
-    p.gz=Math.min(6,p.gz+(1-.2*sk("poker"))*(eq("hood")?.75:1)*(eq("shades")?.7:1)*SENS_MUL[p.sens]*(p.touchy?1.6:1)*(P.phone&&!(P.seat&&!G.tut)?.3:1)*(peeking?2:1)*rdt);
+    p.gz=Math.min(6,p.gz+(1-.2*sk("poker"))*(eq("hood")?.75:1)*(eq("shades")?.7:1)*SENS_MUL[actNow(p)==="doze"&&p.wakeT==null?"asleep":p.sens]*(p.touchy?1.6:1)*(P.phone&&!(P.seat&&!G.tut)?.3:1)*(peeking?2:1)*rdt);
     if(p.gz>=3&&p.caught<1){p.caught=1;p.hide=5;g.eyeN++;const n=(peeking?20:4)*(1-.2*sk("face"));g.nuis+=n;if(peeking)p.pk=0;   // 눈이 마주침: 낌새가 5초 가려진다
       say(p,pick(["…","(자세를 고쳐 앉는다)","(헛기침)"]));g.fx.push({x:P.x,y:P.y-26,t:0,txt:"눈 마주침 · 민폐 +"+Math.round(n)});sfx("bump");ev("eye",{arch:p.arch});dpSet("unseen",false,"눈이 마주침");}
     if(p.gz>=4.5&&p.caught<2){p.caught=2;p.touchy=true;const n=12*(1-.2*sk("face"));g.nuis+=n;   // 이 승객은 통근 내내 예민해진다
