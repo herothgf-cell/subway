@@ -440,5 +440,75 @@ test("nap_wake_judge",()=>{const c=load({search:"?dev=1",store:realStore()});nap
   for(let i=0;i<60&&run(c,"!!G.nap");i++)run(c,"napLoop(1/30)");eq(run(c,"G.nap"),null,"늦게라도 떠진다");
   napScene(c);run(c,"devSE('napGo');globalThis.__s0=run.trains||0");for(let i=0;i<6000&&run(c,"!!G.nap");i++)run(c,"napLoop(1/30)");
   eq(run(c,"!!G.napMissed&&G.log.some(e=>e.k==='napMiss')"),true,"끝까지 안 뜨면 내릴 역을 지나친다");eq(run(c,"run.trains-__s0"),run(c,"TUNE.napMissSlack"),"여유 1대");});
+// v1.5 09 튜토리얼과 처음 안내 (2026-12-15). 튜토리얼은 화면 없이 단계마다 그 조작을 대신 해 주는 운전으로 끝까지 돌린다
+const TUT_DRIVE=`function tutDrive(pick){const log=[],seen=new Set(),R={log:"",so:{}};let backDone=false,missDone=false,waited=false;
+  const look=o=>{const P=G.pl,a=Math.atan2(o.y-P.y,o.x-P.x);P.gaze=P.gazeT=a;P.gazeHold=2;focus=o;focusT=1;};
+  for(let i=0;i<40000&&mode==="play"&&G.tut;i++){const g=G,t=g.tut,P=g.pl,S=TUTS[t.i],k=S?S.k:"done";
+    if(!seen.has(k)){seen.add(k);log.push(k);if(k==="so")R.rv=!!t.rv&&!!t.gap2&&hyp(t.rv.x-t.gap2.fx,t.rv.y-t.gap2.fy)<12&&t.gap2.seats.includes(t.seat2)&&t.rv.aim===t.seat2;}
+    if(k==="look"){P.gaze+=.3;P.gazeT=P.gaze;P.gazeHold=2;}
+    else if((k==="move"||k==="front")&&t.mark){P.x=t.mark.x;P.y=t.mark.y;P.vx=P.vy=0;}
+    else if(k==="brace")keys.ShiftLeft=true;
+    else if(k==="look3"){keys.ShiftLeft=false;const p=g.ps.find(q=>q.state==="seated"&&!t.seen.has(q.id));if(p){focus=p;focusT=1;}}
+    else if(k==="plan"){if(!g.plans.some(p=>p.seat===t.seat))togglePlan(t.seat);}
+    else if(k==="giveway"){if(t.seat.exiting===t.stu&&!P.turn)turnBody(t.seat,1);}
+    else if(k==="sit"){if(!P.seat&&tutCanSit())trySit(null);}
+    else if(k==="yield"){if(g.yieldEv&&g.yieldEv.active)trySit(null);}
+    else if(k==="rival"){if(t.rv)look(t.rv);}
+    else if(k==="so"){if(t.mark&&!P.seat&&!g.so){P.x=t.mark.x;P.y=t.mark.y;P.vx=P.vy=0;}
+      if(g.so){const so=g.so;R.so.tut=!!so.tut;if(R.so.nuis0==null){R.so.nuis0=g.nuis;R.so.pts0=g.pts;R.so.sta0=g.stamina;}if(t.rv)look(t.rv);
+        if(so.stage==="choose"){if(!waited){waited=true;for(let n=0;n<450;n++)update(1/30);R.so.waitStage=G.so&&G.so.stage;continue;}
+          if(!backDone){backDone=true;soResolve("back");R.so.back=G.so&&G.so.tMsg;R.so.backStage=G.so&&G.so.stage;}else soResolve("press");}
+        else if(so.stage==="run"&&so.armed){const z=soZones(soGreenW(g,so)),u=soU(so);R.so.w=soGreenW(g,so);
+          if(!missDone&&u<z.e0){missDone=true;soResolve("press");R.so.miss=G.so&&G.so.tMsg;R.so.missStage=G.so&&G.so.stage;}
+          else if(missDone&&u>z.gs+.01&&u<z.ge-.01)soResolve("press");}}}
+    else if(k==="sa"){if(R.so.nuis1==null){R.so.nuis1=g.nuis;R.so.pts1=g.pts;R.so.seat=P.seat===t.seat2;}if(!g.saPick)saPick(pick);}
+    else if(k==="finish"){if(!g.nap&&t.tab===t.tab0)t.tab++;if(g.nap)R.napInFinish=true;}
+    if(g.nap)napLoop(1/30);else update(1/30);}
+  R.log=log.join(" ");R.mode=mode;R.napMissed=!!G.napMissed;R.saPick=G.saPick;R.soLast=G.soLast&&G.soLast.z;return R;}`;
+const tutStart=(ch,store)=>{const c=load({store:store||{}});run(c,"profile.char='"+(ch||"han")+"';profile.seenHelp=false;startRun();startLeg(1);"+TUT_DRIVE);return c;};
+test("tut_14_steps",()=>{const c=tutStart("han");   // 09-1·09-2·09-3: 12 → 14단계 (문 → 보기 → 걷기 → 손잡이 → 승객 → 찜 → 자리 앞 → 길 터 줌 → 앉기 → 양보 → 맞수 → 눈치 → 할 일 → 계획표)
+  eq(run(c,"TUT_TOTAL"),14);eq(run(c,"TUTS.filter(s=>s.k!=='end').length+1"),14,"승강장의 문 고르기 + 열차 안 13단계");
+  eq(run(c,"TUTS.map(s=>s.k).join()"),"look,move,brace,look3,plan,front,giveway,sit,yield,rival,so,sa,finish,end");
+  eq(run(c,"!TUTS.some(s=>s.k==='resit')"),true,"다시 앉기 단계는 눈치 순간 연습으로 바뀜");
+  const r=run(c,"tutDrive('look')");
+  eq(r.log,"look move brace look3 plan front giveway sit yield rival so sa finish end done","단계 순서대로 끝까지");
+  eq(r.rv,true,"맞수가 둘째 자리 옆 사이 칸에 서서 그 자리를 노린다(01-2 낌새)");eq(r.soLast,"green","초록에서 앉음");eq(r.saPick,"look");
+  eq(r.mode,"result","튜토리얼 통근이 끝나 정산으로");eq(run(c,"profile.seenHelp"),true,"보상: 튜토리얼을 마친 슬롯");
+  for(const ch of["oh","jung"]){const r2=run(tutStart(ch),"tutDrive('phone')");eq(r2.log.endsWith("sa finish end done"),true,ch+" 끝까지");}});
+test("tut_so_practice_no_penalty",()=>{const c=tutStart("han"),r=run(c,"tutDrive('look')");   // 09-2: 시간 제한 없음, 물러서기는 알려 주고 다시, 놓쳐도 바늘이 다시 돈다, 벌 없음
+  eq(r.so.tut,true,"튜토리얼 눈치 순간");eq(r.so.waitStage,"choose","고르는 단계에서 15초를 기다려도 머뭇거림으로 끝나지 않는다");
+  eq(r.so.back,"back","2 물러서기: 알려 주기만");eq(r.so.backStage,"choose","다시 고르게 한다");
+  eq(r.so.miss,"tooEarly","너무 일찍 누르면 알려 주고");eq(r.so.missStage,"ready","바늘이 다시 돈다");
+  eq(r.so.w>=run(c,"TUT_SO_W"),true,"초록은 넓게");eq(r.so.seat,true,"맞히면 둘째 자리에 앉는다");
+  eq(r.so.nuis1<=r.so.nuis0,true,"민폐가 오르지 않는다");eq(run(c,"G.log.filter(e=>/^so/.test(e.k)).map(e=>e.k).join()"),"soClean","기록에는 깔끔히 앉은 것 하나만 (물러서기 포인트·밀치기·너무 이름·놓침 없음)");
+  eq(run(c,"soMaybe.toString().includes('g.tut')&&soScan.toString().includes('g.tut')"),true,"튜토리얼의 다른 눈치 순간은 그대로 꺼짐");
+  const k=tutStart("han");for(let i=0;i<40000&&!run(k,"!!G.so");i++){run(k,"(()=>{const g=G,t=g.tut,P=g.pl,S=TUTS[t.i],q=S&&S.k;if(q==='look'){P.gaze+=.3;P.gazeT=P.gaze;P.gazeHold=2;}else if((q==='move'||q==='front'||q==='so')&&t.mark&&!P.seat){P.x=t.mark.x;P.y=t.mark.y;P.vx=P.vy=0;}else if(q==='brace')keys.ShiftLeft=true;else if(q==='look3'){keys.ShiftLeft=false;const p=g.ps.find(o=>o.state==='seated'&&!t.seen.has(o.id));if(p){focus=p;focusT=1;}}else if(q==='plan'){if(!g.plans.some(p=>p.seat===t.seat))togglePlan(t.seat);}else if(q==='giveway'){if(t.seat.exiting===t.stu&&!P.turn)turnBody(t.seat,1);}else if(q==='sit'){if(!P.seat&&tutCanSit())trySit(null);}else if(q==='yield'){if(g.yieldEv&&g.yieldEv.active)trySit(null);}else if(q==='rival'&&t.rv){focus=t.rv;focusT=1;}update(1/30);})()");}
+  eq(run(k,"!!(G.so&&G.so.tut)"),true,"연습 눈치 순간까지 감");run(k,"G.tut.skip=true;update(1/30)");eq(run(k,"G.so===null&&!G.tut.rv.fixed&&!G.tut.rv.tutRv"),true,"건너뛰면 연습을 닫고 맞수를 놓아준다");});
+test("tut_sa_nap_wakes",()=>{const c=tutStart("han"),r=run(c,"tutDrive('nap')");   // 09-3: 무엇을 골라도 통과, 눈 붙이기는 내릴 역 전에 깨운다
+  eq(r.saPick,"nap");eq(r.napInFinish,true,"눈을 감은 채 다음 단계(계획표)에서 기다린다");eq(r.napMissed,false,"튜토리얼은 내릴 역을 지나치지 않는다");eq(r.mode,"result");
+  eq(run(c,"JSON.stringify(profile.saTips)"),"{}","처음 안내(휴대폰·눈 붙이기)는 실제 통근에서 처음 고를 때 뜨도록 남겨 둔다");
+  eq(run(c,"saOn({tut:{}})"),false,"09-3 단계 전에는 앉아서 할 일이 없다");eq(run(c,"saOn({tut:{sa:true}})"),true);eq(run(c,"saOn({})"),true);});
+test("first_tips_once",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);   // 09-6: 처음 한 번만 뜨고 슬롯에 남는다. 예전 슬롯(값 없음)도 오류 없이
+  eq(run(c,"profile.tips==null||typeof profile.tips==='object'"),true);eq(run(c,"!!(profile.tips&&profile.tips.carStrip)"),true,"승강장 10칸 띠 안내 (튜토리얼 다음 통근)");
+  run(c,"G.pl.seat=null;G.pl.x=CAR.x+24;G.pl.y=MID_Y;carTick(G,1/30)");eq(run(c,"!!profile.tips.carDoor"),true,"연결문 가까이");eq(run(c,"tipOnce('carDoor')"),false,"두 번째는 안 뜬다");
+  run(c,"G.nap={};");eq(run(c,"tipOnce('carFar')"),false,"눈을 감은 동안은 안 띄우고");eq(run(c,"!!profile.tips.carFar"),false,"본 것으로 치지 않는다");run(c,"G.nap=null;G.tut={};");eq(run(c,"tipOnce('carFar')"),false,"튜토리얼 통근에서는 안 뜬다");
+  run(c,"G.tut=null");eq(run(c,"tipOnce('carFar')"),true);eq(run(c,"JSON.parse(localStorage.getItem(KEY)).tips.carFar"),1,"슬롯에 저장");
+  eq(run(c,"TIP_TXT.carDoor().includes(TUNE.carMoveMax+'번')&&TIP_TXT.carFar().includes(TUNE.carFarSec+'초')"),true,"횟수·시간은 지금 조정값");
+  const t=tutStart("han");run(t,"G.pl.x=CAR.x+24;G.pl.y=MID_Y;carTick(G,1/30)");eq(run(t,"!!(profile.tips&&profile.tips.carDoor)"),false,"튜토리얼에서는 연결문 안내 없음");});
+test("nap_clear_first_time",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 09-7: 처음 눈을 붙인 통근에서만 내릴 역 한 정거장 전 방송을 또렷하게
+  run(c,"delete profile.saTips;saPick('nap')");eq(run(c,"G.nap.clear"),true,"처음 눈 붙이기");eq(run(c,"!!profile.saTips.nap"),true);
+  run(c,"G.st=G.N-1;G.nap.ph='deep';G.nap.aw=.15;napHear('ann',G.route[G.N])");eq(run(c,"G.nap.clearDone&&G.nap.ph==='light'&&G.nap.aw===1"),true,"깊은 잠이어도 또렷하게 들린다");
+  eq(run(c,"G.nap.sub.txt.includes('…')"),false,"끊긴 조각 없음");eq(run(c,"G.nap.sub.txt.includes(G.route[G.N])"),true,"역 이름이 그대로");
+  run(c,"G.nap.sub=null;napHear('ann',G.route[G.N])");eq(run(c,"!!(G.nap.sub&&G.nap.sub.a===1)"),false,"한 번만");
+  run(c,"napWake();G.saPick=null;G.napUsed=false;G.st=0;saPick('nap')");eq(run(c,"!!G.nap&&G.nap.clear"),false,"두 번째부터는 평소 규칙");
+  eq(run(c,"SA_TIP.nap().includes('-'+TUNE.napMissSta)&&SA_TIP.nap().includes('70%')&&SA_TIP.nap().includes('E')"),true,"눈 붙이기 처음 안내: 귀로 읽기·E·지나친 값");
+  eq(run(c,"trySit.toString().includes('R로 바꿉니다')"),false,"낡은 문구(R로 바꿉니다)가 없다");});
+test("guide_v15_items",()=>{const c=load();   // 09-9: 새 항목과 조작, 수치는 지금 조정값
+  const names=run(c,"GUIDE.map(g=>g[0]).join()");for(const n of["조작","눈치 순간과 맞수","앉아 있을 때","칸 옮기기","외근"])eq(names.split(",").includes(n),true,n);
+  eq(run(c,"GUIDE.every(([t,d])=>{const s=typeof d==='function'?d():d;return typeof s==='string'&&s.length>20&&!/undefined|NaN/.test(s);})"),true,"모든 항목이 글로 읽힌다");
+  const tx=k=>run(c,"(d=>typeof d==='function'?d():d)(GUIDE.find(g=>g[0]==='"+k+"')[1])");
+  eq(/1\(또는 E\) 앉기 · 2\(또는 S\) 물러서기/.test(tx("조작"))&&tx("조작").includes("연결문")&&tx("조작").includes("V는 1인칭"),true,"조작: 눈치 순간·연결문·1인칭");
+  run(c,"TUNE.fieldSlack=2;TUNE.carMoveMax=3");eq(tx("외근").includes("열차 여유는 2대"),true,"외근: 조정값을 따른다");eq(tx("칸 옮기기").includes("한 통근에 3번"),true);
+  eq(tx("앉아 있을 때").includes("또렷하게"),true,"처음 안내 글도 가이드에서");});
 console.log(`통과 ${pass} / 실패 ${fail}`);
 process.exit(fail?1:0);
