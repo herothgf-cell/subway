@@ -207,6 +207,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <div class="dvrow">${DEV_RT.speed!==1?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}배속 <span class="dvseg">${[.5,1,2,4].map(v=>`<button data-sp="${v}"${DEV_RT.speed===v?' class="on"':""}>×${v}</button>`).join("")}</span></div>
    <p class="dvnote">시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(×2는 2번, ×4는 4번). 앉은 채 건너뛰기(X)와 겹치면 곱해진다.</p>
    <label class="dvck"><input type="checkbox" data-rt="staLock"${DEV_RT.staLock?" checked":""}> ${DEV_RT.staLock?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}체력 고정<small>통근 중 체력이 줄지 않는다(늘어나는 것은 그대로). 배치·연출 확인용. 시험 버튼 "체력 -20"은 들어간다</small></label>
+   ${crushHtml()}
    <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 붕괴·체력 -20·민폐는 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
    <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>
    <h4>지금 일으키기</h4>
@@ -221,12 +222,24 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <p class="dvnote">앉아서 할 일은 앉을 때 게임 화면의 띠에서 번호로 고릅니다. 노약자석 핀잔은 "아픈 날"을 켜고 노약자석에 앉아 있으면 옵니다. 같은 사건은 하루 한 번이지만 이 버튼은 그 제한을 건너뜁니다.</p>
    <p class="dvnote">${on?"다음 역으로는 순간이동이 아니라 빨리 감기입니다(서 있으면 체력이 줄고 피로가 쌓입니다). 어르신 양보는 앉아 있을 때만 켜집니다.":"통근 중에만 쓸 수 있습니다."}</p>`;
   el.onchange=e=>{const t=e.target,s=t.dataset.s;
+    if(t.dataset.cr){const k=t.dataset.cr,v=t.type==="checkbox"?(t.checked?1:0):parseFloat(t.value);if(isFinite(v))CRUSH[k]=Math.max(0,v);tabs.show(el);refresh();return;}   // 만원 지하철 시험판 (v1.51 90-1): 저장하지 않음
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다
     if(t.dataset.pv){profile.fpView=t.checked;saveProfile();tabs.show(el);refresh();return;}   // 1인칭 시점: 게임의 V 키와 같은 슬롯 설정
     if(!s)return;devShowSet(s,t.checked);tabs.show(el);refresh();};
   el.onclick=e=>{const sp=e.target.closest("button[data-sp]");if(sp){DEV_RT.speed=+sp.dataset.sp;tabs.show(el);refresh();return;}
     const b=e.target.closest("button[data-a]");if(b){const ok=devAct(b.dataset.a);if(ok&&["se_napGo","se_napDeep","so_good","so_bad"].includes(b.dataset.a)&&isOpen){close();return;}if(isOpen){render();wasPlay=showKey();}refresh();}};   // 2026-12-14: 눈 붙이기 시작·깊은 잠으로는 패널을 닫는다 (패널이 열려 있으면 게임이 멈춰 시간이 흐르지 않고 E도 먹지 않았다)   // render()가 스크롤을 지킨다. 다음 프레임에 tick()이 다시 그리지 않게 버튼 상태를 맞춰 둔다   // 누른 뒤 버튼 상태(정차·앉음 등)가 바뀔 수 있어 다시 그린다. 다음 역으로가 통근을 끝내면 정산 화면 위에 패널이 그대로 열려 있다
 };
+
+/* 만원 지하철 시험판 (v1.51 90-1): ?dev=1&crush=1일 때만 표시 탭에 CRUSH 값 몇 개. 바로 들어가고 저장하지 않는다(새로고침하면 기본값) */
+const CRUSH_UI=[["mul","서 있는 승객 배수","다음 통근부터. 최소 min·상한 cap 사이",.1],["min","서 있는 승객 최소","다음 통근부터",1],["cd","잠시만요 대기 (초)","다음 Q부터",.5],["squeeze","잠시만요 비집기 (초)","다음 Q부터",.5],["outPush","내리는 물결 힘 (px/초)","바로",10],["inPush","타는 물결 힘 (px/초)","바로",10]];
+const CRUSH_DEF={};
+function crushHtml(){
+  if(typeof CRUSH_ON==="undefined"||!CRUSH_ON)return "";
+  for(const k in CRUSH)if(!(k in CRUSH_DEF))CRUSH_DEF[k]=CRUSH[k];
+  const mk=k=>CRUSH[k]!==CRUSH_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"";
+  return `<h4>만원 지하철 시험판<small>v1.51 90-1 · 가정값 · 저장하지 않음</small></h4>
+   ${CRUSH_UI.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-cr="${k}" type="number" step="${st}" min="0" value="${CRUSH[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${CRUSH_DEF[k]}</small></div>`).join("")}
+   <label class="dvck"><input type="checkbox" data-cr="offboard"${CRUSH.offboard?" checked":""}> ${mk("offboard")}모든 역에서 승강장으로 내려짐<small>문턱까지 밀리면 내려진다. 끄면 S등급 환승역만 본편대로</small></label>`;}
 
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
