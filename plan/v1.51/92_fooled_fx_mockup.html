@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>92 시안: "낚였다" 연출 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<style>
+#stage{background:#10151c;border-radius:12px;padding:10px;margin:12px 0}
+#cv{display:block;width:100%;height:auto;border-radius:8px;background:#F4EBD8}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;align-items:center}
+.ctl .g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ctl .g>span{font-size:12.5px;color:#aeb7c2;margin-right:2px}
+.ctl button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1.5px solid #3a4656;background:#1b232d;color:#e8edf2;cursor:pointer}
+.ctl button.on{background:#F2B705;border-color:#F2B705;color:#1d2320;font-weight:700}
+.ctl button.go{background:#00A84D;border-color:#00A84D;color:#fff;font-weight:700}
+.ctl input[type=range]{width:220px}
+.ctl label{font-size:12.5px;color:#aeb7c2}
+</style></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">92</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">시안</span><span class="tag">2026-12-17</span></div>
+<h1>시안: "낚였다" 연출</h1><p>내릴 줄 알고 찜했는데 안 내린다. 이 게임에서 가장 자주 겪는 허탈한 순간인데 지금은 조용히 지나간다. 그 순간을 만화처럼 보여 주는 안 셋</p></header>
+<p class="status">움직이는 시안(게임 화면이 아니라 따로 그린 그림) · 게임 코드는 바꾸지 않음 · 글자와 시간은 가정값 · <a href="index.html">목록</a> · 관련: <a href="05_daily_surprise_v151.html">05</a>의 12장, <a href="91_push_fx_mockup.html">91 밀렸을 때의 연출</a></p>
+
+<div id="stage">
+<canvas id="cv" width="960" height="540" role="img" aria-label="좌석 앞에 선 내 캐릭터와 찜한 승객. 승객이 일어나는 척하다 다시 앉고, 찜 표시가 떨어지며 낚였다 글자가 뜬다"></canvas>
+<div class="ctl">
+<div class="g" id="gWhy"><span>까닭</span><button data-v="fake" class="on">일어나는 척하다 다시 앉음</button><button data-v="stay">낌새를 보인 역에서 안 내림</button></div>
+<div class="g" id="gVar"><span>안</span><button data-v="A" class="on">가. 크게, 만화처럼</button><button data-v="B">나. 조용히, 찜 표시만</button><button data-v="C">다. 화면 위 띠</button></div>
+<div class="g"><button class="go" id="bGo">다시 보기</button><button id="bLoop" class="on">되풀이</button>
+<label>멈춰 보기 <input type="range" id="scrub" min="0" max="3000" step="20" value="1400"></label><button id="bScrub">멈춤</button></div>
+</div>
+</div>
+
+<h2>1. 세 가지 안</h2>
+<div class="tw"><table>
+<tr><th>안</th><th>무엇이 나오나</th><th>좋은 점</th><th>걱정</th></tr>
+<tr class="pick"><td><b>가. 크게, 만화처럼</b> <span class="st pick">추천</span></td><td><ul>
+<li>찜 표시가 툭 떨어짐</li>
+<li>낚싯줄에 매달린 "낚였다!" 글자가 내려와 흔들림</li>
+<li>화면이 1초쯤 살짝 어두워지고 내 어깨가 처짐</li>
+<li>독백 한 줄("…안 내리네")</li>
+</ul></td><td><ul><li>허탈함이 웃음이 됨. 한 번 보면 기억에 남음</li><li>맞혔을 때의 "계획대로" 연출과 한 쌍</li></ul></td><td><ul><li>자주 나오면 피곤함 → 통근마다 첫 번째만 크게, 다음부터는 나안의 크기로(가정)</li><li>1.5초 동안 가운데 위쪽을 가림</li></ul></td></tr>
+<tr><td><b>나. 조용히, 찜 표시만</b></td><td><ul>
+<li>찜 표시가 회색이 되고 ✕</li>
+<li>곁에 작은 글자 "낚임"</li>
+<li>독백 한 줄</li>
+</ul></td><td><ul><li>흐름을 안 끊음. 다음 자리를 바로 찾을 수 있음</li></ul></td><td><ul><li>붐비는 화면에서는 놓치기 쉬움. 지금과 큰 차이가 없을 수 있음</li></ul></td></tr>
+<tr><td><b>다. 화면 위 띠</b></td><td><ul>
+<li>위에서 띠가 내려옴: "방배 · 낚였다 · 오늘 1번째"</li>
+<li>찜 표시는 회색</li>
+</ul></td><td><ul><li>가운데를 안 가림. 몇 번째인지가 쌓여 하루의 이야기가 됨</li></ul></td><td><ul><li>만화 느낌은 덜함. 위쪽 알림(안내방송 줄)과 겹칠 수 있음</li></ul></td></tr>
+</table></div>
+
+<h2>2. 언제 띄우나 (가정)</h2>
+<div class="tw"><table>
+<tr><th>일</th><th>지금 게임</th><th>연출</th></tr>
+<tr><td>찜한 승객이 일어나는 척하다 다시 앉음(페이크 4종)</td><td>아무 표시 없음. 속았는지는 내가 알아채야 함</td><td>가안 크기</td></tr>
+<tr><td>찜한 승객이 낌새를 보인 역에서 안 내림(문이 닫힘)</td><td>아무 표시 없음</td><td>가안 크기</td></tr>
+<tr><td>찜하지 않았지만 정면에 5초 넘게 서 있던 승객이 그랬을 때</td><td>아무 표시 없음</td><td>나안 크기</td></tr>
+<tr><td>찜한 자리가 나서 내가 앉음</td><td>"계획대로" 연출(있음)</td><td>그대로. 낚였다와 한 쌍</td></tr>
+<tr><td>찜한 자리를 남에게 뺏김</td><td>찜 해제, 붕괴 스택 +1(있음)</td><td>그대로</td></tr>
+</table></div>
+<ul>
+<li>낚인 것을 붕괴 스택에 넣을지: 넣지 않음을 추천(이미 자리를 못 얻은 것이 벌)</li>
+<li>정산에 "오늘의 뽑기" 한 줄: 맞힘 2 · 낚임 1</li>
+<li>일기에 한 줄: "방배에서 낚였다. 일어나는 척은 반칙이다"</li>
+</ul>
+
+<h2>3. 정할 것</h2>
+<ul>
+<li>가·나·다 가운데 무엇으로 할지. 가안을 쓸 때 통근마다 몇 번까지 크게 보일지</li>
+<li>글자: "낚였다!" / "속았다!" / 글자 없이 낚싯바늘만</li>
+<li>먼저 시험판에만 넣어 볼지</li>
+</ul>
+
+</div>
+<script>
+(()=>{
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),W=960,H=540,TAU=Math.PI*2;
+const NAVY="#1f2a44",YEL="#F2B705",GREY="#9aa3ad",FONT='"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function fit(){const r=Math.min(2,window.devicePixelRatio||1);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);}
+fit();addEventListener("resize",fit);
+const S={why:"fake",v:"A",loop:true,scrub:null};let t0=performance.now();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),eo=t=>1-Math.pow(1-clamp(t,0,1),3),eio=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;},
+ back=t=>{t=clamp(t,0,1);const c=2.2;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.stroke();}
+function person(x,y,s,o){   // y는 발 위치
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(o.rot)ctx.rotate(o.rot);
+  ctx.lineJoin="round";ctx.lineWidth=5;ctx.strokeStyle=NAVY;
+  rr(-21,-72,18,72,6,o.leg||"#2b3350");rr(3,-72,18,72,6,o.leg||"#2b3350");
+  rr(-44,-150,17,66,8,o.body);rr(27,-150,17,66,8,o.body);
+  rr(-31,-156,62,96,20,o.body);
+  if(o.bag)rr(-20,-118,40,46,9,o.bag);
+  ctx.beginPath();ctx.arc(0,-186,31,0,TAU);ctx.fillStyle=o.back?o.hair:"#FBE3C8";ctx.fill();ctx.stroke();
+  if(!o.back){ctx.beginPath();ctx.arc(0,-190,31,Math.PI*1.02,Math.PI*1.98);ctx.closePath();ctx.fillStyle=o.hair;ctx.fill();ctx.stroke();
+    ctx.fillStyle=NAVY;if(o.shut){ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-16,-180);ctx.lineTo(-6,-180);ctx.moveTo(6,-180);ctx.lineTo(16,-180);ctx.stroke();}
+    else{ctx.beginPath();ctx.arc(-11,-180,3.6,0,TAU);ctx.arc(11,-180,3.6,0,TAU);ctx.fill();}
+    if(o.smile){ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-171,7,.15*Math.PI,.85*Math.PI);ctx.stroke();}}
+  ctx.restore();}
+function scene(){
+  ctx.fillStyle="#F4EBD8";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=NAVY;ctx.lineWidth=4;for(let i=0;i<3;i++)rr(70+i*300,60,240,130,12,"#CFE0EE");
+  ctx.fillStyle="#E6DCC6";ctx.fillRect(0,214,W,60);
+  ctx.fillStyle="#DCE8D4";ctx.fillRect(0,360,W,H-360);
+  ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,30);ctx.lineTo(W,30);ctx.stroke();
+  for(let i=0;i<7;i++){const x=90+i*130;ctx.strokeStyle=NAVY;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,64);ctx.stroke();ctx.beginPath();ctx.arc(x,82,17,0,TAU);ctx.lineWidth=8;ctx.strokeStyle=i%3===1?YEL:"#fff";ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle=NAVY;ctx.beginPath();ctx.arc(x,82,21,0,TAU);ctx.stroke();ctx.beginPath();ctx.arc(x,82,13,0,TAU);ctx.stroke();}
+  ctx.strokeStyle=NAVY;ctx.lineWidth=5;rr(40,270,880,110,16,"#F3C948");ctx.lineWidth=3;for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(40+i*146.7,282);ctx.lineTo(40+i*146.7,368);ctx.stroke();}
+}
+function pin(x,y,rot,alpha,grey,cross){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.lineJoin="round";ctx.lineWidth=4;ctx.strokeStyle=NAVY;
+  ctx.beginPath();ctx.moveTo(-9,16);ctx.lineTo(0,32);ctx.lineTo(9,16);ctx.closePath();ctx.fillStyle=grey?GREY:YEL;ctx.fill();ctx.stroke();
+  rr(-30,-18,60,36,12,grey?GREY:YEL);ctx.font="900 20px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=NAVY;ctx.fillText("찜",0,1);
+  if(cross){ctx.lineWidth=6;ctx.strokeStyle="#E5484D";ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-20,-12);ctx.lineTo(20,12);ctx.moveTo(20,-12);ctx.lineTo(-20,12);ctx.stroke();}
+  ctx.restore();}
+function word(t,x,y,size,rot,alpha,fill){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.font="900 "+size+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=Math.max(6,size*.2);ctx.strokeStyle=NAVY;ctx.strokeText(t,0,0);ctx.fillStyle=fill;ctx.fillText(t,0,0);ctx.restore();}
+function bubble(t,x,y,alpha){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.font="700 19px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+30;ctx.lineWidth=4;ctx.strokeStyle=NAVY;
+  ctx.beginPath();ctx.moveTo(x-12,y+18);ctx.lineTo(x-2,y+36);ctx.lineTo(x+10,y+18);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();ctx.stroke();
+  rr(x-w/2,y-20,w,40,16,"#fff");ctx.fillStyle="#fff";ctx.fillRect(x-10,y+14,19,7);ctx.fillStyle=NAVY;ctx.fillText(t,x,y+1);ctx.restore();}
+function chip(t,x,y,alpha,bg,fg){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.font="800 17px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+34;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-18,w,36,18);ctx.fill();ctx.fillStyle=fg;ctx.fillText(t,x,y+1);ctx.restore();}
+const TX=480,TY=392,PXm=612,PYm=560;
+function frame(now){
+  const e=S.scrub!=null?S.scrub:now-t0,fake=S.why==="fake",T0=fake?950:800,f=e-T0,v=S.v;
+  ctx.clearRect(0,0,W,H);scene();
+  // 앉은 승객들. 가운데가 내가 찜한 승객
+  const rise=fake?(e<300?0:e<620?eo((e-300)/320):1-eio((e-620)/300)):0;
+  const others=[[113,"#6C8FD6","#3a2a20",1],[260,"#7FB58A","#5a3d28",0],[700,"#C9C9C9","#eee",0],[847,"#8a6fc7","#1d1d1d",1]];
+  for(const[x,b,h,sh]of others){let a=1,dy=0;if(!fake&&x===260){const q=clamp((e-250)/500,0,1);a=1-q;dy=q*60;}ctx.save();ctx.globalAlpha=a;person(x,TY+dy,.78,{body:b,hair:h,shut:sh});ctx.restore();}
+  person(TX,TY-rise*20,.78,{body:"#E58BA8",hair:"#3a2a20",bag:"#5a3d28",smile:f>200,rot:0});
+  // 찜 표시
+  const py0=206-rise*20;
+  if(v==="A"){const g=clamp(f/700,0,1);pin(TX,py0+(f>0?g*g*330:0),f>0?g*1.6:0,f>0?1-clamp((f-450)/250,0,1):1,false,false);}
+  else pin(TX+(f>0&&f<320?Math.sin(f/22)*5*(1-f/320):0),py0,0,1,f>0,f>0);
+  // 서 있는 사람들: 왼쪽은 맞수, 오른쪽 아래가 나
+  person(330,548,1.2,{body:"#3E8E7E",hair:"#1d1d1d",back:1});
+  const slump=f>0?eo(f/260)*(1-clamp((f-1500)/400,0,1)):0;
+  person(PXm,PYm+slump*10,1.3,{body:"#7B53C9",hair:"#1d1d1d",back:1,rot:slump*.035});
+  // 문 알림
+  chip(fake?"방배 · 문이 열립니다":"방배 · 문이 닫힙니다",W-150,34,clamp((e-200)/200,0,1)*(1-clamp((e-2600)/300,0,1)),"rgba(20,24,28,.86)","#F2B705");
+  if(f>0){
+    const fade=1-clamp((f-1500)/350,0,1);
+    if(v==="A"){
+      ctx.fillStyle="rgba(31,42,68,"+(.22*clamp(f/160,0,1)*fade)+")";ctx.fillRect(0,0,W,H);
+      const drop=back(f/360),wy=-60+212*drop,sw=Math.sin(f/170)*.07*fade,wx=TX+Math.sin(f/170)*14*fade;
+      ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle=NAVY;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(TX,0);ctx.lineTo(wx,wy-52);ctx.stroke();
+      ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(wx,wy-52);ctx.lineTo(wx,wy-40);ctx.arc(wx-8,wy-40,8,0,Math.PI*.9);ctx.stroke();ctx.restore();
+      word("낚였다!",wx,wy,88,-.06+sw,fade,"#fff");
+      if(f>380){const a=clamp((f-380)/160,0,1)*fade;ctx.save();ctx.globalAlpha=a;ctx.fillStyle="#7FB7E8";ctx.strokeStyle=NAVY;ctx.lineWidth=3;ctx.beginPath();const sx=PXm+52,sy=PYm-250+Math.min(18,(f-380)/40);ctx.moveTo(sx,sy-12);ctx.quadraticCurveTo(sx+10,sy+4,sx,sy+8);ctx.quadraticCurveTo(sx-10,sy+4,sx,sy-12);ctx.fill();ctx.stroke();ctx.restore();}
+      bubble("…안 내리네.",PXm+150,PYm-300,clamp((f-420)/180,0,1)*fade);
+    }else if(v==="B"){
+      word("낚임",TX+78,py0-2,34*(.5+.5*back(f/200)),.1,fade,"#fff");
+      bubble("…안 내리네.",PXm+150,PYm-300,clamp((f-300)/180,0,1)*fade);
+    }else{
+      const y=-30+74*back(f/320)-(f>1500?(f-1500)/4:0);
+      ctx.save();ctx.font="800 22px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const t="방배 · 낚였다 · 오늘 1번째",w=ctx.measureText(t).width+86;
+      ctx.lineWidth=5;ctx.strokeStyle=NAVY;rr(W/2-w/2,y-26,w,52,26,YEL);
+      ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();const hx=W/2-w/2+34;ctx.moveTo(hx,y-13);ctx.lineTo(hx,y+4);ctx.arc(hx-7,y+4,7,0,Math.PI*.9);ctx.stroke();
+      ctx.fillStyle=NAVY;ctx.fillText(t,W/2+20,y+1);ctx.restore();
+    }
+  }
+  ctx.font="700 15px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";const cap=(fake?"찜한 승객이 일어나는 척하다 다시 앉음":"찜한 승객이 낌새를 보인 역에서 안 내림")+" · "+({A:"가안",B:"나안",C:"다안"})[v],cw=ctx.measureText(cap).width;
+  ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(14,H-44,cw+24,30,15);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(cap,26,H-28);
+  if(S.loop&&S.scrub==null&&e>3600)t0=now;
+  requestAnimationFrame(frame);}
+function group(id,key){const g=document.getElementById(id);g.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;for(const x of g.querySelectorAll("button"))x.classList.toggle("on",x===b);S[key]=b.dataset.v;if(S.scrub==null)t0=performance.now();});}
+group("gWhy","why");group("gVar","v");
+const sc=document.getElementById("scrub"),bs=document.getElementById("bScrub"),bl=document.getElementById("bLoop");
+document.getElementById("bGo").onclick=()=>{S.scrub=null;bs.classList.remove("on");t0=performance.now();};
+bl.onclick=()=>{S.loop=!S.loop;bl.classList.toggle("on",S.loop);};
+bs.onclick=()=>{S.scrub=S.scrub==null?+sc.value:null;bs.classList.toggle("on",S.scrub!=null);if(S.scrub==null)t0=performance.now();};
+sc.oninput=()=>{S.scrub=+sc.value;bs.classList.add("on");};
+window.__fx={S,set(o){Object.assign(S,o);t0=performance.now();}};
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
