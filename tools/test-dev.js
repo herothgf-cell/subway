@@ -527,7 +527,7 @@ test("tut_sa_nap_wakes",()=>{const c=tutStart("han"),r=run(c,"tutDrive('nap')");
   eq(run(c,"JSON.stringify(profile.saTips)"),"{}","처음 안내(휴대폰·눈 붙이기)는 실제 통근에서 처음 고를 때 뜨도록 남겨 둔다");
   eq(run(c,"saOn({tut:{}})"),false,"09-3 단계 전에는 앉아서 할 일이 없다");eq(run(c,"saOn({tut:{sa:true}})"),true);eq(run(c,"saOn({})"),true);});
 test("first_tips_once",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);   // 09-6: 처음 한 번만 뜨고 슬롯에 남는다. 예전 슬롯(값 없음)도 오류 없이
-  eq(run(c,"profile.tips==null||typeof profile.tips==='object'"),true);eq(run(c,"!!(profile.tips&&profile.tips.carStrip)"),true,"승강장 10칸 띠 안내 (튜토리얼 다음 통근)");
+  eq(run(c,"profile.tips==null||typeof profile.tips==='object'"),true);eq(run(c,"!!(profile.tips&&profile.tips.carStrip)"),false,"승강장 10칸 띠 안내는 뺐다 (2026-12-17)");
   run(c,"G.pl.seat=null;G.pl.x=CAR.x+24;G.pl.y=MID_Y;carTick(G,1/30)");eq(run(c,"!!profile.tips.carDoor"),true,"연결문 가까이");eq(run(c,"tipOnce('carDoor')"),false,"두 번째는 안 뜬다");
   run(c,"G.nap={};");eq(run(c,"tipOnce('carFar')"),false,"눈을 감은 동안은 안 띄우고");eq(run(c,"!!profile.tips.carFar"),false,"본 것으로 치지 않는다");run(c,"G.nap=null;G.tut={};");eq(run(c,"tipOnce('carFar')"),false,"튜토리얼 통근에서는 안 뜬다");
   run(c,"G.tut=null");eq(run(c,"tipOnce('carFar')"),true);eq(run(c,"JSON.parse(localStorage.getItem(KEY)).tips.carFar"),1,"슬롯에 저장");
