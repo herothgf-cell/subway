@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 하루하루의 서프라이즈 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">05</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">피드백 6 · 핵심</span><span class="tag">초안 2026-12-17</span></div>
+<h1>하루하루의 서프라이즈</h1><p>루틴 위에 날마다 다른 한 겹을 얹는다. 이미 만든 것을 앞으로 당겨 줄 세우기, 경로를 자주 바꾸기, 나의 오늘의 사정, 그리고 패턴이 읽히지 않게 하는 규칙</p></header>
+<p class="status">피드백 6(<a href="00_diagnosis_v151.html">00</a>) · 항목 12개(1차 다시 나눠 주기 5, 2차 경로 3, 3차 새로 만들기 4) · 모두 승인 대기 · 수치는 가정값</p>
+
+<h2>1. 지금 있는 것: 재고는 있고 배급이 잘못됐다</h2>
+<div class="tw"><table>
+<tr><th>재료</th><th>수</th><th>처음 볼 수 있는 때</th><th>플레이어에게 읽히는 방식</th></tr>
+<tr><td>특수 승객</td><td>13종</td><td><ul><li>1주차 월요일은 ×0.6, 최대 1명</li><li>취객은 퇴근, 단체는 주말·공휴일·반차 위주</li></ul></td><td>처음 만나면 독백으로 소개(이름이 붙음)</td></tr>
+<tr><td>옆자리 사건</td><td>8종</td><td>앉아서 달리는 구간마다 45%. 못 앉으면 못 봄</td><td>화면 아래 띠(이름이 붙음)</td></tr>
+<tr><td>그날의 변수</td><td>4종(비, 지연, 한산, 만원)</td><td>1주차 화요일부터(월요일은 평소 날 고정)</td><td>주간 일정과 계획표의 한 줄</td></tr>
+<tr><td>사정 소품, 페이크, 구간 전용 승객</td><td>7 · 4 · 5종</td><td>첫날부터(구간 전용은 그 구간에 가야)</td><td>이름 없이 승객에 섞여 있음</td></tr>
+<tr><td>날마다 다른 흐름</td><td>금요일, 비, 방학, ±30%</td><td>첫 주</td><td>60%의 날에만 한 줄. 나머지는 안 보임</td></tr>
+<tr><td>외근</td><td>거래처 3곳(한계획)</td><td><b>2주차부터</b></td><td>주간 일정에 예고</td></tr>
+<tr><td>주차별 압박</td><td>4겹</td><td><b>2주차부터</b></td><td>주간 일정에 예고</td></tr>
+<tr><td>주말 약속</td><td>4종</td><td><b>열 번째 통근 뒤</b>(첫 주말)</td><td>주말 화면</td></tr>
+<tr><td>행사일, 월급날</td><td>-</td><td>평일 10% / <b>4주차</b></td><td>주간 일정의 ★</td></tr>
+<tr><td>칸 이동, 눈 붙이기, 눈치 순간</td><td>-</td><td>첫날부터(내가 골라야)</td><td>조작</td></tr>
+</table></div>
+<ul>
+<li>측정(<a href="../v1.5/91_balance_measure_v15.html">v1.5 91</a>): 스킬 없이는 버틴 편도의 중앙값이 3~6개. 한 주 개근은 4~8%</li>
+<li>다시 시작하면 <b>늘 1주차 월요일</b>: 평소 날 고정, 특수 승객 줄임. 이 규칙은 처음 하는 사람을 위한 것인데 매 런에 걸림</li>
+<li>→ 처음 하는 사람이 되풀이해 보는 것은 가장 조용한 월·화·수. 굵은 글씨의 재료에는 닿지 못함</li>
+<li>변화의 대부분은 이름이 없음: 승객 ×1.3, 하차 +40%는 일어나도 "오늘의 일"로 기억되지 않음</li>
+</ul>
+
+<h2>2. "만든 것은 결국 반복된다"는 걱정에 대한 답</h2>
+<p class="note"><b>답: 맞다.</b> 손으로 만든 사건은 유한하고, 오래 하면 다 본다. 반복을 없애겠다고 하면 끝없이 만들어야 하고 그래도 진다. 그래서 목표를 "반복이 없다"에서 아래 셋으로 바꾼다.</p>
+<div class="tw"><table>
+<tr><th>목표</th><th>방법</th><th>무엇으로 재나</th></tr>
+<tr><td><b>① 늦춘다</b><br>새것이 떨어지는 때를 뒤로</td><td><ul>
+<li>처음 보는 것을 통근마다 하나씩 줄 세워 줌(지금은 확률에 맡겨 한꺼번에 나오거나 안 나옴)</li>
+<li>본 것을 슬롯에 적어, 다시 시작해도 안 본 것부터</li>
+</ul></td><td><ul>
+<li>이미 만든 것만 세어도 통근에서 처음 마주칠 것이 44가지(특수 승객 13, 옆자리 사건 8, 변수 4, 사정 소품 7, 페이크 4, 구간 전용 승객 5, 외근지 3)</li>
+<li>통근마다 하나면 44통근. 스킬 없는 런이 3~6편도이니 <b>7~15런 동안 매 통근에 새것 하나</b></li>
+<li>2·3차에서 만들 것(퇴근 목적지, 내 사정, 깜짝 사건)을 더하면 60가지 남짓</li>
+</ul></td></tr>
+<tr><td><b>② 못 맞히게 한다</b><br>다 본 뒤에도 오늘 무엇이 올지 모름</td><td><ul>
+<li>요일·주차에 묶지 않음</li>
+<li>조용한 날, 하나인 날, 겹치는 날을 섞음</li>
+<li>아침에 예고되는 것과 타고 나서 터지는 것을 섞음</li>
+<li>같은 사건도 역·칸·상대가 다름</li>
+</ul></td><td><ul>
+<li>패턴이 읽히는 길은 셋: 때가 정해짐, 순서가 정해짐, 가짓수가 적음</li>
+<li>앞의 둘은 규칙(05-4)으로 막을 수 있음. 셋째만 만든 양에 달림</li>
+</ul></td></tr>
+<tr><td><b>③ 같은 재료가 다른 문제가 되게 한다</b></td><td><ul>
+<li>경로, 내 사정, 그날의 변수, 칸 안 사건을 서로 독립으로 뽑음</li>
+<li>재료끼리 맞물리게 만듦(6장 표)</li>
+</ul></td><td><ul>
+<li>경로 8(평소, 외근 6곳, 퇴근 목적지를 하나로만 쳐도) × 변수 5 × 내 사정 7 × 깜짝 사건 9 = 2,520가지 하루(없음 포함, 7·8장의 후보를 모두 넣었을 때)</li>
+<li>숫자보다 맞물림이 중요함. 케이크 상자를 든 날의 만원 열차와 한산한 열차는 다른 게임</li>
+</ul></td></tr>
+</table></div>
+<ul>
+<li><b>솔직한 한계</b>: 60통근쯤 뒤에는 새 재료가 없음. 그 뒤의 재미는 서프라이즈가 아니라 숙련(읽기, 눈치 순간)과 성장이 맡음. v1.51이 책임지는 것은 <b>초반 10런 남짓의 하루하루</b></li>
+<li><b>루틴은 버리지 않는다</b>: 출근길은 닻. 익숙한 길이 있어야 어긋남이 사건이 됨. 매일 다 다르면 그것이 또 하나의 루틴(소음)이 됨</li>
+<li><b>먼저 할 일은 새로 만들기가 아님</b>: 1차(05-1~05-5)는 있는 것을 다시 나눠 주는 일. 이것만으로 피드백 6의 큰 몫이 풀리는지 먼저 봄</li>
+</ul>
+<h3>다른 길과 견주면</h3>
+<div class="tw"><table>
+<tr><th>안</th><th>내용</th><th>판단</th></tr>
+<tr class="pick"><td><b>가</b> 다시 나눠 주기 + 머리기사 + 경로 + 내 사정 <span class="st pick">추천</span></td><td>이 문서의 항목</td><td>있는 것부터 쓰고, 단계마다 해 보고 멈출 수 있음</td></tr>
+<tr><td><b>나</b> 주 단위 이야기</td><td>"프로젝트 마감 주"처럼 닷새를 잇는 각본을 여러 개 만듦</td><td><ul><li>한 번은 강함</li><li>두 번째에 바로 알아봄. 만드는 양이 가장 많음</li><li>1주차에 끝나는 런에서는 각본의 앞부분만 되풀이</li></ul></td></tr>
+<tr><td><b>다</b> 무작위 폭 키우기</td><td>승객 수·하차·반응의 날마다 흔들림을 크게</td><td><ul><li>품이 거의 안 듦</li><li>이름 없는 변화라 지금과 같은 문제. 불공평하게 느껴짐</li></ul></td></tr>
+</table></div>
+
+<h2>3. 방향 넷</h2>
+<ul>
+<li><b>줄 세우기</b>: 초반에는 통근마다 처음 보는 것이 하나. 순서는 런이 아니라 슬롯에 이어짐</li>
+<li><b>머리기사</b>: 그날의 다른 점에 이름을 붙여 보여 줌. 하루에 0~3개</li>
+<li><b>못 맞히게</b>: 뽑기 규칙 여덟 가지(05-4)</li>
+<li><b>곱하기</b>: 경로, 내 사정, 그날의 변수, 칸 안 사건. 출근은 고정에 가깝게, 퇴근을 바꿈</li>
+</ul>
+
+<h2>4. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 300" role="img" aria-label="한 주의 통근 열 번을 지금과 v1.51로 견준 그림. 지금은 대부분 평소 칸이고, v1.51은 처음 보는 것, 예고된 일, 깜짝, 경로 바뀜, 조용한 칸이 섞여 있다">
+<text x="16" y="24" class="b">지금의 1주차 (다시 시작할 때마다)</text>
+<g class="s"><text x="108" y="46" text-anchor="middle" class="s">월</text><text x="236" y="46" text-anchor="middle" class="s">화</text><text x="364" y="46" text-anchor="middle" class="s">수</text><text x="492" y="46" text-anchor="middle" class="s">목</text><text x="620" y="46" text-anchor="middle" class="s">금</text></g>
+<text x="16" y="72" class="s">출근</text><text x="16" y="104" class="s">퇴근</text>
+<g><rect x="48" y="54" width="120" height="26" rx="5" class="bg"/><text x="108" y="72" text-anchor="middle" class="s">평소(고정)</text><rect x="48" y="86" width="120" height="26" rx="5" class="bg"/><text x="108" y="104" text-anchor="middle" class="s">평소(고정)</text></g>
+<g><rect x="176" y="54" width="120" height="26" rx="5" class="bg"/><text x="236" y="72" text-anchor="middle" class="s">평소</text><rect x="176" y="86" width="120" height="26" rx="5" class="bg"/><text x="236" y="104" text-anchor="middle" class="s">평소</text></g>
+<g><rect x="304" y="54" width="120" height="26" rx="5" class="card"/><rect x="304" y="54" width="120" height="26" rx="5" class="sme"/><text x="364" y="72" text-anchor="middle">☂ 비</text><rect x="304" y="86" width="120" height="26" rx="5" class="card"/><rect x="304" y="86" width="120" height="26" rx="5" class="sme"/><text x="364" y="104" text-anchor="middle">☂ 비</text></g>
+<g><rect x="432" y="54" width="120" height="26" rx="5" class="bg"/><text x="492" y="72" text-anchor="middle" class="s">평소</text><rect x="432" y="86" width="120" height="26" rx="5" class="bg"/><text x="492" y="104" text-anchor="middle" class="s">평소</text></g>
+<g><rect x="560" y="54" width="120" height="26" rx="5" class="bg"/><text x="620" y="72" text-anchor="middle" class="s">평소</text><rect x="560" y="86" width="120" height="26" rx="5" class="bg"/><text x="620" y="104" text-anchor="middle" class="s">평소</text></g>
+<path d="M16 126 H704" class="ln dash"/>
+<text x="16" y="150" class="b">v1.51의 한 주 (예)</text>
+<text x="16" y="182" class="s">출근</text><text x="16" y="214" class="s">퇴근</text>
+<g><rect x="48" y="164" width="120" height="26" rx="5" class="rv"/><text x="108" y="182" text-anchor="middle" class="k">처음: 백팩</text><rect x="48" y="196" width="120" height="26" rx="5" class="rv"/><text x="108" y="214" text-anchor="middle" class="k">처음: 취객</text></g>
+<g><rect x="176" y="164" width="120" height="26" rx="5" class="card"/><rect x="176" y="164" width="120" height="26" rx="5" class="sme"/><text x="236" y="182" text-anchor="middle">발표 날</text><rect x="176" y="196" width="120" height="26" rx="5" class="pk"/><text x="236" y="214" text-anchor="middle" class="w">! 정차 지연</text></g>
+<g><rect x="304" y="164" width="120" height="26" rx="5" class="bg"/><text x="364" y="182" text-anchor="middle" class="s">조용</text><rect x="304" y="196" width="120" height="26" rx="5" class="me"/><text x="364" y="214" text-anchor="middle" class="w">→ 건대입구</text></g>
+<g><rect x="432" y="164" width="120" height="26" rx="5" class="me"/><text x="492" y="182" text-anchor="middle" class="w">외근 → 합정</text><rect x="432" y="196" width="120" height="26" rx="5" class="bg"/><text x="492" y="214" text-anchor="middle" class="s">조용</text></g>
+<g><rect x="560" y="164" width="120" height="26" rx="5" class="card"/><rect x="560" y="164" width="120" height="26" rx="5" class="sme"/><text x="620" y="182" text-anchor="middle">☂ 비</text><rect x="560" y="196" width="120" height="26" rx="5" class="pk"/><text x="620" y="214" text-anchor="middle" class="w">! 케이크 상자</text></g>
+<g>
+<rect x="48" y="248" width="16" height="16" rx="3" class="rv"/><text x="70" y="261" class="s">처음 보는 것</text>
+<rect x="178" y="248" width="16" height="16" rx="3" class="card"/><rect x="178" y="248" width="16" height="16" rx="3" class="sme"/><text x="200" y="261" class="s">아침에 예고됨</text>
+<rect x="318" y="248" width="16" height="16" rx="3" class="pk"/><text x="340" y="261" class="s">타고 나서 · 도중에 생김</text>
+<rect x="498" y="248" width="16" height="16" rx="3" class="me"/><text x="520" y="261" class="s">경로가 바뀜</text>
+<rect x="612" y="248" width="16" height="16" rx="3" class="bg"/><text x="634" y="261" class="s">조용한 통근</text>
+</g>
+<text x="16" y="288" class="s">칸의 자리(요일)는 예일 뿐이다. 실제로는 요일에 묶지 않고 뽑는다(05-4)</text>
+</svg>
+<figcaption>한 주의 통근 열 번. 아래 줄이 목표하는 모습: 조용한 통근도 있고, 예고된 일과 깜짝이 섞이고, 경로가 두어 번 바뀐다</figcaption>
+</figure>
+<figure class="mock">
+<svg viewBox="0 0 720 300" role="img" aria-label="한계획의 경로 지도: 평소 신림에서 강남, 외근 후보 신도림 합정 홍대입구 시청 삼성 잠실, 퇴근 목적지 사당과 건대입구">
+<ellipse cx="360" cy="146" rx="260" ry="95" class="ln" style="stroke-width:6"/>
+<path d="M193 219 A260 95 0 0 0 490 228" class="sme" style="stroke-width:8"/>
+<path d="M193 219 A260 95 0 0 1 130 101" class="srv dash" style="stroke-width:6"/>
+<path d="M490 228 A260 95 0 0 0 592 103" style="stroke:var(--p);fill:none;stroke-width:6;stroke-dasharray:6 5"/>
+<circle cx="193" cy="219" r="11" class="me"/><text x="186" y="250" text-anchor="middle" class="b">집 · 신림</text>
+<circle cx="490" cy="228" r="11" class="me"/><text x="500" y="259" text-anchor="middle" class="b">회사 · 강남</text>
+<g class="rv"><circle cx="109" cy="171" r="8"/><circle cx="116" cy="113" r="8"/><circle cx="130" cy="101" r="8"/><circle cx="293" cy="54" r="8"/><circle cx="576" cy="199" r="8"/><circle cx="618" cy="159" r="8"/></g>
+<text x="94" y="176" text-anchor="end" class="s">신도림 · 4</text><text x="100" y="118" text-anchor="end" class="s">합정 · 8</text><text x="124" y="84" text-anchor="end" class="s">홍대입구 · 9</text><text x="293" y="36" text-anchor="middle" class="s">시청 · 14</text><text x="592" y="206" class="s">삼성 · 11</text><text x="634" y="164" class="s">잠실 · 14</text>
+<g class="pk"><circle cx="337" cy="241" r="8"/><circle cx="592" cy="103" r="8"/></g>
+<text x="337" y="270" text-anchor="middle" class="s">사당 · 회식, 들렀다 가기</text><text x="604" y="84" text-anchor="middle" class="s">건대입구 · 저녁 약속</text>
+<path d="M270 122 H300" class="sme" style="stroke-width:7"/><text x="310" y="127">평소 통근 · 전부 지하</text>
+<path d="M270 148 H300" class="srv dash" style="stroke-width:6"/><text x="310" y="153">외근 후보 · 숫자는 집에서 정거장 수</text>
+<path d="M270 174 H300" style="stroke:var(--p);fill:none;stroke-width:6;stroke-dasharray:6 5"/><text x="310" y="179">퇴근 목적지 · 회사에서 출발</text>
+</svg>
+<figcaption>한계획의 예. 평소 구간은 전부 지하라, 바뀌는 경로는 겉보기와 길이가 다른 곳으로 고른다(서쪽은 지상 구간과 당산철교, 동쪽은 잠실 환승과 한강)</figcaption>
+</figure>
+
+<h2>5. 항목</h2>
+<h3>1차: 다시 나눠 주기 (있는 것을 씀)</h3>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">05-1</td><td>두 번째 런부터 월요일을 푼다 <span class="st re">있는 것</span></td><td><ul>
+<li>1주차 월요일의 "변화를 줄이는" 규칙을 슬롯의 첫 런에만 적용: 평소 날 고정, 특수 승객 ×0.6·최대 1명</li>
+<li>두 번째 런부터의 1주차 월요일은 화요일과 같은 규칙으로 뽑음</li>
+<li>"봐주는" 규칙은 그대로 둠: 빈 좌석 1개로 시작, 무던한 승객이 많음, 출근에 양보 없음</li>
+</ul></td><td><ul><li>다시 시작하면 늘 가장 조용한 날</li><li>런 횟수는 슬롯에 있음(<code>profile.runs</code>)</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-2</td><td>처음 보는 것 줄 세우기 <span class="st re">있는 것</span></td><td><ul>
+<li>슬롯에 "본 것" 목록을 둠(특수 승객은 이미 있음: <code>profile.dex</code>. 옆자리 사건, 변수, 사정 소품, 페이크, 구간 전용 승객, 외근지로 넓힘)</li>
+<li>통근을 만들 때 안 본 것 가운데 이 통근에 어울리는 하나를 <b>반드시</b> 넣음. 나머지는 지금처럼 확률</li>
+<li>넣는 순서는 약한 것부터: 사정 소품·백팩·넓게 앉기 → 그날의 변수 → 취객·캐리어·통화 → 단체·통로 판매 → 페이크</li>
+<li>처음 본 순간 독백으로 소개(특수 승객의 방식을 그대로): "(꽃다발. 어딘가 가는 길이다)"</li>
+<li>옆자리 사건은 앉아야 나옴 → 안 본 사건이 남아 있으면 앉은 첫 구간에 45%가 아니라 반드시</li>
+<li>다 보면 이 규칙은 저절로 꺼짐(그 뒤는 05-4)</li>
+</ul></td><td><ul><li>재고 44가지가 확률에 맡겨져 있음(2장)</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-3</td><td>오늘의 머리기사 <span class="st re">있는 것</span></td><td><ul>
+<li>그날의 다른 점에 이름을 붙여 한 줄로: "오늘: ☂ 비 · 외근(합정)"</li>
+<li>보이는 곳: 주간 일정 칸, 계획표 화면의 파란 정보 줄, 통근 제목 카드(<a href="03_commute_split_v151.html">03</a>의 03-1), 일기 머리말</li>
+<li>하루의 세기(가정): 머리기사 없음 25% · 하나 45% · 둘 25% · 셋 5%</li>
+<li>타고 나서 생기는 것은 그 순간 화면 위에 "!"와 함께 뜨고, 정산과 일기에 머리기사로 남음</li>
+<li>이미 있는데 조용히 돌던 것도 머리기사가 됨(05-5)</li>
+</ul></td><td><ul><li>변화의 대부분이 이름 없는 확률</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-4</td><td>못 맞히게 하는 뽑기 규칙 <span class="st re">있는 것</span></td><td><ul>
+<li><b>달력에 묶지 않음</b>: 머리기사는 요일·주차와 상관없이 뽑음. 월급날·공휴일처럼 달력에 있는 일만 예외</li>
+<li><b>가방 뽑기</b>: 종류마다 한 번씩 다 나오기 전에는 같은 것이 다시 안 나옴. 다 나오면 섞어서 다시. 가방의 끝과 다음 처음이 같지 않게</li>
+<li><b>조용한 날을 일부러 둠</b>: 연달아 이틀까지. 큰 날이 연달아 오는 것도 가끔 허용(15%)</li>
+<li><b>예고와 깜짝을 반반</b>: 아침에 아는 것과 타고 나서 터지는 것</li>
+<li><b>예고는 가끔 빗나감</b>: 비 예보(70% 적중)처럼, 외근·약속도 10%는 당일 취소</li>
+<li><b>같은 사건도 한 가지가 다름</b>: 어느 역, 어느 칸, 누구와</li>
+<li><b>터지는 때를 고정하지 않음</b>: 구간의 20~80% 사이 아무 역</li>
+<li><b>슬롯에 기억</b>: 최근 통근 10번의 머리기사를 피하고, 다시 시작해도 이어짐</li>
+</ul></td><td><ul><li>기획자: "패턴이 읽히면 안 된다"</li><li>패턴이 읽히는 길 셋(2장)</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-5</td><td>조용히 돌던 변화를 드러내기 <span class="st re">있는 것</span></td><td><ul>
+<li><b>오늘의 흐름</b>: 지금은 60%의 날에만 한 줄 → 흐름이 있는 날은 늘 머리기사로("금요일 저녁: 강남·홍대에서 안 내림")</li>
+<li><b>행사일</b>: 평일 10%이고 퇴근 구간에 행사 역이 있을 때만 → 가방 뽑기에 넣어 첫 두 주 안에 한 번은 오게</li>
+<li><b>구간 전용 승객</b>: 외근·약속으로 그 구간에 처음 갈 때 한 명은 반드시</li>
+<li><b>칸마다 다른 붐빔</b>: "오늘은 3번 칸이 유독 한산" 같은 날을 머리기사로(승강장 칸 띠에는 이미 보임)</li>
+<li>규칙은 그대로, 뽑는 방식과 표시만 바뀜</li>
+</ul></td><td><ul><li>1장 표의 "이름 없이", "안 보임" 줄</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+
+<h3>2차: 경로를 자주 바꾼다</h3>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">05-6</td><td>외근을 앞으로, 더 여러 곳으로 <span class="st re">있는 것</span></td><td><ul>
+<li>1주차부터 나옴(튜토리얼을 하는 월요일만 빼고). 주 1~2회(지금 2주차부터 0~2회)</li>
+<li>거래처를 넓힘. 한계획: 홍대입구·삼성·잠실 → + 신도림(4정거장), 합정(8), 시청(14)</li>
+<li><b>길이도 변화</b>: 4정거장짜리 날과 14정거장짜리 날. 짧은 외근은 "못 앉아도 버틸 만한 날", 긴 외근은 "꼭 앉아야 하는 날"</li>
+<li>겉보기가 다른 곳을 고름: 지상 구간(신대방~신도림), 당산철교, 잠실 환승</li>
+<li>다른 캐릭터의 거래처도 같은 기준으로 넓힘</li>
+</ul></td><td><ul><li>기획자: 외근과 경로를 자주 바꿈</li><li>외근이 2주차부터라 초반에 닿지 못함</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-7</td><td>퇴근 목적지 <span class="st mk">새로 만듦</span></td><td><ul>
+<li>출근은 고정(닻), 퇴근이 바뀜. 평일 주 1~2회(가정)</li>
+<li><b>저녁 약속</b>: 회사 → 약속 장소. 한 방향만 하고 귀가는 건너뜀(주말 약속과 같은 틀). 약속 시각이 있음. 한계획: 건대입구(10정거장, 잠실 환승과 한강), 삼성(3)</li>
+<li><b>회식 장소</b>: 회식 카드를 고르면 출발역이 회식한 곳이 됨. 한계획: 사당(집까지 4, 짧고 취객 많음), 교대(7), 선릉(10)</li>
+<li><b>들렀다 가기</b>(장보기, 약국, 택배): 퇴근 구간의 가운데 역에서 내렸다 다시 탐. 통근이 두 토막이 되고, 다시 탈 때는 한 손에 짐. 자리 잡기를 두 번 함(쓸려 내린 뒤 다시 타는 틀을 씀)</li>
+<li>절반은 주간 일정에 예고, 절반은 회사에서 갑자기 생김(카드 화면에 "오늘 저녁 어때?" · 거절할 수 있음)</li>
+<li>보상: 약속 +30P 안팎, 들렀다 가기는 다음 날 아침 조건(아침밥: 출근 체력 +5)</li>
+</ul></td><td><ul><li>평일에 집·회사가 아닌 곳은 외근뿐</li><li>출근과 퇴근의 차이(<a href="03_commute_split_v151.html">03</a>)</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-8</td><td>낯선 구간 규칙 좁히기 <span class="st re">있는 것</span></td><td><ul>
+<li>지금: 낯선 역이 걸치면 관찰력 카드의 범위 줄을 가림. 그 거래처 3번째 방문부터 열림</li>
+<li>경로가 자주 바뀌면 관찰력을 산 사람의 카드가 자주 가려짐 → 스킬을 산 것이 벌처럼 느껴짐</li>
+<li>고침
+ <ul><li>가림은 <b>외근 출근</b>에만. 퇴근 목적지, 현지 퇴근은 가리지 않음</li>
+ <li>익숙함을 거래처가 아니라 <b>구간</b>(8개) 단위로 셈. 홍대입구에 두 번 갔으면 합정도 익숙함</li>
+ <li>3번째 → 2번째 방문부터(가정)</li></ul></li>
+<li>관찰력이 없는 사람에게는 지금도 차이가 없음(범위 줄이 원래 안 보임)</li>
+</ul></td><td><ul><li>v1.5 04-3의 규칙(<code>TUNE.fieldKnowN</code>)</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+
+<h3>3차: 새로 만드는 것</h3>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">05-9</td><td>나의 오늘의 사정: 틀 <span class="st mk">새로 만듦</span></td><td><ul>
+<li>하루를 관통하는 이야기 하나. <b>매일이 아니라 주에 1~2번</b>(가정)</li>
+<li>내 몸이나 손에 조건이 하나 붙고, 그것이 그날의 목표가 됨</li>
+<li>계획표 맨 위에 "오늘의 줄"로 붙음(일정 전용 계획의 틀). 적는 칸을 쓰지 않음</li>
+<li><b>출근 결과가 퇴근으로 이어짐</b>: 출근 결과 → 회사 화면의 한 줄과 카드 한 장 → 퇴근의 조건</li>
+<li>못 지켜도 런이 끝나지 않음. 이야기가 갈리고 일기에 남음</li>
+<li>예고되는 사정(발표 날)과 당일에 아는 사정(감기), 회사에서 생기는 사정(케이크)을 섞음</li>
+</ul></td><td><ul><li>승객에게는 "오늘의 사정"이 있는데(v1.5 02) 나에게는 없음</li><li>하루가 통근 두 번으로 끊겨 있음</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-10</td><td>나의 오늘의 사정: 첫 묶음 <span class="st mk">새로 만듦</span></td><td><ul>
+<li>7장 표의 후보 여섯 가운데 고름. 추천하는 첫 셋: 발표 날, 케이크 상자, 감기</li>
+<li>고르는 기준: 조작 하나가 눈에 띄게 달라질 것(손잡이를 못 잡음, 기침), 다른 재료와 맞물릴 것(6장)</li>
+<li>사정마다 일기 문장과 회사·집 화면의 한 줄이 따라옴</li>
+</ul></td><td><ul><li>7장</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-11</td><td>타고 나서 터지는 사건 <span class="st mk">새로 만듦</span></td><td><ul>
+<li>예고 없이 통근 도중에 칸에서 생기는 일. 머리기사의 "깜짝" 쪽을 맡음</li>
+<li>8장 표의 후보 여덟 가운데 고름. v1.5 05 칸 안 소동(승인 대기)의 넷을 여기서 다시 봄</li>
+<li>추천하는 첫 셋: 정차 지연, 두고 내린 물건, 아는 사람이 같은 칸에</li>
+<li>한 통근에 하나까지. 옆자리 사건(앉아야 나옴)과 달리 서 있어도 겪음</li>
+</ul></td><td><ul><li>"못 앉으면 사건도 못 봄"(1장 표)</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">05-12</td><td>단골 승객 <span class="st mk">새로 만듦</span></td><td><ul>
+<li>루틴 속의 서프라이즈: 같은 시각 같은 칸에서 자꾸 보는 얼굴 두세 명</li>
+<li>내리는 역이 늘 같아 "아는 사람"이 됨(읽기의 보상) → 어느 날은 다른 역에서 내림, 안 보임, 눈인사를 함</li>
+<li>v2 <a href="../v2/02_passenger_variety_v2.html">02</a>의 4장에 있는 기획. v1.51로 당겨 올지 정함</li>
+<li>1·2차를 해 본 뒤에 정하는 것을 추천</li>
+</ul></td><td><ul><li>루틴을 버리지 않으면서 어긋남을 만드는 재료</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+
+<h2>6. 맞물림: 같은 재료가 다른 문제가 된다</h2>
+<div class="tw"><table>
+<tr><th>재료 ×</th><th>만원 열차</th><th>한산한 날</th><th>긴 외근(14정거장)</th><th>눈 붙이기</th></tr>
+<tr><td><b>케이크 상자</b>(두 손)</td><td>손잡이를 못 잡아 밀림. 문 옆 자리 싸움이 됨</td><td>쉬운 날. 대신 급정거 한 번이 전부</td><td>-</td><td>무릎에 올리고 자면 떨어뜨릴 수 있음</td></tr>
+<tr><td><b>발표 날</b>(충돌 2회까지)</td><td>움직이지 않는 것이 답. 자리 욕심을 버림</td><td>빈자리로 가는 길의 충돌만 조심</td><td>거래처에서 발표: 길고 서서 감</td><td>자료를 한 번 더 읽을지, 잘지</td></tr>
+<tr><td><b>감기</b>(기침)</td><td>기침마다 민폐. 한산한 칸으로 옮길 이유</td><td>기침에 옆자리가 비기도 함</td><td>최대 체력이 낮아 꼭 앉아야 함</td><td>깊은 잠이 잘 옴(회복 큼, 지나칠 위험 큼)</td></tr>
+<tr><td><b>정차 지연</b>(깜짝)</td><td>서 있는 시간이 늚. 체력 싸움</td><td>앉아 있으면 덤으로 쉼</td><td>약속 시각에 걸림</td><td>자는 동안 멈춰 있어 얼마나 잤는지 더 헷갈림</td></tr>
+</table></div>
+<ul>
+<li>표의 칸은 따로 만드는 것이 아님. 재료마다 규칙 하나만 만들면 저절로 생기는 조합</li>
+<li>초반에는 서로를 죽이는 조합을 막음(케이크 상자 × 만원 × 큰 환승역의 쓸림): 슬롯 첫 12통근(가정)</li>
+</ul>
+
+<h2>7. 나의 오늘의 사정 후보 (05-10)</h2>
+<div class="tw"><table>
+<tr><th>사정</th><th>알게 되는 때</th><th>달라지는 것</th><th>목표와 이어짐</th></tr>
+<tr><td><b>발표 날</b></td><td>주간 일정에 예고</td><td><ul><li>한 손에 발표 자료 봉투</li><li>부딪힐 때마다 봉투가 구겨짐</li></ul></td><td><ul><li>출근: 충돌 2회까지로 도착</li><li>지킴 → 회사 카드 "발표 성공"(+25P), 퇴근 걸음이 가벼움</li><li>못 지킴 → "구겨진 자료"(팀장 호출과 같은 값)</li></ul></td></tr>
+<tr><td><b>케이크 상자</b></td><td>회사에서 생김(동료 생일, 집에 가져갈 케이크)</td><td><ul><li>두 손으로 듦: 손잡이를 못 잡음</li><li>앉으면 무릎에 올림</li></ul></td><td><ul><li>퇴근: 케이크가 세 단계로 찌그러짐(충돌·급정거에 밀림)</li><li>집 화면에 결과. 멀쩡하면 다음 날 체력 +10</li></ul></td></tr>
+<tr><td><b>감기</b></td><td>아침에 앎(전날 몸살 기운에서 이어짐)</td><td><ul><li>가끔 기침: 가까운 승객이 반 걸음 물러남, 민폐 +2</li><li>최대 체력 -10(지금의 몸살 규칙)</li></ul></td><td><ul><li>하루 종일. 회사 카드에 "반차 내고 병원"</li><li>노약자석 규칙(v1.5 03-10)과 이어짐</li></ul></td></tr>
+<tr><td><b>늦잠</b></td><td>당일 아침, 예고 없음</td><td><ul><li>열차 여유 0대</li><li>승강장에서 문을 고를 시간이 5초</li></ul></td><td><ul><li>출근: 지각하지 않기</li><li>지킴 → 일기 "아무도 모른다"</li></ul></td></tr>
+<tr><td><b>큰 짐</b>(화분, 택배 상자)</td><td>회사나 들른 곳에서 생김</td><td><ul><li>발 앞에 내려놓음: 서 있는 자리가 한 칸 더 필요</li><li>옮길 때마다 걸음이 느림</li></ul></td><td><ul><li>퇴근: 짐을 든 채 민폐 30 아래로</li><li>앉으면 무릎 위라 문제없음 → 앉을 이유가 커짐</li></ul></td></tr>
+<tr><td><b>새 구두</b></td><td>전날 상점에서 구두를 샀을 때</td><td><ul><li>서 있으면 소모 +15%</li><li>앉아 있으면 평소대로</li></ul></td><td><ul><li>하루 종일. 사흘 신으면 길이 들어 사라짐</li></ul></td></tr>
+</table></div>
+
+<h2>8. 타고 나서 터지는 사건 후보 (05-11)</h2>
+<div class="tw"><table>
+<tr><th>사건</th><th>내용</th><th>고를 것</th><th>출처와 품</th></tr>
+<tr><td><b>정차 지연</b></td><td>역 사이에서 열차가 20~40초 멈춤. 방송, 다들 한숨</td><td>서서 버티기 / 이 틈에 자리 옮기기 / 옆 칸으로</td><td>v1.5 05 · 작음</td></tr>
+<tr><td><b>감성 방송</b></td><td>기관사가 한마디. 칸의 분위기가 풀림(민폐가 빨리 가라앉음)</td><td>없음(받는 사건). 조용한 날의 작은 선물</td><td>v1.5 05 · 작음</td></tr>
+<tr><td><b>덥다·춥다</b></td><td>이 칸의 냉난방이 이상함. 한산하지만 체력이 더 빠짐</td><td>참기 / 옆 칸으로(빈 칸에는 이유가 있다)</td><td>v1.5 05 · 중간</td></tr>
+<tr><td><b>통로 판매 단속</b></td><td>통로 판매원 뒤로 단속이 따라옴. 통로가 두 번 쓸림</td><td>비켜서기</td><td>v1.5 05 · 작음</td></tr>
+<tr><td><b>두고 내린 물건</b></td><td>옆 승객이 내리며 자리에 물건을 둠</td><td>자리를 비우고 쫓아가 건넴(+P, 민폐 -) / 모른 척 / 그 자리에 앉음</td><td>새로 · 중간</td></tr>
+<tr><td><b>아는 사람이 같은 칸에</b></td><td>팀장이나 동료가 같은 칸에 탐</td><td>팀장 눈앞에서는 밀치기·노약자석의 민폐 2배 / 자리를 양보하면 다음 날 카드 한 장</td><td>새로 · 중간</td></tr>
+<tr><td><b>자리를 내주는 승객</b></td><td>내가 한계 자세(<a href="02_stamina_state_v151.html">02</a>)일 때 양보형 승객이 일어남. 런에 한 번</td><td>앉기 / 사양하기(+P)</td><td>새로 · 작음. 난이도에 영향</td></tr>
+<tr><td><b>전원 하차</b></td><td>열차 고장. 모두 내려 다음 열차를 탐. 드묾</td><td>승강장에서 문을 다시 고름. 여유는 쓰지 않음</td><td>새로 · 큼</td></tr>
+</table></div>
+
+<h2>9. v1·v1.5를 바꾸는 곳</h2>
+<ul><li><a href="00_diagnosis_v151.html">00</a>의 6장 표: v1 04 일정(1주차 월요일, 그날의 변수), v1 06 특수 승객의 등장, v1.5 04 외근(시작 주, 거래처, 낯선 구간), v1.5 05 칸 안 소동, v1.5 03 옆자리 사건의 빈도, v2 02 단골 승객</li>
+<li>조정값: 하루의 세기 분포, 외근·퇴근 목적지·사정의 빈도, 가방 뽑기의 기억 길이를 <code>TUNE</code>에 더함</li>
+<li>슬롯 저장에 "본 것" 목록과 최근 머리기사가 더해짐(예전 저장을 읽을 때 빈 값으로 시작)</li></ul>
+
+<h2>10. 미결 사항</h2>
+<ul>
+<li>1차만 넣고 해 본 뒤 2·3차의 양을 정할지(추천), 한꺼번에 승인할지</li>
+<li>하루의 세기 분포(없음 25%)가 맞는지. 초반에는 05-2가 통근마다 하나를 보장하므로 조용한 날이 실제로는 더 적음</li>
+<li>예고가 빗나가는 것(05-4의 10%)이 재미인지 짜증인지</li>
+<li>퇴근 목적지에서 귀가를 건너뛰는 것. 하루의 끝(03-6)이 약속 장소에서 나는 것이 어색하지 않은지</li>
+<li>외근이 주 1~2회면 "내 구간"의 익숙함이 덜 쌓임(v1.5 04의 미결과 같은 걱정)</li>
+<li>긴 경로(14정거장)는 지금 수치에서 스킬 없이 버티기 어려움. 난이도는 조건이 아니지만 첫 12통근에는 10정거장 아래만 나오게 할지</li>
+<li>시뮬레이션 봇은 사정·깜짝 사건에 대응하지 못함. 측정은 "오류 없이 도는지"만</li>
+<li>다른 캐릭터 셋의 거래처·퇴근 목적지 표(한계획만 적음)</li>
+</ul>
+
+<nav class="foot"><a href="04_plan_clarity_v151.html">← 04 계획표의 이해</a><a href="index.html">목록</a><span></span></nav>
+</div></body></html>

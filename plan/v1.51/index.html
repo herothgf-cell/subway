@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>추가 기획서 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span>계획대로, 2호선</span><span class="tag v">v1.51</span><span class="tag">초안 2026-12-17</span></div>
+<h1>추가 기획서 v1.51</h1><p>v1.5까지 넣은 게임을 외부 테스터가 해 보고 준 피드백 여섯 가지를 고치는 기획서입니다. 새 기능을 더하는 판이 아니라, 있는 것이 읽히고 느껴지게 하는 판입니다. 핵심은 여섯째 "하루하루의 서프라이즈"입니다. 수치는 모두 조정 전 가정값입니다.</p>
+<p style="margin-top:8px">함께 보는 문서: <a href="../../PLAN.md">PLAN.md</a> (현재 게임 기준 기획서, v1.5까지 반영) · <a href="../v1.5/index.html">추가 기획서 v1.5</a> · <a href="../v1/index.html">추가 기획서 v1</a> · <a href="../v2/index.html">추가 기획서 v2</a> · <a href="DECISIONS.md">DECISIONS.md</a> (v1.51 결정 기록)</p></header>
+
+<p class="note"><b>현황 (2026-12-17)</b>: 기획 초안. 항목 47개 모두 <b>승인 대기</b>, 게임 코드는 바꾸지 않았다. 배포본: <a href="https://herothgf-cell.github.io/subway/?dev=1">github.io</a> (v1.5까지).</p>
+<div class="list">
+<a href="00_diagnosis_v151.html"><span class="num">00</span><span><b>진단과 범위</b><span class="d">피드백 여섯 가지와 기획자의 해석, 코드로 확인한 근거, 뿌리 문제 넷, 우선순위, v1·v1.5를 바꾸는 곳</span></span><span class="tag">진단</span></a>
+<a href="01_gaze_camera_v151.html"><span class="num">01</span><span><b>시선과 카메라</b><span class="d">피드백 1·2. 흘끗과 자세히 보기를 나눠 눈을 피하는 법을 조작 하나로. 마우스 감도, 게임이 돌리는 카메라, 저절로 바뀌는 시점</span></span><span class="tag">승인 대기</span></a>
+<a href="02_stamina_state_v151.html"><span class="num">02</span><span><b>체력과 상태 표현</b><span class="d">피드백 3. 체력을 내 캐릭터의 자세, 화면 가장자리, 소리, 독백으로. 탈락하는 순간과 원인 요약</span></span><span class="tag">승인 대기</span></a>
+<a href="03_commute_split_v151.html"><span class="num">03</span><span><b>출근과 퇴근</b><span class="d">피드백 4. 통근 제목 카드와 차 안의 빛, 회사와 집을 장소로, 출근은 맞춰 가는 길·퇴근은 풀어 가는 길</span></span><span class="tag">승인 대기</span></a>
+<a href="04_plan_clarity_v151.html"><span class="num">04</span><span><b>계획표의 이해</b><span class="d">피드백 5. 통근 중 진행도 줄, 판정 방식 표시, 판정이 보이지 않는 계획 고치기, 포인트가 어디로 가는지</span></span><span class="tag">승인 대기</span></a>
+<a href="05_daily_surprise_v151.html"><span class="num">05</span><span><b>하루하루의 서프라이즈</b><span class="d">피드백 6, 핵심. 있는 것을 앞으로 당겨 줄 세우기, 오늘의 머리기사, 못 맞히게 하는 뽑기 규칙, 경로 바꾸기, 나의 오늘의 사정. "만든 것은 반복된다"에 대한 답</span></span><span class="tag">승인 대기</span></a>
+</div>
+
+<h2>관리 규칙 (v1.5와 같음)</h2>
+<ul>
+<li><b>기준 문서는 PLAN.md다.</b> 지금 게임의 규칙과 수치는 <a href="../../PLAN.md">PLAN.md</a>에 있다. v1.51 항목을 구현하면 PLAN.md의 해당 절을 지금 값으로 고친다.</li>
+<li><b>v1·v1.5 문서의 본문은 고치지 않는다.</b> v1.51이 그 규칙을 바꾸면 <a href="00_diagnosis_v151.html">00</a>의 6장 표에 적는다. 수치가 바뀌면 v1.5 01의 "지금 값"과 v1.5 91의 "측정 뒤 바뀐 것"에 한 줄 더한다.</li>
+<li><b>항목마다 번호가 있다.</b> "05-3"은 05 문서의 셋째 항목이다. 문서의 항목 표에 번호, 내용, 근거, 개발 승인 칸을 둔다.</li>
+<li><b>만들기 전에 항목마다 승인을 받는다.</b> 승인된 항목만 만든다. 결과는 항목 표의 "개발 승인" 칸과 <a href="DECISIONS.md">DECISIONS.md</a>에 적는다. 문서에 적혀 있다는 것만으로는 만들지 않는다.</li>
+<li><b>안을 나란히 적은 곳은 기획자가 고른다.</b> 문서의 "추천"은 기획 세션의 의견이고 결정이 아니다.</li>
+<li><b>확인은 직접 플레이로 한다.</b> 단계가 끝날 때마다 github.io에 배포한다. 시뮬레이션(<code>node tools/sim.js</code>)은 최종 코드에서 짧게 한 번, 난이도가 얼마나 움직였는지 기록하는 데만 쓴다.</li>
+<li><b>문서는 간결하게 쓴다.</b> 본문과 표 안의 글은 말머리 기호로 짧게 끊고, 화면에서 읽히는 모습은 대략적인 그림으로 보인다.</li>
+<li><b>뺀 항목은 표에서 지운다.</b> 뺀 까닭은 그 문서의 항목 표 아래 한 줄과 <a href="DECISIONS.md">DECISIONS.md</a>에 남긴다.</li>
+</ul>
+
+<h2>배지</h2>
+<div class="tw"><table>
+<tr><th>배지</th><th>뜻</th></tr>
+<tr><td><span class="st wait">승인 대기</span></td><td>기획은 있으나 개발할지 아직 정하지 않았다. 지금 v1.51의 항목은 모두 여기서 시작한다</td></tr>
+<tr><td><span class="st yes">승인</span></td><td>기획자가 개발하기로 정했다</td></tr>
+<tr><td><span class="st no">넣지 않음</span></td><td>기획자가 v1.51에 넣지 않기로 정했다</td></tr>
+<tr><td><span class="st ok">구현됨</span> <span class="st part">일부 구현</span></td><td>항목 하나가 게임에 들어갔다 / 들어간 것도 있고 남은 것도 있다</td></tr>
+<tr><td><span class="st ok">구현 완료 n/n</span> <span class="st part">일부 구현 n/m</span></td><td>문서 단위의 상태. 승인된 항목 m개 가운데 n개를 구현했다</td></tr>
+<tr><td><span class="st cond">조건부</span></td><td>먼저 풀어야 할 것이 있다. 항목 표의 내용 칸에 조건을 적는다</td></tr>
+<tr><td><span class="st pick">추천</span></td><td>안을 나란히 적은 곳에서 기획 세션이 권하는 안. 결정이 아니다</td></tr>
+<tr><td><span class="st re">있는 것</span> <span class="st mk">새로 만듦</span></td><td>05 문서에서 항목이 드는 품. 이미 만든 것을 다시 나눠 주는 일 / 새로 만드는 일</td></tr>
+</table></div>
+
+<h2>다음 개발 목록 (순서는 제안, 미확정)</h2>
+<p class="note">순서의 까닭은 <a href="00_diagnosis_v151.html">00</a>의 5장. 여섯째가 핵심이지만, 어지럽고 조작을 모르면 무엇을 넣어도 느끼기 전에 그만두므로 01을 먼저 둔다. 05는 셋으로 나눠 1차(있는 것 다시 나눠 주기)를 해 본 뒤 2·3차의 양을 정한다. 단계를 시작할 때 그 단계의 항목을 승인받는다.</p>
+<div class="tw"><table>
+<tr><th>순서</th><th>문서</th><th>항목</th><th>크기</th><th>상태</th><th>비고</th></tr>
+<tr><td>1</td><td><a href="01_gaze_camera_v151.html">01</a> 시선과 카메라</td><td>01-1 ~ 01-9 (9)</td><td>중간</td><td><span class="st wait">승인 대기</span></td><td><ul><li>먼저 정할 것: 시선 방식 가·나·다(01의 3장)</li><li>01-9는 조건부(01-5·01-7을 넣고도 어지러우면)</li><li>튜토리얼 글이 바뀜</li></ul></td></tr>
+<tr><td>2</td><td><a href="05_daily_surprise_v151.html">05</a> 서프라이즈 1차: 다시 나눠 주기</td><td>05-1 ~ 05-5 (5)</td><td>중간</td><td><span class="st wait">승인 대기</span></td><td><ul><li>새로 만드는 사건 없음. 뽑는 방식과 표시를 고침</li><li>슬롯 저장에 "본 것" 목록이 더해짐</li></ul></td></tr>
+<tr><td>3</td><td><a href="02_stamina_state_v151.html">02</a> 체력과 상태 표현</td><td>02-1 ~ 02-8 (8)</td><td>작음~중간</td><td><span class="st wait">승인 대기</span></td><td><ul><li>규칙을 바꾸지 않음. 4번과 나란히 할 수 있음(고치는 곳이 다름)</li><li>02-8 민폐는 선택</li></ul></td></tr>
+<tr><td>4</td><td><a href="04_plan_clarity_v151.html">04</a> 계획표의 이해</td><td>04-1 ~ 04-9 (9)</td><td>중간</td><td><span class="st wait">승인 대기</span></td><td><ul><li>04-8 바로 느끼는 보상은 선택(04-1~04-7을 해 본 뒤)</li><li>04-6은 03-8과 같은 코드</li></ul></td></tr>
+<tr><td>5</td><td><a href="03_commute_split_v151.html">03</a> 출근과 퇴근 + <a href="05_daily_surprise_v151.html">05</a> 서프라이즈 2차: 경로</td><td>03-1 ~ 03-9 (9), 05-6 ~ 05-8 (3)</td><td>큼</td><td><span class="st wait">승인 대기</span></td><td><ul><li>퇴근 목적지(05-7)와 "퇴근은 풀어 가는 길"(03-7)이 한 몸</li><li>먼저 정할 것: 03-5의 가·나, 03-7을 넣을지</li><li>03-1~03-4(신호)만 먼저 떼어 앞 단계에 붙일 수 있음</li></ul></td></tr>
+<tr><td>6</td><td><a href="05_daily_surprise_v151.html">05</a> 서프라이즈 3차: 내 사정과 깜짝 사건</td><td>05-9 ~ 05-12 (4)</td><td>큼</td><td><span class="st wait">승인 대기</span></td><td><ul><li>새로 만드는 양이 가장 많음. 사정·사건을 몇 개 만들지 고름(05의 7·8장)</li><li>v1.5 05 칸 안 소동의 항목을 여기서 다시 봄</li></ul></td></tr>
+</table></div>
+<ul>
+<li>v1.5에 남은 것(05 칸 안 소동 승인 대기, 06 문과 승강장 보류)과 v1에 남은 것(밸런스, 직접 플레이)은 각 목록에 그대로 둔다.</li>
+<li>직접 플레이 점검표(<code>PLAYTEST.md</code>)와 오류 수정 기록(<code>FIXES.md</code>)은 첫 단계를 구현할 때 이 폴더에 만든다.</li>
+</ul>
+
+</div></body></html>

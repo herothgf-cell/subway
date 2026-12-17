@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 체력과 상태 표현 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">02</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">피드백 3</span><span class="tag">초안 2026-12-17</span></div>
+<h1>체력과 상태 표현</h1><p>체력이 빠지는 것을 게이지가 아니라 내 캐릭터, 화면, 소리에서 느끼게 한다. 규칙은 그대로 두고 표현만 더한다</p></header>
+<p class="status">피드백 3(<a href="00_diagnosis_v151.html">00</a>) · 항목 8개 · 모두 승인 대기 · 수치는 가정값</p>
+
+<h2>1. 지금 있는 것 (코드로 확인)</h2>
+<ul>
+<li>체력 표시는 화면 왼쪽 위 게이지 하나. 색만 바뀜: 50 미만 노랑, 25 미만 빨강</li>
+<li>3D 쪽(<code>game3d.js</code>, <code>characters.js</code>)은 체력을 읽지 않음. 체력 100과 5의 내 캐릭터가 똑같이 섬</li>
+<li>깎일 때의 신호: 부딪히면 "체력 -3" 글자와 소리. 서 있어서 줄어드는 것(초당 0.22~0.31)은 아무 신호 없음</li>
+<li>0이 되면 그 자리에서 정산 화면 "체력 방전". 앞선 예고 없음</li>
+<li>이미 만든 것 가운데 쓸 수 있는 것
+ <ul><li>봇의 "지침" 자세(처져서 흔들림)</li>
+ <li>누적 피로 단계 이름(뻐근·지침·녹초)</li>
+ <li>휴대폰 보는 척의 화면 가장자리 어둡게, 눈 붙이기의 숨소리, 눈치 순간의 박동 소리</li></ul></li>
+</ul>
+
+<h2>2. 방향</h2>
+<ul>
+<li><b>눈이 가는 곳에 둔다.</b> 플레이어는 화면 가운데의 승객을 봄. 상태는 내 캐릭터의 몸, 화면 가장자리, 귀로</li>
+<li><b>세 단계로 나눈다.</b> 게이지 색과 같은 문턱에 하나를 더함: 50(지침), 25(위험), 10(한계)</li>
+<li><b>알려 주고 끝내지 않는다.</b> 낮아졌을 때 "지금 할 수 있는 일"을 한 줄로</li>
+<li><b>규칙은 바꾸지 않는다.</b> 소모·회복·탈락 조건은 그대로. 걸음이 느려지는 식의 벌을 더하지 않음</li>
+<li>어지러움(<a href="01_gaze_camera_v151.html">01</a>)과 부딪치지 않게: 카메라를 흔들거나 출렁이게 하지 않음</li>
+</ul>
+
+<h2>3. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 300" role="img" aria-label="체력 세 단계: 50 아래는 어깨가 처지고, 25 아래는 무릎을 짚고 화면 가장자리가 붉어지며, 10 아래는 휘청이고 심장 소리가 난다">
+<rect x="8" y="8" width="226" height="226" rx="8" class="bg"/><rect x="247" y="8" width="226" height="226" rx="8" class="bg"/><rect x="486" y="8" width="226" height="226" rx="8" class="bg"/>
+<!-- 붉은 가장자리 -->
+<rect x="252" y="13" width="216" height="216" rx="5" class="sred" style="stroke-width:10;opacity:.35"/>
+<rect x="497" y="19" width="204" height="204" rx="3" class="sred" style="stroke-width:22;opacity:.5"/>
+<text x="24" y="36" class="b">50 아래 · 지침</text><text x="266" y="40" class="b">25 아래 · 위험</text><text x="516" y="50" class="b">10 아래 · 한계</text>
+<g transform="translate(0,-14)">
+<!-- 사람 1: 어깨 처짐 -->
+<circle cx="120" cy="92" r="16" class="me"/><path d="M120 108 L118 170" class="sme" style="stroke-width:14;stroke-linecap:round"/><path d="M118 170 L108 226 M118 170 L130 226" class="sme" style="stroke-width:10;stroke-linecap:round"/><path d="M119 122 L98 160 M119 122 L140 160" class="sme" style="stroke-width:8;stroke-linecap:round"/>
+<!-- 사람 2: 무릎 짚음 -->
+<circle cx="372" cy="112" r="16" class="me"/><path d="M364 126 L346 176" class="sme" style="stroke-width:14;stroke-linecap:round"/><path d="M346 176 L356 204 L344 230 M346 176 L372 200 L366 230" class="sme" style="stroke-width:10;stroke-linecap:round"/><path d="M360 138 L368 196" class="sme" style="stroke-width:8;stroke-linecap:round"/>
+<!-- 사람 3: 휘청 -->
+<circle cx="612" cy="104" r="16" class="me"/><path d="M606 118 L590 172" class="sme" style="stroke-width:14;stroke-linecap:round"/><path d="M590 172 L574 228 M590 172 L606 228" class="sme" style="stroke-width:10;stroke-linecap:round"/><path d="M602 130 L632 96" class="sme" style="stroke-width:8;stroke-linecap:round"/><circle cx="636" cy="90" r="9" class="ssub"/><path d="M560 120 q-10 20 0 40 M548 112 q-14 28 0 56" class="ssub"/>
+</g>
+<text x="121" y="254" text-anchor="middle" class="s">어깨가 처짐 · 숨 한 번</text>
+<text x="360" y="254" text-anchor="middle" class="s">무릎을 짚음 · 거친 숨 · 가장자리 붉음</text>
+<text x="599" y="254" text-anchor="middle" class="s">손잡이에 매달려 휘청 · 심장 소리</text>
+<rect x="150" y="268" width="420" height="26" rx="13" class="card"/><rect x="150" y="268" width="420" height="26" rx="13" class="ln"/><text x="360" y="286" text-anchor="middle">(다리가 후들거린다. 문 옆에 기대기라도 하자)</text>
+</svg>
+<figcaption>문턱을 넘을 때마다 자세가 바뀌고, 처음 넘는 순간 독백이 할 수 있는 일을 한 줄로 알려 준다(아래 줄)</figcaption>
+</figure>
+
+<h2>4. 항목</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">02-1</td><td>내 캐릭터의 자세</td><td><ul>
+<li>50 아래: 어깨가 처지고 고개가 조금 숙여짐. 걸음의 통통 튐(콤보 연출)이 꺼짐</li>
+<li>25 아래: 멈춰 서면 무릎을 짚음. 손잡이를 잡으면 팔에 매달림</li>
+<li>10 아래: 좌우로 휘청(그리기만. 실제 위치와 충돌은 그대로)</li>
+<li>봇의 "지침" 자세를 내 캐릭터에 옮겨 씀</li>
+<li>앉으면 풀리고, 앉은 채 회복되는 동안 등을 기대는 자세</li>
+<li>1인칭(V)에서는 몸이 안 보임 → 02-2·02-3이 대신함</li>
+</ul></td><td><ul><li>피드백 3 "캐릭터에도 변화가 있어야"</li><li>3D가 체력을 읽지 않음</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">02-2</td><td>화면 가장자리</td><td><ul>
+<li>25 아래: 가장자리가 붉게, 숨에 맞춰 천천히 진해졌다 옅어짐(주기 2.4초, 가정)</li>
+<li>10 아래: 더 진하고 빠르게(주기 1.2초), 화면 색이 조금 빠짐</li>
+<li>눈치 순간의 어두운 덮개, 휴대폰 보는 척의 가장자리와 겹치면 붉은 쪽만 남김</li>
+<li>카메라는 움직이지 않음</li>
+</ul></td><td><ul><li>눈은 화면 가운데에 있음. 가장자리는 시야 어디서나 느껴짐</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">02-3</td><td>소리</td><td><ul>
+<li>50을 처음 넘을 때: 숨 한 번</li>
+<li>25 아래: 거친 숨이 이어짐</li>
+<li>10 아래: 낮은 심장 소리(눈치 순간의 박동과 높이가 다르게)</li>
+<li>M으로 끄면 함께 꺼짐. 눈을 붙인 동안에는 내지 않음</li>
+</ul></td><td><ul><li>화면을 보지 않아도 알 수 있어야 함</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">02-4</td><td>독백으로 할 수 있는 일</td><td><ul>
+<li>문턱(50·25·10)을 통근에서 처음 넘는 순간 내 독백 한 줄. 문턱마다 한 번</li>
+<li>상황에 맞는 것을 고름
+ <ul><li>가까이에 빈자리: "(저기 자리. 가자)"</li>
+ <li>빈자리 없음, 문 옆이 빔: "(문 옆에 기대기라도 하자)"</li>
+ <li>손잡이를 안 잡고 있음: "(손잡이를 잡아야 덜 흔들린다)"</li>
+ <li>옆 칸이 한산함: "(옆 칸이 덜 붐빈다)"</li>
+ <li>커피가 남음: "(커피를 마실 때다)"</li></ul></li>
+<li>10 아래에서는 화면 위 알림도 한 줄: "체력이 바닥납니다. 0이 되면 이번 주 통근이 끝납니다"</li>
+</ul></td><td><ul><li>"인식 못 하다 게임 오버": 낮은 줄 알아도 무엇을 할지 모르면 같음</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">02-5</td><td>게이지가 반응하게</td><td><ul>
+<li>한 번에 2 넘게 깎이면 게이지의 깎인 만큼이 잠깐 하얗게 남았다 사라짐</li>
+<li>25 아래에서는 게이지 테두리가 깜박임</li>
+<li>깎이는 순간과 문턱을 넘는 순간, 화면 가운데 아래에 작은 체력 막대가 1.5초 떴다 사라짐</li>
+<li>서서 줄어드는 양이 큰 자리(주변 6명, 취객 옆)에서는 게이지 옆에 ▼▼</li>
+</ul></td><td><ul><li>게이지가 화면 구석에 있고 색만 바뀜</li><li>서서 줄어드는 것은 신호가 없음</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">02-6</td><td>탈락하는 순간</td><td><ul>
+<li>0이 되면 바로 정산으로 넘기지 않음</li>
+<li>1.5초(가정): 무릎이 꺾이고 화면이 가장자리부터 어두워지며 소리가 멀어짐</li>
+<li>옆 승객 한 사람이 돌아봄("괜찮으세요?")</li>
+<li>그 뒤 정산 화면. 규칙(탈락)은 그대로</li>
+</ul></td><td><ul><li>지금은 예고 없이 화면이 바뀜</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">02-7</td><td>탈락 화면의 원인 요약</td><td><ul>
+<li>"체력 방전" 화면에 이번 통근에서 체력이 어디서 빠졌는지 세 줄까지
+ <ul><li>예: 서서 간 7정거장 -58 · 부딪힘 6번 -18 · 취객 옆 -9</li></ul></li>
+<li>가장 큰 줄에 맞춘 한마디: "다음에는: 사람이 적은 문 옆에 기대면 덜 빠집니다"</li>
+<li>탈락하지 않은 통근의 정산에도 한 줄로 작게(체력이 30 넘게 빠졌을 때만)</li>
+<li>통근 중 체력이 깎인 까닭을 종류별로 세어 두어야 함(지금은 합계만)</li>
+</ul></td><td><ul><li>끝난 뒤에라도 까닭을 알아야 다음이 달라짐</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+<tr><td class="id">02-8</td><td>민폐도 같은 틀로</td><td><ul>
+<li>민폐 100도 탈락인데 표시가 게이지뿐인 것은 같음</li>
+<li>70 넘으면: 가까운 승객 두세 명이 나를 흘끗 돌아봄, 혀 차는 소리</li>
+<li>90 넘으면: 화면 가장자리에 눈총 표시, 독백 "(다들 나를 본다. 가만히 있자)"</li>
+<li>피드백에 직접 나온 것은 아님. 02-1~02-7을 넣을 때 함께 넣을지만 정함</li>
+</ul></td><td><ul><li>같은 뿌리(<a href="00_diagnosis_v151.html">00</a>의 3장)</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+
+<h2>5. 다른 문서와의 연결</h2>
+<ul>
+<li><b>출근과 퇴근(<a href="03_commute_split_v151.html">03</a>)</b>: 회사·집 화면의 내 캐릭터도 같은 단계의 자세로(지쳐서 책상에 엎드림, 멀쩡히 앉음)</li>
+<li><b>서프라이즈(<a href="05_daily_surprise_v151.html">05</a>)</b>: 내가 한계 자세일 때 양보형 승객이 자리를 내주는 깜짝 사건 후보(05-11)</li>
+<li><b>개발용 패널</b>: 체력을 50·25·10으로 바로 맞추는 시험 버튼(지금 시험 키 2는 -20)</li>
+</ul>
+
+<h2>6. 미결 사항</h2>
+<ul>
+<li>문턱 셋(50·25·10)이 맞는지. 최대 체력이 60까지 내려가는 날(누적 피로)에는 비율로 볼지</li>
+<li>독백이 잦으면 잔소리가 됨: 문턱마다 통근에 한 번이면 되는지</li>
+<li>붉은 가장자리가 눈 붙이기의 붉은 눈꺼풀 화면과 헷갈리지 않는지</li>
+<li>02-6의 1.5초를 건너뛰는 키를 둘지</li>
+</ul>
+
+<nav class="foot"><a href="01_gaze_camera_v151.html">← 01 시선과 카메라</a><a href="index.html">목록</a><a href="03_commute_split_v151.html">03 출근과 퇴근 →</a></nav>
+</div></body></html>
