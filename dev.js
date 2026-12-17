@@ -207,7 +207,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <div class="dvrow">${DEV_RT.speed!==1?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}배속 <span class="dvseg">${[.5,1,2,4].map(v=>`<button data-sp="${v}"${DEV_RT.speed===v?' class="on"':""}>×${v}</button>`).join("")}</span></div>
    <p class="dvnote">시간을 키우지 않고 한 화면에 게임 계산을 여러 번 돌린다(×2는 2번, ×4는 4번). 앉은 채 건너뛰기(X)와 겹치면 곱해진다.</p>
    <label class="dvck"><input type="checkbox" data-rt="staLock"${DEV_RT.staLock?" checked":""}> ${DEV_RT.staLock?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}체력 고정<small>통근 중 체력이 줄지 않는다(늘어나는 것은 그대로). 배치·연출 확인용. 시험 버튼 "체력 -20"은 들어간다</small></label>
-   ${crushHtml()}
+   ${crushHtml()}${ctlHtml()}
    <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 붕괴·체력 -20·민폐는 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
    <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>
    <h4>지금 일으키기</h4>
@@ -222,6 +222,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <p class="dvnote">앉아서 할 일은 앉을 때 게임 화면의 띠에서 번호로 고릅니다. 노약자석 핀잔은 "아픈 날"을 켜고 노약자석에 앉아 있으면 옵니다. 같은 사건은 하루 한 번이지만 이 버튼은 그 제한을 건너뜁니다.</p>
    <p class="dvnote">${on?"다음 역으로는 순간이동이 아니라 빨리 감기입니다(서 있으면 체력이 줄고 피로가 쌓입니다). 어르신 양보는 앉아 있을 때만 켜집니다.":"통근 중에만 쓸 수 있습니다."}</p>`;
   el.onchange=e=>{const t=e.target,s=t.dataset.s;
+    if(t.dataset.ctl){const k=t.dataset.ctl;let v=t.value;if(k!=="camFx"){v=parseFloat(v);if(!isFinite(v))return;if(k==="sensK")v=Math.min(2,Math.max(.5,v));else v=Math.max(0,v);}CTL[k]=v;tabs.show(el);refresh();return;}   // 조작 개선 시험 (v1.51 01): 저장하지 않음
     if(t.dataset.cr){const k=t.dataset.cr,v=t.type==="checkbox"?(t.checked?1:0):parseFloat(t.value);if(isFinite(v))CRUSH[k]=Math.max(0,v);tabs.show(el);refresh();return;}   // 만원 지하철 시험판 (v1.51 90-1): 저장하지 않음
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다
     if(t.dataset.pv){profile.fpView=t.checked;saveProfile();tabs.show(el);refresh();return;}   // 1인칭 시점: 게임의 V 키와 같은 슬롯 설정
@@ -240,6 +241,23 @@ function crushHtml(){
   return `<h4>만원 지하철 시험판<small>v1.51 90-1 · 가정값 · 저장하지 않음</small></h4>
    ${CRUSH_UI.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-cr="${k}" type="number" step="${st}" min="0" value="${CRUSH[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${CRUSH_DEF[k]}</small></div>`).join("")}
    <label class="dvck"><input type="checkbox" data-cr="offboard"${CRUSH.offboard?" checked":""}> ${mk("offboard")}모든 역에서 승강장으로 내려짐<small>문턱까지 밀리면 내려진다. 끄면 S등급 환승역만 본편대로</small></label>`;}
+
+/* 조작 개선 시험 (v1.51 01-1~01-3, 01-5~01-8을 시험판에만): ?dev=1&ctl=1 또는 &crush=1일 때만. 바로 들어가고 저장하지 않는다(새로고침하면 기본값). 일시정지 화면 설정과 슬롯 저장은 건드리지 않는다 */
+const CTL_DEF={};
+function ctlHtml(){
+  if(typeof CTL_ON==="undefined"||!CTL_ON)return "";
+  for(const k in CTL)if(!(k in CTL_DEF))CTL_DEF[k]=CTL[k];
+  const mk=k=>CTL[k]!==CTL_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"",opt=(k,list)=>`<select data-ctl="${k}">${list.map(([v,n])=>`<option value="${v}"${String(CTL[k])===String(v)?" selected":""}>${n}</option>`).join("")}</select>`,
+    num=(k,n,st,w)=>`<div class="dvrow">${mk(k)}${n} <input data-ctl="${k}" type="number" step="${st}" min="0" value="${CTL[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${CTL_DEF[k]}</small></div>`;
+  return `<h4>조작 개선 시험<small>v1.51 01 · 시험판에만 · 저장하지 않음</small></h4>
+   <div class="dvrow">${mk("glanceCap")}흘끗만으로 오르는 상한 ${opt("glanceCap",[[2,"2 알아챔에서 멈춤 (추천)"],[3,"3 눈 마주침까지"]])}</div>
+   ${num("sensK","마우스 감도 배수","0.1","0.5~2 · 기본 감도 0.0018rad/px에 곱함. 좌우 방향키에도")}
+   <div class="dvrow">${mk("camFx")}카메라 연출 ${opt("camFx",[["normal","보통"],["reduce","줄임"]])}</div>
+   <div class="dvrow">${mk("shake")}화면 흔들림 ${opt("shake",[[1,"보통"],[.4,"약하게"],[0,"끔"]])}</div>
+   ${num("lookFov","자세히 보기 시야각 (°)","1","보통 74°. 카메라 연출 줄임이면 당기지 않음")}
+   ${num("camBack","어깨 너머 카메라 뒤 거리 (m)","0.05","01-9 열어 두기만. 지금 값")}
+   ${num("camSide","어깨 너머 카메라 오른쪽 거리 (m)","0.02","01-9 열어 두기만. 지금 값")}
+   <p class="dvnote">자세히 보기: 화면을 클릭해 마우스를 잠근 뒤 좌클릭을 누르고 있는 동안. 손을 떼면 눈을 피합니다.</p>`;}
 
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
