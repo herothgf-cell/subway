@@ -3083,7 +3083,6 @@ function carHud(g){   // 07-5 열차 안의 내 위치: 10칸 띠와 "3-2 문". 
 /* v1.5 09-6·09-7 처음 안내 (2026-12-15 기획자 결정: 새 틀(09-4) 없이 지금 있는 한 줄 알림으로 처음 한 번만). 본 것은 슬롯 프로필 profile.tips에 남는다(예전 슬롯은 빈 것으로 시작).
    튜토리얼 통근에서는 뜨지 않고, 눈을 감은 동안은 알림이 안 보이므로 본 것으로 치지 않는다. 같은 글은 가이드("칸 옮기기")에서도 읽는다 */
 const TIP_TXT={
-  carStrip:()=>"탈 칸도 고릅니다. 10칸 띠에서 칸을 누르면 그 칸의 문 네 개가 보입니다. 막대는 붐빔, ▲는 내릴 역 계단 칸입니다. 끝 칸은 한산합니다.",
   carDoor:()=>"연결문입니다. E로 옆 칸에 갑니다(한 통근에 "+TUNE.carMoveMax+"번). 창 너머를 보면 옆 칸의 붐빔이 보입니다. 옮기면 찜은 풀립니다.",
   carFar:()=>"계단(▲ "+(run&&run.stairCar||"")+"번 칸)에서 먼 칸입니다. 내리면 "+TUNE.carFarSec+"초쯤 더 걷습니다. 여유가 없는 날엔 지각할 수 있습니다."};
 const tipMs=t=>Math.round(clamp(String(t).length*70,2600,12000));   // 처음 안내가 떠 있는 시간: 한 글자 0.07초, 2.6~12초
@@ -5534,7 +5533,7 @@ function showPlatform(){
   run.cand=genCandidates((run.fx&&run.fx.cand||0)+(sk("routine")?1:0));run.picks=[];preApply();run.dv=dv;run.reroll=sk("routine")>=3||!!(run.fx&&run.fx.planReroll);   // 회사 카드 "일정 조율"도 칼각 루틴 3단계처럼 후보 1개를 새로 뽑는다
   run.doorSeats=sk("regular")>=2?[0,1,2,3].map(()=>irand(0,2)):null;
   carsRoll();   // v1.5 07-4 이 열차의 칸별 붐빔. 고른 칸(지난번 칸)의 문 네 개가 안내판에 보인다
-  {const e=run.leg==="pm"&&run.sched[run.day].event;if(e)toast("오늘 저녁 "+e.st+"에서 "+e.n+". 그 역에서 많이 내리고 탑니다.");}
+  // 2026-12-17 기획자 의견: 행사 알림은 문 고르기 위에 띄우지 않는다. "오늘" 칸의 ★ 행사에 마우스를 올리거나 ?를 누르면 역과 행사 이름
   if(run.dev1){devBoard();return;}   // 개발용 상황: 주간 일정·장착·계획표를 건너뛰고 문 고르기(또는 바로 탑승)로 (19)
   if(run.day===0&&run.leg==="am"&&!run.weekShown){run.weekShown=true;showWeek(()=>afterPlatform());return;}
   afterPlatform();
@@ -5630,14 +5629,14 @@ function showDoors(){   // 21 시안 B (2026-12-01 승인): 목표는 도착지�
    <div class="pstat">
     <div class="ptile"><div class="pth">체력 <button class="ti" data-tip="sta">?</button>${fs?`<span class="chip cf">${FAT_STAGE[fs]}</span>`:""}<span class="pv">${Math.round(run.stamina)} <small>/ ${maxSta()}</small></span></div>
      <div class="pgauge"><i class="gcur" style="width:${clamp(run.stamina/raw*100,0,100)}%"></i><i class="groom"></i>${lost?`<i class="glock" style="width:${lost/raw*100}%"></i>`:""}</div></div>
-    <div class="ptile"><div class="pth">오늘 <button class="ti" data-tip="today">?</button></div><div class="today"><span class="ic">${TD[0]}</span>${TD[1]}${d.event?' <span class="chip cp">★ 행사</span>':""}${d.pay?' <span class="chip cdk">월급날</span>':""}</div></div>
+    <div class="ptile"><div class="pth">오늘 <button class="ti" data-tip="today">?</button></div><div class="today"><span class="ic">${TD[0]}</span>${TD[1]}${d.event?` <span class="chip cp evc">★ 행사<span class="hov hr"><b>${d.event.st} · ${d.event.n}</b>오늘 퇴근길, 이 역에서 2배로 타고 내림</span></span>`:""}${d.pay?' <span class="chip cdk">월급날</span>':""}</div></div>
    </div>
    ${tutLeg()?`<div class="tutp"><small>튜토리얼 1/${TUT_TOTAL}</small>덜 붐비는 문 앞에 서자. 첫 출근이라 오늘은 한산하다.</div>`:""}
    ${infoHtml()}${carStripHtml()}<div class="pdh">${tutLeg()||!run.cars?"":run.car+"번 칸의 "}어느 문 앞에 설까요? <button class="ti" data-tip="board">?</button>${sk("regular")?'<span class="chip cn" style="margin-left:auto">단골 칸: 안내판 정확</span>':run.fx&&run.fx.exactBoard?'<span class="chip cn" style="margin-left:auto">오늘은 안내판 정확</span>':""}</div>
    <div class="doors">${dv.map((v,i)=>{const l=lab(v);return `<button class="door" data-i="${i}"><div class="n">${i+1}<small>번 문</small></div><div class="dmeter">${[0,1,2].map(n=>`<i${n<l[2]?` style="background:${mc[l[2]-1]}"`:""}></i>`).join("")}</div><span class="chip ${l[1]}">${l[0]}</span>${run.doorSeats?`<span class="seats">곧 빌 자리 ${run.doorSeats[i]}</span>`:""}</button>`;}).join("")}</div>
    <div class="btns"><button class="btn ghost" id="bskip">열차 한 대 보내기</button><span class="late${left<0?" bad":""}">${left<0?"지각":"여유 "+left+"대"} <button class="ti" data-tip="late">?</button></span>${sk("alarm")>=2?`<span class="late" style="margin-left:auto">다음 열차 <span class="chip ${lab(run.nextCrowd.reduce((a,c)=>a+c.w,0)/3)[1]}">${lab(run.nextCrowd.reduce((a,c)=>a+c.w,0)/3)[0]}</span></span>`:""}</div>`);
   $("sheet").classList.add("cc");   // 22 UI 컨셉 C 2단계
-  if(!tutLeg()&&run.cars)tipOnce("carStrip");   // v1.5 09-6 튜토리얼 다음 통근의 승강장: 10칸 띠 읽는 법 (처음 한 번)
+  // v1.5 09-6 승강장 10칸 띠 처음 안내는 2026-12-17 기획자 의견으로 뺌 (문 버튼을 가렸다. 띠 읽는 법은 "어느 칸에 탈까요?"의 ?와 가이드에)
   document.querySelectorAll(".door").forEach(b=>b.onclick=()=>startLeg(+b.dataset.i));
   $("bskip").onclick=skipTrain;
   document.querySelectorAll(".pcar").forEach(b=>b.onclick=()=>{carPick(+b.dataset.c);sfx("tick");showDoors();});   // v1.5 07-4 칸 고르기
