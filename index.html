@@ -2385,7 +2385,7 @@ function myCar(g,dt,movers){
   for(const q of movers){if(q.state==="gone"||q.state==="seated"||(q.state==="boarding"&&q.step===0))continue;
     const ex=q.x-c.x,ey=q.y-c.y,e=hyp(ex,ey);if(e>=CAR_R||e<.01)continue;const o=CAR_R-e,fix=q.slot&&q.state==="standing",k=fix?0:.7;
     q.x+=ex/e*o*k;q.y+=ey/e*o*k;if(k)constrain(q);c.x-=ex/e*o*(1-k);c.y-=ey/e*o*(1-k);
-    if(c.v>35&&c.cd<=0&&o>3){c.cd=1.4;const n=Math.round(4*(1-.2*sk("face"))*10)/10;g.nuis+=n;g.fx.push({x:c.x,y:c.y-20,t:0,txt:"캐리어가 부딪힘 · 민폐 +"+n});say(q,pick(["앗, 발…","캐리어 좀…","(움찔)"]));sfx("bump");}}
+    if(c.v>35&&c.cd<=0&&o>3){c.cd=1.4;const n=Math.round(crushNuis(g,4*(1-.2*sk("face")))*10)/10;g.nuis+=n;g.fx.push({x:c.x,y:c.y-20,t:0,txt:"캐리어가 부딪힘 · 민폐 +"+n});say(q,pick(["앗, 발…","캐리어 좀…","(움찔)"]));sfx("bump");}}
   near();constrain(c);
   // 부딪힘 판정 속도는 내가 걸어간 속도로 잰다(둘러보느라 몸을 돌려 캐리어가 옆으로 돌아오는 것은 민폐로 치지 않는다)
   const mv=c.px==null?0:hyp(pl.x-c.px,pl.y-c.py);c.px=pl.x;c.py=pl.y;
@@ -2631,8 +2631,14 @@ const CRUSH={
   rideDot:.5,       // 가정값: 걷는 쪽과 물결의 방향이 이만큼 맞으면 타기(cos 60°), 반대로 이만큼이면 거스르기
   rideFast:.3,      // 가정값: 물결을 타면 걸음 +30%
   againstSlow:.3,   // 가정값: 거스르면 걸음 -30%
-  againstSta:1.5    // 가정값: 거스르는 동안 체력 초당 더 닳음
+  againstSta:1.5,   // 가정값: 거스르는 동안 체력 초당 더 닳음
+  nuisK:.4,         // 2026-12-17 기획자 의견("만원일 때는 민폐 좀 낮춰도"): 몸이나 짐이 사람에게 닿거나 미는 민폐에 곱함 (가정값)
+  waveCap:20        // 가정값: 한 번 정차에서 물결 속(정차 중 g.inFlow)에 오르는 그 민폐의 상한 (배수를 곱한 뒤)
 };
+function crushNuis(g,n){   // 몸이 닿아 오르는 민폐 n(본편 값)을 돌려준다. 시험판이면 ×nuisK, 정차 중 물결 속이면 그 정차에서 waveCap까지만. 꺼져 있으면 n 그대로
+  if(!crushOn(g)||!(n>0))return n;n*=CRUSH.nuisK;
+  if(g.phase==="dwell"&&g.inFlow){if(g.crWaveSt!==g.st){g.crWaveSt=g.st;g.crWaveN=0;}n=Math.min(n,Math.max(0,CRUSH.waveCap-g.crWaveN));g.crWaveN+=n;}
+  return n;}
 const crushOn=g=>CRUSH_ON&&!!g&&!g.tut;
 function crushRows(g,max,mk){   // mk: 사람을 만드는 함수 (옆 칸에서는 남은 구간에서 내릴 사람)   // 가: 가운데 통로 두 줄. 칸 양 끝 연결문 앞은 비운다. 줄을 엇갈려 x 순서대로 번갈아 세워, 수가 모자라도 칸 전체에 고르게 선다
   const pos=[],x0=CAR.x+60,x1=CAR.x+CAR.w-60;
@@ -3013,7 +3019,7 @@ function carGo(g,dir){   // 07-1 연결 통로로 들어간다: 화면이 어두
   const P=g.pl,nb=carNb(g,dir),stand=g.ps.filter(p=>p.state==="standing").length;
   g.carMoves=(g.carMoves||0)+1;g.pass={dir,t:0,from:g.car,to:nb.c,mid:false,off:false,done0:new Set(g.jolts.filter(j=>j.done)),gang:0};
   for(const k of CAR_KEYS)keys[k]=false;g.cdOpen[dir<0?0:1]=1;sfx("tick");
-  if(Math.max(stand,nb.n)>=TUNE.carBusyN&&(hasCar()||eq("pack")&&!P.packFront)){const n=Math.round(TUNE.carBagNuis*(1-.2*sk("face")));g.nuis+=n;   // 07-6 캐리어·뒤로 멘 백팩으로 붐비는 칸을 지난다
+  if(Math.max(stand,nb.n)>=TUNE.carBusyN&&(hasCar()||eq("pack")&&!P.packFront)){const n=Math.round(crushNuis(g,TUNE.carBagNuis*(1-.2*sk("face"))));g.nuis+=n;   // 07-6 캐리어·뒤로 멘 백팩으로 붐비는 칸을 지난다
     g.fx.push({x:P.x,y:P.y-26,t:0,txt:(hasCar()?"캐리어를 끌고":"백팩을 멘 채")+" 붐비는 칸을 지남 · 민폐 +"+n});}
   const f=$("carfx");if(f&&f.classList){f.querySelector("b").textContent=g.car+"번 칸 → "+nb.c+"번 칸 · 연결 통로";f.classList.add("on");}
 }
@@ -4291,14 +4297,14 @@ function shove(q){
   const g=G,s=q.slot;dropSlot(q);q.sq=0;q.cool=7;
   if(s){s.resv=4;g.pl.into={s,t:.6};}   // 비켜 준 틈으로 내가 들어간다
   const h={x:q.x+rand(-26,26),y:(AY0+AY1)/2+rand(-14,14)};constrain(h);q.hx=h.x;q.hy=h.y;
-  g.nuis+=13*(1-.2*sk("face"));say(q,pick(["아, 좀…","밀지 마세요","저기요…","(한숨)"]));sfx("bump");
-  G.fx.push({x:q.x,y:q.y-10,t:0,txt:"민폐 +"+Math.round(13*(1-.2*sk("face")))});
+  const sn=crushNuis(g,13*(1-.2*sk("face")));g.nuis+=sn;say(q,pick(["아, 좀…","밀지 마세요","저기요…","(한숨)"]));sfx("bump");   // 만원 지하철 시험판: crushNuis
+  G.fx.push({x:q.x,y:q.y-10,t:0,txt:"민폐 +"+Math.round(sn)});
 }
 function say(e,txt){e.bubble=txt;e.bt=1.5;}
 const bumpDmg=()=>lineB("body",4)?2:3;   // 몸 계열 4단계: 충돌 피해 -1
 function bump(q,hard){
   const g=G;if(g.coffeeT>0){g.coffeeT=0;g.nuis+=20*(1-.2*sk("face"));toast("커피를 쏟았습니다 (민폐 +20)","bad");say(q,"앗, 뜨거…");}g.bumps++;g.bumpCd=1.05;if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];dpSet("nobump",false,"부딪힘");g.shake=Math.max(g.shake,.18);
-  g.nuis+=((hard?10:7)*(g.inFlow?2:1)+(isRain()&&!eq("umbrella")?2:0))*(1-.2*sk("face"));g.stamina-=bumpDmg();   // 하차 흐름을 거스르면 2배. 비 오는 날은 젖은 우산 +2 (접이식 우산이면 없음)
+  g.nuis+=crushNuis(g,((hard?10:7)*(g.inFlow?2:1)+(isRain()&&!eq("umbrella")?2:0))*(1-.2*sk("face")));g.stamina-=bumpDmg();   // 만원 지하철 시험판: crushNuis   // 하차 흐름을 거스르면 2배. 비 오는 날은 젖은 우산 +2 (접이식 우산이면 없음)
   say(g.pl,pick(["죄송합니다!","앗, 죄송해요","실례했습니다"]));
   if(q&&Math.random()<.5)say(q,pick(["아…","저기요","조심 좀…","(한숨)"]));
   sfx("bump");
@@ -4434,7 +4440,7 @@ function update(rdt){
         else for(const q of g.ps)if(q!==p&&q.state==="standing"&&Math.abs(q.x-s.fx)<12&&Math.abs(q.y-s.fy)<20){blk=q;break;}
         p.wait+=dt;
         if(blk==="me"&&p.wait<3.5){g.exitBlock=true;
-          if(p.wait>.5){if(!p.said){p.said=1;say(p,pick(["내릴게요!","잠시만요, 내려요"]));}g.nuis+=6*(1-.2*sk("face"))*rdt;}}
+          if(p.wait>.5){if(!p.said){p.said=1;say(p,pick(["내릴게요!","잠시만요, 내려요"]));}g.nuis+=crushNuis(g,6*(1-.2*sk("face"))*rdt);}}
         else if(blk&&blk!=="me"&&p.wait<3.5){if(blk.front!==s)stepAside(blk,s);}
         else p.step=0;
         break;
@@ -4577,7 +4583,7 @@ function update(rdt){
         const hold=pl.brace&&nearPole(pl.x,pl.y);   // 문턱에서 버티기 (05): 문 옆 기둥을 잡고 있으면 쓸려 내리지 않는 대신 체력과 민폐
         if(n){g.inFlow=true;crZ=true;const push=Math.min(150,24*n)*Math.pow(1.3,pressCount().event)*(1-adx/zone)*gritK()*(hold?.15:1-.5*brK())*(g.cfx.sweepK||1);   // 16 행사 주간: ×1.3. 집 카드 "환승역 동선 복기" ×0.7
           pl.y+=push*rdt;pl.x+=Math.sign(dr.cx-pl.x)*push*.3*rdt;constrain(pl);
-          if(hold){g.stamina-=4*rdt;g.nuis+=3*(1-.2*sk("face"))*rdt;g.holdT=(g.holdT||0)+rdt;
+          if(hold){g.stamina-=4*rdt;g.nuis+=crushNuis(g,3*(1-.2*sk("face"))*rdt);g.holdT=(g.holdT||0)+rdt;
             if(!g.holdSaid){g.holdSaid=true;say(pl,"(기둥을 꽉 잡는다)");toast("문턱에서 기둥을 잡고 버팁니다. 내리는 사람을 막고 있어 체력과 민폐가 오릅니다.");ev("hold");}}}
         if(n>=3&&pl.y>=BY1-1.5&&!(g.sweepSafe>0)&&sk("xfer")<2&&!hold&&!g.tut&&(!cru||CRUSH.offboard||XFER[g.route[g.st]]==="S"||g.jamCar)){g.sweepT+=rdt;if(g.sweepT>.4)g.sweptNow=true;}else g.sweepT=0;   // 문턱까지 밀리면 내려진다
       }
@@ -4589,7 +4595,7 @@ function update(rdt){
       g.lean=lean;}   // 기대기 효과는 안내하지 않는다 (가이드에서만)
     g.stamina-=(1+fatDrainAdd(fatNow()))*(g.lean?TUNE.leanK:1)*(TUNE.standBase+TUNE.standNear*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*(CH().k==="jung"?.85:1)*rdt;   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
     myPush=touching&&!!(ix||iy||Math.abs(pl.vx)>20)&&!(g.squeeze>0)&&!g.cwRide;   // 내가 움직여 사람을 미는 중 (가만히 있는데 남이 와서 닿는 것은 내 민폐가 아니다)
-    if(myPush){g.touch+=rdt;if(g.touch>1.2)g.nuis+=3.5*(1-.2*sk("face"))*rdt;}else g.touch=0;
+    if(myPush){g.touch+=rdt;if(g.touch>1.2)g.nuis+=crushNuis(g,3.5*(1-.2*sk("face"))*rdt);}else g.touch=0;
   }else{const s0=g.stamina;
     g.stamina=Math.min(Math.min(maxSta(),Math.max(g.stamina,maxSta()*TUNE.seatCap)),g.stamina+TUNE.seatRec*(spSeat(pl.seat)?.6:pl.seat.narrow&&!eq("brief")?.5:isEndSeat(pl.seat)?TUNE.endRec:1)*(eq("padding")?1.15:1)*(eq("pillow")?1.2:1)*(!eq("earphone")&&callNear(pl.seat)?.7:1)*(drunkNear(pl.seat)?.7:1)*(leanOn(pl.seat)?0:1)*seRecK()*dt);   // v1.5 03: 눈 붙이기·소리 켠 영상·참은 흘끗·이동장 (seRecK)   // 앉은 취객 옆자리: 회복 -30%   // 큰 소리 통화 옆자리: 회복 -30% (이어폰이면 무시)   // 좁은 자리는 회복이 절반
     if(g.nap&&g.stamina>s0)g.napGain=(g.napGain||0)+(g.stamina-s0)*(1-1/TUNE.napRec);   // v1.5 03-2: 눈 붙여 더 얻은 몫 (지나치면 잃는다)

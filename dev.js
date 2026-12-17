@@ -232,7 +232,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
 };
 
 /* 만원 지하철 시험판 (v1.51 90-1): ?dev=1&crush=1일 때만 표시 탭에 CRUSH 값 몇 개. 바로 들어가고 저장하지 않는다(새로고침하면 기본값) */
-const CRUSH_UI=[["mul","서 있는 승객 배수","다음 통근부터. 최소 min·상한 cap 사이",.1],["min","서 있는 승객 최소","다음 통근부터",1],["cd","잠시만요 대기 (초)","다음 Q부터",.5],["squeeze","잠시만요 비집기 (초)","다음 Q부터",.5],["outPush","내리는 물결 힘 (px/초)","바로",10],["inPush","타는 물결 힘 (px/초)","바로",10]];
+const CRUSH_UI=[["mul","서 있는 승객 배수","다음 통근부터. 최소 min·상한 cap 사이",.1],["min","서 있는 승객 최소","다음 통근부터",1],["cd","잠시만요 대기 (초)","다음 Q부터",.5],["squeeze","잠시만요 비집기 (초)","다음 Q부터",.5],["outPush","내리는 물결 힘 (px/초)","바로",10],["inPush","타는 물결 힘 (px/초)","바로",10],["nuisK","몸이 닿는 민폐 배수","바로. 부딪힘·밀어냄·붙어 밀기·길 막기·기둥 버티기·캐리어·백팩",.1],["waveCap","한 정차 물결 속 민폐 상한","바로. 배수를 곱한 뒤",1]];
 const CRUSH_DEF={};
 function crushHtml(){
   if(typeof CRUSH_ON==="undefined"||!CRUSH_ON)return "";
