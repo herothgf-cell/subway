@@ -523,6 +523,32 @@ function ghost(u,g){   // g: 0 또렷함 → 1 가림. 반투명 대신 몸은 �
   for(const m of u.mats){m.colorWrite=!on;m.depthWrite=!on;}
   for(const o of u.outl)o.visible=!on;if(u.edges)for(const e of u.edges)e.visible=on;
 }
+/* 조작 개선 시험 (v1.51 01, 시험판): 보고 있는 승객(focus) 한 명의 몸 윤곽에 테두리. 다른 승객에 가려진 부분은 옅은 실루엣과 테두리로 비쳐 보인다.
+   그 승객의 hold만 잠시 임시 장면(OL.sc)으로 옮겨 세 번 그린다(색 쓰기는 ②③만, 장면 전체를 다시 그리지 않는다):
+   ① 보이는 몸(깊이가 맨 앞인 곳)에 스텐실 1 ② 스텐실 0인 몸(= 가려진 부분)에 옅은 실루엣, 스텐실 1로 ③ 화면에서 부분마다 중심 바깥쪽으로 uPx픽셀 부푼 몸을 스텐실 0인 곳(몸 바깥)에만 = 테두리. 깊이 시험 없이 맨 위에 그린다 */
+let OL=null;const OLV=new THREE.Vector3();
+function headQ(p,dy){const u=R.units.get(p.id);if(u&&u.hold.visible&&u.hold.parent){u.p3.neck.getWorldPosition(OLV);return proj(OLV.x,OLV.y+dy,OLV.z);}return null;}   // 조작 개선 시험: 그 승객의 실제 머리 위 (가려져 있어도. 앉은 승객은 dy .53이면 게이지 고리 높이 1.62m와 같다)
+function olInit(){
+  const U={uPx:{value:4},uRes:{value:new THREE.Vector2(1280,720)}};
+  const mV=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,stencilRef:1,stencilZPass:THREE.ReplaceStencilOp});
+  const mO=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthTest:false,depthWrite:false,stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:0,stencilZPass:THREE.IncrementStencilOp});
+  const mB=new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,depthWrite:false,stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:0,stencilZPass:THREE.IncrementStencilOp});
+  mB.onBeforeCompile=sh=>{sh.uniforms.uPx=U.uPx;sh.uniforms.uRes=U.uRes;
+    sh.vertexShader="uniform float uPx;\nuniform vec2 uRes;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\n{vec4 oc=projectionMatrix*modelViewMatrix*vec4(0.0,0.0,0.0,1.0);vec2 dp=(gl_Position.xy/gl_Position.w-oc.xy/max(oc.w,1e-4))*uRes;float l=length(dp);vec2 n=(l>.001&&oc.w>0.0)?dp/l:vec2(0.0);gl_Position.xy+=n*uPx*2.0/uRes*gl_Position.w;}");};
+  OL={sc:new THREE.Scene(),U,mV,mO,mB,v:new THREE.Vector2()};
+}
+function focusOutline(g){
+  if(!CT()||!CTL.outline||typeof focus==="undefined")return;const p=focus;
+  if(!p||p.state==="gone"||!g.ps.includes(p)||mode!=="play"||typeof eyesShut==="function"&&eyesShut())return;
+  const u=R.units.get(p.id);if(!u||!u.hold.visible||!u.hold.parent)return;
+  if(!OL)olInit();
+  const col=p.touchy||p.gz>=3?0xE5484D:p.ctlMet||p.gz>=2?0xF2B705:0xffffff,r=R.renderer;   // 눈 표시와 같은 색. 게이지가 없는 승객은 흰색
+  OL.mO.color.setHex(col);OL.mO.opacity=CTL.olFill;OL.mB.color.setHex(col);r.getDrawingBufferSize(OL.v);OL.U.uRes.value.copy(OL.v);OL.U.uPx.value=(ctlLooking()?CTL.olLook:CTL.olPx)*OL.v.y/H;   // 자세히 보는 동안 더 굵게
+  const par=u.hold.parent,ed=u.edges&&u.ghOn?u.edges:null;if(ed)for(const e of ed)e.visible=false;   // 가림 처리의 모서리 선은 잠시 숨긴다
+  OL.sc.add(u.hold);r.autoClear=false;
+  for(const m of[OL.mV,OL.mO,OL.mB]){OL.sc.overrideMaterial=m;r.render(OL.sc,R.cam);}
+  OL.sc.overrideMaterial=null;par.add(u.hold);r.autoClear=true;if(ed)for(const e of ed)e.visible=true;
+}
 function release(id,u){if(id===R.soOppId){soLayer(u.p3.root,false);R.soLay=false;}R.scene.remove(u.hold);(R.pool[u.key]||(R.pool[u.key]=[])).push(u);R.units.delete(id);}
 function legs(p3,walk,amt){p3.legs[0].th.rotation.x=Math.sin(walk)*.5*amt;p3.legs[1].th.rotation.x=-Math.sin(walk)*.5*amt;
   p3.legs[0].shn.rotation.x=Math.max(0,-Math.sin(walk))*.5*amt;p3.legs[1].shn.rotation.x=Math.max(0,Math.sin(walk))*.5*amt;}
@@ -993,7 +1019,7 @@ function overlay(g,time){
     const tag=(q,t,c,dy)=>{if(!q)return;ctx.font="800 14px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+14,y=Math.max(140,q[1]+dy);ctx.fillStyle=c;ctx.beginPath();ctx.roundRect?ctx.roundRect(q[0]-w/2,y,w,22,6):ctx.rect(q[0]-w/2,y,w,22);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],y+16);};
     tag(qs,"빈자리","#1f2a44",20);if(!(so.intro>0))tag(qo,"맞수","#d9483b",-40);}   // 빈자리는 자리 표시 아래, 맞수는 머리 위 (겹쳐 보일 때 맞수가 위에 그려진다)
   // 보고 있는 승객
-  if(focus&&focus.state!=="gone"&&g.ps.includes(focus)){const sx=focus.seat?focus.seat.x:focus.x,sy=focus.seat?focus.seat.y:focus.y,q=proj(X(sx),focus.seat?1.12:1.3,Z(sy));
+  if(focus&&focus.state!=="gone"&&g.ps.includes(focus)&&!(CT()&&CTL.outline)){const sx=focus.seat?focus.seat.x:focus.x,sy=focus.seat?focus.seat.y:focus.y,q=proj(X(sx),focus.seat?1.12:1.3,Z(sy));
     if(q){const r=34+Math.sin(time*6)*2;ctx.strokeStyle="rgba(31,42,68,.85)";ctx.lineWidth=3;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(q[0]+a*r-a*11,q[1]+b*r);ctx.lineTo(q[0]+a*r,q[1]+b*r);ctx.lineTo(q[0]+a*r,q[1]+b*r-b*11);ctx.stroke();}}}
   {const c=typeof G!=="undefined"&&G&&G.carrier;   // 캐리어 (06 2차)
     if(c&&!R.carM){const m=new THREE.Group();m.add(C.box(.38,.56,.24,"#3f63a0"));const hd=C.box(.04,.28,.04,"#22262b");hd.position.set(0,.42,0);m.add(hd);const bar=C.box(.2,.04,.05,"#22262b");bar.position.set(0,.56,0);m.add(bar);R.scene.add(m);R.carM=m;}
@@ -1011,7 +1037,7 @@ function overlay(g,time){
       ctx.strokeStyle=p.gz>=3?"#E5484D":hot?"#F2B705":"#fff";ctx.beginPath();ctx.arc(q[0],cy,15,-Math.PI/2,-Math.PI/2+TAU*f);ctx.stroke();
       if(hot&&!ct){ctx.fillStyle="#fff";ctx.strokeStyle="#1f2a44";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q[0],cy,9,5.5,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle="#1f2a44";ctx.beginPath();ctx.arc(q[0],cy,3,0,TAU);ctx.fill();}}
     if(ct&&focus&&focus.state==="seated"&&g.ps.includes(focus)&&stareCenter(focus)&&!(typeof eyesShut==="function"&&eyesShut())){const p=focus,gk=ctlGroup(p);   // 조작 개선 시험 01-3: 나를 볼 수 있는 승객을 가운데에 두면 머리 위에 눈 표시. 흰색 → 노랑(알아챔) → 빨강(눈 마주침)
-      if(ctlEyeGrp(gk)){const q=proj(X(p.seat.x),1.62,Z(p.seat.y));if(q){const ex=q[0],ey=q[1]-34,col=p.touchy||p.gz>=3?"#E5484D":p.ctlMet||p.gz>=2?"#F2B705":"#fff";
+      if(ctlEyeGrp(gk)){const q=headQ(p,.53)||proj(X(p.seat.x),1.62,Z(p.seat.y));if(q){const ex=q[0],ey=q[1]-34,col=p.touchy||p.gz>=3?"#E5484D":p.ctlMet||p.gz>=2?"#F2B705":"#fff";
         ctx.globalAlpha=gk==="half"?.55:1;ctx.fillStyle=col;ctx.strokeStyle="#1f2a44";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(ex,ey,12,7,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle="#1f2a44";ctx.beginPath();ctx.arc(ex,ey,3.6,0,TAU);ctx.fill();ctx.globalAlpha=1;}}}
     if(focus&&focus.state==="seated"&&g.ps.includes(focus)&&!stareCenter(focus)){const q=proj(X(focus.seat.x),1.12,Z(focus.seat.y));
       if(q){ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.fillStyle="rgba(31,42,68,.85)";ctx.fillText("곁눈질",q[0],q[1]+52);}}
@@ -1038,9 +1064,10 @@ function overlay(g,time){
   for(const f of g.fx){ctx.globalAlpha=1-f.t/1.3;ctx.fillStyle="#007a38";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.font="800 22px "+FONT;ctx.textAlign="center";const y=H*.42-f.t*40;ctx.strokeText(f.txt,W/2,y);ctx.fillText(f.txt,W/2,y);ctx.globalAlpha=1;}
   if(R.W&&R.W.rf)for(const f of R.W.rf){const q=proj(f.x,f.y,f.z);if(!q)continue;ctx.globalAlpha=.75;ctx.fillStyle="rgba(20,24,28,.6)";ctx.beginPath();ctx.arc(q[0],q[1]-6,9,0,TAU);ctx.fill();ctx.fillStyle=f.k>=1?"#F2B705":"#dfe6ea";ctx.font="800 12px "+FONT;ctx.textAlign="center";ctx.fillText(f.k>=1?"↑":"…",q[0],q[1]-5);ctx.globalAlpha=1;}   // v1.5 08-7 창에 비친 등 뒤 승객의 낌새 (1단계 …, 일어설 자세 ↑)
   if(CT()){const p=g.ctlTag;   // 조작 개선 시험 01-2: 흘끗은 머리 위 이름표 한 줄 (자세히 보면 오른쪽 아래에 카드 전체)
-    if(p&&p===focus&&g.ps.includes(p)&&p.state!=="gone"){const sx=p.seat?p.seat.x:p.x,sy=p.seat?p.seat.y:p.y,q=proj(X(sx),p.seat?1.62:2.05,Z(p.seat?sy:visY(p.x,p.y)));
+    if(p&&p===focus&&g.ps.includes(p)&&p.state!=="gone"){const sx=p.seat?p.seat.x:p.x,sy=p.seat?p.seat.y:p.y,q=headQ(p,.53)||proj(X(sx),p.seat?1.62:2.05,Z(p.seat?sy:visY(p.x,p.y)));   // 머리 위 가운데 (눈 표시와 같은 기준)
       if(q){const a=ARCH[p.arch],fz=p.state==="seated"&&!spSeat(p.seat)&&!P.seat,t=(a?a.label:"승객")+(fz?(g.plans.some(x=>x.seat===p.seat)?"  ·  F 찜 취소":"  ·  F 찜"):""),y=q[1]-(p.seat?64:30);
-        ctx.font="800 14px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,y-13,w,26,13);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],y+5);}}
+        ctx.font="800 14px "+FONT;ctx.textAlign="left";const m=ctx.measureText(t),il=m.actualBoundingBoxLeft||0,ir=m.actualBoundingBoxRight||m.width,w=il+ir+22;   // 2026-12-17 기획자 의견(글자가 왼쪽으로 치우침): 정렬 기준과 글자 폭(advance)에 기대지 않고 실제 글자 잉크의 폭으로 알약을 재고 잉크 가운데를 머리 위에 맞춘다
+        ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,y-13,w,26,13);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0]+(il-ir)/2,y+5);ctx.textAlign="center";}}
     if(CTred()&&P.seat&&typeof seCamPerson==="function"){const ep=seCamPerson();   // 01-6 줄임: 옆자리 사건 쪽으로 고개를 돌리지 않고 그쪽 화면 가장자리에 화살표
       if(ep&&ep.seat){const d=angDiff(Math.atan2(ep.seat.y-P.y,ep.seat.x-P.x),P.gaze);if(Math.abs(d)>.45){const sd=d>0?1:-1,ax=sd>0?W-46:46,ay=H/2,pu=Math.sin(time*6)*4;   // 화면 오른쪽이 시선 기준 + 방향
         ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax+sd*(18+pu),ay);ctx.lineTo(ax-sd*(10-pu),ay-20);ctx.lineTo(ax-sd*(10-pu),ay+20);ctx.closePath();ctx.fill();ctx.stroke();
@@ -1123,6 +1150,7 @@ window.draw3D=function(time){
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   reflSync(g);   // v1.5 08-7 창문 반사 시선
   R.renderer.render(R.scene,R.cam);
+  focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
   soPasses(g);   // v1.5 01-4: 어둡게 덮은 위에 맞수·빈자리 빛·나를 다시, 도입이면 맞수 얼굴 컷
   overlay(g,time);
 };
