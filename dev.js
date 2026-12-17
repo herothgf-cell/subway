@@ -255,7 +255,7 @@ function ctlHtml(){
    ${num("pickR","점 아래에 없을 때 고르는 거리 (px)","5","1280×720 화면 기준")}
    <label class="dvck"><input type="checkbox" data-ctl="dotRing"${CTL.dotRing?" checked":""}> ${mk("dotRing")}가운데 점선 원<small>점으로 고를 때는 뜻이 없어 기본 끔</small></label>
    <label class="dvck"><input type="checkbox" data-ctl="tag"${CTL.tag?" checked":""}> ${mk("tag")}흘끗 이름표<small>머리 위 차림새 이름 · F 찜. 기본 끔 (차림새 이름은 자세히 볼 때의 카드에서)</small></label>
-   <label class="dvck"><input type="checkbox" data-ctl="eye"${CTL.eye?" checked":""}> ${mk("eye")}눈 표시<small>고개를 든 승객 머리 위 (흰색·노랑·빨강)</small></label>
+   <label class="dvck"><input type="checkbox" data-ctl="eye"${CTL.eye?" checked":""}> ${mk("eye")}눈 표시<small>고개를 든 승객 머리 위 (흰색·노랑·빨강). 기본 끔: 색은 테두리가, 눈 마주침까지 남은 정도는 게이지 고리가 보여 준다</small></label>
    <label class="dvck"><input type="checkbox" data-ctl="outline"${CTL.outline?" checked":""}> ${mk("outline")}보고 있는 승객 테두리<small>가운데에 둔 승객의 몸 윤곽. 가려진 부분은 옅게 비친다. 색은 눈 표시와 같음(흰색·노랑·빨강). 켜면 모서리 괄호는 그리지 않는다</small></label>
    ${num("olPx","테두리 굵기 (px)","1","자세히 보는 동안은 아래 값")}
    ${num("olLook","자세히 볼 때 테두리 굵기 (px)","1","")}
