@@ -222,7 +222,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <p class="dvnote">앉아서 할 일은 앉을 때 게임 화면의 띠에서 번호로 고릅니다. 노약자석 핀잔은 "아픈 날"을 켜고 노약자석에 앉아 있으면 옵니다. 같은 사건은 하루 한 번이지만 이 버튼은 그 제한을 건너뜁니다.</p>
    <p class="dvnote">${on?"다음 역으로는 순간이동이 아니라 빨리 감기입니다(서 있으면 체력이 줄고 피로가 쌓입니다). 어르신 양보는 앉아 있을 때만 켜집니다.":"통근 중에만 쓸 수 있습니다."}</p>`;
   el.onchange=e=>{const t=e.target,s=t.dataset.s;
-    if(t.dataset.ctl){const k=t.dataset.ctl;let v=t.type==="checkbox"?(t.checked?1:0):t.value;if(k!=="camFx"&&t.type!=="checkbox"){v=parseFloat(v);if(!isFinite(v))return;if(k==="sensK")v=Math.min(2,Math.max(.5,v));else v=Math.max(0,v);}CTL[k]=v;tabs.show(el);refresh();return;}   // 조작 개선 시험 (v1.51 01): 저장하지 않음
+    if(t.dataset.ctl){const k=t.dataset.ctl;let v=t.type==="checkbox"?(t.checked?1:0):t.value;if(k!=="camFx"&&k!=="pickMode"&&t.type!=="checkbox"){v=parseFloat(v);if(!isFinite(v))return;if(k==="sensK")v=Math.min(2,Math.max(.5,v));else v=Math.max(0,v);}CTL[k]=v;tabs.show(el);refresh();return;}   // 조작 개선 시험 (v1.51 01): 저장하지 않음
     if(t.dataset.cr){const k=t.dataset.cr,v=t.type==="checkbox"?(t.checked?1:0):parseFloat(t.value);if(isFinite(v))CRUSH[k]=Math.max(0,v);tabs.show(el);refresh();return;}   // 만원 지하철 시험판 (v1.51 90-1): 저장하지 않음
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다
     if(t.dataset.pv){profile.fpView=t.checked;saveProfile();tabs.show(el);refresh();return;}   // 1인칭 시점: 게임의 V 키와 같은 슬롯 설정
@@ -250,6 +250,12 @@ function ctlHtml(){
   const mk=k=>CTL[k]!==CTL_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"",opt=(k,list)=>`<select data-ctl="${k}">${list.map(([v,n])=>`<option value="${v}"${String(CTL[k])===String(v)?" selected":""}>${n}</option>`).join("")}</select>`,
     num=(k,n,st,w)=>`<div class="dvrow">${mk(k)}${n} <input data-ctl="${k}" type="number" step="${st}" min="0" value="${CTL[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${CTL_DEF[k]}</small></div>`;
   return `<h4>조작 개선 시험<small>v1.51 01 · 시험판에만 · 저장하지 않음</small></h4>
+   <label class="dvck"><input type="checkbox" data-ctl="pick"${CTL.pick?" checked":""}> ${mk("pick")}가운데 점으로 보는 승객 고르기<small>카메라에서 화면 가운데 점으로 쏜 선이 닿는 승객. 끄면 예전처럼 내 위치와 시선 각도로</small></label>
+   <div class="dvrow">${mk("pickMode")}점 아래에 겹치면 ${opt("pickMode",[["front","맨 앞사람"],["seated","앉은 승객 먼저"]])}</div>
+   ${num("pickR","점 아래에 없을 때 고르는 거리 (px)","5","1280×720 화면 기준")}
+   <label class="dvck"><input type="checkbox" data-ctl="dotRing"${CTL.dotRing?" checked":""}> ${mk("dotRing")}가운데 점선 원<small>점으로 고를 때는 뜻이 없어 기본 끔</small></label>
+   <label class="dvck"><input type="checkbox" data-ctl="tag"${CTL.tag?" checked":""}> ${mk("tag")}흘끗 이름표<small>머리 위 차림새 이름 · F 찜. 기본 끔 (차림새 이름은 자세히 볼 때의 카드에서)</small></label>
+   <label class="dvck"><input type="checkbox" data-ctl="eye"${CTL.eye?" checked":""}> ${mk("eye")}눈 표시<small>고개를 든 승객 머리 위 (흰색·노랑·빨강)</small></label>
    <label class="dvck"><input type="checkbox" data-ctl="outline"${CTL.outline?" checked":""}> ${mk("outline")}보고 있는 승객 테두리<small>가운데에 둔 승객의 몸 윤곽. 가려진 부분은 옅게 비친다. 색은 눈 표시와 같음(흰색·노랑·빨강). 켜면 모서리 괄호는 그리지 않는다</small></label>
    ${num("olPx","테두리 굵기 (px)","1","자세히 보는 동안은 아래 값")}
    ${num("olLook","자세히 볼 때 테두리 굵기 (px)","1","")}

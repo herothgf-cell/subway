@@ -2704,8 +2704,16 @@ const CTL={
   outline:1,        // 2026-12-17 기획자 의견: 보고 있는 승객(focus)에 몸 윤곽 테두리 (1 켬, 0 끔). 그리면 모서리 괄호는 뺀다
   olPx:4,           // 가정값: 테두리 굵기 (화면 픽셀, 1280×720 기준)
   olLook:7,         // 가정값: 자세히 보는 동안의 테두리 굵기
-  olFill:.3         // 가정값: 가려진 부분의 옅은 실루엣 불투명도
+  olFill:.3,        // 가정값: 가려진 부분의 옅은 실루엣 불투명도
+  olBodyR:.6,       // 가정값: 테두리에 넣는 몸 부분. 몸 축에서 옆으로 이만큼(m) 넘게 떨어진 부분(옆자리 짐 등)과 스프라이트(잠든 승객의 zz)는 뺀다
+  pick:1,           // 2026-12-17 기획자 의견("가운데 점을 기준으로"): 1이면 보는 승객을 화면 가운데 점으로 고른다(카메라에서 가운데로 쏜 선이 닿는 승객). 0이면 예전처럼 내 위치·시선 각도
+  pickMode:"front", // 점 아래에 여럿 겹치면: "front" 맨 앞사람 / "seated" 앉은 승객 먼저
+  pickR:40,         // 가정값: 점 아래에 아무도 없을 때 점에서 이 거리(화면 px, 1280×720 기준) 안의 가장 가까운 승객
+  dotRing:0,        // 가운데 점선 원 (점으로 고르면 뜻이 없어 기본 끔)
+  tag:0,            // 흘끗 이름표 (기획자 의견으로 기본 끔. 차림새 이름은 자세히 볼 때의 카드에서)
+  eye:1             // 눈 표시 (기본 켬)
 };
+const ctlPickOn=()=>CTL_ON&&!!CTL.pick&&view==="q"&&typeof draw3D==="function";   // 가운데 점으로 고르는 중 (3D에서만. 고른 승객은 game3d.js가 G.ctlPick에 적는다)
 const ctlLooking=()=>CTL_ON&&!!keys.Mouse0;   // 01-1 자세히 보기: 마우스를 잠근 뒤 좌클릭을 누르고 있는 동안
 const ctlReduce=()=>CTL_ON&&CTL.camFx==="reduce";
 const CTL_SENS={calm:.6,normal:1,edgy:1.6,asleep:1};   // 성향은 그대로 곱한다. 잠든 승객은 묶음(shut)이 맡는다
@@ -4673,7 +4681,8 @@ let focus=null,focusT=0;
 let GAZE=true;   // 시뮬레이션에서 규칙을 끄고 비교할 때 쓴다
 const SENS_MUL={calm:.6,normal:1,edgy:1.6,asleep:0};   // 무던함, 보통, 예민함, 잠듦
 function rollSens(){const r=Math.random(),w=G&&G.L<1?[.5,.9]:[.33,.83];return r<w[0]?"calm":r<w[1]?"normal":"edgy";}   // 월요일 출근은 무던한 쪽으로
-function stareCenter(p){const P=G.pl;return !!p&&p.state==="seated"&&(p.vis||0)>.6&&Math.abs(angDiff(Math.atan2(p.y-P.y,p.x-P.x),P.gaze))<SIGHT_HALF/3;}
+function stareCenter(p){if(ctlPickOn())return !!p&&p.state==="seated"&&p===focus;   // 조작 개선 시험: 가운데 점이 그 승객 위에 있음 (focus는 그 점으로만 고른다)
+  const P=G.pl;return !!p&&p.state==="seated"&&(p.vis||0)>.6&&Math.abs(angDiff(Math.atan2(p.y-P.y,p.x-P.x),P.gaze))<SIGHT_HALF/3;}
 function updateStare(rdt){   // 2026-12-15 기획자 의견: 꾸벅꾸벅 조는 승객(행동 doze, 깨기 전)은 잠든 승객처럼 쳐다봐도 눈이 마주치지 않는다
   if(CTL_ON){ctlStare(rdt);return;}   // 조작 개선 시험 01-1
   const g=G,P=g.pl,tgt=GAZE&&stareCenter(focus)&&!eyesShut()?focus:null;   // v1.5 03: 눈을 감고 있으면(눈 붙이기·자는 척) 아무도 빤히 보지 않는다
@@ -4719,6 +4728,7 @@ function updateSight(rdt){
     if(sc<bs){bs=sc;best=p;}
   }
   if(mouse.inside)best=hov&&hov.vis>.5&&hov.state!=="gone"?hov:null;
+  if(ctlPickOn()){const k=G.ctlPick;best=k&&G.ps.includes(k)&&k.state!=="gone"?k:null;}   // 조작 개선 시험: 가운데 점 아래의 승객 (테두리·게이지·카드·F 찜이 모두 이 한 명)
   if(best!==focus){focus=best;focusT=0;}else focusT+=rdt;
   if(focus&&focusT>=.5&&dpGet("scan")){G.scanned.add(focus.id);if(G.scanned.size>=5)dpSet("scan",true);}
 }
@@ -5283,7 +5293,7 @@ function hud(){
     if(el.innerHTML!==h)el.innerHTML=h;el.style.display=on?"block":"none";el.classList.toggle("fold",fold);}
   // 승객 카드
   let c=$("card"),p=mode==="play"&&!paused&&!eyesShut()&&focus&&focus.state!=="gone"&&!working()&&G.ps.includes(focus)&&(!GAZE||focus.state!=="seated"||stareCenter(focus))?focus:null;   // 곁눈질로는 차림새 카드가 뜨지 않는다
-  if(CTL_ON){ctlHud(g);const lk=ctlLooking();g.ctlTag=p&&!lk&&focusT>=CTL.tagT?p:null;if(!lk)p=null;}   // 조작 개선 시험 01-2: 흘끗은 머리 위 이름표 한 줄(game3d.js), 카드 전체는 자세히 볼 때만
+  if(CTL_ON){ctlHud(g);const lk=ctlLooking();g.ctlTag=CTL.tag&&p&&!lk&&focusT>=CTL.tagT?p:null;if(!lk)p=null;}   // 조작 개선 시험 01-2: 흘끗은 머리 위 이름표 한 줄(game3d.js), 카드 전체는 자세히 볼 때만
   if(!p){c.style.display="none";return;}
   const a=ARCH[p.arch],hn=hint(p),o=sk("obs");let h=`<b>${a.label}</b>${a.desc}`;
   if(p.sp&&!p.spOff)h+=`<div class="tell">${p.sp==="backpack"&&p.bpFront?"가방을 앞으로 멨다.":SP_INFO[p.sp].card}</div>`;

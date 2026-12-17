@@ -544,10 +544,31 @@ function focusOutline(g){
   if(!OL)olInit();
   const col=p.touchy||p.gz>=3?0xE5484D:p.ctlMet||p.gz>=2?0xF2B705:0xffffff,r=R.renderer;   // 눈 표시와 같은 색. 게이지가 없는 승객은 흰색
   OL.mO.color.setHex(col);OL.mO.opacity=CTL.olFill;OL.mB.color.setHex(col);r.getDrawingBufferSize(OL.v);OL.U.uRes.value.copy(OL.v);OL.U.uPx.value=(ctlLooking()?CTL.olLook:CTL.olPx)*OL.v.y/H;   // 자세히 보는 동안 더 굵게
-  const par=u.hold.parent,ed=u.edges&&u.ghOn?u.edges:null;if(ed)for(const e of ed)e.visible=false;   // 가림 처리의 모서리 선은 잠시 숨긴다
+  const par=u.hold.parent,hid=[],hx=u.hold.position.x,hz=u.hold.position.z;   // 2026-12-17 기획자 의견(테두리와 따로 뜬 흰 네모 = 잠든 승객 머리 위 zz 스프라이트의 네모): 몸만 남긴다
+  u.hold.traverse(o=>{if(o===u.hold||!o.visible)return;let off=o.isSprite||o.isLine||o.isPoints||!!(o.userData&&o.userData.fx);   // 스프라이트, 가림 처리의 모서리 선, 연출용
+    if(!off&&o.isMesh){o.getWorldPosition(OLV);off=Math.hypot(OLV.x-hx,OLV.z-hz)>CTL.olBodyR;}   // 몸에서 떨어진 부분 (옆자리 짐 등)
+    if(off){o.visible=false;hid.push(o);}});
   OL.sc.add(u.hold);r.autoClear=false;
   for(const m of[OL.mV,OL.mO,OL.mB]){OL.sc.overrideMaterial=m;r.render(OL.sc,R.cam);}
-  OL.sc.overrideMaterial=null;par.add(u.hold);r.autoClear=true;if(ed)for(const e of ed)e.visible=true;
+  OL.sc.overrideMaterial=null;par.add(u.hold);r.autoClear=true;for(const o of hid)o.visible=true;
+}
+/* 조작 개선 시험 (2026-12-17 기획자 의견 "가운데 점을 기준으로"): 카메라에서 화면 가운데(조준점)로 쏜 선이 닿는 승객을 고른다. index.html의 updateSight가 다음 계산에서 이 승객을 focus로 쓴다.
+   거칠게 거른 뒤(선이 그 승객의 몸 축에서 .55m 안을 지나는지) 그 승객의 몸 메시와만 정확히 맞춰 본다. 겹치면 CTL.pickMode(맨 앞 / 앉은 승객 먼저). 아무도 안 닿으면 화면에서 점과 CTL.pickR px 안의 가장 가까운 승객 */
+let PK=null;
+function visUp(o,top){for(let x=o;x&&x!==top;x=x.parent)if(!x.visible)return false;return true;}
+function segD(ax,ay,bx,by,px,py){const vx=bx-ax,vy=by-ay,t=clamp(((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy||1),0,1);return Math.hypot(ax+vx*t-px,ay+vy*t-py);}
+function ctlPickNow(g){
+  if(!PK){PK={ray:new THREE.Raycaster(),c:new THREE.Vector2(0,0),a:new THREE.Vector3(),b:new THREE.Vector3()};PK.ray.params.Line={threshold:0};PK.ray.params.Points={threshold:0};}
+  const ray=PK.ray;ray.setFromCamera(PK.c,R.cam);const O=ray.ray.origin,D=ray.ray.direction,h2=D.x*D.x+D.z*D.z;let hit=null,hd=1e9,hitS=null,hsd=1e9,near=null,nd=CTL.pickR;
+  for(const p of g.ps){if(p.state==="gone"||p.state==="boarding"&&p.step===0)continue;const u=R.units.get(p.id);if(!u||!u.hold.visible||!u.hold.parent)continue;
+    const bx=u.hold.position.x,bz=u.hold.position.z,t=h2>1e-6?((bx-O.x)*D.x+(bz-O.z)*D.z)/h2:0;
+    if(t>0){const px=O.x+D.x*t,pz=O.z+D.z*t,py=O.y+D.y*t;
+      if(Math.hypot(px-bx,pz-bz)<.55&&py>-.2&&py<2.2){const is=ray.intersectObject(u.hold,true);
+        for(const h of is){const o=h.object;if(!o.isMesh||o.userData&&o.userData.fx||!visUp(o,u.hold))continue;
+          if(h.distance<hd){hd=h.distance;hit=p;}if(p.state==="seated"&&h.distance<hsd){hsd=h.distance;hitS=p;}break;}}}
+    const sd=p.state==="seated",y0=sd?.5:.3,y1=sd?1.3:1.7;PK.a.set(bx,y0,bz).project(R.cam);PK.b.set(bx,y1,bz).project(R.cam);   // 화면에서 점과의 거리 (발목~머리 선분)
+    if(PK.a.z<1&&PK.b.z<1){const d=segD((PK.a.x+1)/2*W,(1-PK.a.y)/2*H,(PK.b.x+1)/2*W,(1-PK.b.y)/2*H,W/2,H/2);if(d<nd){nd=d;near=p;}}}
+  g.ctlPick=CTL.pickMode==="seated"&&hitS?hitS:hit||near||null;
 }
 function release(id,u){if(id===R.soOppId){soLayer(u.p3.root,false);R.soLay=false;}R.scene.remove(u.hold);(R.pool[u.key]||(R.pool[u.key]=[])).push(u);R.units.delete(id);}
 function legs(p3,walk,amt){p3.legs[0].th.rotation.x=Math.sin(walk)*.5*amt;p3.legs[1].th.rotation.x=-Math.sin(walk)*.5*amt;
@@ -1031,12 +1052,12 @@ function overlay(g,time){
   // 시선 눈치: 화면 가운데의 옅은 원이 정면 범위(대략). 정면으로 본 승객 머리 위에 눈 게이지가 차오르고, 원 밖에 두면 곁눈질이다
   if(typeof GAZE!=="undefined"&&GAZE){
     const ct=CT(),lk=ct&&ctlLooking(),cR=ct?(H/2)/Math.tan(R.cam.fov*Math.PI/360)*Math.tan(SIGHT_HALF/3):113;   // 조작 개선 시험 01-3: 점선 원을 판정 각도(좌우 ±SIGHT_HALF/3)와 지금 시야각에 맞춘다
-    ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.beginPath();ctx.arc(W/2,H/2,cR,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    if(!(ct&&CTL.pick&&!CTL.dotRing)){ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.beginPath();ctx.arc(W/2,H/2,cR,0,TAU);ctx.stroke();ctx.setLineDash([]);}   // 조작 개선 시험: 가운데 점으로 고르면 점선 원은 기본으로 그리지 않는다
     for(const p of g.ps){if(p.state!=="seated"||!(p.gz>.05)||(p.vis||0)<.3)continue;const q=proj(X(p.seat.x),1.62,Z(p.seat.y));if(!q)continue;
       const f=Math.min(1,p.gz/3),hot=p.gz>=1.5,cy=q[1]-4,lw=lk&&p===focus?9:6;ctx.lineWidth=lw;ctx.strokeStyle="rgba(31,42,68,.4)";ctx.beginPath();ctx.arc(q[0],cy,15,0,TAU);ctx.stroke();   // 자세히 보는 동안 고리가 굵다
       ctx.strokeStyle=p.gz>=3?"#E5484D":hot?"#F2B705":"#fff";ctx.beginPath();ctx.arc(q[0],cy,15,-Math.PI/2,-Math.PI/2+TAU*f);ctx.stroke();
       if(hot&&!ct){ctx.fillStyle="#fff";ctx.strokeStyle="#1f2a44";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q[0],cy,9,5.5,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle="#1f2a44";ctx.beginPath();ctx.arc(q[0],cy,3,0,TAU);ctx.fill();}}
-    if(ct&&focus&&focus.state==="seated"&&g.ps.includes(focus)&&stareCenter(focus)&&!(typeof eyesShut==="function"&&eyesShut())){const p=focus,gk=ctlGroup(p);   // 조작 개선 시험 01-3: 나를 볼 수 있는 승객을 가운데에 두면 머리 위에 눈 표시. 흰색 → 노랑(알아챔) → 빨강(눈 마주침)
+    if(ct&&CTL.eye&&focus&&focus.state==="seated"&&g.ps.includes(focus)&&stareCenter(focus)&&!(typeof eyesShut==="function"&&eyesShut())){const p=focus,gk=ctlGroup(p);   // 조작 개선 시험 01-3: 나를 볼 수 있는 승객을 가운데에 두면 머리 위에 눈 표시. 흰색 → 노랑(알아챔) → 빨강(눈 마주침)
       if(ctlEyeGrp(gk)){const q=headQ(p,.53)||proj(X(p.seat.x),1.62,Z(p.seat.y));if(q){const ex=q[0],ey=q[1]-34,col=p.touchy||p.gz>=3?"#E5484D":p.ctlMet||p.gz>=2?"#F2B705":"#fff";
         ctx.globalAlpha=gk==="half"?.55:1;ctx.fillStyle=col;ctx.strokeStyle="#1f2a44";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(ex,ey,12,7,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle="#1f2a44";ctx.beginPath();ctx.arc(ex,ey,3.6,0,TAU);ctx.fill();ctx.globalAlpha=1;}}}
     if(focus&&focus.state==="seated"&&g.ps.includes(focus)&&!stareCenter(focus)){const q=proj(X(focus.seat.x),1.12,Z(focus.seat.y));
@@ -1150,6 +1171,7 @@ window.draw3D=function(time){
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   reflSync(g);   // v1.5 08-7 창문 반사 시선
   R.renderer.render(R.scene,R.cam);
+  if(CT()&&CTL.pick)ctlPickNow(g);else if(g.ctlPick)g.ctlPick=null;   // 조작 개선 시험: 가운데 점 아래의 승객 (방금 그린 위치로)
   focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
   soPasses(g);   // v1.5 01-4: 어둡게 덮은 위에 맞수·빈자리 빛·나를 다시, 도입이면 맞수 얼굴 컷
   overlay(g,time);
