@@ -701,6 +701,12 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     tg.position.set(0,.06,.36);p3.torso.add(tg);u.tray=tg;tg.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
   if(u.tray){u.tray.visible=p.sp==="vendor";if(u.tray.visible){C.reach(p3.arms[1],V(.2,.12,.33));C.reach(p3.arms[-1],V(-.2,.12,.33));p3.neck.rotation.set(.05,Math.sin(time*1.1+p.ph)*.35,0);}}
   if(p3.prop.cup)p3.prop.cup.visible=p.sp!=="vendor";
+  // v1.51 특수 승객 시험판 (05-16): 가방 던지는 승객은 새 모델 없이 큰 가방만 든다. 예고 때는 가슴 앞으로 고쳐 쥐고 흔든다
+  if(p.thrBag&&!u.thb){const tb=new THREE.Group();tb.add(C.box(.5,.3,.26,"#5b4a8a"));const hd=C.box(.22,.05,.04,"#2b2540");hd.position.set(0,.18,0);tb.add(hd);p3.torso.add(tb);u.thb=tb;
+    tb.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
+  if(u.thb){const on=!!(p.thrBag&&p.thrHold&&p.state!=="seated");u.thb.visible=on;
+    if(on){const w=!!p.thrWarn;u.thb.position.set(w?.12:.3,w?-.02:-.42,w?.28:.04);u.thb.rotation.set(0,w?.4:0,w?Math.sin(time*10)*.12:0);
+      C.reach(p3.arms[1],V(w?.2:.3,w?.17:-.22,w?.26:.04));if(w)C.reach(p3.arms[-1],V(.02,.17,.28));}}
   // 현장학습 단체: 어린이는 노란 모자, 선생님은 깃발을 든다
   if(p.kid&&!u.kcap){const c=C.sph(.145,"#ffd43b");c.scale.set(1,.55,1);c.position.y=.2;p3.neck.add(c);const v=C.box(.16,.014,.08,"#ffd43b");v.position.set(0,.165,.14);p3.neck.add(v);u.kcap=[c,v];
     for(const o of u.kcap)o.traverse(x=>{if(!x.isMesh)return;if(x.material===C.OM||x.material===C.OM2)u.outl.push(x);else if(!u.mats.includes(x.material))u.mats.push(x.material);});}
@@ -1063,6 +1069,14 @@ function overlay(g,time){
     if(focus&&focus.state==="seated"&&g.ps.includes(focus)&&!stareCenter(focus)){const q=proj(X(focus.seat.x),1.12,Z(focus.seat.y));
       if(q){ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.fillStyle="rgba(31,42,68,.85)";ctx.fillText("곁눈질",q[0],q[1]+52);}}
   }
+  // v1.51 특수 승객 시험판: 날아가거나 자리에 놓인 가방(05-16), 머리 위 예고 표시와 남은 시간 고리(05-13)
+  {const t=typeof G!=="undefined"&&G&&G.thr,b=t&&t.bag;
+    if(b&&!R.thM){const m=new THREE.Group();m.add(C.box(.5,.3,.26,"#5b4a8a"));const hd=C.box(.22,.05,.04,"#2b2540");hd.position.set(0,.18,0);m.add(hd);R.scene.add(m);R.thM=m;}
+    if(R.thM){R.thM.visible=!!b;if(b){R.thM.position.set(X(b.x),b.h,Z(b.y));R.thM.rotation.set(0,0,b.r||0);}}}
+  if(typeof stkMarks==="function")for(const m of stkMarks(g)){const p=m.p,q=headQ(p,.42)||proj(X(p.x),2.05,Z(visY(p.x,p.y)));if(!q)continue;const x=q[0],y=q[1];
+    if(m.k==="warn"){const pu=1+.16*Math.sin(time*14);ctx.save();ctx.translate(x,y);ctx.scale(pu,pu);ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#1f2a44";ctx.font="900 18px "+FONT;ctx.textAlign="center";ctx.fillText("!",0,1);ctx.restore();}   // 예고: 노란 "!"
+    else{ctx.lineWidth=5;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(x,y,13,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(x,y,13,-Math.PI/2,-Math.PI/2+TAU*m.f);ctx.stroke();}}   // 남은 시간 고리 (하늘색. 시선 게이지의 흰색·노랑·빨강과 겹치지 않게)
   // 앉을 수 있는 자리
   const can=!P.seat?nearestFreeSeat():null;
   if(can){const q=proj(X(can.x),.62,Z(can.y));if(q){ctx.fillStyle="#00A84D";ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],19,0,TAU);ctx.fill();ctx.stroke();
