@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>90 별도 버전 안: 만원 지하철 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">90</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">별도 버전 안</span><span class="tag">초안 2026-12-17</span></div>
+<h1>별도 버전 안: 만원 지하철</h1><p>기획자 발상. 매우 혼잡한 칸에서 "잠시만요"를 기본으로 들고 사람 틈을 헤쳐 자리에 앉는다. 서 있는 사람은 밀리고, 누가 내릴 때 함께 쓸려 간다. 본편을 고치는 안이 아니라 따로 해 보는 판이다</p></header>
+<p class="status">피드백 여섯 가지의 개선(00~05)과 따로 봄 · 항목 1개(시험판) 승인 대기 · v1.51의 48개에 세지 않음 · 수치는 가정값 · <a href="index.html">목록</a></p>
+
+<h2>1. 한 줄로</h2>
+<p class="note">지금 게임은 <b>읽고 앉는다</b>. 이 판은 <b>헤치고 앉는다</b>. 누가 내릴지 알아도 거기까지 갈 수 있느냐가 문제가 된다.</p>
+<div class="tw"><table>
+<tr><th>무엇</th><th>지금 게임</th><th>만원 지하철 판</th></tr>
+<tr><td>주로 하는 일</td><td>승객을 읽고, 내릴 사람 앞에 먼저 섬</td><td>사람 틈을 비집고, 물결을 타고, 버팀</td></tr>
+<tr><td>칸의 모습</td><td>좌석 앞에 한 줄, 통로는 걸어 다닐 수 있음</td><td>통로까지 꽉 참. 걸어서는 한 겹도 못 지나감</td></tr>
+<tr><td>"잠시만요"</td><td>포인트로 사는 스킬. 대기 12초</td><td>처음부터 가진 기본 동작. 이 판의 주인공</td></tr>
+<tr><td>정차</td><td>내리는 사람을 읽은 결과가 나오는 때</td><td>칸 전체가 움직이는 때. 내리는 물결과 타는 물결</td></tr>
+<tr><td>어려움의 정체</td><td>누가 내릴지 모름</td><td>알아도 못 감. 가만히 있어도 밀려남</td></tr>
+<tr><td>지는 길</td><td>체력 0, 지각</td><td>더해서: 내 역에서 문까지 못 가 못 내림</td></tr>
+</table></div>
+
+<h2>2. 지금 게임에 이미 있는 재료 (코드 확인)</h2>
+<div class="tw"><table>
+<tr><th>재료</th><th>지금 규칙</th><th>이 판에서</th></tr>
+<tr><td>만원 열차</td><td><ul><li>그날의 변수. 평일 15%</li><li>서 있는 승객 ×1.5, 상한 128명</li></ul></td><td>늘 이 날. 더 올릴지는 해 보고</td></tr>
+<tr><td>"잠시만요" (Q)</td><td><ul><li>계획 계열 스킬(50P, 2단계 220P)</li><li>시선 앞 부채꼴(좌우 30°, 70px)의 서 있는 사람이 반걸음 비킴</li><li>3초 동안 비집기: 닿아도 민폐·체력 피해 없음</li><li>대기 12초(2단계 7초, 비집기 4초)</li></ul></td><td>기본 장착, 대기를 짧게</td></tr>
+<tr><td>밀치고 가는 승객</td><td><ul><li>타고 내리는 승객의 15%</li><li>서 있는 승객을 밀어냄. 나는 75% 밀려나고 체력 -2</li></ul></td><td>물결의 씨앗. 비율을 올림</td></tr>
+<tr><td>쓸려 내림</td><td><ul><li>S등급 환승역에서만</li><li>문 폭 1.5배 범위에 서 있으면 문 쪽으로 떠밀림</li><li>문턱까지 밀리면 승강장으로 내려짐</li></ul></td><td>모든 역, 칸 전체로 넓힘</td></tr>
+<tr><td>버티기, 손잡이</td><td>사람이 미는 힘은 손잡이로 절반만 막음. 문 옆 기둥은 ×0.15</td><td>그대로. 잡을 곳이 곧 자리</td></tr>
+</table></div>
+<ul>
+<li>재료는 거의 있음. 없는 것은 셋: 모든 역의 물결, 서 있는 승객 전체가 함께 쓸리는 것, 걸어서 못 지나가는 밀도</li>
+<li>지금의 만원 열차는 "승객 ×1.5"라는 수의 변화라, 타 보면 조금 붐비는 평소 날임(<a href="05_daily_surprise_v151.html">05</a> 1장의 "이름 없는 변화")</li>
+</ul>
+
+<h2>3. 한 구간의 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 386" role="img" aria-label="위에서 본 만원 칸 두 장면. 달리는 중에는 잠시만요로 앞 사람이 반걸음 비킨 틈으로 한 겹씩 나아가고, 정차 중에는 내리는 사람들이 문 쪽으로 흐르며 서 있는 사람과 나를 함께 끌고, 타는 사람들이 안쪽으로 민다">
+<defs>
+<marker id="ay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:var(--y)"/></marker>
+<marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:var(--p)"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:var(--g)"/></marker>
+</defs>
+<text x="20" y="20" class="b">달리는 중: "잠시만요"로 한 겹씩</text>
+<rect x="20" y="30" width="680" height="110" rx="8" class="bg"/>
+<g class="card"><rect x="30" y="34" width="140" height="12" rx="3"/><rect x="250" y="34" width="250" height="12" rx="3"/><rect x="580" y="34" width="110" height="12" rx="3"/><rect x="30" y="124" width="140" height="12" rx="3"/><rect x="250" y="124" width="250" height="12" rx="3"/><rect x="580" y="124" width="110" height="12" rx="3"/></g>
+<g class="s"><text x="210" y="44" text-anchor="middle" class="s">문</text><text x="540" y="44" text-anchor="middle" class="s">문</text><text x="210" y="134" text-anchor="middle" class="s">문</text><text x="540" y="134" text-anchor="middle" class="s">문</text></g>
+<g class="npc"><circle cx="37" cy="59" r="7"/><circle cx="57" cy="61" r="7"/><circle cx="84" cy="58" r="7"/><circle cx="106" cy="63" r="7"/><circle cx="122" cy="59" r="7"/><circle cx="145" cy="62" r="7"/><circle cx="171" cy="62" r="7"/><circle cx="186" cy="57" r="7"/><circle cx="211" cy="61" r="7"/><circle cx="235" cy="58" r="7"/><circle cx="252" cy="60" r="7"/><circle cx="275" cy="62" r="7"/><circle cx="300" cy="60" r="7"/><circle cx="326" cy="60" r="7"/><circle cx="346" cy="60" r="7"/><circle cx="365" cy="59" r="7"/><circle cx="391" cy="58" r="7"/><circle cx="413" cy="61" r="7"/><circle cx="433" cy="58" r="7"/><circle cx="452" cy="62" r="7"/><circle cx="477" cy="59" r="7"/><circle cx="494" cy="62" r="7"/><circle cx="517" cy="60" r="7"/><circle cx="541" cy="58" r="7"/><circle cx="561" cy="58" r="7"/><circle cx="584" cy="62" r="7"/><circle cx="606" cy="61" r="7"/><circle cx="631" cy="62" r="7"/><circle cx="653" cy="59" r="7"/><circle cx="670" cy="60" r="7"/><circle cx="34" cy="88" r="7"/><circle cx="58" cy="86" r="7"/><circle cx="81" cy="85" r="7"/><circle cx="126" cy="93" r="7"/><circle cx="144" cy="76" r="7"/><circle cx="170" cy="92" r="7"/><circle cx="190" cy="85" r="7"/><circle cx="210" cy="86" r="7"/><circle cx="237" cy="87" r="7"/><circle cx="255" cy="83" r="7"/><circle cx="275" cy="86" r="7"/><circle cx="304" cy="88" r="7"/><circle cx="325" cy="84" r="7"/><circle cx="343" cy="87" r="7"/><circle cx="368" cy="82" r="7"/><circle cx="387" cy="83" r="7"/><circle cx="406" cy="87" r="7"/><circle cx="436" cy="84" r="7"/><circle cx="454" cy="86" r="7"/><circle cx="473" cy="84" r="7"/><circle cx="501" cy="84" r="7"/><circle cx="520" cy="86" r="7"/><circle cx="543" cy="84" r="7"/><circle cx="561" cy="83" r="7"/><circle cx="587" cy="84" r="7"/><circle cx="605" cy="87" r="7"/><circle cx="627" cy="86" r="7"/><circle cx="656" cy="83" r="7"/><circle cx="677" cy="88" r="7"/><circle cx="33" cy="112" r="7"/><circle cx="58" cy="110" r="7"/><circle cx="78" cy="110" r="7"/><circle cx="102" cy="111" r="7"/><circle cx="123" cy="110" r="7"/><circle cx="142" cy="112" r="7"/><circle cx="168" cy="111" r="7"/><circle cx="194" cy="108" r="7"/><circle cx="215" cy="110" r="7"/><circle cx="232" cy="109" r="7"/><circle cx="257" cy="113" r="7"/><circle cx="277" cy="112" r="7"/><circle cx="297" cy="110" r="7"/><circle cx="324" cy="110" r="7"/><circle cx="347" cy="107" r="7"/><circle cx="363" cy="108" r="7"/><circle cx="391" cy="109" r="7"/><circle cx="412" cy="109" r="7"/><circle cx="431" cy="110" r="7"/><circle cx="456" cy="111" r="7"/><circle cx="477" cy="111" r="7"/><circle cx="497" cy="108" r="7"/><circle cx="518" cy="109" r="7"/><circle cx="544" cy="110" r="7"/><circle cx="563" cy="113" r="7"/><circle cx="583" cy="110" r="7"/><circle cx="605" cy="111" r="7"/><circle cx="628" cy="107" r="7"/><circle cx="651" cy="110" r="7"/><circle cx="671" cy="109" r="7"/></g>
+<rect x="392" y="34" width="20" height="12" rx="3" class="rv"/>
+<path d="M112 85 L170 72 L170 98 Z" class="sme" style="stroke-width:1.5;stroke-dasharray:4 3"/>
+<path d="M118 85 H186" class="sme" marker-end="url(#ag)"/>
+<path d="M196 85 C260 85 330 80 396 58" class="sme dash" style="stroke-width:1.5"/>
+<circle cx="104" cy="85" r="8" class="me"/>
+<text x="20" y="160" class="s">초록 원이 나, 노란 칸이 곧 빌 자리. 앞의 부채꼴 안 사람만 반걸음 비키고, 그 틈으로 3초 동안 나아감</text>
+
+<text x="20" y="200" class="b">정차: 칸 전체가 움직인다</text>
+<rect x="20" y="210" width="680" height="110" rx="8" class="bg"/>
+<g class="card"><rect x="30" y="214" width="140" height="12" rx="3"/><rect x="250" y="214" width="250" height="12" rx="3"/><rect x="580" y="214" width="110" height="12" rx="3"/><rect x="30" y="304" width="140" height="12" rx="3"/><rect x="250" y="304" width="250" height="12" rx="3"/><rect x="580" y="304" width="110" height="12" rx="3"/></g>
+<g class="npc"><circle cx="32" cy="242" r="7"/><circle cx="59" cy="238" r="7"/><circle cx="80" cy="240" r="7"/><circle cx="104" cy="238" r="7"/><circle cx="125" cy="240" r="7"/><circle cx="146" cy="238" r="7"/><circle cx="169" cy="241" r="7"/><circle cx="193" cy="239" r="7"/><circle cx="215" cy="239" r="7"/><circle cx="237" cy="241" r="7"/><circle cx="259" cy="238" r="7"/><circle cx="278" cy="237" r="7"/><circle cx="298" cy="242" r="7"/><circle cx="320" cy="241" r="7"/><circle cx="347" cy="240" r="7"/><circle cx="369" cy="238" r="7"/><circle cx="390" cy="238" r="7"/><circle cx="406" cy="242" r="7"/><circle cx="433" cy="239" r="7"/><circle cx="452" cy="237" r="7"/><circle cx="478" cy="243" r="7"/><circle cx="502" cy="243" r="7"/><circle cx="524" cy="238" r="7"/><circle cx="546" cy="239" r="7"/><circle cx="564" cy="240" r="7"/><circle cx="583" cy="238" r="7"/><circle cx="607" cy="239" r="7"/><circle cx="630" cy="242" r="7"/><circle cx="650" cy="241" r="7"/><circle cx="677" cy="237" r="7"/><circle cx="36" cy="263" r="7"/><circle cx="57" cy="267" r="7"/><circle cx="77" cy="266" r="7"/><circle cx="103" cy="266" r="7"/><circle cx="120" cy="265" r="7"/><circle cx="149" cy="262" r="7"/><circle cx="169" cy="263" r="7"/><circle cx="193" cy="266" r="7"/><circle cx="211" cy="267" r="7"/><circle cx="233" cy="263" r="7"/><circle cx="253" cy="262" r="7"/><circle cx="277" cy="264" r="7"/><circle cx="300" cy="266" r="7"/><circle cx="319" cy="264" r="7"/><circle cx="341" cy="265" r="7"/><circle cx="363" cy="262" r="7"/><circle cx="385" cy="264" r="7"/><circle cx="409" cy="266" r="7"/><circle cx="429" cy="265" r="7"/><circle cx="498" cy="266" r="7"/><circle cx="521" cy="264" r="7"/><circle cx="542" cy="266" r="7"/><circle cx="568" cy="264" r="7"/><circle cx="587" cy="262" r="7"/><circle cx="610" cy="266" r="7"/><circle cx="629" cy="265" r="7"/><circle cx="648" cy="264" r="7"/><circle cx="677" cy="266" r="7"/><circle cx="32" cy="292" r="7"/><circle cx="61" cy="290" r="7"/><circle cx="83" cy="293" r="7"/><circle cx="102" cy="293" r="7"/><circle cx="124" cy="289" r="7"/><circle cx="146" cy="288" r="7"/><circle cx="169" cy="289" r="7"/><circle cx="193" cy="289" r="7"/><circle cx="211" cy="292" r="7"/><circle cx="230" cy="288" r="7"/><circle cx="254" cy="289" r="7"/><circle cx="278" cy="291" r="7"/><circle cx="296" cy="290" r="7"/><circle cx="320" cy="291" r="7"/><circle cx="341" cy="289" r="7"/><circle cx="363" cy="287" r="7"/><circle cx="389" cy="290" r="7"/><circle cx="407" cy="292" r="7"/><circle cx="433" cy="287" r="7"/><circle cx="454" cy="289" r="7"/><circle cx="472" cy="290" r="7"/><circle cx="495" cy="290" r="7"/><circle cx="518" cy="290" r="7"/><circle cx="545" cy="287" r="7"/><circle cx="567" cy="287" r="7"/><circle cx="589" cy="293" r="7"/><circle cx="612" cy="290" r="7"/><circle cx="626" cy="291" r="7"/><circle cx="652" cy="289" r="7"/><circle cx="677" cy="288" r="7"/></g>
+<rect x="392" y="214" width="20" height="12" rx="3" class="rv"/>
+<g style="stroke:var(--y);fill:none;stroke-width:3" marker-end="url(#ay)">
+<path d="M400 248 C450 252 500 268 530 300" marker-end="url(#ay)"/>
+<path d="M440 280 C470 284 500 292 520 306" marker-end="url(#ay)"/>
+<path d="M640 262 C610 268 580 284 558 304" marker-end="url(#ay)"/>
+</g>
+<g style="stroke:var(--p);fill:none;stroke-width:3">
+<path d="M200 222 C196 244 176 258 140 262" marker-end="url(#ap)"/>
+<path d="M220 222 C226 246 250 262 290 266" marker-end="url(#ap)"/>
+</g>
+<circle cx="470" cy="262" r="8" class="me"/>
+<path d="M480 268 L502 284" class="sme" marker-end="url(#ag)"/>
+<text x="540" y="338" text-anchor="middle" class="s">내리는 물결</text>
+<text x="250" y="201" class="s">타는 물결</text>
+<text x="20" y="358" class="s">내리는 사람들이 문으로 가며 길 위의 사람을 함께 끎(나도). 타는 사람들은 안쪽으로 밂</text><text x="20" y="376" class="s">손잡이를 잡으면 버티고, 놓으면 물결을 탐</text>
+</svg>
+<figcaption>위에서 본 칸(대략). 달리는 중에는 내가 길을 내고, 정차 중에는 칸이 나를 옮긴다</figcaption>
+</figure>
+<ul>
+<li><b>달리는 중</b>: 누가 내릴지 읽음 → "잠시만요"로 한 겹씩 그쪽으로. 대기 시간이 곧 이동 속도</li>
+<li><b>정차 직전</b>: 버틸지(손잡이) 탈지(물결과 같은 쪽으로 걸음)를 정함</li>
+<li><b>정차</b>: 내리는 물결이 문 쪽으로, 타는 물결이 안쪽으로. 물결과 같은 쪽이면 공짜로 멀리 감</li>
+<li><b>출발 직후</b>: 내린 사람이 서 있던 틈이 2~3초 빔. 먼저 메우는 사람이 한 겹 나아감</li>
+</ul>
+
+<h2>4. 규칙 안 (모두 가정값)</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>규칙</th><th>내용</th></tr>
+<tr><td class="id">가</td><td>밀도</td><td><ul><li>서 있는 승객을 늘 만원 열차 수준으로(지금 상한 128명). 통로 가운데까지 참</li><li>걸어서 뚫으려 하면 지금처럼 부딪힘(민폐, 체력)</li></ul></td></tr>
+<tr><td class="id">나</td><td>"잠시만요" 기본 장착</td><td><ul><li>스킬 없이 처음부터. 대기 12초 → 4초</li><li>값이 있어야 함: 같은 사람에게 거듭 쓰면 안 비킴("아, 좀!"), 민폐가 오름</li></ul></td></tr>
+<tr><td class="id">다</td><td>내리는 물결</td><td><ul><li>모든 역에서. 내리는 사람이 문으로 가며 길 위의 서 있는 사람을 문 쪽으로 끎</li><li>나도 끌림. 손잡이·기둥을 잡으면 버팀(지금 규칙: 절반, 기둥 ×0.15)</li></ul></td></tr>
+<tr><td class="id">라</td><td>타는 물결</td><td><ul><li>타는 사람이 문에서 안쪽으로 밂. 문 가까이에 있으면 안쪽으로 밀려 들어감</li></ul></td></tr>
+<tr><td class="id">마</td><td>물결 타기</td><td><ul><li>물결과 같은 쪽으로 걸으면 빠르고 부딪히지 않음</li><li>거스르면 느리고 체력이 닳음</li></ul></td></tr>
+<tr><td class="id">바</td><td>빈 틈</td><td><ul><li>누가 내리면 그 사람이 서 있던 곳이 2~3초 빔. 둘레 승객과 내가 그 틈을 두고 다툼</li></ul></td></tr>
+<tr><td class="id">사</td><td>내릴 역의 긴장</td><td><ul><li>내 역에서 문까지 못 가면 못 내림(지금의 "역 지나침"과 같은 값)</li><li>앉으려면 안쪽, 내리려면 문 쪽. 통근이 길수록 안쪽, 짧을수록 문 쪽</li></ul></td></tr>
+</table></div>
+<ul>
+<li>읽기(낌새, 차림, 한마디)는 그대로 둠. 달라지는 것은 읽은 뒤의 일</li>
+<li>눈치 순간(v1.5 01)은 그대로 쓸 수 있음. 다만 맞수가 "먼저 도착한 사람"으로 정해지는 일이 많아짐</li>
+</ul>
+
+<h2>5. 어떤 느낌일지 (예상)</h2>
+<div class="tw"><table>
+<tr><th>좋아질 것</th><th>걱정</th></tr>
+<tr><td><ul>
+<li>설명이 필요 없음. 만원 지하철은 누구나 몸으로 앎(피드백 5 "이해가 어렵다"의 반대쪽)</li>
+<li>정차마다 사건이 저절로 생김(피드백 6). 만든 사건이 아니라 사람들의 움직임에서 나와 덜 반복됨</li>
+<li>"잠시만요"라는 말 한마디가 게임의 얼굴이 됨</li>
+<li>안쪽이냐 문 쪽이냐: 통근마다 다른 판단</li>
+</ul></td><td><ul>
+<li><b>답답함</b>: 내 조작이 안 먹는 시간이 김. 밀려나는 것이 재미인지 짜증인지는 해 봐야 앎</li>
+<li><b>앞이 안 보임</b>: 3D에서 사람에 둘러싸이면 좌석이 가려짐. 시점이 자주 바뀌면 피드백 1(어지러움)과 부딪힘</li>
+<li><b>읽기가 묻힘</b>: 멀리 있는 승객은 카드가 흐림. 이 게임의 본래 재미가 뒤로 밀림</li>
+<li><b>민폐의 뜻</b>: 다들 밀고 밀리는 칸에서 무엇이 민폐인지 다시 정해야 함</li>
+<li><b>성능</b>: 3D에서 128명 넘게 세우고 서로 밀게 할 때의 속도는 확인 필요</li>
+</ul></td></tr>
+</table></div>
+
+<h2>6. 본편과의 관계: 셋 가운데</h2>
+<div class="tw"><table>
+<tr><th>안</th><th>내용</th><th>비고</th></tr>
+<tr><td><b>가. 따로 고르는 판</b></td><td>처음 화면에서 "만원 지하철"을 고름. 본편의 주간·계획표·카드 없이 통근 한 번</td><td>본편을 안 건드림. 둘을 다 돌봐야 함</td></tr>
+<tr class="pick"><td><b>나. 본편의 "만원 열차" 날을 이 규칙으로</b> <span class="st pick">해 본 뒤 추천</span></td><td>평일 15%의 만원 날이 수만 다른 날이 아니라 <b>규칙이 다른 날</b>이 됨. 그날만 "잠시만요"를 그냥 줌</td><td><ul><li>05의 "하루하루의 서프라이즈"에 가장 큰 재료</li><li>주간 일정에 예고되는 날이라 "오늘은 다르다"가 분명함</li></ul></td></tr>
+<tr><td><b>다. 다른 게임</b></td><td>읽기를 빼고 헤치기만으로 만듦</td><td>지금 정할 일이 아님</td></tr>
+</table></div>
+<ul><li>어느 쪽이든 먼저 <b>느낌</b>을 알아야 함. 그래서 아래 시험판을 먼저 제안</li></ul>
+
+<h2>7. 항목: 시험판</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">90-1</td><td>만원 지하철 시험판 <span class="st mk">새로 만듦</span></td><td><ul>
+<li>개발용 주소에서만 켜짐(<code>?dev=1&amp;crush=1</code>). 꺼져 있으면 본편은 한 글자도 달라지지 않음</li>
+<li>넣는 것: 4장의 가(밀도), 나("잠시만요" 기본 장착·대기 4초), 다·라(모든 역의 물결), 마(물결 타기)</li>
+<li>뒤로 미룸: 바(빈 틈), 사(내릴 역의 긴장), 민폐 다시 정하기</li>
+<li>주간·계획표·카드는 그대로 둠. 통근 한 번을 해 보는 것이 목적</li>
+<li>측정하지 않음(시뮬레이션은 돌리지 않음). 직접 해 보고 느낌만 봄</li>
+<li>크기: 작음~중간. 본편의 조정값(<code>TUNE</code>)과 검사는 건드리지 않음</li>
+</ul></td><td><ul><li>기획자: 별도의 버전으로 한번 해 보고 싶음. 어떤 느낌일지</li><li>글로는 답답함과 재미의 경계를 알 수 없음</li></ul></td><td><span class="st wait">승인 대기</span></td></tr>
+</table></div>
+
+<h2>8. 미결 사항</h2>
+<ul>
+<li>"잠시만요"의 값을 무엇으로 할지: 대기 시간 / 민폐 / 통근마다 횟수</li>
+<li>물결을 미리 알려 줄지(정차 2초 전에 바닥에 흐름 표시). 없으면 당하기만 함</li>
+<li>승객 수를 128명보다 올릴지. 성능을 먼저 봄</li>
+<li>시험판이 괜찮으면 6장의 가·나 가운데 무엇으로 갈지</li>
+</ul>
+
+</div></body></html>
