@@ -598,7 +598,7 @@ function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:nul
   if(id!=null&&!R.soLay){const u=R.units.get(id);if(u){soLayer(u.p3.root,true,true);R.soLay=true;}}
   R.soState=so?{so,u:soU(so),intro:so.stage!=="run",ph:soPhase(so),c:soC(so,soGreenW(g,so))}:null;   // intro: 바늘이 가기 전(도입·고르기·준비)
   const hiT=so?1:A?Math.max(0,1-(time-A.t0)/1.2):0;R.soHi=(R.soHi||0)+(hiT-(R.soHi||0))*Math.min(1,dt*(hiT>(R.soHi||0)?8:4));
-  F.dim.material.opacity=.62*R.soHi;F.dim.visible=R.soHi>.01;
+  const sr=typeof staRed==="function"&&staRed(g);F.dim.material.opacity=sr?0:.62*R.soHi;F.dim.visible=!sr&&R.soHi>.01;   // v1.51 02 체력 표현: 25 아래 붉은 가장자리와 겹치면 붉은 쪽만
   
   const s=so?so.s:null;F.seatG.visible=!!s&&R.soHi>.05;F.ring.visible=F.seatG.visible;
   if(s){F.seatG.position.set(X(s.x),.5,Z(s.y));F.gm.opacity=(.35+.25*Math.sin(time*8))*R.soHi;}}
@@ -1014,6 +1014,10 @@ function syncMe(g,dt,time){
     if(!(on&&ha<0)&&pa>=0)C.reach(p3.arms[-1],V(-.07,.11,.21));p3.neck.rotation.set(.12,clamp(ph,-.75,.75),0);}
   const sp=Math.hypot(P.x-me.lx,P.y-me.ly)*S/Math.max(dt,.001),k=Math.min(1,sp/1.2);me.lx=P.x;me.ly=P.y;const ct=typeof comboTier==="function"?comboTier():0;me.walk+=dt*11*k*(1+.05*ct);legs(p3,me.walk,k);
   if(ct&&k>.05)p3.root.position.y+=Math.abs(Math.sin(me.walk))*.011*ct*k;   // 루틴 콤보 (12의 4장): 콤보가 높을수록 걸음이 가볍다 (통통 튀는 걸음, 연출만)
+  if(typeof STA_ON!=="undefined"&&STA_ON){const v=g.stamina,w=v<25&&k<.12?1:0;me.staK=(me.staK||0)+(w-(me.staK||0))*Math.min(1,dt*4);const q=me.staK;   // v1.51 02 체력 표현: 25 아래 멈춰 서면 무릎을 짚음(손잡이를 잡고 있으면 팔에 매달린 자세), 10 아래 휘청임 (그림만, 앉으면 풀림)
+    if(q>.01){if(on){p3.torso.rotation.x+=.22*q;p3.neck.rotation.x+=.3*q;p3.root.position.y-=.06*q;}
+      else{p3.torso.rotation.x+=.7*q;p3.neck.rotation.x-=.3*q;p3.root.position.y-=.1*q;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.17,lerp(-.04,-.5,q),lerp(.04,.32,q)));}}
+    if(v<10){const sw=Math.sin(time*2.6)*.07+Math.sin(time*4.1)*.03,th=me.hold.rotation.y;p3.root.rotation.z+=sw;me.hold.position.x+=Math.cos(th)*sw*.9;me.hold.position.z-=Math.sin(th)*sw*.9;}}
 }
 /* ---------- 덧그림 (말풍선, 표시) ---------- */
 function proj(x,y,z){const v=R.v.set(x,y,z).project(R.cam);return v.z>1||v.z<-1?null:[(v.x*.5+.5)*W,(-v.y*.5+.5)*H];}
@@ -1021,7 +1025,7 @@ function overlay(g,time){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.textBaseline="middle";
   const P=g.pl,SM=typeof stkMarks==="function"?stkMarks(g):[];   // v1.51 특수 승객 시험판 (index.html stkMarks)
   for(const m of SM)if(m.k==="dark"){const q=headQ(m.p,-.45)||proj(X(m.p.x),1.2,Z(visY(m.p.x,m.p.y))),cx=q?q[0]:W/2,cy=q?q[1]:H/2,gr=ctx.createRadialGradient(cx,cy,STICK.lightR[0],cx,cy,STICK.lightR[1]);   // 2차 만남 연출: 둘레를 살짝 어둡게, 그 승객 둘레만 밝게 (도입과 예고 동안만)
-    gr.addColorStop(0,"rgba(31,42,68,0)");gr.addColorStop(1,"rgba(31,42,68,"+(STICK.dark*m.a).toFixed(3)+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
+    gr.addColorStop(0,"rgba(31,42,68,0)");gr.addColorStop(1,"rgba(31,42,68,"+(STICK.dark*m.a*(typeof staRed==="function"&&staRed(g)?STA.darkK:1)).toFixed(3)+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
     ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),26,H-150);}   // 개발용만. 왼쪽 아래 손·스킬 칸(C·T가 늘어도) 바로 위
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.dest){   // 개발용 하차역 보기 (19 6장, 3-A): 앉은 승객 머리 위에 내릴 역과 남은 정거장. 다음 역에서 내리면 노랑
@@ -1145,10 +1149,31 @@ function overlay(g,time){
       if(ep&&ep.seat){const d=angDiff(Math.atan2(ep.seat.y-P.y,ep.seat.x-P.x),P.gaze);if(Math.abs(d)>.45){const sd=d>0?1:-1,ax=sd>0?W-46:46,ay=H/2,pu=Math.sin(time*6)*4;   // 화면 오른쪽이 시선 기준 + 방향
         ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax+sd*(18+pu),ay);ctx.lineTo(ax-sd*(10-pu),ay-20);ctx.lineTo(ax-sd*(10-pu),ay+20);ctx.closePath();ctx.fill();ctx.stroke();
         ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.fillStyle="#fff";ctx.strokeStyle="rgba(20,24,28,.8)";ctx.lineWidth=4;ctx.strokeText("옆자리",ax-sd*6,ay+40);ctx.fillText("옆자리",ax-sd*6,ay+40);}}}}
+  if(typeof STA_ON!=="undefined"&&STA_ON&&g.staFx)staDraw(g,P);   // v1.51 02 체력 표현: 밀렸을 때 (어깨 너머: 별·글자·속도선, 1인칭: 가장자리)
   // 조준점
   ctx.fillStyle="rgba(255,255,255,.85)";ctx.strokeStyle="rgba(31,42,68,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H/2,4,0,TAU);ctx.fill();ctx.stroke();
   if(P.seat&&!g.yieldEv&&!g.se&&!(typeof choiceOpts==="function"&&choiceOpts(g))){ctx.fillStyle="rgba(255,255,255,.9)";ctx.strokeStyle="rgba(20,24,28,.7)";ctx.lineWidth=4;ctx.font="700 15px "+FONT;ctx.textAlign="center";const t="▶▶ ×"+seatSpd()+" 빨리 감기 · 휠 또는 −/= 로 배속 · X 도착까지 건너뛰기";ctx.strokeText(t,W/2,H-86);ctx.fillText(t,W/2,H-86);}   // v1.5 03: 아래의 "앉아서" 표시(#sa)와 겹치지 않게 조금 위로. 사건 띠가 뜨면 숨긴다
 }
+const STA_NAVY="#1f2a44",staEo=t=>1-Math.pow(1-clamp(t,0,1),3),staBack=t=>{t=clamp(t,0,1);const c=2.2;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+function staDraw(g,P){   // 시안 91: 어깨 너머는 가안(부딪힌 자리의 별, 밀린 쪽으로 튀는 글자, 속도선), 1인칭(앉음 포함)은 나안(밀린 쪽 화면 가장자리)
+  const fp=R.fp>.5||!!P.seat,fw={x:Math.cos(P.gaze),y:Math.sin(P.gaze)},ax=P.x+fw.x*60,ay=P.y+fw.y*60,A=proj(X(ax),1.2,Z(ay));
+  const sv=(dx,dy)=>{const B=proj(X(ax+dx*30),1.2,Z(ay+dy*30));if(!A||!B)return {x:0,y:-1};const l=Math.hypot(B[0]-A[0],B[1]-A[1])||1;return {x:(B[0]-A[0])/l,y:(B[1]-A[1])/l};};   // 밀린 방향을 화면에서
+  const body=fp?[W/2,H*.56]:(proj(X(P.x),1.15,Z(visY(P.x,P.y)))||[W/2,H*.56]);
+  const star=(x,y,r,rot,fill,lw,seed)=>{let s0=seed;const rn=()=>{s0=(s0*9301+49297)%233280;return s0/233280;};ctx.beginPath();for(let i=0;i<22;i++){const a=rot+i*Math.PI/11,q=(i%2?r*.5:r)*(.82+rn()*.36);ctx[i?"lineTo":"moveTo"](x+Math.cos(a)*q,y+Math.sin(a)*q);}ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineJoin="round";ctx.lineWidth=lw;ctx.strokeStyle=STA_NAVY;ctx.stroke();};
+  const word=(t,x,y,size,rot,a,fill)=>{if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(rot);ctx.font="900 "+Math.round(size)+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=Math.max(6,size*.2);ctx.strokeStyle=STA_NAVY;ctx.strokeText(t,0,0);ctx.fillStyle=fill;ctx.fillText(t,0,0);ctx.restore();};
+  const lines=(cx,cy,d,n,len,spread,t,a)=>{if(a<=0||!n)return;const px=-d.y,py=d.x;ctx.save();ctx.globalAlpha=a;ctx.lineCap="round";ctx.strokeStyle=STA_NAVY;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*spread,L=len*(.7+.3*Math.sin(i*7.3)),b0=L*(.15+.25*t),b1=L*staEo(t),x0=cx+px*o,y0=cy+py*o;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x0+d.x*b0,y0+d.y*b0);ctx.lineTo(x0+d.x*b1,y0+d.y*b1);ctx.stroke();}ctx.restore();};
+  const edge=(d,r,t,a,fill)=>{const hz=Math.abs(d.x)>=Math.abs(d.y),pos=[hz?(d.x>0?W-170:170):W/2,hz?H*.32:(d.y>0?H-120:120)];if(a<=0)return pos;const ex=hz?(d.x>0?W:0):W/2,ey=hz?H*.5:(d.y>0?H:0),gr=r*(.6+1.1*staBack(t));ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.ellipse(ex,ey,hz?gr:gr*2.4,hz?gr*2.4:gr,0,0,TAU);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=STA_NAVY;ctx.stroke();ctx.restore();
+    return pos;};
+  for(const e of g.staFx){const u=e.t,d=sv(e.dx,e.dy),hot=e.kind==="kung",fade=1-clamp((u-(e.dur-.3))/.26,0,1),rot=d.x*.14,sz=(STA.size[e.kind]||60)*(.5+.5*staBack(u/.2)),yel=e.kind==="tak"?"#fff":"#F2B705";
+    if(fp){const wp=edge(d,(STA.star[e.kind]||30)*.62,clamp(u/.22,0,1),fade,hot?"#E5484D":yel);word(e.w,wp[0],wp[1],sz,rot,fade,"#fff");continue;}
+    const q=proj(X(e.x),e.h,Z(visY(e.x,e.y)))||body,hx=q[0],hy=q[1],r=(STA.star[e.kind]||30)*staBack(u/.13);
+    if(r>2&&fade>0){ctx.save();ctx.globalAlpha=fade;star(hx,hy,r,u<.06?0:.2,u<.06?"#fff":yel,5,(e.x*7+e.y*13)|0);if(hot&&u>=.06)star(hx,hy,r*.5,.5,"#E5484D",3,(e.x*3+1)|0);ctx.restore();}   // 부딪힌 자리의 별 (쿵은 속이 붉음)
+    lines(body[0]+d.x*52,body[1]+d.y*46,d,STA.lines[e.kind]||0,150,d.x?34:44,clamp(u/.26,0,1),fade);   // 밀린 쪽 속도선
+    const fl=staEo(u/.24);word(e.w,clamp(hx+d.x*(60+170*fl),90,W-90),clamp(hy-70+d.y*(40+90*fl)-(d.y?0:18*fl),70,H-60),sz,rot,fade,"#fff");}   // 글자가 별에서 나와 밀린 쪽으로 튄다
+  const r=g.staDrag;if(r){const d=sv(r.dx,r.dy),a=clamp(r.t/.15,0,1)*clamp(r.k,0,1),jx=Math.sin(r.t*26)*4,jy=Math.cos(r.t*32)*3,cx=fp?W/2:body[0],cy=fp?H*.55:body[1];   // 우르르: 별 없이 속도선이 이어지고 글자가 떨린다
+    for(let w=0;w<3;w++){const t=((r.t-w*.3)%.9+.9)%.9/.48;if(t<1)lines(cx+d.x*40,cy+d.y*30,d,STA.lines.ururu,150,d.x?46:60,t,(1-t)*.85*a);}
+    if(fp){const wp=edge(d,22,clamp(r.t/.2,0,1),a*.9,"#fff");word(STA.words.ururu,wp[0]+jx,wp[1]+jy,STA.size.ururu*1.1,d.x*.14,a,"#fff");}
+    else word(STA.words.ururu,cx+d.x*150+jx,cy-70+d.y*70+jy,STA.size.ururu,d.x*.14,a,"#fff");}}
 function soPasses(g){const r=R.renderer,F=R.soFx;R.pRect=null;if(!F||R.soHi<=.01)return;
   const bg=R.scene.background;R.scene.background=null;r.autoClear=false;r.clearDepth();
   const o=R.soOppId!=null&&R.units.get(R.soOppId);if(o&&F.ring.visible)F.ring.position.set(o.hold.position.x,.02,o.hold.position.z);
