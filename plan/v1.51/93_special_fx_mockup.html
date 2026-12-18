@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>93 시안: 특수 승객을 만났을 때 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<style>
+#stage{background:#10151c;border-radius:12px;padding:10px;margin:12px 0}
+#cv{display:block;width:100%;height:auto;border-radius:8px;background:#F4EBD8}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;align-items:center}
+.ctl .g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ctl .g>span{font-size:12.5px;color:#aeb7c2;margin-right:2px}
+.ctl button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1.5px solid #3a4656;background:#1b232d;color:#e8edf2;cursor:pointer}
+.ctl button.on{background:#F2B705;border-color:#F2B705;color:#1d2320;font-weight:700}
+.ctl button.go{background:#00A84D;border-color:#00A84D;color:#fff;font-weight:700}
+.ctl input[type=range]{width:220px}
+.ctl label{font-size:12.5px;color:#aeb7c2}
+</style></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">93</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">시안</span><span class="tag">2026-12-18</span></div>
+<h1>시안: 특수 승객을 만났을 때</h1><p>특수 승객이 나에게 붙는 순간을 "일이 났다"로 보이게 하고, 선택지만 고르던 대응에 짧은 타이밍 놀이를 얹는 안</p></header>
+<p class="status">움직이는 시안(게임 화면이 아니라 따로 그린 그림) · 게임 코드는 바꾸지 않음 · 글자, 시간, 체력 값은 가정값 · <a href="index.html">목록</a> · 관련: <a href="05_daily_surprise_v151.html">05</a>의 05-13·05-16과 9장, <a href="91_push_fx_mockup.html">91 밀렸을 때의 연출</a></p>
+<ul>
+<li>기획자 2026-12-18(시험판을 해 보고): 특수 승객과 상호 작용이 생겼을 때 카메라나 연출을 강조해서 특수 상황이 생겼다는 것을 알려 줘야 함. 선택지만 나오니 너무 밋밋함</li>
+<li>기획자: 당하면 체력을 더 깎이게. 대응은 단순 선택지도 있지만 요소별로 간단한 미니게임이나, 자리에 앉을 때 맞수와 겨루는 것 같은 타이밍 요소</li>
+</ul>
+
+<div id="stage">
+<canvas id="cv" width="960" height="540" role="img" aria-label="좌석 앞에 선 내 캐릭터 곁으로 특수 승객이 다가온다. 화면이 그 승객을 잡아 보여 주고, 아래에 타이밍 게이지가 뜬 뒤 성공하면 피하고 실패하면 부딪혀 체력이 깎인다"></canvas>
+<div class="ctl">
+<div class="g" id="gK"><span>유형</span><button data-v="bp" class="on">백팩</button><button data-v="dr">취객</button><button data-v="ve">통로 판매</button><button data-v="th">가방 던지는 승객</button></div>
+<div class="g" id="gIn"><span>만남 연출</span><button data-v="A">가. 크게</button><button data-v="B" class="on">나. 중간</button><button data-v="C">다. 지금 시험판</button></div>
+<div class="g" id="gRe"><span>대응</span><button data-v="game" class="on">타이밍 놀이</button><button data-v="band">선택 띠만</button></div>
+<div class="g" id="gOk"><span>결과</span><button data-v="ok" class="on">성공</button><button data-v="no">실패(당함)</button></div>
+<div class="g"><button class="go" id="bGo">다시 보기</button><button id="bLoop" class="on">되풀이</button>
+<label>멈춰 보기 <input type="range" id="scrub" min="0" max="5000" step="20" value="2400"></label><button id="bScrub">멈춤</button></div>
+</div>
+</div>
+
+<h2>1. 만남 연출: 세 가지 안</h2>
+<div class="tw"><table>
+<tr><th>안</th><th>무엇이 나오나</th><th>좋은 점</th><th>걱정</th></tr>
+<tr><td><b>가. 크게</b></td><td><ul>
+<li>화면 위아래에 검은 띠, 카메라가 그 승객과 나를 당겨 잡음</li>
+<li>이름 띠가 옆에서 들어옴("백팩 승객 · 돌 때마다 밀린다")</li>
+<li>도입 0.9초 동안 시간이 느려짐</li>
+<li>눈치 순간(맞수와 겨루기)의 도입과 같은 틀</li>
+</ul></td><td><ul><li>누가 봐도 사건. 이미 있는 연출 틀을 다시 씀</li></ul></td><td><ul><li>통근마다 나오면 길게 느껴질 수 있음</li><li>"낚였다" 때처럼 과하다고 느낄 수 있음</li></ul></td></tr>
+<tr class="pick"><td><b>나. 중간</b> <span class="st pick">추천</span></td><td><ul>
+<li>둘레가 살짝 어두워지고 그 승객에게만 빛</li>
+<li>머리 위 "!"가 크게 튀고 이름표가 붙음</li>
+<li>카메라는 조금만 당김. 검은 띠 없음</li>
+<li>도입 0.5초, 시간은 느려지지 않음</li>
+</ul></td><td><ul><li>일이 났다는 것은 분명하고 흐름은 덜 끊김</li><li>자주 봐도 덜 피곤함</li></ul></td><td><ul><li>붐비는 칸에서 빛이 다른 승객에 가릴 수 있음</li></ul></td></tr>
+<tr><td><b>다. 지금 시험판</b></td><td><ul>
+<li>머리 위 작은 "!"와 독백, 아래 선택 띠</li>
+</ul></td><td><ul><li>화면을 안 가림</li></ul></td><td><ul><li>기획자: 너무 밋밋함</li></ul></td></tr>
+</table></div>
+
+<h2>2. 대응: 유형마다 짧은 타이밍 놀이</h2>
+<div class="tw"><table>
+<tr><th>유형</th><th>놀이</th><th>성공하면</th><th>실패하면(당함)</th></tr>
+<tr><td><b>백팩</b></td><td><ul><li>돌기 직전에 가방이 움찔함 → 바늘 게이지</li><li>바늘이 초록 칸에 올 때 Space</li><li>눈치 순간과 같은 게이지</li></ul></td><td><ul><li>몸을 틀어 피함("휙"). 안 밀리고 체력 그대로</li><li>두 번 피하면 백팩이 알아채고 가방을 앞으로 멤 → 끝</li></ul></td><td><ul><li>"퍽", 반걸음 밀림</li><li>체력 -6(지금 -3)</li></ul></td></tr>
+<tr><td><b>취객</b></td><td><ul><li>기대 올 때 균형 게이지</li><li>A·D로 바늘을 가운데 칸에 2초 유지</li></ul></td><td><ul><li>버팀. 취객이 반대쪽으로 넘어가 다른 곳으로 감 → 끝</li></ul></td><td><ul><li>함께 휘청, 한 걸음 밀림</li><li>체력 -4(지금은 초당 -0.5뿐)</li></ul></td></tr>
+<tr><td><b>통로 판매</b></td><td><ul><li>놀이 없이 선택 띠 그대로(사기 / 거절 / 고개 돌리기)</li><li>만남 연출만 더함</li></ul></td><td><ul><li>지나감</li></ul></td><td><ul><li>한 번 더 권하며 앞을 막음</li><li>밀릴 때 체력 -3(지금 0)</li></ul></td></tr>
+<tr><td><b>가방 던지는 승객</b></td><td><ul><li>날아오는 가방에 원이 줄어듦</li><li>원이 겹칠 때 Space로 쳐냄</li><li>길을 막고 서 있을 때만 뜸</li></ul></td><td><ul><li>"탁", 가방이 주인에게 돌아감. 자리는 내 것, 체력 그대로</li></ul></td><td><ul><li>길을 막고 있었으면 가방에 맞음: 체력 -6(지금 -3), 자리는 내 것</li><li>길 밖이면 가방이 자리에 놓임(지금대로 선택 띠)</li></ul></td></tr>
+</table></div>
+<ul>
+<li><b>틀은 하나로</b>: 새 키는 Space(또는 클릭)와 이미 쓰는 A·D뿐. 게이지는 눈치 순간의 것을 다시 씀</li>
+<li><b>놀이를 안 해도 됨</b>: 가만히 있으면 실패로 침. 선택 띠("말 걸기", "옮기기", "잠시만요")는 놀이와 함께 남김</li>
+<li><b>당하면 더 깎이고, 잘 대응하면 안 깎임</b>: 체력 피해를 키우는 대신 피할 길을 줌. 값은 표의 가정값</li>
+<li><b>당한 순간의 연출</b>: 화면 가장자리가 붉게 번쩍, 체력 게이지가 흔들리며 깎인 만큼 숫자가 튐, 부딪힌 자리에 만화 글자(91 시안의 가안)</li>
+</ul>
+
+<h2>3. 정할 것</h2>
+<ul>
+<li>만남 연출: 가 / 나 / 다 가운데 무엇으로(추천: 나)</li>
+<li>대응: 유형별 타이밍 놀이를 넣을지, 넣는다면 어느 유형부터(추천: 백팩과 가방 던지는 승객. 바늘과 줄어드는 원 둘만 먼저)</li>
+<li>당했을 때 체력: 백팩 -6, 취객 -4, 통로 판매 -3, 가방 -6이 맞는지</li>
+<li>당한 순간의 만화 글자("퍽")를 함께 넣을지(91 시안, 02-9)</li>
+</ul>
+
+</div>
+<script>
+(()=>{
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),W=960,H=540,TAU=Math.PI*2;
+const NAVY="#1f2a44",YEL="#F2B705",RED="#E5484D",GRN="#00A84D",FONT='"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function fit(){const r=Math.min(2,window.devicePixelRatio||1);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);return r;}
+let DPR=fit();addEventListener("resize",()=>{DPR=fit();});
+const S={k:"bp",intro:"B",re:"game",ok:"ok",loop:true,scrub:null};let t0=performance.now();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),eo=t=>1-Math.pow(1-clamp(t,0,1),3),
+ back=t=>{t=clamp(t,0,1);const c=2.2;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);},seg=(e,a,b)=>clamp((e-a)/(b-a),0,1);
+function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.stroke();}
+function person(x,y,s,o){   // y는 발 위치
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(o.rot)ctx.rotate(o.rot);
+  ctx.lineJoin="round";ctx.lineWidth=5;ctx.strokeStyle=NAVY;
+  rr(-21,-72,18,72,6,o.leg||"#2b3350");rr(3,-72,18,72,6,o.leg||"#2b3350");
+  rr(-44,-150,17,66,8,o.body);rr(27,-150,17,66,8,o.body);
+  rr(-31,-156,62,96,20,o.body);
+  if(o.pack)rr(-27+(o.packDx||0),-150,54,74,14,o.pack);
+  if(o.box){rr(-30,-112,60,34,6,"#F3C948");ctx.fillStyle=NAVY;ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("5,000",0,-95);}
+  if(o.hand)rr(30,-104,44,28,8,o.hand);
+  ctx.beginPath();ctx.arc(0,-186,31,0,TAU);ctx.fillStyle=o.back?o.hair:"#FBE3C8";ctx.fill();ctx.stroke();
+  if(!o.back){ctx.beginPath();ctx.arc(0,-190,31,Math.PI*1.02,Math.PI*1.98);ctx.closePath();ctx.fillStyle=o.hair;ctx.fill();ctx.stroke();
+    ctx.fillStyle=NAVY;if(o.shut){ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-16,-180);ctx.lineTo(-6,-180);ctx.moveTo(6,-180);ctx.lineTo(16,-180);ctx.stroke();}
+    else{ctx.beginPath();ctx.arc(-11,-180,3.6,0,TAU);ctx.arc(11,-180,3.6,0,TAU);ctx.fill();}
+    if(o.blush){ctx.fillStyle="rgba(229,72,77,.45)";ctx.beginPath();ctx.arc(-17,-171,7,0,TAU);ctx.arc(17,-171,7,0,TAU);ctx.fill();}
+    if(o.smile){ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-171,7,.15*Math.PI,.85*Math.PI);ctx.stroke();}}
+  ctx.restore();}
+function scene(){
+  ctx.fillStyle="#F4EBD8";ctx.fillRect(-80,-80,W+160,H+160);
+  ctx.strokeStyle=NAVY;ctx.lineWidth=4;for(let i=0;i<3;i++)rr(70+i*300,60,240,130,12,"#CFE0EE");
+  ctx.fillStyle="#E6DCC6";ctx.fillRect(-80,214,W+160,60);
+  ctx.fillStyle="#DCE8D4";ctx.fillRect(-80,360,W+160,H-280);
+  ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-80,30);ctx.lineTo(W+80,30);ctx.stroke();
+  for(let i=0;i<7;i++){const x=90+i*130;ctx.strokeStyle=NAVY;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,64);ctx.stroke();ctx.beginPath();ctx.arc(x,82,17,0,TAU);ctx.lineWidth=8;ctx.strokeStyle=i%3===1?YEL:"#fff";ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle=NAVY;ctx.beginPath();ctx.arc(x,82,21,0,TAU);ctx.stroke();ctx.beginPath();ctx.arc(x,82,13,0,TAU);ctx.stroke();}
+  ctx.strokeStyle=NAVY;ctx.lineWidth=5;rr(40,270,880,110,16,"#F3C948");ctx.lineWidth=3;for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(40+i*146.7,282);ctx.lineTo(40+i*146.7,368);ctx.stroke();}
+}
+function word(t,x,y,size,rot,alpha,fill){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.font="900 "+size+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=Math.max(6,size*.2);ctx.strokeStyle=NAVY;ctx.strokeText(t,0,0);ctx.fillStyle=fill;ctx.fillText(t,0,0);ctx.restore();}
+function bubble(t,x,y,alpha){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.font="700 19px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+30;ctx.lineWidth=4;ctx.strokeStyle=NAVY;
+  ctx.beginPath();ctx.moveTo(x-12,y+18);ctx.lineTo(x-2,y+36);ctx.lineTo(x+10,y+18);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();ctx.stroke();
+  rr(x-w/2,y-20,w,40,16,"#fff");ctx.fillStyle="#fff";ctx.fillRect(x-10,y+14,19,7);ctx.fillStyle=NAVY;ctx.fillText(t,x,y+1);ctx.restore();}
+function chip(t,x,y,alpha,bg,fg,size){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.font="800 "+(size||17)+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+34;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-18,w,36,18);ctx.fill();ctx.fillStyle=fg;ctx.fillText(t,x,y+1);ctx.restore();}
+function bang(x,y,s,alpha){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=YEL;ctx.strokeStyle=NAVY;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,15,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle=NAVY;ctx.font="900 21px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("!",0,1);ctx.restore();}
+function bagShape(x,y,rot,alpha){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.lineWidth=4;ctx.strokeStyle=NAVY;ctx.lineJoin="round";rr(-26,-17,52,34,8,"#5b4a8a");ctx.beginPath();ctx.arc(0,-17,11,Math.PI,0);ctx.stroke();ctx.restore();}
+function key(t,x,y,on){ctx.save();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=Math.max(26,ctx.measureText(t).width+16);ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,26,6);ctx.fillStyle=on?YEL:"rgba(255,255,255,.12)";ctx.fill();ctx.stroke();ctx.fillStyle=on?NAVY:"#fff";ctx.fillText(t,x,y+1);ctx.restore();return w;}
+const K={bp:{n:"백팩 승객",sub:"돌 때마다 밀린다",mono:"…백팩이 이쪽으로 온다",g:"needle",say:"가방이 돈다!",okW:"휙!",noW:"퍽!",dmg:6,okB:"아, 죄송해요.",noB:"(모른다)",band:["말 걸기","버티기","옮기기"]},
+ dr:{n:"취객",sub:"기대 오면 밀린다",mono:"…취객이 이쪽으로 온다",g:"bal",say:"기대 온다!",okW:"버텼다!",noW:"휘청!",dmg:4,okB:"어이쿠… 저쪽으로…",noB:"내 말 좀 들어 봐…",band:["받아 주기","버티기","옮기기"]},
+ ve:{n:"통로 판매",sub:"앞을 막고 물건을 내민다",mono:"…판매원이 이쪽으로 온다",g:"band",say:"",okW:"",noW:"툭",dmg:3,okB:"다음 분~",noB:"진짜 좋은 건데~",band:["사기 10P","거절","고개 돌리기"]},
+ th:{n:"가방 던지는 승객",sub:"빈자리에 가방을 던진다",mono:"…저 사람, 가방을 고쳐 쥔다",g:"ring",say:"가방이 날아온다!",okW:"탁!",noW:"퍽!",dmg:6,okB:"…쳇.",noB:"아, 죄송!",band:["건네고 앉기","양보"]}};
+const T_IN=700,T_GAME=1600;
+function frame(now){
+  const e=S.scrub!=null?S.scrub:now-t0,k=K[S.k],ok=S.ok==="ok",gm=S.re==="band"?"band":k.g,R=gm==="needle"?(ok?2650:3000):3000,f=e-R,v=S.intro;
+  const inK=eo(seg(e,T_IN,T_IN+(v==="A"?320:240)))*(1-seg(e,R+900,R+1300));   // 만남 연출이 켜진 정도
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  // 내 위치와 당했을 때의 밀림
+  const hit=!ok&&f>0,push=hit?eo(f/180)*(1-seg(f,700,1100)):0,shake=hit&&f<260?Math.sin(f/14)*7*(1-f/260):0;
+  const MX=612+push*30,MY=560,dodge=ok&&f>0&&gm!=="band"?Math.sin(seg(f,0,420)*Math.PI):0;
+  // 특수 승객의 위치
+  const arr=eo(seg(e,0,T_IN+500)),th=S.k==="th";
+  let SX=th?168:130+arr*(S.k==="ve"?352:338),SY=th?545:552;
+  if(ok&&f>500&&!th)SX-=eo(seg(f,500,1500))*(S.k==="bp"?40:260);
+  const fx=th?430:(SX+MX)/2,fy=330,zoom=1+(v==="A"?.17:v==="B"?.06:0)*inK;
+  ctx.save();ctx.translate(fx+shake,fy);ctx.scale(zoom,zoom);ctx.translate(-fx,-fy);
+  scene();
+  // 앉은 승객들. 가방 던지는 승객일 때는 가운데 자리가 빈다
+  const seats=[[113,"#6C8FD6","#3a2a20",1],[260,"#7FB58A","#5a3d28",0],[407,"#E58BA8","#3a2a20",0],[553,"#E9A23B","#5a3d28",1],[700,"#C9C9C9","#eee",0],[847,"#8a6fc7","#1d1d1d",1]];
+  for(const[x,b,h,sh]of seats){let a=1,dy=0;if(th&&x===407){const q=seg(e,150,650);a=1-q;dy=q*60;}ctx.save();ctx.globalAlpha=a;person(x,392+dy,.78,{body:b,hair:h,shut:sh});ctx.restore();}
+  // 날아가는 가방과 줄어드는 원
+  const tgx=th?407:0,tgy=300;
+  if(th){const fl=seg(e,T_GAME+500,R),bx=SX+60+(MX-70-SX-60)*fl,by=400-Math.sin(fl*Math.PI)*150+(tgy+60-400)*fl;
+    if(e<T_GAME+500)bagShape(SX+62,SY-150+(e>T_IN?Math.sin(e/60)*4:0),e>T_IN?Math.sin(e/60)*.12:0,1);
+    else if(gm==="band"){const q=seg(e,T_GAME+500,T_GAME+950),back2=ok?seg(f,200,700):0;   // 선택 띠만: 가방이 자리에 놓이고, 건네면 주인에게 돌아간다
+      if(back2>0)bagShape(tgx+(SX+62-tgx)*back2,tgy+52+(SY-150-tgy-52)*back2-Math.sin(back2*Math.PI)*60,0,1);
+      else bagShape(SX+60+(tgx-SX-60)*q,400-Math.sin(q*Math.PI)*150+(tgy+52-400)*q,q<1?q*5:0,1);}
+    else if(f<0)bagShape(bx,by,fl*5,1);
+    else if(ok){const q=seg(f,0,500);bagShape(MX-70+(SX+62-MX+70)*q,360-Math.sin(q*Math.PI)*120+(SY-150-360)*q,q<1?-q*6:0,1);}
+    else bagShape(MX-60,MY-60+eo(f/300)*40,1.2,1-seg(f,900,1300));}
+  // 서 있는 사람들: 왼쪽 맞수(가방 던지는 승객일 때는 그 사람이 던진다), 특수 승객, 나
+  if(!th)person(840,548,1.18,{body:"#3E8E7E",hair:"#1d1d1d",back:1});
+  const turn=S.k==="bp"&&gm!=="band"?(e>T_GAME&&f<0?Math.sin(seg(e,R-420,R)*Math.PI/2)*.9:f>=0?(1-seg(f,0,500))*.9:0):0;
+  const lean=S.k==="dr"?(e>T_GAME?(f<0?.1+.05*Math.sin(e/160):ok?-.16*eo(f/400):.2):.04*Math.sin(e/200)):0;
+  const sp={bp:{body:"#4a6fa5",hair:"#3a2a20",back:1,pack:"#c0392b",packDx:turn*26,rot:turn*.05},
+            dr:{body:"#7a6a58",hair:"#1d1d1d",shut:1,blush:1,rot:lean},
+            ve:{body:"#2f7d6b",hair:"#5a3d28",smile:1,box:1},
+            th:{body:"#8a6fc7",hair:"#3a2a20",smile:e>R&&!ok}}[S.k];
+  if(v==="B"&&inK>0){   // 둘레를 어둡게, 그 승객에게만 빛
+    const g=ctx.createRadialGradient(SX,SY-150,90,SX,SY-150,330);g.addColorStop(0,"rgba(31,42,68,0)");g.addColorStop(1,"rgba(31,42,68,"+(.42*inK)+")");ctx.fillStyle=g;ctx.fillRect(-80,-80,W+160,H+160);}
+  person(SX,SY,th?1.15:1.25,sp);
+  person(MX,MY,1.3,{body:"#7B53C9",hair:"#1d1d1d",back:1,rot:push*.05-dodge*.12});
+  // 머리 위 표시
+  const hy=SY-(th?1.15:1.25)*232;
+  if(e>T_IN-250&&f<900){const p=back(seg(e,T_IN-250,T_IN));bang(SX,hy,(v==="C"?.9:v==="B"?1.5:1.25)*p*(1+.08*Math.sin(e/70)),1-seg(e,T_GAME-200,T_GAME));}
+  if(v==="B")chip(k.n,SX,hy-6,inK*seg(e,T_GAME-150,T_GAME)*(1-seg(f,700,1000)),YEL,NAVY,18);
+  if(e>T_GAME&&f<1200&&!th){const left=1-seg(e,T_GAME,T_GAME+6000);ctx.lineWidth=6;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(SX+(v==="B"?86:0),hy-(v==="B"?6:0),15,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(SX+(v==="B"?86:0),hy-(v==="B"?6:0),15,-Math.PI/2,-Math.PI/2+TAU*left);ctx.stroke();}
+  // 결과: 글자와 말풍선
+  if(f>0){const fd=1-seg(f,900,1250);
+    if(ok&&k.okW&&gm!=="band")word(k.okW,MX-90,MY-330-18*eo(f/220),58*(.5+.5*back(f/200)),-.08,fd,"#fff");
+    if(!ok){word(gm==="band"&&S.k!=="ve"?"퍽!":k.noW,MX-78,MY-250,(S.k==="ve"?46:70)*(.5+.5*back(f/180)),-.1,fd,YEL);
+      for(let i=0;i<6;i++){const a=i/6*TAU+.3,r=28+eo(f/260)*46;ctx.save();ctx.globalAlpha=fd*(1-seg(f,200,520));ctx.strokeStyle=NAVY;ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(MX-70+Math.cos(a)*r,MY-210+Math.sin(a)*r);ctx.lineTo(MX-70+Math.cos(a)*(r+16),MY-210+Math.sin(a)*(r+16));ctx.stroke();ctx.restore();}}
+    bubble(ok?k.okB:k.noB,clamp(SX+20,140,820),hy-58,seg(f,260,440)*(1-seg(f,1500,1800)));}
+  bubble(k.mono,MX+150,MY-330,seg(e,T_IN-350,T_IN-150)*(1-seg(e,T_GAME-100,T_GAME+100)));
+  ctx.restore();
+  // 화면 위에 얹는 것: 검은 띠와 이름 띠(가), 붉은 번쩍, 체력
+  if(v==="A"&&inK>0){ctx.fillStyle="#000";ctx.fillRect(0,0,W,54*inK);ctx.fillRect(0,H-54*inK,W,54*inK);
+    const sl=back(seg(e,T_IN+120,T_IN+480))*(1-seg(e,T_GAME+250,T_GAME+500));if(sl>0){ctx.save();ctx.translate(-420+sl*420,124);ctx.transform(1,0,-.22,1,0,0);ctx.fillStyle=NAVY;ctx.fillRect(-40,-4,470,74);ctx.fillStyle=YEL;ctx.fillRect(-40,0,460,66);ctx.restore();
+      ctx.save();ctx.translate(-420+sl*420,124);ctx.fillStyle=NAVY;ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="900 30px "+FONT;ctx.fillText(k.n,34,24);ctx.font="700 16px "+FONT;ctx.fillText(k.sub,34,50);ctx.restore();}}
+  if(hit){const a=.34*(1-seg(f,0,520));const g=ctx.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);g.addColorStop(0,"rgba(229,72,77,0)");g.addColorStop(1,"rgba(229,72,77,"+a+")");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  {const top=v==="A"?54*inK:0,hx=W-250,hyy=18+top,hp=hit?100-k.dmg*eo(f/300):100,sx=hit&&f<360?Math.sin(f/12)*5*(1-f/360):0;
+    ctx.save();ctx.translate(sx,0);ctx.fillStyle="rgba(20,24,28,.86)";ctx.beginPath();ctx.roundRect(hx,hyy,232,34,10);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText("체력",hx+12,hyy+18);
+    ctx.fillStyle="#3a4656";ctx.beginPath();ctx.roundRect(hx+52,hyy+11,130,12,6);ctx.fill();ctx.fillStyle=hit&&f<700?RED:GRN;ctx.beginPath();ctx.roundRect(hx+52,hyy+11,130*hp/100,12,6);ctx.fill();
+    ctx.fillStyle="#fff";ctx.textAlign="right";ctx.fillText(Math.round(hp),hx+220,hyy+18);ctx.restore();
+    if(hit)word("-"+k.dmg,hx+150,hyy+62-20*eo(f/300),34,0,1-seg(f,800,1200),RED);}
+  // 대응: 게이지나 선택 띠
+  const gOn=seg(e,T_GAME,T_GAME+180)*(1-seg(f,150,400)),gy=H-(v==="A"?54*inK:0)-74;
+  if(gOn>0){ctx.save();ctx.globalAlpha=gOn;
+    if(gm==="band"){const items=k.band,pick=ok?(S.k==="ve"?1:0):1;ctx.font="800 16px "+FONT;let w=30+ctx.measureText(k.n).width+20;const ws=items.map(t=>ctx.measureText(t).width+58);w+=ws.reduce((a,b)=>a+b+10,0);let x=W/2-w/2;
+      ctx.fillStyle="rgba(20,24,28,.88)";ctx.strokeStyle=YEL;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,gy,w,52,12);ctx.fill();ctx.stroke();ctx.fillStyle=YEL;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(k.n,x+16,gy+27);x+=30+ctx.measureText(k.n).width+6;
+      items.forEach((t,i)=>{const on=f>-250&&i===pick;ctx.fillStyle=on?YEL:"#fff";ctx.beginPath();ctx.roundRect(x,gy+9,ws[i],34,17);ctx.fill();ctx.fillStyle=NAVY;ctx.beginPath();ctx.arc(x+18,gy+26,11,0,TAU);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="800 13px "+FONT;ctx.fillText(i+1,x+18,gy+27);ctx.fillStyle=NAVY;ctx.textAlign="left";ctx.font="800 16px "+FONT;ctx.fillText(t,x+36,gy+27);x+=ws[i]+10;});}
+    else{const pw=470,px=W/2-pw/2;ctx.fillStyle="rgba(20,24,28,.88)";ctx.beginPath();ctx.roundRect(px,gy-8,pw,64,12);ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="800 15px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(k.say,px+16,gy+10);
+      const press=f>-90&&f<200&&(ok||gm==="needle");
+      if(gm==="bal"){const a=Math.sin(e/130)>0;key("A",px+pw-66,gy+10,ok&&a);key("D",px+pw-34,gy+10,ok&&!a);}else key("Space",px+pw-46,gy+10,press);
+      const bx=px+16,bw=pw-32,by=gy+28;ctx.fillStyle="#333";ctx.beginPath();ctx.roundRect(bx,by,bw,18,9);ctx.fill();
+      if(gm==="needle"){ctx.fillStyle=GRN;ctx.fillRect(bx+bw*.62,by,bw*.16,18);const fr=clamp((Math.min(e,R)-T_GAME)/1500,0,1);ctx.fillStyle="#fff";ctx.fillRect(bx+bw*fr-3,by-5,6,28);}
+      else if(gm==="bal"){ctx.fillStyle=GRN;ctx.fillRect(bx+bw*.38,by,bw*.24,18);const tt=Math.min(e,R)-T_GAME,fr=ok?.5+.09*Math.sin(tt/150):.5+.42*eo(tt/1400)+.03*Math.sin(tt/90);ctx.fillStyle="#fff";ctx.fillRect(bx+bw*clamp(fr,0,1)-3,by-5,6,28);}
+      else{const fl=seg(e,T_GAME+500,R);ctx.fillStyle=GRN;ctx.fillRect(bx,by,bw*fl,18);}}
+    ctx.restore();}
+  if(gm==="ring"&&e>T_GAME+500&&f<160){const fl=seg(e,T_GAME+500,R),rx=MX-70,ry=360;ctx.save();ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(rx,ry,30,0,TAU);ctx.stroke();ctx.strokeStyle=ok||fl<.98?YEL:RED;ctx.lineWidth=6;ctx.beginPath();ctx.arc(rx,ry,30+(1-fl)*80,0,TAU);ctx.stroke();ctx.restore();}
+  // 설명 줄
+  ctx.font="700 15px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";const cap=k.n+" · 만남 "+({A:"가안(크게)",B:"나안(중간)",C:"다안(지금 시험판)"})[v]+" · "+(gm==="band"?"선택 띠":"타이밍 놀이")+" · "+(ok?"성공":"실패"),cw=ctx.measureText(cap).width;
+  ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(14,(v==="A"?54*inK:0)+18,cw+24,30,15);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(cap,26,(v==="A"?54*inK:0)+34);
+  if(S.loop&&S.scrub==null&&e>5400)t0=now;
+  requestAnimationFrame(frame);}
+function group(id,key){const g=document.getElementById(id);g.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;for(const x of g.querySelectorAll("button"))x.classList.toggle("on",x===b);S[key]=b.dataset.v;if(S.scrub==null)t0=performance.now();});}
+group("gK","k");group("gIn","intro");group("gRe","re");group("gOk","ok");
+const sc=document.getElementById("scrub"),bs=document.getElementById("bScrub"),bl=document.getElementById("bLoop");
+document.getElementById("bGo").onclick=()=>{S.scrub=null;bs.classList.remove("on");t0=performance.now();};
+bl.onclick=()=>{S.loop=!S.loop;bl.classList.toggle("on",S.loop);};
+bs.onclick=()=>{S.scrub=S.scrub==null?+sc.value:null;bs.classList.toggle("on",S.scrub!=null);if(S.scrub==null)t0=performance.now();};
+sc.oninput=()=>{S.scrub=+sc.value;bs.classList.add("on");};
+window.__fx={S,set(o){Object.assign(S,o);t0=performance.now();}};
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
