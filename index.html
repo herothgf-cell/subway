@@ -2270,7 +2270,7 @@ function vendTick(g,dt){   // 통로 판매원: 가운데 통로로 일정하게
   if(d<26&&ax>-6){const k=clamp(gritK()*(1-holdK()*brK()),.2,1),o=26-d,sd=ly>0?1:ly<0?-1:pick([-1,1]);   // 막고 서 있으면 밀린다
     P.x+=v.dir*o*k;P.y+=sd*(o*.6+70*dt)*k;constrain(P);p.x-=v.dir*o*(1-k);
     if(v.hitT<=0&&!v.noHurt){v.hitT=2.5;v.hits++;g.stamina-=bumpDmg();g.bumps++;g.shake=Math.max(g.shake,.15);if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
-      dpSet("nobump",false,"판매원에게 밀림");say(P,pick(["윽","어어","(밀려난다)"]));say(p,pick(["잠깐 지나갈게요~","실례합니다~"]));if(STA_ON)staHit(g,"puk",bumpDmg(),{x:v.dir,y:sd*.6});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"판매원에게 밀림 · 체력 -"+bumpDmg()});sfx("bump");ev("vendorHit");}}   // v1.51 02 체력 표현: 글줄 대신 밀림 연출
+      dpSet("nobump",false,"판매원에게 밀림");say(P,pick(["윽","어어","(밀려난다)"]));say(p,pick(["잠깐 지나갈게요~","실례합니다~"]));if(STA_ON)staHit(g,"puk",bumpDmg(),{x:v.dir,y:sd*.6},{cause:"sp"});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"판매원에게 밀림 · 체력 -"+bumpDmg()});sfx("bump");ev("vendorHit");}}   // v1.51 02 체력 표현: 글줄 대신 밀림 연출
 }
 function runTick(g,dt){   // 뛰어 타는 승객: 문 닫히기 3.6초 전 승강장에서 발소리·외침(예고) → 닫히기 직전 뛰어 들어 문 앞(문 폭 1.1배, 좌석 앞 줄보다 문 쪽)의 서 있는 사람을 안쪽으로 연쇄로 민다
   const r=g.runr;if(!r||r.stage>=3)return;const P=g.pl;
@@ -2288,7 +2288,7 @@ function runTick(g,dt){   // 뛰어 타는 승객: 문 닫히기 3.6초 전 승�
       for(const q of g.ps)if(q!==p&&q.state==="standing"&&!hit.includes(q)&&hit.some(o=>hyp(o.x-q.x,o.y-q.y)<34&&o.y>q.y-40)){q.y-=14;constrain(q);q.hy=q.y;q.sway=pick([-1,1])*4;}   // 그 뒤 사람도 한 번 더 (연쇄)
       if(!P.seat){const k=gritK()*(1-holdK()*brK());
         if(zone(P)){P.y-=36*k;P.x+=rand(-6,6)*k;constrain(P);g.stamina-=bumpDmg();g.bumps++;g.shake=Math.max(g.shake,.22);if(!g.bump1)g.bump1=g.route[g.st];
-          dpSet("nobump",false,"뛰어 탄 승객에게 밀림");say(P,pick(["윽!","으앗"]));say(p,pick(["죄송합니다!!","헉, 죄송해요!"]));if(STA_ON)staHit(g,"puk",bumpDmg(),{x:0,y:-1});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"뛰어 탄 승객에게 밀림 · 체력 -"+bumpDmg()});ev("runnerHit");r.hit=1;}
+          dpSet("nobump",false,"뛰어 탄 승객에게 밀림");say(P,pick(["윽!","으앗"]));say(p,pick(["죄송합니다!!","헉, 죄송해요!"]));if(STA_ON)staHit(g,"puk",bumpDmg(),{x:0,y:-1},{cause:"sp"});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"뛰어 탄 승객에게 밀림 · 체력 -"+bumpDmg()});ev("runnerHit");r.hit=1;}
         else if(hit.some(o=>hyp(o.x-P.x,o.y-P.y)<34)){P.y-=14*k;constrain(P);}   // 밀린 사람에게 한 번 더 밀린다 (체력 피해는 없다)
         if(!r.hit&&hyp(P.x-r.door.cx,P.y-BY1)<260){dex("runner").ok++;saveProfile();ev("runnerOk");}}}
     return;}
@@ -2371,7 +2371,7 @@ function drunkLurch(p,dir){   // D. 덜컹할 때 한쪽으로 확 쏠린다. �
   if(P.seat||P.into||d>46||dx*dir<0)return;
   const k=gritK()*(1-holdK()*brK());P.vx+=dir*200*k;P.y+=dy/d*8*k;constrain(P);
   g.stamina-=bumpDmg();g.bumps++;g.shake=Math.max(g.shake,.18);if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
-  dpSet("nobump",false,"취객에게 밀림");say(P,pick(["으악","어이쿠"]));if(STA_ON)staHit(g,"kung",bumpDmg(),{x:dir,y:0});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"취객에게 밀림 · 체력 -"+bumpDmg()});sfx("bump");ev("drunkHit");
+  dpSet("nobump",false,"취객에게 밀림");say(P,pick(["으악","어이쿠"]));if(STA_ON)staHit(g,"kung",bumpDmg(),{x:dir,y:0},{cause:"sp"});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"취객에게 밀림 · 체력 -"+bumpDmg()});sfx("bump");ev("drunkHit");
 }
 /* 내가 끄는 캐리어 (04 본가 방문, 2026-12-04 플레이 의견: 캐리어를 잡지 않고, 사람을 통과한다).
    캐리어는 내 뒤 24px에 끌려오는 물건이다(pl.car). 사람과 겹치지 않고, 끌려가다 사람에 부딪히면 민폐 +4 (같은 캐리어는 1.4초에 한 번).
@@ -2399,7 +2399,7 @@ function myCar(g,dt,movers){
 }
 function carrierHit(){const g=G,P=g.pl,c=g.carrier,dmg=bumpDmg()+2;g.stamina-=dmg;g.bumps++;g.shake=Math.max(g.shake,.3);if(c){P.vx+=Math.sign(c.vx||1)*140*(1-holdK()*brK());}   // 2026-12-01: 발등을 찍혀 체력 -(충돌+2), 굴러온 쪽으로 밀린다
   toast("굴러온 캐리어에 발등을 찍혔습니다 (체력 -"+dmg+"). 굴러올 때 E로 잡을 수 있습니다.","bad");if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
-  dpSet("nobump",false,"캐리어에 부딪힘");say(P,pick(["악, 발등…","어어어"]));if(STA_ON)staHit(g,"kung",dmg,{x:c?Math.sign(c.vx||1):1,y:0});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"캐리어에 부딪힘 · 체력 -"+dmg});sfx("bump");ev("carrierHit");if(c)say(c.owner,pick(["어머, 죄송해요!","괜찮으세요?!"]));}
+  dpSet("nobump",false,"캐리어에 부딪힘");say(P,pick(["악, 발등…","어어어"]));if(STA_ON)staHit(g,"kung",dmg,{x:c?Math.sign(c.vx||1):1,y:0},{cause:"sp"});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"캐리어에 부딪힘 · 체력 -"+dmg});sfx("bump");ev("carrierHit");if(c)say(c.owner,pick(["어머, 죄송해요!","괜찮으세요?!"]));}
 function catchCarrier(){   // 굴러오는 캐리어를 E로 잡아 준다: +10P, 민폐 -10
   const g=G,c=g&&g.carrier,P=g&&g.pl;if(!c||c.roll<=0||P.seat||hyp(P.x-c.x,P.y-c.y)>60)return false;
   c.roll=0;c.vx=0;c.owner.hx=c.x-16;c.owner.hy=c.y;c.owner.wt=4;addPts(10,"캐리어 잡아 줌");g.nuis=Math.max(0,g.nuis-10);say(c.owner,pick(["앗, 감사합니다!","죄송해요, 고맙습니다"]));
@@ -2417,7 +2417,7 @@ function backpackTurn(p){   // 가방을 멘 채 몸을 돌린다. 돌기 전에
   const k=gritK()*(1-holdK()*brK());   // 사람이 미는 힘: 버티기로 줄고 손잡이는 절반만 막는다 (휴대용 손잡이는 그 절반)
   P.vx+=dx/d*210*k;P.y+=dy/d*12*k;constrain(P);
   g.stamina-=bumpDmg();g.bumps++;g.packHits++;g.shake=Math.max(g.shake,.18);if(!g.bump1)g.bump1=g.route[Math.min(g.N,g.st+(g.phase==="run"?1:0))];
-  dpSet("nobump",false,"가방에 밀림");say(P,pick(["윽","어이쿠","(밀려난다)"]));if(STA_ON)staHit(g,"puk",bumpDmg(),{x:dx,y:dy});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"가방에 밀림 · 체력 -3"});sfx("bump");ev("packhit");
+  dpSet("nobump",false,"가방에 밀림");say(P,pick(["윽","어이쿠","(밀려난다)"]));if(STA_ON)staHit(g,"puk",bumpDmg(),{x:dx,y:dy},{cause:"sp"});else g.fx.push({x:P.x,y:P.y-26,t:0,txt:"가방에 밀림 · 체력 -3"});sfx("bump");ev("packhit");
 }
 const leanOn=s=>!!(s&&s.lean&&s.lean.lnOn&&!s.lean.spOff&&s.lean.state==="seated");   // 옆 승객이 지금 내 쪽으로 기대 있다
 function askRoom(){   // 좁은 자리에 앉아 옆 승객에게 "실례합니다"
@@ -2457,7 +2457,7 @@ function updateSpecials(dt){
         else if(!p.contend&&!p.slot&&!p.stkOn){p.drT-=dt;if(p.drT<=0){p.drT=rand(2.5,4.5);p.dzDir=-p.dzDir;const h={x:p.x+p.dzDir*rand(24,46),y:(p.y<(AY0+AY1)/2?AY1:AY0)+rand(-8,8)};constrain(h);p.hx=h.x;p.hy=h.y;p.wt=9;}}   // 통로를 지그재그로 오간다
         const nj=g.phase==="run"&&g.jolts.find(j=>!j.done&&g.t>=j.at-.7&&g.t<j.at);p.drWarn=!!nj;   // 쏠리기 0.7초 전에 어깨가 들썩인다
       }
-      if(!P.seat&&hyp(P.x-p.x,P.y-p.y)<TUNE.drunkR){g.stamina-=TUNE.drunkDrain*dt;if(!g.drSaid){g.drSaid=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"취객 곁 · 체력 초당 -"+TUNE.drunkDrain});}}   // 민폐 게이지가 아니라 체력
+      if(!P.seat&&hyp(P.x-p.x,P.y-p.y)<TUNE.drunkR){g.stamina-=TUNE.drunkDrain*dt;if(STA_ON)staCnt(g,"near:drunk",TUNE.drunkDrain*dt);if(!g.drSaid){g.drSaid=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"취객 곁 · 체력 초당 -"+TUNE.drunkDrain});}}   // 민폐 게이지가 아니라 체력
     }
     if(p.sp==="leaner"&&p.state==="seated"&&!p.spOff){p.lnT-=dt;   // 졸다가 기대기(약 3초)와 바로 앉기(4~7초)를 되풀이한다
       if(p.lnT<=0){p.lnOn=!p.lnOn;p.lnT=p.lnOn?rand(2.5,3.5):rand(4,7);
@@ -2997,7 +2997,7 @@ function stkPush(g,s,why){   // 반걸음 밀림 (백팩이 돌 때 "bp", 취객
 const stkAt=(P,p)=>({x:(P.x*2+p.x)/3,y:(P.y*2+p.y)/3,h:1.35});   // 부딪힌 자리 (나 쪽으로 치우친 사이)
 function stkHurt(g,n,w,at,small){   // small: 3차 발치의 발차기처럼 작게 (붉은 번쩍 없이). 2차 "당한 순간": 체력이 깎이고 화면 가장자리가 붉게 번쩍, 체력 게이지가 흔들리며 깎인 숫자, 부딪힌 자리에 만화 글자
   n=Math.round(n*10)/10;g.stamina-=n;g.shake=Math.max(g.shake,small?.08:.22);sfx("bump");
-  if(STA_ON&&g.staFx){const P=g.pl,a=at||{x:P.x,y:P.y};staHit(g,small?"tak":"puk",n,{x:P.x-a.x||Math.cos(P.gaze+Math.PI),y:P.y-a.y},{word:w,red:!small,at:at});return;}   // v1.51 02 체력 표현이 켜져 있으면 밀림 연출 한 틀로 (글자 한 번, 붉은 번쩍은 특수 승객에게만)
+  if(STA_ON&&g.staFx){const P=g.pl,a=at||{x:P.x,y:P.y};staHit(g,small?"tak":"puk",n,{x:P.x-a.x||Math.cos(P.gaze+Math.PI),y:P.y-a.y},{word:w,red:!small,at:at,cause:"sp"});return;}   // v1.51 02 체력 표현이 켜져 있으면 밀림 연출 한 틀로 (글자 한 번, 붉은 번쩍은 특수 승객에게만)
   if(w)stkWord(g,w,at,small?"small":"hit");stkHudHit(n,small);}
 function stkWord(g,txt,at,kind){(g.stkWords||(g.stkWords=[])).push({txt,x:at.x,y:at.y,h:at.h||1.35,t:0,kind});}   // 만화 글자 한 번 (game3d.js가 그린다)
 function stkHudHit(n,small){try{   // 붉은 번쩍(small이면 없음), 체력 게이지 흔들림(조작 개선의 화면 흔들림 설정을 따름)과 깎인 숫자
@@ -3109,10 +3109,10 @@ function stkBreath(g,rdt){   // 2차 냄새나는 승객: 숨 참기 = Space를 
   const s=g.stick,on=!!(s&&s.k==="smell"&&s.stage!=="warn"),b=g.stkBr||(g.stkBr={b:STICK.smHold,hold:false,cd:0});
   if(b.cd>0)b.cd-=rdt;
   b.hold=on&&!!g.stkBrKey&&b.cd<=0&&!g.pl.seat;
-  if(b.hold){b.b-=rdt;if(b.b<=0){b.b=0;b.hold=false;b.cd=STICK.smCool;g.stkBrKey=false;const n=STICK.smBurst;g.stamina-=n;say(g.pl,"푸하…! (숨이 터졌다)");g.pl.bt=1.8;g.fx.push({x:g.pl.x,y:g.pl.y-26,t:0,txt:"숨이 터짐 · 체력 -"+n});sfx("bad");}}
+  if(b.hold){b.b-=rdt;if(b.b<=0){b.b=0;b.hold=false;b.cd=STICK.smCool;g.stkBrKey=false;const n=STICK.smBurst;g.stamina-=n;staCnt(g,"sp",n,true);say(g.pl,"푸하…! (숨이 터졌다)");g.pl.bt=1.8;g.fx.push({x:g.pl.x,y:g.pl.y-26,t:0,txt:"숨이 터짐 · 체력 -"+n});sfx("bad");}}
   else b.b=Math.min(STICK.smHold,b.b+STICK.smRefill*rdt);}   // 참지 않는 동안 다시 찬다
 function stkSmell(g,s,dt,d){const P=g.pl,p=s.p;
-  if(d<STICK.smR&&!P.seat&&!(g.stkBr&&g.stkBr.hold)){g.stamina-=STICK.smDrain*dt;if(!s.said){s.said=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"냄새 · 체력 초당 -"+STICK.smDrain});}}   // 둘레 두 칸 안: 체력 초당 -1
+  if(d<STICK.smR&&!P.seat&&!(g.stkBr&&g.stkBr.hold)){g.stamina-=STICK.smDrain*dt;staCnt(g,"near:smell",STICK.smDrain*dt);if(!s.said){s.said=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"냄새 · 체력 초당 -"+STICK.smDrain});}}   // 둘레 두 칸 안: 체력 초당 -1
   if(s.att&&(s.left||0)<STICK.smLeaveN){s.lv=(s.lv==null?rand(STICK.smLeave[0],STICK.smLeave[1]):s.lv)-dt;if(s.lv<=0){s.lv=rand(STICK.smLeave[0],STICK.smLeave[1]);if(stkLeave(g,p))s.left=(s.left||0)+1;}}}
 function stkLeave(g,p){   // 냄새에 둘레의 앉은 승객이 못 참고 일어나 자리를 뜬다 → 그 자리가 빈다(본편 빈자리 다툼 그대로)
   let best=null,bd=STICK.smLeaveR;for(const s of g.seats){const q=s.occ;if(!q||q==="player"||q.state!=="seated"||q.delay!=null||q.grp||q.kid||q.mv||q.sp||q.pet||s.exiting||s.lean)continue;const e=hyp(p.x-s.fx,p.y-s.fy);if(e<bd){bd=e;best=s;}}
@@ -3353,7 +3353,7 @@ function vomDo(g,s){const P=g.pl,p=s.p;s.vw=null;p.vomW=false;   // 예고가 �
   (g.voms||(g.voms=[])).push({x:v.x,y:v.y});g.vomFx={a:{x:p.x,y:p.y},b:v,t:0};sfx("bad");
   stkEnd(g,"time");}   // 토한 취객은 붙는 시간이 끝나고 물러남
 function vomTick(g,rdt,dt){if(g.vomFx&&(g.vomFx.t+=rdt)>.7)g.vomFx=null;const P=g.pl;if(!g.voms||!g.voms.length||P.seat)return;   // 자국 위에 서 있으면 체력 초당 -0.5
-  for(const v of g.voms)if(hyp(P.x-v.x,P.y-v.y)<STICK.vomOnR){g.stamina-=STICK.vomDrain*dt;if(!g.vomSaid){g.vomSaid=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"자국 위 · 체력 초당 -"+STICK.vomDrain});}break;}}
+  for(const v of g.voms)if(hyp(P.x-v.x,P.y-v.y)<STICK.vomOnR){g.stamina-=STICK.vomDrain*dt;staCnt(g,"near:vomit",STICK.vomDrain*dt);if(!g.vomSaid){g.vomSaid=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"자국 위 · 체력 초당 -"+STICK.vomDrain});}break;}}
 /* ===== v1.51 시험판 5차 (2026-12-18 기획자 승인): 눈 마주치면 안 되는 승객(화면 이름 "큰 소리 승객"), 구경거리 승객 =====
    큰 소리 승객: 칸 끝에서 나타나 큰 소리로 통로 가운데를 걷는다. 승객 얼굴을 하나씩 들여다보고(붉은 눈 표시가 보는 쪽), 나를 볼 때 내가 가운데 점으로 1초 이어서 보면 붙는다.
      붙으면 15초: 얼굴이 화면을 크게 가림, 둘레의 소리 단서(말풍선, 안내방송 글)가 묻힘, 체력 초당 -0.5, 민폐 초당 +0.5. 가운데 점을 얼굴에서 3초 떼면 떨어짐(얼굴이 두 번까지 따라 들어옴).
@@ -3376,7 +3376,7 @@ function loudTick(g,rdt,dt){const P=g.pl;
   const p=g.loudP;if(!p)return;if(!g.ps.includes(p)||p.state==="gone"){g.loudP=null;return;}
   const s=g.stick;
   if(s&&s.p===p){if(!s.att)return;   // 붙어 있는 동안
-    g.stamina-=STICK.loudSta*dt;g.nuis+=STICK.loudNuis*dt;
+    g.stamina-=STICK.loudSta*dt;staCnt(g,"near:loud",STICK.loudSta*dt);g.nuis+=STICK.loudNuis*dt;
     if(s.lFolT>0){const k=Math.min(1,dt/s.lFolT);s.lFolT-=dt;s.lFa+=angDiff(P.gaze,s.lFa)*k;}   // 얼굴이 가운데로 따라 들어오는 중
     if(s.lFolT>0||Math.abs(angDiff(s.lFa,P.gaze))<STICK.lFaceA)s.lOff=0;   // 가운데 점이 얼굴 위
     else{s.lOff+=dt;
@@ -3829,12 +3829,32 @@ const STA={
   leanR:250,           // 독백 "(문 옆에 기대기라도 하자)": 250px 안의 빈 문 옆 기댈 곳
   darkK:.4,            // 25 아래일 때 특수 승객 만남 연출의 어두움에 곱함 (지나치게 어두워지지 않게)
   dragMin:8,           // 하차 물결이 이만큼(px/초) 넘게 끌 때 "우르르"
-  size:{tak:50,puk:74,kung:96,ururu:54},star:{tak:30,puk:50,kung:72},dur:{tak:.6,puk:.72,kung:.82,ururu:1.4},lines:{tak:0,puk:5,kung:7,ururu:6}   // 글자 크기(px, 1280×720)·별 반지름·보이는 초·속도선 수 (시안 91 ×1.15)
+  size:{tak:50,puk:74,kung:96,ururu:54},star:{tak:30,puk:50,kung:72},dur:{tak:.6,puk:.72,kung:.82,ururu:1.4},lines:{tak:0,puk:5,kung:7,ururu:6},   // 글자 크기(px, 1280×720)·별 반지름·보이는 초·속도선 수 (시안 91 ×1.15)
+  // 2026-12-18 남은 묶음 (기획자 승인, 02 문서 4장 끝 "시험판에 넣는 남은 묶음의 요소와 값"): 소리(02-3), 탈락하는 순간(02-6), 원인 요약(02-7), 민폐(02-8)
+  downT:1.5,           // 승인: 체력 0 → 1.5초(실제 시간) 연출 뒤 정산. 그동안 조작 불가
+  sumMin:30,           // 승인: 탈락하지 않은 통근도 체력이 30 넘게 빠졌으면 정산에 가장 큰 까닭 한 줄
+  nu70:70,nu90:90,     // 승인: 민폐 70을 넘으면 흘끗 돌아봄과 "쯧", 90을 넘으면 눈총 표시와 독백
+  line90:"(다들 나를 본다. 가만히 있자)",
+  ask:"괜찮으세요?",
+  // 아래는 기획자 확인 전 (하위 세션이 가장 작고 무난하게 정함)
+  sBreathT:2.4,        // 25 아래 거친 숨의 간격 (초, 붉은 가장자리가 숨 쉬는 주기와 같음)
+  sHeartT:1,           // 10 아래 심장 소리의 간격 (초)
+  sVol:.6,             // 숨·심장 소리 크기: 다른 효과음(대개 0.05~0.06)에 견준 배율
+  downAsk:.35,         // 탈락 연출에서 가까운 승객이 돌아보며 "괜찮으세요?"라고 하는 때 (초)
+  downR:160,           // "가까운 승객": 나에게서 이만큼(px) 안에서 가장 가까운 한 사람
+  downKnee:.7,         // 무릎이 꺾여 주저앉는 데 걸리는 초 (그 뒤 그대로)
+  downVol:.25,downLp:800, // 소리가 멀어짐: 1.5초 동안 합성 소리 전체가 ×0.25로 작아지고 높은 소리가 걸러짐(낮은 통과 800Hz 쪽으로). 정산 화면에서 되돌림
+  nuT:[3,6],           // 민폐 70 위: 흘끗 돌아보는 간격 (초)
+  nuN:[2,3],nuR:170,   // 흘끗 돌아보는 사람 수와 범위 (px)
+  nuGlT:1.2,           // 고개가 돌아가 있는 초
+  eyeN:6,eyeA:.3,eyeRedA:.18 // 민폐 90 위 눈총 표시: 화면 가장자리 눈 여섯 개, 불투명도 0.3 (체력 25 아래 붉은 가장자리와 겹칠 때 0.18)
 };
 const staRed=g=>STA_ON&&!!g&&mode==="play"&&g.stamina<25;   // 25 아래 붉은 가장자리가 떠 있다 (game3d.js: 눈치 순간 덮개를 끄고 만남 연출 어두움을 줄임)
-function staInit(g){g.staM={};g.staFx=[];g.staW={};g.staClock=0;g.staDrag=null;g.staTrail=null;g.staMini=-9;g.staFast=false;g.staPrev=g.stamina;}
+function staInit(g){g.staM={};g.staFx=[];g.staW={};g.staClock=0;g.staDrag=null;g.staTrail=null;g.staMini=-9;g.staFast=false;g.staPrev=g.stamina;
+  g.staC={stand:0,standSeg:new Set(),bump:0,bumpN:0,near:{},sp:0,spN:0,etc:0};g.staCf=0;g.staBrT=.3;g.staHbT=.2;g.staNuT=null;g.staTsk=[];g.staDown=null;}   // 남은 묶음: 원인 요약(02-7)을 세는 곳, 소리·민폐 표현의 시계, 탈락하는 순간
 function staHit(g,kind,n,dir,opt){   // 밀렸을 때 (02-9): kind tak·puk·kung, dir = 내가 밀린 방향(월드). opt.word: 특수 승객의 글자(2차), opt.red: 붉은 번쩍(특수 승객만), opt.at: 부딪힌 자리
   if(!STA_ON||!g||!g.staFx)return;opt=opt||{};const P=g.pl,d=hyp(dir.x,dir.y)||1,dx=dir.x/d,dy=dir.y/d;
+  staCnt(g,opt.cause||"bump",n,true);   // 02-7 원인 요약: 부딪힘·밀림(그 밖에서 부르면 opt.cause, 특수 승객은 "sp")
   if(n>0)stkHudHit(Math.round(n*10)/10,!opt.red);   // 깎인 숫자는 게이지 곁 (글줄 대신)
   const w=opt.word||STA.words[kind];if(g.staClock-(g.staW[w]??-9)<STA.dupe)return;g.staW[w]=g.staClock;   // 같은 글자는 0.8초 안에 다시 띄우지 않음
   const at=opt.at||{x:P.x-dx*20,y:P.y-dy*20,h:1.3};
@@ -3843,6 +3863,8 @@ function staHit(g,kind,n,dir,opt){   // 밀렸을 때 (02-9): kind tak·puk·kun
 function staDrag(g,dx,dy){if(!STA_ON||!g||!g.staFx)return;const d=hyp(dx,dy)||1,r=g.staDrag;   // 물결에 끌리는 동안 "우르르" 하나가 이어진다
   if(r){r.dx=dx/d;r.dy=dy/d;r.on=1;}else g.staDrag={dx:dx/d,dy:dy/d,t:0,k:1,on:1};}
 function staTick(g,rdt,s1){const P=g.pl;g.staClock+=rdt;const v=g.stamina,s0=g.staPrev??s1,d=s0-v;g.staPrev=v;   // 매 프레임 (update 끝): 문턱, 하얀 자국, 빨리 줄어드는 자리, 글자 수명. 바로 앞 프레임 끝의 체력과 견줌(개발용 버튼처럼 계산 밖에서 바뀐 것도)
+  if(g.staC){const ls=Math.max(0,d);if(!g.staDevJ&&ls>g.staCf+.001)g.staC.etc+=ls-g.staCf;g.staCf=0;g.staDevJ=0;}   // 02-7: 이번 프레임에 센 것 밖의 감소는 "그 밖" (개발용 체력 버튼은 세지 않음)
+  staSnd(g,rdt,s0,v);staNuis(g,rdt);
   if(d>STA.trailMin){const tr=g.staTrail;g.staTrail={from:tr&&g.staClock-tr.t<STA.trailT?tr.from:s0,t:g.staClock};g.staMini=g.staClock;}   // 한 번에 2 넘게 깎임
   for(const th of STA.th)if(s0>=th&&v<th){g.staMini=g.staClock;if(!g.staM[th]){g.staM[th]=1;staLine(g,th);}}   // 문턱을 넘는 순간 (독백은 통근에 한 번씩)
   let fast=false;if(!P.seat&&mode==="play"){let n=0;for(const q of g.ps)if(q.state!=="seated"&&q.state!=="gone"&&hyp(q.x-P.x,q.y-P.y)<56)n++;fast=n>=STA.fastN||g.ps.some(q=>q.sp==="drunk"&&hyp(P.x-q.x,P.y-q.y)<TUNE.drunkR);}g.staFast=fast;
@@ -3856,6 +3878,51 @@ function staSitu(g){const P=g.pl;
   if([-1,1].some(dd=>carHasDoor(g,dd)&&carNbLab(g,carNb(g,dd))==="한산"))return "(옆 칸이 덜 붐빈다)";   // 본편 07 칸 이동의 "한산"
   if(eq("coffee")&&!g.coffeeUsed)return "(커피를 마실 때다)";
   return "(손잡이를 잡아야 덜 흔들린다)";}
+/* v1.51 02 남은 묶음 (2026-12-18 기획자 승인): 02-7 원인 요약(세기는 기록만, 규칙은 그대로), 02-3 소리, 02-8 민폐의 표현(그림·소리만), 02-6 탈락하는 순간 */
+function staCnt(g,k,n,cnt){if(!STA_ON||!g||!g.staC||!(n>0))return;const C=g.staC;g.staCf+=n;   // 체력이 깎인 까닭을 종류별로. 이렇게 센 것 밖의 감소는 staTick이 "그 밖"으로
+  if(k==="stand"){C.stand+=n;C.standSeg.add(g.st);}
+  else if(k==="bump"){C.bump+=n;if(cnt)C.bumpN++;}
+  else if(k==="sp"){C.sp+=n;if(cnt)C.spN++;}
+  else if(k.startsWith("near:")){const q=k.slice(5);C.near[q]=(C.near[q]||0)+n;}
+  else C.etc+=n;}
+const STA_NEAR={drunk:"취객 옆",smell:"냄새나는 승객 곁",vomit:"토한 자국 위",loud:"큰 소리 승객 곁"};   // 곁에 있어서 빠진 것: 가장 큰 것의 이름 (기획자 확인 전)
+const STA_TIP={stand:"사람이 적은 문 옆에 기대면 덜 빠집니다",bump:"손잡이를 잡으면 덜 밀립니다",sp:"붙기 전에 자리를 옮기거나 대응해 보세요",   // 가장 큰 줄에 맞춘 한마디: 셋은 기획 세션 메시지의 예시 그대로
+  near:"취객이나 냄새가 나는 곳에서는 몇 걸음 떨어져 서면 덜 빠집니다",etc:"빈자리를 일찍 읽어 앉으면 체력이 덜 빠집니다"};   // 둘은 기획자 확인 전
+function staCauses(g){const C=g&&g.staC;if(!C)return [];const r=[];   // 큰 것부터 {k,n,t}
+  if(C.stand>0)r.push({k:"stand",n:C.stand,t:"서서 간 "+Math.max(1,C.standSeg.size)+"정거장"});
+  if(C.bump>0)r.push({k:"bump",n:C.bump,t:"부딪힘·밀림 "+C.bumpN+"번"});
+  const nk=Object.keys(C.near).sort((a,b)=>C.near[b]-C.near[a]),nn=nk.reduce((a,k)=>a+C.near[k],0);if(nn>0)r.push({k:"near",n:nn,t:STA_NEAR[nk[0]]+(nk.length>1?" 등":"")});
+  if(C.sp>0)r.push({k:"sp",n:C.sp,t:"특수 승객 "+C.spN+"번"});
+  if(C.etc>0)r.push({k:"etc",n:C.etc,t:"그 밖"});
+  return r.filter(x=>Math.round(x.n)>=1).sort((a,b)=>b.n-a.n);}
+const staLoss=g=>{const C=g&&g.staC;return C?C.stand+C.bump+C.sp+C.etc+Object.values(C.near).reduce((a,b)=>a+b,0):0;};   // 이번 통근에 빠진 체력 (회복은 빼지 않음)
+function staSumHtml(g){const r=staCauses(g).slice(0,3);if(!r.length)return "";const mx=r[0].n;   // "체력 방전" 화면: 큰 것부터 세 줄(이름·가로 막대·양)과 한마디
+  return `<div class="staSum" style="margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08)"><div style="font-size:13px;opacity:.8;margin-bottom:6px">이번 통근에서 체력이 빠진 곳</div>${r.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px;font-weight:700"><span style="flex:0 0 44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.t}</span><i style="flex:1;display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,Math.round(x.n/mx*100))}%;background:#E5484D;border-radius:5px"></i></i><b style="flex:0 0 auto;min-width:38px;text-align:right">-${Math.round(x.n)}</b></div>`).join("")}<div style="margin-top:8px;font-size:13px;font-weight:700;color:#8fe3a8">다음에는: ${STA_TIP[r[0].k]}</div></div>`;}
+function staLegLine(g){if(!STA_ON||!g||!g.staC||!(staLoss(g)>STA.sumMin))return "";const r=staCauses(g)[0];return r?"체력이 가장 많이 빠진 곳: "+r.t+" -"+Math.round(r.n):"";}   // 탈락하지 않은 통근: 30 넘게 빠졌으면 가장 큰 까닭 한 줄
+const staSndOk=g=>STA_ON&&!!g&&mode==="play"&&!paused&&!g.nap&&profile.voice!==false;   // M(소리 끄기)을 따르고, 눈을 붙인 동안은 내지 않음
+function staSnd(g,rdt,s0,v){if(!STA_ON)return;const ok=staSndOk(g)&&!g.pl.seat;   // 02-3 소리: 앉아 있는 동안(회복 중)은 내지 않음 (앉으면 그침)
+  if(s0>=50&&v<50&&!g.staM.s50){g.staM.s50=1;if(ok)sfx("staBreath");}   // 통근에서 처음 50 아래로 내려갈 때 숨 한 번
+  if(ok&&v<25){if((g.staBrT-=rdt)<=0){g.staBrT=STA.sBreathT;sfx("staRough");}}else g.staBrT=.3;   // 25 아래인 동안 거친 숨 (느린 되풀이)
+  if(ok&&v<10){if((g.staHbT-=rdt)<=0){g.staHbT=STA.sHeartT;sfx("staHeart");}}else g.staHbT=.2;}   // 10 아래인 동안 낮은 심장 소리
+function staNuis(g,rdt){const P=g.pl,v=g.nuis;   // 02-8 민폐의 표현: 돌아보는 것은 그림만 (시선 게이지·민폐 수치는 그대로)
+  for(let i=g.staTsk.length-1;i>=0;i--)if((g.staTsk[i].t+=rdt)>.9)g.staTsk.splice(i,1);
+  for(const q of g.ps)if(q.staGl>0)q.staGl-=rdt;
+  if(mode!=="play"||!(v>STA.nu70))g.staNuT=null;
+  else{if(g.staNuT==null)g.staNuT=.6;if((g.staNuT-=rdt)<=0){g.staNuT=rand(STA.nuT[0],STA.nuT[1]);   // 70 위에 있는 동안 몇 초마다 가끔: 가까운 승객 두세 명이 흘끗, "쯧"과 혀 차는 소리
+    const px=P.seat?P.seat.x:P.x,py=P.seat?P.seat.y:P.y,dq=q=>hyp((q.seat?q.seat.x:q.x)-px,(q.seat?q.seat.y:q.y)-py);
+    const c=g.ps.filter(q=>q.state!=="gone"&&q.state!=="leaving"&&q.state!=="boarding"&&q.delay==null&&!q.flrL&&!q.dust&&dq(q)<STA.nuR).sort((a,b)=>dq(a)-dq(b)).slice(0,irand(STA.nuN[0],STA.nuN[1]));
+    for(const q of c)q.staGl=STA.nuGlT;if(c.length){g.staTsk.push({q:c[0],t:0});if(staSndOk(g))sfx("tsk");}}}
+  if(v>=STA.nu90&&!g.staM.nu90&&mode==="play"){g.staM.nu90=1;say(P,STA.line90);P.bt=2.8;}}   // 90을 처음 넘는 순간 독백 한 번 (눈총 표시는 game3d.js)
+function staFade(on){try{if(!AC||!MF)return;const t=AC.currentTime;MF.frequency.cancelScheduledValues(t);MG.gain.cancelScheduledValues(t);   // 탈락하는 순간: 소리가 멀어짐 (정산 화면에서 되돌림)
+  if(on){MF.frequency.setTargetAtTime(STA.downLp,t,STA.downT/3);MG.gain.setTargetAtTime(STA.downVol,t,STA.downT/3);}else{MF.frequency.setTargetAtTime(20000,t,.15);MG.gain.setTargetAtTime(1,t,.15);}}catch(e){}}
+function staDownStart(g){const P=g.pl,px=P.seat?P.seat.x:P.x,py=P.seat?P.seat.y:P.y;let q=null,bd=STA.downR;   // 02-6 체력 0: 바로 정산으로 넘기지 않고 1.5초 (실제 시간. 열차·승객·시간은 멈추고 조작 불가)
+  for(const o of g.ps){if(o.state==="gone"||o.state==="leaving"||o.state==="boarding"||o.delay!=null||o.flrL||o.dust)continue;const d=hyp((o.seat?o.seat.x:o.x)-px,(o.seat?o.seat.y:o.y)-py);if(d<bd){bd=d;q=o;}}   // 가까운 승객 한 사람
+  g.staDown={t:0,q,said:0,done:0};P.bubble=null;P.bt=0;for(const k of["KeyW","KeyA","KeyS","KeyD","ShiftLeft","ShiftRight","Space","Mouse2"])keys[k]=false;g.stkGo=null;staFade(true);}
+function staDownTick(g,rdt){const D=g.staDown;if(D.done)return;D.t+=rdt;g.staClock+=rdt;
+  for(let i=g.staFx.length-1;i>=0;i--)if((g.staFx[i].t+=rdt)>g.staFx[i].dur+.2)g.staFx.splice(i,1);
+  staSnd(g,rdt,g.stamina,g.stamina);   // 심장 소리는 이어지며 멀어진다
+  if(D.q&&!D.said&&D.t>=STA.downAsk){D.said=1;say(D.q,STA.ask);D.q.bt=9;}   // 돌아보며 "괜찮으세요?"
+  if(D.t>=STA.downT){D.done=1;staFade(false);endLeg("exhaust");}}   // 그 뒤 지금의 탈락 정산 (규칙·기록·일기 그대로)
 function staHud(g){   // hud() 끝에서: 붉은 가장자리, 색 빠짐, 게이지 깜박임·하얀 자국·▼▼, 가운데 아래 막대, 10 아래 알림, 겹치는 덮개 정리
   const on=mode==="play",v=g.stamina,lo=on&&v<10,mid=on&&v<25,t=performance.now()/1000,raw=maxStaRaw(),c=g.staClock||0;
   const e=$("staEdge");if(e){const k=lo?"lo":"hi";if(e.dataset.k!==k){e.dataset.k=k;e.style.background="radial-gradient(ellipse at center,rgba(229,72,77,0) "+(lo?STA.in10:STA.in25)+"%,rgba(229,72,77,1) 85%)";}
@@ -4617,6 +4684,7 @@ function endLeg(fail){
       ${g.fatGain!=null?`<div class="ar"><span>누적 피로</span><div class="fgw"><i style="width:${fatPct(f1)}%;opacity:.45"></i><i style="width:${fatPct(f0)}%"></i></div><b>+${g.fatGain}</b></div>`:""}
       <div class="am">충돌 ${g.bumps}회${fs?` · 피로 <span class="chip cf">${FAT_STAGE[fs]}</span>`:""}${g.fatGain!=null&&fatLoss()>g.fatLoss0?` · <b>최대 체력 ${maxSta()}${[0,3,6].includes(Math.round(maxSta())%10)?"으로":"로"} 줄어듦</b>`:""}</div>
       ${MIX_ON&&g.mixLn?`<div class="am">${g.mixLn}</div>`:""}
+      ${!fail&&staLegLine(g)?`<div class="am">${staLegLine(g)}</div>`:""}
       ${lastLeg?'<div class="am"><b>이번 주 마감.</b> 주말에도 상점을 쓸 수 있습니다.</div>':""}
       ${lastLeg?apptNote():""}
      </div></div>
@@ -4653,7 +4721,7 @@ function finishRun(why,rows,total){
   const why2=why;
   // 22 UI 컨셉 C 4단계 (2026-12-02): 머리 띠에 주차와 단계, 왼쪽은 남색 안내판(무슨 일이 있었나 + 다음엔), 오른쪽은 J의 정산 종이, 아래는 추천 스킬 노선 판
   sheet(`<span class="tag">${run.week}주차 ${DAYS[run.day]||""} · ${run.legs}회 이동<span class="flow"><b class="done">① 정산</b><i>→</i><b class="on">② 스킬 찍기</b><i>→</i><b>③ 다시 출근</b></span></span>
-   <div class="ovg"><div class="overhd ${why==="quit"?"":"bad"}"><span class="ovk">${why==="quit"?"이번 주 끝":"탈락"}</span><h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${OVER_TIP[why]?`<p class="otip"><b>다음엔</b>${brkH(why==="exhaust"&&G&&G.napMissed?"눈 붙이기는 남은 정거장이 많을수록 내릴 역을 지나치기 쉽고, 지나치면 체력을 크게 잃습니다. 내릴 역이 가까울 때 쓰세요.":OVER_TIP[why])}</p>`:""}</div>
+   <div class="ovg"><div class="overhd ${why==="quit"?"":"bad"}"><span class="ovk">${why==="quit"?"이번 주 끝":"탈락"}</span><h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${why==="exhaust"&&STA_ON&&G?staSumHtml(G):""}${OVER_TIP[why]?`<p class="otip"><b>다음엔</b>${brkH(why==="exhaust"&&G&&G.napMissed?"눈 붙이기는 남은 정거장이 많을수록 내릴 역을 지나치기 쉽고, 지나치면 체력을 크게 잃습니다. 내릴 역이 가까울 때 쓰세요.":OVER_TIP[why])}</p>`:""}</div>
    <div class="arrp ovp"><h4>이번 주 정산</h4><div class="rows"><div><span>앉아서 지난 역 · 계획대로 · 양보</span><span>${run.seats} · ${run.plans} · ${run.yields}</span></div><div><span>계획표로 번 포인트</span><span>${wl.planPts} P</span></div><div><span>버틴 날 보너스 (${dd}일${run.fullWeeks?" · 개근 "+run.fullWeeks+"주 ×"+mul.toFixed(1):""})</span><span>+${bonus} P</span></div><div class="sum"><span>보유 포인트</span><span id="ovpts">${profile.points} P</span></div></div></div></div>
    <div class="recbox"><div class="rh"><b>② 스킬 찍기</b><span>찍은 스킬은 다음 런부터 계속 적용됩니다</span></div><div id="recs"></div></div>
    ${rows&&lastDiary?diaryHTML(lastDiary):""}
@@ -5580,6 +5648,7 @@ function handsNow(g){   // HUD의 손 아이콘에 보일 것. 3D가 정한 손(
 /* ========== 갱신 ========== */
 function update(rdt){
   const g=G,pl=g.pl;g.zoneShow=false;
+  if(STA_ON&&g.staDown){staDownTick(g,rdt);return;}   // v1.51 02-6 탈락하는 순간 (1.5초 동안 다른 것은 멈춘다)
   const s0=g.stamina,n0=g.nuis;   // 개발용(19 3-A): 수치 보기의 초당 변화와 체력 고정
   if(g.tut)tutTick(rdt);
   const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g))?seatSpd():1)*(g.so?TUNE.soSlow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
@@ -5836,7 +5905,7 @@ function update(rdt){
     let near=0;for(const q of movers)if(hyp(q.x-pl.x,q.y-pl.y)<56)near++;
     {const lean=pl.y>AY1+6&&DOORS.some(d=>pl.x<d.x+24||pl.x>d.x+DOOR_W-24?Math.abs(pl.x-d.cx)<DOOR_W/2+4:false);   // 문 옆에 기대기 (11): 문 쪽 출입 공간의 양 끝(칸막이 옆)
       g.lean=lean;}   // 기대기 효과는 안내하지 않는다 (가이드에서만)
-    g.stamina-=(1+fatDrainAdd(fatNow()))*(g.lean?TUNE.leanK:1)*(TUNE.standBase+TUNE.standNear*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*(CH().k==="jung"?.85:1)*rdt;   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
+    {const sd0=g.stamina;g.stamina-=(1+fatDrainAdd(fatNow()))*(g.lean?TUNE.leanK:1)*(TUNE.standBase+TUNE.standNear*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*(CH().k==="jung"?.85:1)*rdt;if(STA_ON)staCnt(g,"stand",sd0-g.stamina);}   // v1.51 02-7: 원인 요약에 셈 (서서 간 소모)   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
     myPush=touching&&!!(ix||iy||Math.abs(pl.vx)>20)&&!(g.squeeze>0)&&!g.cwRide;   // 내가 움직여 사람을 미는 중 (가만히 있는데 남이 와서 닿는 것은 내 민폐가 아니다)
     if(myPush){g.touch+=rdt;if(g.touch>1.2)g.nuis+=crushNuis(g,3.5*(1-.2*sk("face"))*rdt);}else g.touch=0;
   }else{const s0=g.stamina;
@@ -5875,7 +5944,7 @@ function update(rdt){
   if(g.ending==null){
     if(g.stamina<=0&&lineB("body",7)&&!g.lastStand){g.lastStand=true;g.stamina=15;toast("버텼다. 다리가 풀릴 뻔했지만 한 번 더 버팁니다 (체력 15).","good");sfx("good");}   // 몸 계열 7단계
   if(g.tut&&g.stamina<20)g.stamina=20;   // 튜토리얼은 탈락하지 않는다
-  if(g.stamina<=0){g.stamina=0;endLeg("exhaust");return;}
+  if(g.stamina<=0){g.stamina=0;if(STA_ON&&!g.tut){staDownStart(g);return;}endLeg("exhaust");return;}   // v1.51 02-6: 체력 표현 시험판에서는 1.5초 연출 뒤 정산
     if(g.nuis>=100){g.nuis=100;endLeg("nuis");return;}
     if(g.nuis>30)dpSet("quiet",false,"민폐 30 초과");
   }
@@ -7158,6 +7227,7 @@ function sfx2(k){try{if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(
 function napThud(){   // 정차의 덜컹과 문 소리를 먹먹하게 (마스터를 거치지 않고 따로 낮게 걸러 작게)
   try{if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;o.type="sine";o.frequency.setValueAtTime(85,t);o.frequency.exponentialRampToValueAtTime(48,t+.35);
     g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(f).connect(g).connect(acOut());o.start(t);o.stop(t+.5);}catch(e){}}
+let STA_NB=null;function staNoise(){if(!STA_NB){const sr=AC.sampleRate,b=AC.createBuffer(1,sr*2,sr),ch=b.getChannelData(0);let r=12345;for(let i=0;i<ch.length;i++){r=(r*1103515245+12345)%2147483648;ch[i]=r/1073741824-1;}STA_NB=b;}return STA_NB;}   // v1.51 02-3: 숨소리·혀 차는 소리에 쓰는 잡음 (게임의 난수를 쓰지 않음)
 function sfx(k){
   if(typeof G!=="undefined"&&G&&G.nap)return;   // v1.5 03-2: 눈을 감은 동안 평소 효과음은 내지 않는다 (단서 소리는 napMurmur·napThud)
   try{
@@ -7180,6 +7250,12 @@ function sfx(k){
     else if(k==="bonk"){tone(240,.07,0,"square",.07);tone(120,.25,.06,"triangle",.08);}   // 너무 일러 부딪힘
     else if(k==="steps"){for(let i=0;i<6;i++)tone(95+i*6,.06,i*.13,"square",.03+i*.006);}   // 뛰어오는 발소리 (점점 커진다)
     else if(k==="buzz"){tone(140,.09,0,"square",.03);tone(140,.09,.14,"square",.03);}
+    else if(k==="staBreath"||k==="staRough"){const nb=staNoise(),rough=k==="staRough",V=STA.sVol*.05,   // v1.51 02-3 숨소리: 걸러 낸 잡음(들이쉼 → 내쉼). 거친 숨은 더 거칠고 길다 (새 소리 파일 없이 합성)
+      seg=(at,d,f0,f1,v)=>{const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type="bandpass";f.Q.value=rough?1.6:1;f.frequency.setValueAtTime(f0,t+at);f.frequency.linearRampToValueAtTime(f1,t+at+d);
+        const gg=AC.createGain();gg.gain.setValueAtTime(.0001,t+at);gg.gain.exponentialRampToValueAtTime(v,t+at+d*.4);gg.gain.exponentialRampToValueAtTime(.0001,t+at+d);s.connect(f).connect(gg).connect(sfxOut());s.start(t+at,(at*7.3)%1.5);s.stop(t+at+d+.05);};
+      if(rough){seg(0,.45,1300,1700,V*1.1);seg(.55,.75,950,600,V*1.25);}else{seg(0,.35,1100,1400,V*.8);seg(.45,.6,800,550,V);}}
+    else if(k==="staHeart"){tone(84,.11,0,"triangle",STA.sVol*.06);tone(72,.14,.16,"triangle",STA.sVol*.045);}   // 10 아래 낮은 심장 소리: 눈치 순간 박동(62·54Hz 사인)과 높이가 다른 84·72Hz 세모파, 더 작게
+    else if(k==="tsk"){const s=AC.createBufferSource();s.buffer=staNoise();const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=3200;const gg=AC.createGain();gg.gain.setValueAtTime(STA.sVol*.06,t);gg.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f).connect(gg).connect(sfxOut());s.start(t,.3);s.stop(t+.07);}   // 02-8 혀 차는 소리 "쯧"
     else if(k==="train"||k==="door"){const o=AC.createOscillator(),g=AC.createGain(),tr=k==="train",d=tr?3.3:.75;o.type=tr?"sawtooth":"triangle";   // 열차 진입음(낮아지는 굉음), 문 열림(공기 빠지는 소리)
       o.frequency.setValueAtTime(tr?200:520,t);o.frequency.exponentialRampToValueAtTime(tr?65:160,t+d);g.gain.setValueAtTime(tr?.0001:.05,t);if(tr)g.gain.exponentialRampToValueAtTime(.035,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+d+.1);
       o.connect(g).connect(sfxOut());o.start(t);o.stop(t+d+.15);}
@@ -7424,11 +7500,11 @@ function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널
   if(k==="mix_clear"&&MIX_ON){const S=mixS();S.seen={};mixSave();toast("[시험] 본 것 기록(시험판 전용)을 지웠습니다. 특수 승객은 본편 기록(profile.dex)을 읽으므로 그대로입니다.");return true;}   // v1.51 05-2 시험판 (통근 중이 아니어도)
   if(!(mode==="play"&&G))return false;const g=G;
   if(k==="collapse"){addCollapse();toast("[시험] 붕괴 스택 +1");}
-  else if(k==="sta"){g.stamina=Math.max(1,g.stamina-20);g.devSta=g.stamina;toast("[시험] 체력 -20");}   // 체력 고정 중에도 -20은 들어간다
+  else if(k==="sta"){g.stamina=Math.max(1,g.stamina-20);g.devSta=g.stamina;g.staDevJ=1;toast("[시험] 체력 -20");}   // 체력 고정 중에도 -20은 들어간다
   else if(k==="nuis"){g.nuis=Math.min(99,g.nuis+20);toast("[시험] 민폐 +20");}
   else if(k==="full"){g.stamina=maxSta();toast("[시험] 체력 가득");}
   else if(STA_ON&&k==="sta_melt"){if(g.melt>0){toast("[시험] 이미 멘붕입니다.");return false;}g.meltUsed=false;g.collapse=meltAt()-1;addCollapse();if(!(g.melt>0)){toast("[시험] 지금은 멘붕을 일으킬 수 없습니다 (종점·집 카드 \"밤샘 정주행\" 등).");return false;}}   // v1.51 02-10 멘붕 심호흡 확인용
-  else if(STA_ON&&["sta50","sta25","sta10"].includes(k)){const v=+k.slice(3)-.5;g.stamina=Math.min(maxSta(),v);g.devSta=g.stamina;toast("[시험] 체력 "+(v+.5)+" (문턱 바로 아래)");}   // v1.51 02 체력 표현: 문턱을 바로 넘겨 본다
+  else if(STA_ON&&["sta50","sta25","sta10"].includes(k)){const v=+k.slice(3)-.5;g.stamina=Math.min(maxSta(),v);g.devSta=g.stamina;g.staDevJ=1;toast("[시험] 체력 "+(v+.5)+" (문턱 바로 아래)");}   // v1.51 02 체력 표현: 문턱을 바로 넘겨 본다
   // 지금 일으키기 (19 6장, 3-A)
   else if(k==="so_good"||k==="so_bad"){if(!devCan(k)){toast("[시험] 눈치 순간은 서 있을 때만 일으킵니다.");return false;}   // 가까운 좌석을 비우고 옆에 상대를 세워 바로 띄운다
     const P=g.pl,good=k==="so_good";let s=null,bd=1e9;for(const o of g.seats){if(spSeat(o))continue;const d=hyp(P.x-o.fx,P.y-o.fy);if(d<bd){bd=d;s=o;}}
@@ -7463,6 +7539,7 @@ function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널
 addEventListener("keydown",e=>{
   if(SHOT.open){if(e.code==="Escape")shotClose();return;}   // 스크린샷 편집 중에는 게임 키를 받지 않는다
   if(e.code==="F2"){e.preventDefault();shotTake();return;}   // 스크린샷 (오류 제보용)
+  if(STA_ON&&mode==="play"&&G&&G.staDown&&e.code!=="Escape"&&e.code!=="KeyP"){e.preventDefault();return;}   // v1.51 02-6 탈락하는 순간: 조작 불가 (일시정지만)
   if(["Tab","Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
   if(e.code==="Space"&&STICK_ON&&mode==="play"&&!paused&&G&&stkSpace(G,true,e.repeat))return;   // v1.51 특수 승객 시험판: 타이밍 놀이·숨 참기 (시험판에서 Space는 타이밍과 숨 전용)
   if(STA_ON&&e.code===BR.key&&!paused&&staBrKey(G,true,e.repeat))return;   // v1.51 02-10 멘붕 심호흡
@@ -7509,7 +7586,7 @@ function toWorld(e){const r=frame.getBoundingClientRect(),sx=(e.clientX-r.left)/
 let pitch3=0;
 const locked=()=>document.pointerLockElement===frame;
 frame.addEventListener("mousemove",e=>{
-  if(view==="q"){if(locked()&&G&&mode==="play"&&!paused){const k=CTL_ON?CTL.sens*CTL.sensK/.0026:1;G.pl.gazeT+=e.movementX*.0026*k;pitch3=clamp(pitch3+e.movementY*.002*k,-.55,.5);}return;}   // 조작 개선 시험 01-5: 감도 (위아래도 같은 비율)
+  if(view==="q"){if(locked()&&G&&mode==="play"&&!paused&&!(STA_ON&&G.staDown)){const k=CTL_ON?CTL.sens*CTL.sensK/.0026:1;G.pl.gazeT+=e.movementX*.0026*k;pitch3=clamp(pitch3+e.movementY*.002*k,-.55,.5);}return;}   // 조작 개선 시험 01-5: 감도 (위아래도 같은 비율)
   const p=toWorld(e);mouse.x=p.x;mouse.y=p.y;mouse.inside=true;});
 frame.addEventListener("mouseleave",()=>{mouse.inside=false;});
 frame.addEventListener("wheel",e=>{if(mode==="play"&&!paused&&G&&G.pl.seat&&!G.nap&&!SHOT.open){e.preventDefault();seatSpdStep(e.deltaY<0?1:-1);}},{passive:false});   // 앉아 있을 때 휠로 배속 (위로 빠르게)
@@ -7517,7 +7594,7 @@ frame.addEventListener("contextmenu",e=>e.preventDefault());
 for(const id of["so","se"]){const el=$(id);if(!el)continue;el.addEventListener("mousedown",e=>e.stopPropagation());el.addEventListener("click",e=>{const b=e.target.closest(".cb");if(!b)return;e.stopPropagation();if(mode==="play"&&!paused)choicePick(+b.dataset.i);});}   // 2026-12-10 선택 띠 클릭 (마우스가 잠기지 않았을 때)
 addEventListener("mouseup",e=>{if(e.button===2)keys.Mouse2=false;if(CTL_ON&&e.button===0)keys.Mouse0=false;});   // 조작 개선 시험: 좌클릭에서 손을 떼면 자세히 보기 끝
 frame.addEventListener("mousedown",e=>{   // 3D에서 마우스가 잠기면 클릭이 잠금 대상(frame)으로 온다. 그래서 cv가 아니라 frame에서 받는다
-  if(mode!=="play"||paused)return;
+  if(mode!=="play"||paused||STA_ON&&G&&G.staDown)return;
   if(!locked()&&e.target!==cv&&e.target.id!=="gl")return;   // 잠기지 않았을 때는 화면(캔버스)을 누른 것만
   if(e.button===2){   // 우클릭을 누르고 있는 동안 손잡이를 잡는다 (Shift와 같음. 본편은 Space도)
     e.preventDefault();if(view==="q"&&!locked()&&frame.requestPointerLock)frame.requestPointerLock();

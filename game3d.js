@@ -709,6 +709,8 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
   if(typeof STICK_ON!=="undefined"&&STICK_ON&&typeof G!=="undefined"&&G&&!p.flrL&&u.hold.visible){   // v1.51 시험판 5차: 큰 소리 승객은 들여다보는 얼굴 쪽으로, 다른 승객은 구경거리 승객 쪽으로 고개를 돌린다
     const L=p.loud?p.loudLook:G.showLook&&G.showLook.p!==p?G.showLook:null;
     if(L){const ta=Math.atan2(X(L.x)-u.hold.position.x,Z(visY(L.x,L.y))-u.hold.position.z);p3.neck.rotation.y=clamp(angTo(u.hold.rotation.y,ta),-1.2,1.2);}}else if(p.state!=="seated")for(const l of p3.legs)l.th.rotation.z=0;   // v1.5 01-2·01-3
+  if(typeof STA_ON!=="undefined"&&STA_ON&&typeof G!=="undefined"&&G&&u.hold.visible&&(p.staGl>0||G.staDown&&G.staDown.q===p)){const P=G.pl,ta=Math.atan2(X(P.x)-u.hold.position.x,Z(visY(P.x,P.y))-u.hold.position.z),dn=G.staDown&&G.staDown.q===p,f=dn?Math.min(1,G.staDown.t/.25):Math.min(1,Math.min(p.staGl,STA.nuGlT-p.staGl)/.2),da=clamp(angTo(u.hold.rotation.y,ta),-1.3,1.3);   // v1.51 02-8 흘끗 돌아봄(고개만, 잠깐), 02-6 "괜찮으세요?" 하며 돌아봄
+    p3.neck.rotation.y=da*f;if(dn)p3.torso.rotation.y+=da*.35*f;}
   // 특수 승객 (06): 백팩은 큰 배낭, 넓게 앉기는 옆자리에 올려 둔 짐
   if(p.sp==="backpack"&&!u.bigpack){const bg=new THREE.Group();bg.add(C.box(.46,.54,.24,"#e8843c"));const pk=C.box(.3,.2,.07,"#c9661f");pk.position.set(0,-.1,-.14);bg.add(pk);
     bg.position.set(0,.22,-.27);p3.torso.add(bg);u.bigpack=bg;bg.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
@@ -1036,7 +1038,9 @@ function syncMe(g,dt,time){
   if(typeof STA_ON!=="undefined"&&STA_ON){const v=g.stamina,w=v<25&&k<.12?1:0;me.staK=(me.staK||0)+(w-(me.staK||0))*Math.min(1,dt*4);const q=me.staK;   // v1.51 02 체력 표현: 25 아래 멈춰 서면 무릎을 짚음(손잡이를 잡고 있으면 팔에 매달린 자세), 10 아래 휘청임 (그림만, 앉으면 풀림)
     if(q>.01){if(on){p3.torso.rotation.x+=.22*q;p3.neck.rotation.x+=.3*q;p3.root.position.y-=.06*q;}
       else{p3.torso.rotation.x+=.7*q;p3.neck.rotation.x-=.3*q;p3.root.position.y-=.1*q;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.17,lerp(-.04,-.5,q),lerp(.04,.32,q)));}}
-    if(v<10){const sw=Math.sin(time*2.6)*.07+Math.sin(time*4.1)*.03,th=me.hold.rotation.y;p3.root.rotation.z+=sw;me.hold.position.x+=Math.cos(th)*sw*.9;me.hold.position.z-=Math.sin(th)*sw*.9;}}
+    if(v<10&&!g.staDown){const sw=Math.sin(time*2.6)*.07+Math.sin(time*4.1)*.03,th=me.hold.rotation.y;p3.root.rotation.z+=sw;me.hold.position.x+=Math.cos(th)*sw*.9;me.hold.position.z-=Math.sin(th)*sw*.9;}
+    const D=g.staDown;if(D&&!P.seat){const c=Math.min(1,D.t/STA.downKnee),e=1-Math.pow(1-c,3);   // v1.51 02-6 탈락하는 순간: 무릎이 꺾여 주저앉음 (그 뒤 그대로)
+      for(const l of p3.legs){l.th.rotation.x=-1.35*e;l.shn.rotation.x=2.3*e;}p3.root.position.y-=.5*e;p3.torso.rotation.x+=.35*e;p3.neck.rotation.x+=.45*e;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.2,lerp(-.2,-.32,e),lerp(.1,.24,e)));}}
 }
 /* ---------- 덧그림 (말풍선, 표시) ---------- */
 function spikyB(ctx,x,y,txt,fs,fill,ink){ctx.save();ctx.font="900 "+fs+"px "+FONT;ctx.textAlign="center";const w=ctx.measureText(txt).width/2+fs*.7,h=fs*.95,n=14;   // v1.51 시험판 6차: 뾰족한 만화 말풍선 ("#@!", 호통)
@@ -1207,6 +1211,15 @@ function overlay(g,time){
       ctx.restore();}
     else if(m.k==="elYell"){const q=headQ(m.p,.3)||proj(X(m.p.x),1.9,Z(visY(m.p.x,m.p.y)));if(!q)continue;const u=m.t/STICK.elYellT,shk=CT()?CTL.shake:1,j=(1-u)*12*shk,pop=u<.12?.6+u/.12*.5:1.1-Math.min(.1,(u-.12)*.4);   // 호통: 큰 말풍선이 흔들리며 튐 (흔들림 설정을 따름)
       ctx.save();ctx.globalAlpha=u<.8?1:Math.max(0,1-(u-.8)/.2);ctx.translate(clamp(q[0]+190,230,W-230)+(Math.random()-.5)*j,clamp(q[1]+30,200,H*.55)+(Math.random()-.5)*j);ctx.scale(pop,pop);spikyB(ctx,0,0,m.txt,32,"#fff","#1f2a44");ctx.restore();}}
+  if(typeof STA_ON!=="undefined"&&STA_ON&&g.staC){   // v1.51 02 남은 묶음: "쯧"(민폐 70 위), 눈총 표시(민폐 90 위), 탈락하는 순간의 어두워짐
+    for(const w of g.staTsk||[]){const o=w.q,ox=o.seat?o.seat.x:o.x,oy=o.seat?o.seat.y:o.y,q=headQ(o,.5)||proj(X(ox),2.1,Z(visY(ox,oy)));if(!q)continue;const u=w.t/.9,x=clamp(q[0],60,W-60),y=clamp(q[1],140,H-160)-u*18;
+      ctx.save();ctx.globalAlpha=u<.7?1:Math.max(0,1-(u-.7)/.3);ctx.font="900 30px "+FONT;ctx.textAlign="center";ctx.lineJoin="round";ctx.lineWidth=6;ctx.strokeStyle="#1f2a44";ctx.strokeText("쯧",x,y);ctx.fillStyle="#fff";ctx.fillText("쯧",x,y);ctx.restore();}
+    if(mode==="play"&&g.nuis>=STA.nu90&&!g.staDown){const a=typeof staRed==="function"&&staRed(g)?STA.eyeRedA:STA.eyeA;ctx.save();ctx.lineWidth=3;ctx.strokeStyle="#1f2a44";   // 화면 가장자리의 눈 (옅게, 가끔 깜박임, 눈동자는 화면 가운데 쪽)
+      for(let i=0;i<STA.eyeN;i++){const sd=i%2?1:-1,row=Math.floor(i/2),x=sd<0?62:W-62,y=H*(.36+.2*row),bk=((time*.7+i*.37)%3.2)<.14?.12:1,ew=30,eh=13*bk;
+        ctx.globalAlpha=a;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(x-ew,y);ctx.quadraticCurveTo(x,y-eh*2,x+ew,y);ctx.quadraticCurveTo(x,y+eh*2,x-ew,y);ctx.closePath();ctx.fill();ctx.stroke();
+        if(bk>.5){ctx.fillStyle="#1f2a44";ctx.beginPath();ctx.arc(x-sd*8,y,7,0,TAU);ctx.fill();}}ctx.restore();}
+    const D=g.staDown;if(D){const f=Math.min(1,D.t/STA.downT),R0=Math.hypot(W,H)/2,gr=ctx.createRadialGradient(W/2,H/2,R0*Math.max(.02,.8-.78*f),W/2,H/2,R0);   // 탈락하는 순간: 가장자리부터 어두워짐
+      gr.addColorStop(0,"rgba(8,10,14,0)");gr.addColorStop(1,"rgba(8,10,14,"+(.55+.4*f).toFixed(3)+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}}
   for(const m of SM)if(m.k==="rg"){const q=proj(X(m.x),m.h,Z(visY(m.x,m.y)));if(!q)continue;const r0=30,r=r0+(1-m.f)*90;   // 2차 가방 원: 흰 원에 노란 원이 줄어들어 겹칠 때 Space
     ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(q[0],q[1],r0,0,TAU);ctx.stroke();ctx.lineWidth=6;ctx.strokeStyle=m.res==="bad"?"#E5484D":m.res==="ok"?"#2fe07a":"#F2B705";ctx.beginPath();ctx.arc(q[0],q[1],r,0,TAU);ctx.stroke();
     ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("Space",q[0],q[1]+r0+16);ctx.fillStyle="#fff";ctx.fillText("Space",q[0],q[1]+r0+16);}
