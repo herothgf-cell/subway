@@ -210,7 +210,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    ${trialHtml()}${crushHtml()}${ctlHtml()}${stickHtml()}
    <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 붕괴·체력 -20·민폐는 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
    <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],...(typeof STA_ON!=="undefined"&&STA_ON?[["sta50","체력 50"],["sta25","체력 25"],["sta10","체력 10"],["sta_melt","멘붕 일으키기"]]:[]),["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>
-   ${typeof MIX_ON!=="undefined"&&MIX_ON?`<h4>05 첫 묶음<small>v1.51 시험판 · 본 것 기록은 시험판 전용 저장</small></h4><div class="dvbtns"><button data-a="mix_clear">본 것 지우기</button></div><p class="dvnote">${mixDevLine()}</p>`:""}
+   ${typeof MIX_ON!=="undefined"&&MIX_ON?`<h4>05 첫 묶음<small>v1.51 dev · 본 것 기록은 v1.51 dev 전용 저장</small></h4><div class="dvbtns"><button data-a="mix_clear">본 것 지우기</button></div><p class="dvnote">${mixDevLine()}</p>`:""}
    <h4>지금 일으키기</h4>
    <div class="dvbtns">${[["jolt","급정거","1초 뒤에 흔들린다. 달리는 중에만 (도착 직전 제외)"],["next","다음 역으로","화면 없이 게임 계산을 다음 역 도착까지 빨리 감는다. 체력·피로·계획표·타고 내림이 평소대로 일어난다"],["yield","다음 역에서 어르신 양보","앉아 있을 때만 (배려석 제외). 다음 역에서 어르신이 탄다"],["so_good","눈치 순간 (유리)","가까운 좌석을 비우고 정면 칸에서, 소심한 상대와. 서 있을 때만"],["so_bad","눈치 순간 (불리)","가까운 좌석을 비우고 사이 칸에서, 뻔뻔한 상대와. 서 있을 때만"]].map(([a,n,t])=>`<button data-a="${a}" title="${t}"${devCan(a)?"":" disabled"}>${n}</button>`).join("")}</div>
    <h4>칸 이동<small>v1.5 07</small></h4>
@@ -241,7 +241,7 @@ function trialHtml(){
   if(typeof TRIAL_ON==="undefined"||!TRIAL_ON)return "";
   for(const k in TRIAL)if(!(k in TRIAL_DEF))TRIAL_DEF[k]=TRIAL[k];
   const mk=k=>TRIAL[k]!==TRIAL_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"";
-  return `<h4>시험판 공통<small>v1.51 시험판 2차 · 저장하지 않음</small></h4>
+  return `<h4>v1.51 공통<small>v1.51 2차 · 저장하지 않음</small></h4>
    <div class="dvrow">${mk("hold")}손잡이가 밀림을 막는 비율 <input data-trial="hold" type="number" step="0.05" min="0" max="1" value="${TRIAL.hold}" style="width:72px"> <small style="font-weight:400">바로 · 본편 0.5 · 기본 ${TRIAL_DEF.hold} · 휴대용 손잡이는 그 절반, 문 옆 기둥은 그대로</small></div>`;}
 
 /* 만원 지하철 시험판 (v1.51 90-1): ?dev=1일 때(2차부터. ?dev=1&base=1이면 &crush=1로) 표시 탭에 CRUSH 값 몇 개. 바로 들어가고 저장하지 않는다(새로고침하면 기본값) */
@@ -251,7 +251,7 @@ function crushHtml(){
   if(typeof CRUSH_ON==="undefined"||!CRUSH_ON)return "";
   for(const k in CRUSH)if(!(k in CRUSH_DEF))CRUSH_DEF[k]=CRUSH[k];
   const mk=k=>CRUSH[k]!==CRUSH_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"";
-  return `<h4>만원 지하철 시험판<small>v1.51 90-1 · 가정값 · 저장하지 않음</small></h4>
+  return `<h4>만원 지하철<small>v1.51 90-1 · 가정값 · 저장하지 않음</small></h4>
    ${CRUSH_UI.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-cr="${k}" type="number" step="${st}" min="0" value="${CRUSH[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${CRUSH_DEF[k]}</small></div>`).join("")}
    <label class="dvck"><input type="checkbox" data-cr="offboard"${CRUSH.offboard?" checked":""}> ${mk("offboard")}모든 역에서 승강장으로 내려짐<small>문턱까지 밀리면 내려진다. 끄면 S등급 환승역만 본편대로</small></label>`;}
 
@@ -263,7 +263,7 @@ function stickHtml(){
   for(const k of["dur","warn"])if(!(k in STK_DEF))STK_DEF[k]=STICK[k];
   const mk=k=>STICK[k]!==STK_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"",on=typeof devCan==="function"&&devCan("stick_"+STK_K),
     num=(k,n,st,w)=>`<div class="dvrow">${mk(k)}${n} <input data-stk="${k}" type="number" step="${st}" min="0" value="${STICK[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${STK_DEF[k]}</small></div>`;
-  return `<h4>특수 승객 시험<small>v1.51 05-13·05-16 · 저장하지 않음</small></h4>
+  return `<h4>특수 승객<small>v1.51 05-13·05-16 · 저장하지 않음</small></h4>
    ${num("dur","붙는 시간 (초)","1","다음에 붙을 때부터. 통로 판매는 길어야 "+STICK.vendDur+"초")}
    ${num("warn","예고 시간 (초)","0.5","다음에 붙을 때부터")}
    <div class="dvrow">지금 붙이기 <select data-stkk="1">${[["backpack","백팩"],["drunk","취객"],["vendor","통로 판매"],["smell","냄새나는 승객"],["thrower","가방 던지는 승객"],["stain","이유 있는 빈자리"],["lie","좌석에 누운 승객"],["floor","통로 바닥에 누운 승객"],["vomit","토하는 취객"],["loud","큰 소리 승객"],["show","구경거리 승객"],["brawl","다투는 승객"],["elder","호통치는 어르신"]].map(([v,n])=>`<option value="${v}"${STK_K===v?" selected":""}>${n}</option>`).join("")}</select> <button data-a="stick_${STK_K}"${on?"":" disabled"}>지금 붙이기</button></div>
@@ -276,7 +276,7 @@ function ctlHtml(){
   for(const k in CTL)if(!(k in CTL_DEF))CTL_DEF[k]=CTL[k];
   const mk=k=>CTL[k]!==CTL_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"",opt=(k,list)=>`<select data-ctl="${k}">${list.map(([v,n])=>`<option value="${v}"${String(CTL[k])===String(v)?" selected":""}>${n}</option>`).join("")}</select>`,
     num=(k,n,st,w)=>`<div class="dvrow">${mk(k)}${n} <input data-ctl="${k}" type="number" step="${st}" min="0" value="${CTL[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${CTL_DEF[k]}</small></div>`;
-  return `<h4>조작 개선 시험<small>v1.51 01 · 시험판에만 · 저장하지 않음</small></h4>
+  return `<h4>조작 개선<small>v1.51 01 · v1.51 dev에만 · 저장하지 않음</small></h4>
    <label class="dvck"><input type="checkbox" data-ctl="pick"${CTL.pick?" checked":""}> ${mk("pick")}가운데 점으로 보는 승객 고르기<small>카메라에서 화면 가운데 점으로 쏜 선이 닿는 승객. 끄면 예전처럼 내 위치와 시선 각도로</small></label>
    <div class="dvrow">${mk("pickMode")}점 아래에 겹치면 ${opt("pickMode",[["front","맨 앞사람"],["seated","앉은 승객 먼저"]])}</div>
    ${num("pickR","점 아래에 없을 때 고르는 거리 (px)","5","1280×720 화면 기준")}

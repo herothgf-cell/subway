@@ -448,7 +448,7 @@ function outSync(g,dt,time){   // 매 화면 (카메라를 정하기 전에): �
   for(const n in W.L)for(const m of W.L[n]){const u=m.uniforms;u.off.value=W.off;u.scar.value=sc;u.blur.value=n==="far"?blur*.12:blur;if(n==="near")u.st.value.set(sv?stX-W_SB:1e6,sv?stX+W_SF:1e6);}
   // 08-2 반대편 열차
   if(run&&W.passAt!=null&&g.t>=W.passAt){W.passAt=null;wPass(W,v);}
-  if(g.winOpp){g.winOpp=0;if(!wPass(W,v)&&typeof toast==="function")toast("[시험] 반대편 열차가 이미 지나가는 중입니다.");}
+  if(g.winOpp){g.winOpp=0;if(!wPass(W,v)&&typeof toast==="function")toast("[개발] 반대편 열차가 이미 지나가는 중입니다.");}
   if(run&&W.dwAt!=null&&g.t>=W.dwAt){W.dwAt=null;wDwellOpp(g);}
   R.oppSh=Math.max(0,(R.oppSh||0)-dt*1.6);
   const O=W.O,om=W.opp;let xa=1e5,ob=0;
