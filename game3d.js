@@ -656,6 +656,11 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     seSync(p,p3,u,time);   // v1.5 03 옆자리 사건의 몸짓 (화면 흘끗, 소리 켠 영상, 말 거는 어르신, 화장 팔꿈치, 이동장)
     if(CT()&&p.ctlLookT>0&&typeof G!=="undefined"&&G){const P=G.pl,w=Math.sin(clamp(p.ctlLookT/CTL.noticeLook,0,1)*Math.PI),lc=clamp(angTo(u.hold.rotation.y,Math.atan2(X(P.x)-u.hold.position.x,Z(P.y)-u.hold.position.z)),-1.2,1.2);   // 조작 개선 시험 01-3: 알아챈 승객이 고개를 돌려 나를 한 번 본다
       p3.neck.rotation.y=p3.neck.rotation.y*(1-w)+lc*w;p3.neck.rotation.x*=1-w;}
+    if(p.lie&&hn.stage<1){   // v1.51 특수 승객 시험판 3차: 좌석 세 칸에 누워 폰을 본다 (새 모델 없이 몸을 눕힘. 내릴 낌새가 보이면 일어나 앉는다)
+      C.setSit(p3,false);T.stand(p3,time);for(const l of p3.legs)l.th.rotation.z=0;
+      const lx=(p.lie.dir||1)*(s.side==="top"?1:-1);p3.root.rotation.set(0,0,lx*Math.PI/2);p3.root.position.set(0,.58,-.06);   // 발이 발치 칸 쪽
+      const ap=u.ap||(u.ap=actProps(u,p3));for(const n in ap)ap[n].visible=false;if(u.hid)for(const m of u.hid)m.visible=false;u.actOn=true;
+      PUT(ap.phone,[0,.42,.3],[-.3,0,0]);C.reach(p3.arms[1],V(.06,.36,.28));C.reach(p3.arms[-1],V(-.06,.36,.28));p3.neck.rotation.set(.25,0,0);}
     if(p.slide&&p.slide.occ&&p.slide.occ!=="player"&&hn.stage<1&&hint(p.slide.occ).stage>=.5){const w=Math.pow(Math.max(0,Math.sin(time*1.6+p.ph)),3);p3.neck.rotation.y+=Math.sign(p.slide.x-s.x)*(s.side==="top"?1:-1)*.75*w;}   // v1.5 01-6: 끝자리로 옮겨 앉을 승객은 끝자리 쪽을 흘끗 본다
     u.lx=p.x;u.ly=p.y;if(u.gh>0){u.gh=0;ghost(u,0);}
   }else{
@@ -1075,10 +1080,18 @@ function overlay(g,time){
   {const t=typeof G!=="undefined"&&G&&G.thr,b=t&&t.bag;
     if(b&&!R.thM){const m=new THREE.Group();m.add(C.box(.5,.3,.26,"#5b4a8a"));const hd=C.box(.22,.05,.04,"#2b2540");hd.position.set(0,.18,0);m.add(hd);R.scene.add(m);R.thM=m;}
     if(R.thM){R.thM.visible=!!b;if(b){R.thM.position.set(X(b.x),b.h,Z(b.y));R.thM.rotation.set(0,0,b.r||0);}}}
+  {const st=typeof G!=="undefined"&&G&&G.stain,ss=st&&st.s&&st.s.stain?st.s:null;   // 3차 이유 있는 빈자리: 좌석 위 얼룩과 고인 물, 바닥으로 흘러내린 자국, 웅덩이 (멀면 흐릿, 두 칸 안·자세히 보기면 또렷)
+    if(ss&&!R.stainM){const g3=new THREE.Group(),mt=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+      const a=new THREE.Mesh(new THREE.CircleGeometry(.2,24),mt("#9c8236"));a.rotation.x=-Math.PI/2;a.scale.set(1.25,.9,1);a.position.set(0,.456,.04);g3.add(a);
+      const hl=new THREE.Mesh(new THREE.CircleGeometry(.06,16),mt("#e8d898"));hl.rotation.x=-Math.PI/2;hl.position.set(-.06,.458,0);g3.add(hl);
+      const dr=new THREE.Mesh(new THREE.PlaneGeometry(.07,.43),mt("#9c8236"));dr.position.set(.07,.235,.285);g3.add(dr);
+      const pu=new THREE.Mesh(new THREE.CircleGeometry(.15,20),mt("#8f7a35"));pu.rotation.x=-Math.PI/2;pu.scale.set(1.3,.75,1);pu.position.set(.07,.006,.4);g3.add(pu);
+      R.scene.add(g3);R.stainM={g:g3,mats:[a,hl,dr,pu].map(m=>m.material)};}
+    if(R.stainM){R.stainM.g.visible=!!ss;if(ss){R.stainM.g.position.set(X(ss.x),0,Z(ss.y));R.stainM.g.rotation.y=ss.side==="top"?0:Math.PI;const op=st.clear||st.seen?.85:STICK.stainFar;for(const m of R.stainM.mats)m.opacity=op;}}}
   for(const m of SM){   // v1.51 특수 승객 시험판: 냄새 물결 → 예고 "!"·이름표와 남은 시간 고리 → 가방 원 → 만화 글자 → 숨 게이지
     if(m.k==="smell"){const p=m.p,cy=visY(p.x,p.y);for(let i=0;i<3;i++){const ph=(time*.45+i/3)%1,r=m.r*(.35+.65*ph);ctx.beginPath();let on=false;   // 2차 냄새나는 승객: 둘레 두 칸에 옅은 물결
         for(let j=0;j<=28;j++){const a=j/28*TAU,w=1+.07*Math.sin(a*6+time*3+i),q=proj(X(p.x+Math.cos(a)*r*w),.06,Z(cy+Math.sin(a)*r*w));if(!q){on=false;continue;}if(on)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);on=true;}}
-        ctx.strokeStyle="rgba(150,175,70,"+(.45*(1-ph)).toFixed(3)+")";ctx.lineWidth=3;ctx.stroke();}}}
+        ctx.strokeStyle="rgba(150,175,70,"+(.45*(1-ph)*(m.a==null?1:m.a)).toFixed(3)+")";ctx.lineWidth=3;ctx.stroke();}}}
   for(const m of SM){if(m.k!=="tag"&&m.k!=="warn")continue;const p=m.p,q=headQ(p,.42)||proj(X(p.x),2.05,Z(visY(p.x,p.y)));if(!q)continue;const x=q[0],y=q[1];
     if(m.k==="warn"){ctx.save();ctx.translate(x,y-36);ctx.scale(m.s,m.s);ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.stroke();
       ctx.fillStyle="#1f2a44";ctx.font="900 18px "+FONT;ctx.textAlign="center";ctx.fillText("!",0,1);ctx.restore();continue;}   // 예고: 크게 튀는 노란 "!" (2차 만남 연출)
@@ -1086,13 +1099,18 @@ function overlay(g,time){
     ctx.fillStyle="#1f2a44";ctx.fillText(m.t,x,y+1);   // 이름표
     if(m.f!=null){const rx=x+w/2+18;ctx.lineWidth=5;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(rx,y,12,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(rx,y,12,-Math.PI/2,-Math.PI/2+TAU*m.f);ctx.stroke();}   // 남은 시간 고리 (하늘색, 이름표 오른쪽)
     ctx.restore();}
+  for(const m of SM){if(m.k==="stain"){const q=proj(X(m.s.x),.62,Z(m.s.y));if(!q)continue;   // 3차 얼룩: 닦는 동안 진행 고리, 또렷하게 보이는 거리에서 "E 길게: 닦기"
+      if(m.wipe!=null){ctx.lineWidth=6;ctx.strokeStyle="rgba(20,24,28,.6)";ctx.beginPath();ctx.arc(q[0],q[1],28,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(q[0],q[1],28,-Math.PI/2,-Math.PI/2+TAU*m.wipe);ctx.stroke();   // 앉을 자리 "E" 표시(반지름 19) 바깥 둘레
+        ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("닦는 중",q[0],q[1]+44);ctx.fillStyle="#fff";ctx.fillText("닦는 중",q[0],q[1]+44);}
+      else if(m.hint){const t="E 길게: 닦기";ctx.font="800 13px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-46,w,24,12);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],q[1]-33);}}
+    else if(m.k==="blush"){const fc=m.p.seat?(m.p.seat.side==="top"?Math.PI/2:-Math.PI/2):m.p.face||0;if(Math.cos(fc)*(P.x-m.p.x)+Math.sin(fc)*(P.y-m.p.y)<0)continue;const q=headQ(m.p,.1);if(!q)continue;ctx.save();ctx.globalAlpha=.65*m.a;ctx.fillStyle="#ff6f91";for(const sx of[-1,1]){ctx.beginPath();ctx.ellipse(q[0]+sx*11,q[1]+4,8,5,0,0,TAU);ctx.fill();}ctx.restore();}}   // 3차: 얼굴이 붉어짐 (얼굴이 이쪽을 볼 때만)
   for(const m of SM)if(m.k==="rg"){const q=proj(X(m.x),m.h,Z(visY(m.x,m.y)));if(!q)continue;const r0=30,r=r0+(1-m.f)*90;   // 2차 가방 원: 흰 원에 노란 원이 줄어들어 겹칠 때 Space
     ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(q[0],q[1],r0,0,TAU);ctx.stroke();ctx.lineWidth=6;ctx.strokeStyle=m.res==="bad"?"#E5484D":m.res==="ok"?"#2fe07a":"#F2B705";ctx.beginPath();ctx.arc(q[0],q[1],r,0,TAU);ctx.stroke();
     ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("Space",q[0],q[1]+r0+16);ctx.fillStyle="#fff";ctx.fillText("Space",q[0],q[1]+r0+16);}
-  for(const m of SM)if(m.k==="word"){const q=proj(X(m.x),m.h,Z(visY(m.x,m.y)))||[W/2,H*.42],u=m.t/.9,hit=m.kind==="hit",pop=u<.15?.5+u/.15*.75:1.25-Math.min(.25,(u-.15)*.8),al=u<.7?1:1-(u-.7)/.3;   // 2차 만화 글자 ("퍽", "툭", "휙", "탁")
-    const x=clamp(q[0],140,W-140),y=clamp(q[1],140,H-170)-u*22;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(x,y);ctx.rotate(-.1);ctx.scale(pop,pop);ctx.font="900 "+(hit?60:52)+"px "+FONT;ctx.textAlign="center";ctx.lineJoin="round";
+  for(const m of SM)if(m.k==="word"){const q=proj(X(m.x),m.h,Z(visY(m.x,m.y)))||[W/2,H*.42],u=m.t/.9,hit=m.kind==="hit"||m.kind==="small",sm=m.kind==="small",pop=u<.15?.5+u/.15*.75:1.25-Math.min(.25,(u-.15)*.8),al=u<.7?1:1-(u-.7)/.3;   // 2차 만화 글자 ("퍽", "툭", "휙", "탁")
+    const x=clamp(q[0],140,W-140),y=clamp(q[1],140,H-170)-u*22;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(x,y);ctx.rotate(-.1);ctx.scale(pop,pop);ctx.font="900 "+(sm?36:hit?60:52)+"px "+FONT;ctx.textAlign="center";ctx.lineJoin="round";
     ctx.lineWidth=9;ctx.strokeStyle="#1f2a44";ctx.strokeText(m.txt,0,0);ctx.fillStyle=hit?"#F2B705":"#fff";ctx.fillText(m.txt,0,0);
-    if(hit&&u<.45){ctx.lineWidth=5;ctx.lineCap="round";for(let i=0;i<6;i++){const an=i/6*TAU+.3,r=48+u*100;ctx.beginPath();ctx.moveTo(Math.cos(an)*r,Math.sin(an)*r);ctx.lineTo(Math.cos(an)*(r+18),Math.sin(an)*(r+18));ctx.stroke();}}ctx.restore();}
+    if(hit&&!sm&&u<.45){ctx.lineWidth=5;ctx.lineCap="round";for(let i=0;i<6;i++){const an=i/6*TAU+.3,r=48+u*100;ctx.beginPath();ctx.moveTo(Math.cos(an)*r,Math.sin(an)*r);ctx.lineTo(Math.cos(an)*(r+18),Math.sin(an)*(r+18));ctx.stroke();}}ctx.restore();}
   for(const m of SM)if(m.k==="breath"){const x=W/2,y=H/2+72,w=110;ctx.save();ctx.fillStyle="rgba(20,24,28,.72)";ctx.beginPath();ctx.roundRect(x-w/2-34,y-11,w+46,22,11);ctx.fill();   // 2차 냄새나는 승객: 남은 숨 (작은 게이지)
     ctx.font="800 12px "+FONT;ctx.textAlign="left";ctx.fillStyle="#fff";ctx.fillText("숨",x-w/2-24,y+1);ctx.fillStyle="#3a4656";ctx.beginPath();ctx.roundRect(x-w/2,y-4,w,8,4);ctx.fill();
     ctx.fillStyle=m.cd?"#8a949e":m.f<.3?"#E5484D":"#4FC3F7";ctx.beginPath();ctx.roundRect(x-w/2,y-4,Math.max(0,w*m.f),8,4);ctx.fill();
