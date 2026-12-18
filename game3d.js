@@ -1039,7 +1039,7 @@ function syncMe(g,dt,time){
     if(!(on&&ha<0)&&pa>=0)C.reach(p3.arms[-1],V(-.07,.11,.21));p3.neck.rotation.set(.12,clamp(ph,-.75,.75),0);}
   const sp=Math.hypot(P.x-me.lx,P.y-me.ly)*S/Math.max(dt,.001),k=Math.min(1,sp/1.2);me.lx=P.x;me.ly=P.y;const ct=typeof comboTier==="function"?comboTier():0;me.walk+=dt*11*k*(1+.05*ct);legs(p3,me.walk,k);
   if(ct&&k>.05)p3.root.position.y+=Math.abs(Math.sin(me.walk))*.011*ct*k;
-  {const fo=typeof STICK_ON!=="undefined"&&STICK_ON&&g.flr&&g.flr.over;if(fo){const f=Math.min(1,fo.t/STICK.flrOverT),sn=Math.sin(f*Math.PI);p3.root.position.y+=.14*sn;legs(p3,f*Math.PI*2,1.8);p3.torso.rotation.x+=.12*sn;}}   // v1.51 시험판 4차: 조심히 넘을 때 다리를 크게 들며 살짝 떠오른다   // 루틴 콤보 (12의 4장): 콤보가 높을수록 걸음이 가볍다 (통통 튀는 걸음, 연출만)
+  {const fo=typeof STICK_ON!=="undefined"&&STICK_ON&&g.flr&&g.flr.over;if(fo){const f=Math.min(1,fo.t/STICK.flrOverT),sn=Math.sin(f*Math.PI);p3.root.position.y+=.14*sn;legs(p3,(f<.5?f:.5+(f-.5)*3)*Math.PI,1.8);p3.torso.rotation.x+=.12*sn;}}   // v1.51 시험판 4차: 조심히 넘을 때 다리를 크게 들며 살짝 떠오른다. 2026-12-18 박자 맞추기: 두 번에 나눠, 첫 박자 뒤 절반(한 발을 든 몸짓)에서 기다린다   // 루틴 콤보 (12의 4장): 콤보가 높을수록 걸음이 가볍다 (통통 튀는 걸음, 연출만)
   if(typeof STA_ON!=="undefined"&&STA_ON){const v=g.stamina,w=v<25&&k<.12?1:0;me.staK=(me.staK||0)+(w-(me.staK||0))*Math.min(1,dt*4);const q=me.staK;   // v1.51 02 체력 표현: 25 아래 멈춰 서면 무릎을 짚음(손잡이를 잡고 있으면 팔에 매달린 자세), 10 아래 휘청임 (그림만, 앉으면 풀림)
     if(q>.01){if(on){p3.torso.rotation.x+=.22*q;p3.neck.rotation.x+=.3*q;p3.root.position.y-=.06*q;}
       else{p3.torso.rotation.x+=.7*q;p3.neck.rotation.x-=.3*q;p3.root.position.y-=.1*q;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.17,lerp(-.04,-.5,q),lerp(.04,.32,q)));}}
