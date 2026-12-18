@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>94 시안: 체력이 떨어질 때 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<style>
+#stage{background:#10151c;border-radius:12px;padding:10px;margin:12px 0}
+#cv{display:block;width:100%;height:auto;border-radius:8px;background:#F4EBD8}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;align-items:center}
+.ctl .g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ctl .g>span{font-size:12.5px;color:#aeb7c2;margin-right:2px}
+.ctl button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1.5px solid #3a4656;background:#1b232d;color:#e8edf2;cursor:pointer}
+.ctl button.on{background:#F2B705;border-color:#F2B705;color:#1d2320;font-weight:700}
+.ctl button.go{background:#00A84D;border-color:#00A84D;color:#fff;font-weight:700}
+.ctl input[type=range]{width:240px}
+.ctl label{font-size:12.5px;color:#aeb7c2}
+</style></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">94</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">시안</span><span class="tag">2026-12-18</span></div>
+<h1>시안: 체력이 떨어질 때</h1><p>체력이 게이지뿐이라 모르고 게임 오버가 된다는 피드백. 몸, 화면 가장자리, 독백, 게이지가 함께 알려 주는 모습을 체력을 직접 내려 보며 확인하는 시안</p></header>
+<p class="status">움직이는 시안(게임 화면이 아니라 따로 그린 그림) · 게임 코드는 바꾸지 않음 · 문턱과 시간은 가정값 · 소리(02-3)는 이 시안에 없음 · <a href="index.html">목록</a> · 관련: <a href="02_stamina_state_v151.html">02</a>의 02-1 ~ 02-8, 밀렸을 때의 연출(02-9)은 <a href="91_push_fx_mockup.html">91</a></p>
+<ul>
+<li>기획자 2026-12-18: 02는 추천대로 하되, 실제 연출 시안을 한 번 보고 최종 결정</li>
+<li>보는 법: "처음부터 재생"을 누르면 체력이 100에서 0까지 내려가며 모든 표현이 차례로 나옴. 막대를 끌거나 문턱 버튼으로 한 구간만 볼 수 있음</li>
+</ul>
+
+<div id="stage">
+<canvas id="cv" width="960" height="540" role="img" aria-label="좌석 앞에 선 내 캐릭터. 체력이 내려갈수록 어깨가 처지고 무릎을 짚고 휘청이며, 화면 가장자리가 붉게 숨 쉬듯 번지고, 게이지가 깜박이고, 독백과 알림이 뜬다. 0이 되면 주저앉고 원인 요약이 나온다"></canvas>
+<div class="ctl">
+<div class="g"><button class="go" id="bPlay">처음부터 재생</button><button id="bHit">한 대 맞기 -6</button></div>
+<div class="g"><label>체력 <input type="range" id="hp" min="0" max="100" step="1" value="100"></label><span id="hpv" style="color:#fff;font-weight:700;min-width:28px">100</span></div>
+<div class="g" id="gTh"><span>문턱</span><button data-v="100">100</button><button data-v="49">50 아래</button><button data-v="24">25 아래</button><button data-v="9">10 아래</button><button data-v="0">0 탈락</button></div>
+<div class="g" id="gView"><span>시점</span><button data-v="tp" class="on">어깨 너머</button><button data-v="fp">1인칭</button></div>
+<div class="g" id="gNu"><span>민폐</span><button data-v="0" class="on">낮음</button><button data-v="70">70 넘음</button><button data-v="90">90 넘음</button></div>
+<div class="g"><button id="bFast">빨리 줄어드는 자리 ▼▼</button></div>
+</div>
+</div>
+
+<h2>1. 체력 구간마다 나오는 것</h2>
+<div class="tw"><table>
+<tr><th>체력</th><th>몸 (02-1)</th><th>화면 가장자리 (02-2)</th><th>독백과 알림 (02-4)</th><th>게이지 (02-5)</th></tr>
+<tr><td><b>50 넘음</b></td><td>평소</td><td>없음</td><td>없음</td><td><ul><li>한 번에 2 넘게 깎이면 깎인 만큼이 하얗게 남았다 사라짐</li><li>깎이는 순간 화면 가운데 아래에 작은 막대 1.5초</li></ul></td></tr>
+<tr><td><b>50 아래</b></td><td><ul><li>어깨가 처지고 고개가 조금 숙여짐</li></ul></td><td>없음</td><td><ul><li>처음 넘는 순간 독백 한 줄: "(저기 자리. 가자)"</li></ul></td><td>위와 같음. 문턱을 넘는 순간에도 작은 막대</td></tr>
+<tr><td><b>25 아래</b></td><td><ul><li>멈춰 서면 무릎을 짚음</li></ul></td><td><ul><li>붉게, 2.4초 주기로 숨 쉬듯</li></ul></td><td><ul><li>독백: "(손잡이를 잡아야 덜 흔들린다)"</li></ul></td><td><ul><li>게이지 테두리가 깜박임</li></ul></td></tr>
+<tr><td><b>10 아래</b></td><td><ul><li>좌우로 휘청임(그림만)</li></ul></td><td><ul><li>더 진하고 빠르게(1.2초)</li><li>화면 색이 조금 빠짐</li></ul></td><td><ul><li>독백: "(문 옆에 기대기라도 하자)"</li><li>화면 위 알림: "체력이 바닥납니다. 0이 되면 이번 주 통근이 끝납니다"</li></ul></td><td>깜박임이 빨라짐</td></tr>
+<tr><td><b>0</b></td><td colspan="4"><ul><li>탈락하는 순간(02-6): 1.5초 동안 무릎이 꺾이고 화면이 가장자리부터 어두워짐. 옆 승객이 돌아봄("괜찮으세요?")</li><li>원인 요약(02-7): 체력이 어디서 빠졌는지 세 줄과 다음에는 이렇게 하라는 한마디</li></ul></td></tr>
+</table></div>
+<ul>
+<li><b>빨리 줄어드는 자리</b>: 둘레에 여섯 명이 있거나 취객 옆이면 게이지 옆에 ▼▼</li>
+<li><b>1인칭</b>: 몸이 안 보이므로 화면 가장자리, 독백, 게이지가 대신함</li>
+<li><b>민폐(02-8)</b>: 70을 넘으면 가까운 승객 둘이 흘끗 돌아보고 "쯧", 90을 넘으면 화면 가장자리에 눈총 표시와 독백 "(다들 나를 본다. 가만히 있자)"</li>
+<li><b>이 시안에 없는 것</b>: 소리(숨, 거친 숨, 심장 소리), 밀렸을 때의 만화 글자(91 시안)</li>
+</ul>
+
+<h2>2. 정할 것</h2>
+<ul>
+<li>붉은 가장자리의 세기와 빠르기가 맞는지(거슬리면 줄임)</li>
+<li>무릎 짚기와 휘청임이 과한지</li>
+<li>화면 가운데 아래의 작은 막대를 둘지(위쪽 게이지와 겹치는 정보)</li>
+<li>10 아래에서 화면 색을 빼는 것을 둘지</li>
+<li>탈락하는 순간 1.5초가 길거나 짧은지</li>
+</ul>
+
+</div>
+<script>
+(()=>{
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),W=960,H=540,TAU=Math.PI*2;
+const NAVY="#1f2a44",YEL="#F2B705",RED="#E5484D",GRN="#00A84D",FONT='"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+let DPR=1;function fit(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;}
+fit();addEventListener("resize",fit);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),eo=t=>1-Math.pow(1-clamp(t,0,1),3),seg=(e,a,b)=>clamp((e-a)/(b-a),0,1),lerp=(a,b,t)=>a+(b-a)*t;
+const S={hp:100,view:"tp",nu:0,fast:false,play:null,trailHp:100,trailT:-9,miniT:-9,mono:null,monoT:-9,deadT:null,last:100};
+const MONO={50:"(저기 자리. 가자)",25:"(손잡이를 잡아야 덜 흔들린다)",10:"(문 옆에 기대기라도 하자)"};
+function setHp(v,now,hit){v=clamp(v,0,100);const o=S.hp;
+  if(v<o){if(o-v>2||hit){if(now-S.trailT>700)S.trailHp=o;S.trailT=now;S.miniT=now;}
+    for(const th of[50,25,10])if(o>=th&&v<th){S.mono=MONO[th];S.monoT=now;S.miniT=now;}}
+  if(v<=0&&o>0)S.deadT=now;if(v>0)S.deadT=null;
+  S.hp=v;document.getElementById("hp").value=Math.round(v);document.getElementById("hpv").textContent=Math.round(v);}
+function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.stroke();}
+function person(x,y,s,o){ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(o.rot)ctx.rotate(o.rot);
+  ctx.lineJoin="round";ctx.lineWidth=5;ctx.strokeStyle=NAVY;const sl=o.slump||0,kn=o.knee||0,fall=o.fall||0;
+  rr(-21,-72,18,72,6,o.leg||"#2b3350");rr(3,-72,18,72,6,o.leg||"#2b3350");
+  ctx.save();ctx.translate(0,-64);ctx.rotate(kn*.16);ctx.scale(1,1-kn*.1-sl*.03);ctx.translate(0,64);
+  const ay=-150+sl*10,al=66+kn*34;rr(-44-kn*4,ay,17,al,8,o.body);rr(27+kn*4,ay,17,al,8,o.body);
+  rr(-31,-156+sl*6,62,96-sl*6,20,o.body);
+  const hy=-186+sl*16+kn*10;ctx.beginPath();ctx.arc(0,hy,31,0,TAU);ctx.fillStyle=o.back?o.hair:"#FBE3C8";ctx.fill();ctx.stroke();
+  if(!o.back){ctx.beginPath();ctx.arc(0,hy-4,31,Math.PI*1.02,Math.PI*1.98);ctx.closePath();ctx.fillStyle=o.hair;ctx.fill();ctx.stroke();
+    ctx.fillStyle=NAVY;const ex=o.look||0;if(o.shut){ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-16,hy+6);ctx.lineTo(-6,hy+6);ctx.moveTo(6,hy+6);ctx.lineTo(16,hy+6);ctx.stroke();}
+    else{ctx.beginPath();ctx.arc(-11+ex,hy+6,3.8,0,TAU);ctx.arc(11+ex,hy+6,3.8,0,TAU);ctx.fill();}
+    if(o.frown){ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,hy+22,7,1.15*Math.PI,1.85*Math.PI);ctx.stroke();}}
+  ctx.restore();ctx.restore();}
+function scene(){ctx.fillStyle="#F4EBD8";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=NAVY;ctx.lineWidth=4;for(let i=0;i<3;i++)rr(70+i*300,60,240,130,12,"#CFE0EE");
+  ctx.fillStyle="#E6DCC6";ctx.fillRect(0,214,W,60);ctx.fillStyle="#DCE8D4";ctx.fillRect(0,360,W,H-360);
+  ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,30);ctx.lineTo(W,30);ctx.stroke();
+  for(let i=0;i<7;i++){const x=90+i*130;ctx.strokeStyle=NAVY;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,64);ctx.stroke();ctx.beginPath();ctx.arc(x,82,17,0,TAU);ctx.lineWidth=8;ctx.strokeStyle=i%3===1?YEL:"#fff";ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle=NAVY;ctx.beginPath();ctx.arc(x,82,21,0,TAU);ctx.stroke();ctx.beginPath();ctx.arc(x,82,13,0,TAU);ctx.stroke();}
+  ctx.strokeStyle=NAVY;ctx.lineWidth=5;rr(40,270,880,110,16,"#F3C948");ctx.lineWidth=3;for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(40+i*146.7,282);ctx.lineTo(40+i*146.7,368);ctx.stroke();}}
+function bubble(t,x,y,alpha,bg){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.font="700 19px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+30;ctx.lineWidth=4;ctx.strokeStyle=NAVY;
+  ctx.beginPath();ctx.moveTo(x-12,y+18);ctx.lineTo(x-2,y+36);ctx.lineTo(x+10,y+18);ctx.closePath();ctx.fillStyle=bg||"#fff";ctx.fill();ctx.stroke();
+  rr(x-w/2,y-20,w,40,16,bg||"#fff");ctx.fillStyle=bg||"#fff";ctx.fillRect(x-10,y+14,19,7);ctx.fillStyle=NAVY;ctx.fillText(t,x,y+1);ctx.restore();}
+function word(t,x,y,size,alpha,fill){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.font="900 "+size+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=Math.max(5,size*.2);ctx.strokeStyle=NAVY;ctx.strokeText(t,x,y);ctx.fillStyle=fill;ctx.fillText(t,x,y);ctx.restore();}
+function eye(x,y,s,a){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(s,s);ctx.lineWidth=3;ctx.strokeStyle=NAVY;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(-22,0);ctx.quadraticCurveTo(0,-18,22,0);ctx.quadraticCurveTo(0,18,-22,0);ctx.fill();ctx.stroke();ctx.fillStyle=RED;ctx.beginPath();ctx.arc(0,0,8,0,TAU);ctx.fill();ctx.restore();}
+function vign(r,g,b,a,inner){if(a<=0)return;const gr=ctx.createRadialGradient(W/2,H/2,H*inner,W/2,H/2,H*.86);gr.addColorStop(0,"rgba("+r+","+g+","+b+",0)");gr.addColorStop(1,"rgba("+r+","+g+","+b+","+a+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
+function frame(now){
+  if(S.play!=null){const e=(now-S.play)/1000;   // 100에서 0까지 16초. 사이사이 한 대씩 맞는다
+    const base=100-e*5.6,hits=[2.2,5,8.2,11].filter(t=>e>t).length*6;setHp(base-hits,now,[2.2,5,8.2,11].some(t=>e>t&&e<t+.05));
+    if(S.hp<=0&&now-S.deadT>7000)S.play=null;}
+  const hp=S.hp,t=now/1000,dead=S.deadT!=null?(now-S.deadT)/1000:-1,fp=S.view==="fp";
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);scene();
+  // 앉은 승객: 민폐가 높으면 가운데 둘이 나를 본다
+  const seats=[[113,"#6C8FD6","#3a2a20",1],[260,"#7FB58A","#5a3d28",0],[407,"#E58BA8","#3a2a20",0],[553,"#E9A23B","#5a3d28",0],[700,"#C9C9C9","#eee",1],[847,"#8a6fc7","#1d1d1d",1]];
+  for(const[x,b,h,sh]of seats){const look=S.nu>=70&&(x===407||x===553),turn=dead>.5&&dead<4&&x===700;person(x,392,.78,{body:b,hair:h,shut:sh&&!look&&!turn,look:look?(x<500?4:-2):turn?-4:0,frown:look});}
+  if(S.nu>=70){const a=.6+.4*Math.sin(t*5);word("쯧",470,196,30,a,"#fff");}
+  if(dead>.5&&dead<4)bubble("괜찮으세요?",700,150,seg(dead,.5,.8)*(1-seg(dead,3.4,4)));
+  // 서 있는 사람들과 나
+  person(250,548,1.18,{body:"#3E8E7E",hair:"#1d1d1d",back:1});
+  const sl=hp<50?eo(seg(50-hp,0,12)):0,kn=hp<25?eo(seg(25-hp,0,8)):0,sway=hp<10&&dead<0?Math.sin(t*2.6)*.07+Math.sin(t*4.1)*.03:0;
+  const fall=dead>0?eo(seg(dead,0,1.2)):0;
+  if(!fp)person(612+sway*90,560+fall*70,1.3,{body:"#7B53C9",hair:"#1d1d1d",back:1,slump:sl,knee:Math.max(kn,fall),rot:sway+fall*.22});
+  // 독백
+  if(S.mono&&dead<0){const a=seg(now-S.monoT,0,200)*(1-seg(now-S.monoT,3000,3400));bubble(S.mono,fp?W/2:780,fp?400:250,a);}
+  if(S.nu>=90&&dead<0)bubble("(다들 나를 본다. 가만히 있자)",fp?W/2:780,fp?340:190,1,"#fff");
+  // 화면 가장자리: 붉은 숨
+  if(hp<25&&dead<0){const lo=hp<10,per=lo?1.2:2.4,p=.5+.5*Math.sin(t*TAU/per),a=(lo?.2:.1)+(lo?.3:.2)*p;
+    if(lo){ctx.save();ctx.globalCompositeOperation="saturation";ctx.globalAlpha=.45;ctx.fillStyle="#808080";ctx.fillRect(0,0,W,H);ctx.restore();}
+    vign(229,72,77,a,lo?.2:.3);}
+  if(S.nu>=90&&dead<0){const p=.55+.45*Math.sin(t*3);for(const[x,y]of[[40,150],[40,330],[920,150],[920,330],[250,26],[710,26]])eye(x,y,1.1,p);}
+  // 화면 위 알림
+  if(hp<10&&dead<0){ctx.save();ctx.font="800 17px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const tx="체력이 바닥납니다. 0이 되면 이번 주 통근이 끝납니다",w=ctx.measureText(tx).width+44;ctx.fillStyle=RED;ctx.beginPath();ctx.roundRect(W/2-w/2,64,w,38,19);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(tx,W/2,84);ctx.restore();}
+  // 게이지 (오른쪽 위)
+  {const hx=W-270,hy=16,bw=150,blink=hp<25&&dead<0?(Math.sin(t*(hp<10?14:7))>0):false;
+    ctx.save();ctx.fillStyle="rgba(20,24,28,.88)";ctx.beginPath();ctx.roundRect(hx,hy,252,38,10);ctx.fill();
+    if(blink){ctx.strokeStyle=RED;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(hx,hy,252,38,10);ctx.stroke();}
+    ctx.fillStyle="#fff";ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText("체력",hx+12,hy+20);
+    ctx.fillStyle="#3a4656";ctx.beginPath();ctx.roundRect(hx+52,hy+13,bw,12,6);ctx.fill();
+    const tr=now-S.trailT;if(tr<900&&S.trailHp>hp){ctx.globalAlpha=1-seg(tr,450,900);ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(hx+52,hy+13,bw*S.trailHp/100,12,6);ctx.fill();ctx.globalAlpha=1;}
+    if(hp>0){ctx.fillStyle=hp<25?RED:hp<50?YEL:GRN;ctx.beginPath();ctx.roundRect(hx+52,hy+13,Math.max(6,bw*hp/100),12,6);ctx.fill();}
+    ctx.fillStyle="#fff";ctx.textAlign="right";ctx.fillText(Math.round(hp),hx+238,hy+20);
+    if(S.fast&&dead<0){ctx.fillStyle=RED;ctx.textAlign="left";ctx.font="900 13px "+FONT;ctx.fillText("▼▼",hx-34,hy+20+Math.sin(t*6)*2);}
+    ctx.restore();}
+  // 화면 가운데 아래의 작은 막대
+  {const m=now-S.miniT;if(m<1500&&dead<0){const a=seg(m,0,120)*(1-seg(m,1200,1500)),bw=220,x=W/2-bw/2,y=H-70;ctx.save();ctx.globalAlpha=a;ctx.fillStyle="rgba(20,24,28,.88)";ctx.beginPath();ctx.roundRect(x-14,y-12,bw+28,36,12);ctx.fill();
+      ctx.fillStyle="#3a4656";ctx.beginPath();ctx.roundRect(x,y,bw,12,6);ctx.fill();if(S.trailHp>hp&&now-S.trailT<900){ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(x,y,bw*S.trailHp/100,12,6);ctx.fill();}
+      ctx.fillStyle=hp<25?RED:hp<50?YEL:GRN;ctx.beginPath();ctx.roundRect(x,y,Math.max(6,bw*hp/100),12,6);ctx.fill();ctx.restore();}}
+  // 탈락하는 순간과 원인 요약
+  if(dead>0){vign(10,12,16,.95*eo(seg(dead,.1,1.5)),lerp(.5,.02,eo(seg(dead,.1,1.5))));ctx.fillStyle="rgba(10,12,16,"+(.55*seg(dead,1,1.6))+")";ctx.fillRect(0,0,W,H);
+    if(dead>4){const a=eo(seg(dead,4,4.5)),cx=W/2,cy=H/2;ctx.save();ctx.globalAlpha=a;ctx.translate(0,(1-a)*20);ctx.lineWidth=4;ctx.strokeStyle=NAVY;rr(cx-250,cy-150,500,300,16,"#F4EBD8");
+      ctx.fillStyle=RED;ctx.font="900 30px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("체력 방전",cx,cy-108);
+      ctx.fillStyle=NAVY;ctx.font="700 15px "+FONT;ctx.fillText("이번 통근에서 체력이 빠진 곳",cx,cy-72);
+      const rows=[["서서 간 7정거장",58],["부딪힘 6번",18],["취객 옆",9]];rows.forEach(([n,v],i)=>{const y=cy-36+i*38;ctx.textAlign="left";ctx.font="700 17px "+FONT;ctx.fillStyle=NAVY;ctx.fillText(n,cx-210,y);
+        ctx.fillStyle="#d9d2c0";ctx.beginPath();ctx.roundRect(cx-40,y-8,190,16,8);ctx.fill();ctx.fillStyle=i===0?RED:"#E9A23B";ctx.beginPath();ctx.roundRect(cx-40,y-8,190*v/58*seg(dead,4.4+i*.2,5+i*.2),16,8);ctx.fill();
+        ctx.textAlign="right";ctx.fillStyle=NAVY;ctx.font="800 17px "+FONT;ctx.fillText("-"+v,cx+210,y);});
+      ctx.textAlign="center";ctx.font="700 15px "+FONT;ctx.fillStyle="#1d5f3a";ctx.fillText("다음에는: 사람이 적은 문 옆에 기대면 덜 빠집니다",cx,cy+104);ctx.restore();}}
+  // 설명 줄
+  ctx.font="700 15px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";const cap=(dead>0?(dead>4?"원인 요약 (02-7)":"탈락하는 순간 (02-6)"):hp<10?"10 아래: 휘청임, 빠른 붉은 숨, 알림":hp<25?"25 아래: 무릎 짚기, 붉은 숨, 게이지 깜박임":hp<50?"50 아래: 어깨가 처짐":"50 넘음: 평소")+" · "+(fp?"1인칭":"어깨 너머"),cw=ctx.measureText(cap).width;
+  ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(14,16,cw+24,30,15);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(cap,26,32);
+  requestAnimationFrame(frame);}
+const $=id=>document.getElementById(id),now=()=>performance.now();
+$("hp").oninput=e=>{S.play=null;setHp(+e.target.value,now());};
+$("bPlay").onclick=()=>{S.hp=100;S.trailHp=100;S.deadT=null;S.mono=null;S.play=now();};
+$("bHit").onclick=()=>{S.play=null;setHp(S.hp-6,now(),true);};
+$("bFast").onclick=e=>{S.fast=!S.fast;e.target.classList.toggle("on",S.fast);};
+$("gTh").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.play=null;const v=+b.dataset.v;S.hp=Math.min(100,v+3);S.deadT=null;S.trailHp=S.hp;setHp(v,now(),true);};
+function group(id,key,num){const g=$(id);g.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;for(const x of g.querySelectorAll("button"))x.classList.toggle("on",x===b);S[key]=num?+b.dataset.v:b.dataset.v;});}
+group("gView","view");group("gNu","nu",true);
+window.__fx={S,setHp:(v,hit)=>setHp(v,now(),hit)};
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
