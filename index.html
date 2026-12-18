@@ -2198,9 +2198,9 @@ function spawnSpecials(){
       const c=stand(70);if(!c.length)return false;const p=pick(near(c,300));p.sp="carrier";const h={x:p.x+16,y:p.y};constrain(h);g.carrier={owner:p,x:h.x,y:h.y,vx:0,roll:0,hit:false};return true;},
     call(){const c=sat();if(!c.length)return false;const p=pick(near(c,360));p.sp="call";p.callT=rand(.5,3);return true;},   // 큰 소리 통화 (06 2차): 양옆 자리의 회복 -30%. 이어폰이면 들리지 않는다
     vendor(){   // 통로 판매 (06 2차, 2026-12-04): 한 구간을 골라 달리는 중에 객차 끝에서 나타나 반대쪽 끝까지 걸어간다
-      if(g.N<1)return false;g.vend={st:irand(0,Math.max(0,g.N-2)),at:rand(1.5,4),dir:pick([-1,1]),p:null,done:false,hitT:0,hits:0};return true;},
+      if(g.N<1)return false;g.vend={st:MIX_ON?mixSeg(g.N,0,Math.max(0,g.N-2)):irand(0,Math.max(0,g.N-2)),at:rand(1.5,4),dir:pick([-1,1]),p:null,done:false,hitT:0,hits:0};return true;},
     runner(){   // 뛰어 타는 승객 (06 2차, 2026-12-04): 한 역을 골라, 문이 닫히기 직전에 뛰어 든다
-      if(g.N<2)return false;g.runr={st:irand(1,g.N-1),stage:0,door:null,p:null};return true;},
+      if(g.N<2)return false;g.runr={st:MIX_ON?mixStn(g.N):irand(1,g.N-1),stage:0,door:null,p:null};return true;},
     hikers(){   // 등산 단체 (06 2차, 2026-12-04): 7인석 한 줄 앞 통로에 3~4명이 모여 서고, 그 줄에 일행 2명이 앉아 있다. 모두 같은 역에서 내린다
       if(g.N<2)return false;
       let hs=-1;for(let i=1;i<g.N;i++)if(HIKE_ST.includes(g.route[i])){hs=i;break;}if(hs<0)hs=clamp(Math.round(g.N*.6),1,g.N-1);
@@ -3344,7 +3344,16 @@ const MIX={
   delayW:1/3,    // 그날의 변수를 하나 더 고를 때 지연의 가중 (본편은 통근마다 1/3). 비·한산·만원은 TUNE의 확률
   errR:300,      // 사정 소품을 반드시 넣을 때 맡길 승객: 내 둘레 (px)
   fakeAt:.35,    // 페이크(짐만 챙기고 안 내림)를 반드시 넣을 때: 첫 달리는 구간의 35%에
-  fakeR:260      // 그 승객: 내 둘레의 앉은 승객 (px)
+  fakeR:260,     // 그 승객: 내 둘레의 앉은 승객 (px)
+  // 05-4·05-5 (2026-12-18 기획자 승인 "모두 추천대로")
+  bigTwice:.15,  // 승인: 큰 날(평소와 다른 점 둘 이상)이 연달아 오는 것은 15%만
+  recentN:10,    // 승인: 최근 통근 열 번에 나온 것은 피한다
+  mid:[.2,.8],   // 승인: 타고 가다 생기는 일이 터지는 때는 구간의 20~80% 사이 아무 역
+  // 아래는 05-4·05-5에서 하위 세션이 정한 값 (기획자 확인 전)
+  calmV:.7,      // 눈에 띄게 한산한 칸: 승강장 칸 띠의 값(칸 배수 × 문 구역 붐빔 평균 + 흔들림)이 이보다 낮고(띠에서는 한산 한 칸, 0.85 아래)
+  calmGap:.3,    // 칸들의 가운데 값보다 이만큼 이상 낮고
+  calmSolo:.1,   // 둘째로 한산한 칸보다도 이만큼 이상 낮을 때 "n번 칸이 유독 한산" (열차 다섯 대 가운데 한 대꼴)
+  zoneR:300      // 처음 가는 구간의 전용 승객으로 바꿀 승객: 내 둘레 (px)
 };
 const MIX_VAR={rain:{n:"☂ 비",m:2},delay:{n:"지연",m:3},quiet:{n:"한산",m:4},packed:{n:"만원",m:5}};   // 그날의 변수. m: MODS 번호 (처음 볼 때의 독백은 MODS의 이름)
 const MIX_SE=["peek","video","talk","lean","elbow","scold"];   // 옆자리에서 생기는 일 (v1.5 03, 띠가 뜨는 것)
@@ -3371,21 +3380,42 @@ function mixAll(){const c=CH(),out=[];   // 본 것 기록의 전체 [종류, �
   for(const e of ERRANDS)out.push(["err",e.k]);for(const k in MIX_FAKE)out.push(["fake",k]);for(const k of MIX_ZONE)out.push(["zone",k]);
   for(const st of fieldClients(c))out.push(["field",c.k+":"+st]);return out;}
 const mixLeft=()=>mixAll().filter(([c,k])=>!mixSeen(c,k)).length;
-/* 05-3 하루의 세기: makeWeek 끝에서 평일마다 "평소와 다른 점" 수를 뽑고 그날의 변수(비·한산·만원·지연)로 맞춘다.
-   달력에 박힌 것(외근, 행사일, 월급날, 행사 주간이 더한 만원)과 첫 판의 첫날은 그대로 두고 그 위에서. 변수는 한 가지, 또는 둘(비+지연, 만원+지연)까지 */
 const mixWPick=(arr,w)=>{let t=0;for(const x of w)t+=x;let r=Math.random()*t;for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i];}return arr[arr.length-1];};
+/* 05-3 하루의 세기 + 05-4 예상 못 하게 섞기 (makeWeek 끝에서, 평일을 월~금 차례로):
+   목표 수는 25·45·25·5%로 뽑되 아무 일 없는 날은 연달아 이틀까지, 큰 날(둘 이상)이 연달아 오는 것은 15%만 남긴다.
+   달력에 박힌 것(외근, 월급날, 본편이 정한 행사일, 행사 주간이 더한 만원)과 첫 판의 첫날은 그대로 두고, 남는 수만큼 "한 벌"에서 꺼낸다.
+   한 벌 = 비·한산·만원·지연(+ 그 판에 아직 행사일이 없으면 1~2주차에 행사일). 종류마다 한 번씩 다 나온 뒤에야 다시 섞고, 벌의 끝과 다음 벌의 처음이 같지 않게.
+   꺼낼 때는 최근 통근 열 번에 나온 것을 피한다(다 걸리면 가장 오래전에 나온 것). 요일·주차는 보지 않는다. 변수는 한 가지, 또는 둘(비+지연, 만원+지연)까지 */
+const MIX_BAG=["rain","quiet","packed","delay","event"];
+function mixRecentK(list,k){for(let i=list.length-1;i>=0;i--)if(list[i].includes(k))return list.length-i;return 99;}   // 몇 통근 전에 나왔나 (없으면 99)
+function mixBagDraw(S,ok,recent){   // 한 벌에서 하나: 지금 넣을 수 있는 것 가운데 최근 열 번에 없는 것, 없으면 가장 오래전 것
+  const take=()=>{const c=S.bag.left.filter(ok);if(!c.length)return null;const fresh=S.bag.left.length===S.bag.size;
+    let best=null,bv=-1;for(const k of c.sort(()=>Math.random()-.5)){let v=mixRecentK(recent.slice(-MIX.recentN),k);if(fresh&&k===S.bag.last&&c.length>1)v=-1;if(v>bv){bv=v;best=k;}}   // 새 벌의 처음은 지난 벌의 끝과 다르게
+    S.bag.left.splice(S.bag.left.indexOf(best),1);S.bag.last=best;return best;};
+  let k=take();if(k==null&&S.bag.left.filter(ok).length===0){S.bag.left=S.bag.all.slice();S.bag.size=S.bag.left.length;k=take();}   // 이 벌에서 넣을 수 있는 것이 다 나왔으면 다시 섞는다
+  return k;}
 function mixWeekShape(p0){
-  const ds=run.sched.filter(o=>o.d<5&&!o.hol).map(o=>{const first=run.week===1&&o.d===0&&!mixRun2(),fixV=!!(p0&&!p0[o.d]&&o.packed);
-    return {o,first,fixV,n:first?0:mixWPick([0,1,2,3],MIX.dayW),fixN:(o.field?1:0)+(o.event?1:0)+(isPayday(o.d)?1:0)};});   // 달력에 박힌 것: 외근, 행사일, 월급날 (행사 주간이 더한 만원은 변수 자리에)
-  let debt=0;for(const x of ds)if(!x.first)debt+=Math.max(0,x.fixN+(x.fixV?1:0)-x.n);   // 달력 때문에 뽑은 수보다 많아진 날의 몫은 그 주의 다른 날 변수에서 덜어 낸다 (한 주의 합을 맞춘다)
-  for(let i=ds.length-1;i>0;i--){const j=irand(0,i);[ds[i],ds[j]]=[ds[j],ds[i]];}
-  for(const x of ds){const o=x.o,D=mixDay(run.week,o.d),lo=x.fixV?1:0;let t=clamp(x.n-x.fixN,lo,2);
-    if(debt>0&&!x.first&&t>lo){const r=Math.min(debt,t-lo);t-=r;debt-=r;}
-    const b=x.fixV?"packed":o.rain?"rain":o.quiet?"quiet":o.packed?"packed":null;let V=[];
-    if(t===1)V=b?[b]:[mixWPick(["rain","quiet","packed","delay"],[TUNE.pRain,TUNE.pQuiet,TUNE.pPacked,MIX.delayW])];
-    else if(t===2)V=b==="rain"||b==="packed"?[b,"delay"]:mixWPick([["rain","delay"],["packed","delay"]],[TUNE.pRain,TUNE.pPacked]);
-    const r0=o.rain;o.rain=V.includes("rain");o.quiet=V.includes("quiet");o.packed=V.includes("packed");if(o.rain!==r0)o.fc=Math.random()<.7?o.rain:!o.rain;   // 비가 바뀌면 예보도 다시 (70% 적중)
-    D.n=x.n;D.delay=V.includes("delay");}
+  const S=mixS(),id=(profile.runs||0)+"|"+(run&&run.date0||"");if(S.histRun!==id){S.histRun=id;S.hist=[];S.runEv=false;}   // 연달아 규칙의 기록과 "이 판의 행사일"은 판마다
+  const pmR=routeBetween(workSt(),homeSt()),evs=EVENTS.filter(e=>pmR.indexOf(e.st)>0&&pmR.indexOf(e.st)<pmR.length-1);
+  if(run.sched.some(o=>o.event))S.runEv=true;
+  const evOk=()=>run.week<=2&&!S.runEv&&evs.length>0;   // 05-5: 행사일은 그 판의 첫 두 주에 한 번은 (그 뒤는 본편 확률)
+  const kinds=MIX_BAG.filter(k=>k!=="event"||evOk());if(!S.bag||!Array.isArray(S.bag.left)||S.bag.all.join()!==kinds.join()){const left=S.bag&&Array.isArray(S.bag.left)?S.bag.left.filter(k=>kinds.includes(k)):kinds.slice();S.bag={all:kinds,left:left.length?left:kinds.slice(),size:kinds.length,last:S.bag&&S.bag.last||null};}
+  const recent=(S.recent||[]).slice();let debt=0;
+  for(const o of run.sched){if(o.d>=5||o.hol)continue;const D=mixDay(run.week,o.d),first=run.week===1&&o.d===0&&!mixRun2(),fixV=!!(p0&&!p0[o.d]&&o.packed);
+    const fixK=[o.event?"event":null,fixV?"packed":null].filter(Boolean),fixN=(o.field?1:0)+(o.event?1:0)+(isPayday(o.d)?1:0)+(fixV?1:0),h=S.hist,q2=h.length>=2&&h[h.length-1]===0&&h[h.length-2]===0,big1=h.length>=1&&h[h.length-1]>=2;
+    let n=first?0:mixWPick([0,1,2,3],MIX.dayW);
+    if(!first&&q2&&n===0&&fixN===0)n=mixWPick([1,2,3],MIX.dayW.slice(1));   // 아무 일 없는 날은 연달아 이틀까지
+    if(!first&&big1&&Math.max(n,fixN)>=2&&fixN<2&&Math.random()>=MIX.bigTwice)n=q2?1:mixWPick([0,1],MIX.dayW.slice(0,2));   // 큰 날이 연달아 오는 것은 15%만
+    let r=n-fixN;if(r<0){debt-=r;r=0;}else if(debt>0&&r>0){const keep=q2&&fixN===0?1:0,cut=Math.min(debt,r-keep);r-=cut;debt-=cut;}   // 달력 때문에 많아진 몫은 뒤 날에서 덜어 낸다 (조용한 날 사흘째는 만들지 않음)
+    const V=new Set(fixV?["packed"]:[]),got=[];
+    const ok=k=>k==="event"?evOk()&&!o.event&&!o.field&&!got.includes("event"):V.size>=2?false:
+      k==="rain"?!V.has("quiet")&&!V.has("packed")&&!V.has("rain"):k==="quiet"?V.size===0:k==="packed"?!V.has("rain")&&!V.has("quiet")&&!V.has("packed"):k==="delay"?!V.has("quiet")&&!V.has("delay"):false;
+    for(let i=0;i<r&&!first;i++){const k=mixBagDraw(S,ok,recent);if(!k)break;got.push(k);if(k!=="event")V.add(k);}
+    const r0=o.rain;o.rain=V.has("rain");o.quiet=V.has("quiet");o.packed=V.has("packed");if(o.rain!==r0)o.fc=Math.random()<.7?o.rain:!o.rain;   // 비가 바뀌면 예보도 다시 (70% 적중)
+    if(got.includes("event")){o.event=pick(evs);S.runEv=true;}
+    D.n=n;D.delay=V.has("delay");D.act=fixN+got.length;h.push(D.act);if(h.length>4)h.shift();
+    const day=fixK.concat(got);recent.push(day,day);}   // 출근·퇴근 두 번으로 센다
+  if(run.week===2&&evOk()){const c=run.sched.filter(o=>o.d<5&&!o.hol&&!o.field&&!o.event);if(c.length){const o=pick(c);o.event=pick(evs);S.runEv=true;const D=mixDay(2,o.d);D.act=(D.act||0)+1;}}   // 05-5: 2주차 안에 행사일이 아직 없으면 한 날에
   mixSave();}
 function mixVarOk(k,day,D,mp){   // 이 변수를 오늘에 더할 수 있는가 (한 가지, 또는 비+지연·만원+지연)
   if(day[k]||k==="delay"&&D.delay)return false;
@@ -3417,11 +3447,21 @@ function mixErr(g,k){const P=g.pl,E=ERR[k];if(!E)return false;   // 사정 소�
   const at=p=>p.seat?p.seat:p,c=g.ps.filter(p=>(p.state==="standing"||p.state==="seated")&&!p.sp&&!p.fixed&&!p.grp&&!p.kid&&!p.elder&&!p.pet&&!p.mate&&p.delay==null&&!p.err&&!p.thrBag&&!spSeat(p.seat)&&!["sleeper","elder","mom"].includes(p.arch)&&p.dest>3&&hyp(at(p).x-P.x,at(p).y-P.y)<MIX.errR);
   if(!c.length||!g.route.some((n,i)=>i>0&&i<g.N&&E.set.has(n)))return false;const p=pick(c);p.err=k;p.dest=sampleDest(p.arch,g.legKey,g.route,0,{err:k});assignHints(p);return true;}
 function mixDoze(g){const c=g.ps.filter(p=>p.state==="seated"&&p.act==="doze"&&!p.mate&&!p.dozeMiss&&!p.sp&&p.dest>1&&p.dest<g.N-1);if(!c.length)return false;pick(c).dozeMiss=true;return true;}   // 졸다 지나치기: 내릴 조는 승객 하나
+function mixSeg(N,lo0,hi0){const lo=Math.max(lo0,Math.ceil(MIX.mid[0]*N-.5)),hi=Math.min(hi0,Math.floor(MIX.mid[1]*N-.5));return lo<=hi?irand(lo,hi):clamp(Math.round(N/2-.5),lo0,hi0);}   // 05-4: 구간(역과 역 사이) 번호. 구간 가운데가 노선의 20~80%에 드는 것 가운데 아무것
+function mixStn(N){const lo=Math.max(1,Math.ceil(MIX.mid[0]*N)),hi=Math.min(N-1,Math.floor(MIX.mid[1]*N));return lo<=hi?irand(lo,hi):clamp(Math.round(N/2),1,Math.max(1,N-1));}   // 05-4: 역 번호 (20~80%)
+function mixZoneP(g){   // 05-5: 외근·약속으로 그 구간에 처음 갈 때 그 구간 전용 승객 한 명 (평소 통근 구간 밖의 역이 걸친 구간, 도착역 쪽 먼저)
+  const usual=new Set(routeBetween(homeSt(),workSt())),nw=g.route.filter(n=>!usual.has(n)).reverse(),c={off:run.leg==="we",game:g.evSt==="종합운동장"||!!(run.appt&&run.appt.k==="baseball")};
+  let a=null;for(const n of nw){const L=ZONE_ARCH[ST[n]&&ST[n].zone];const ok=L?L.filter(x=>x[1](c)):[];if(ok.length){a=pick(ok)[0];break;}}if(!a)return null;
+  const P=g.pl,at=p=>p.seat?p.seat:p,cs=g.ps.filter(p=>(p.state==="standing"||p.state==="seated")&&!p.sp&&!p.fixed&&!p.grp&&!p.kid&&!p.elder&&!p.pet&&!p.mate&&p.delay==null&&!p.thrBag&&!p.flrL&&!spSeat(p.seat)&&!["sleeper","elder","mom"].includes(p.arch)&&!MIX_ZONE.includes(p.arch)&&hyp(at(p).x-P.x,at(p).y-P.y)<MIX.zoneR);
+  if(!cs.length)return null;const p=pick(cs);p.arch=a;p.shirt=ARCH[a].shirt;p.err=null;p.act=rollAct(a,p.id);p.dest=sampleDest(a,g.legKey,g.route,0,{});assignHints(p);return a;}
 function mixLegStart(g){   // startLeg 끝
-  g.mixEv=[];g.mixSt0=g.st;const f=MIXRT.force&&MIXRT.force.key===mixLegKey()?MIXRT.force:null;g.mixForce=f;
+  g.mixEv=[];g.mixSt0=g.st;g.mixJoltSeg=mixSeg(g.N,0,g.N-1);const f=MIXRT.force&&MIXRT.force.key===mixLegKey()?MIXRT.force:null;g.mixForce=f;   // 05-4: 이번 통근의 급정거로 알릴 구간
   if(f&&!g.tut){if(f.cat==="err"&&!mixErr(g,f.k))g.mixForce=null;
     if(f.cat==="fake"){if(f.k==="doze"&&!mixDoze(g))f.k="pack";if(f.k==="pack")g.mixFake={done:false};}}   // 졸 승객이 없으면 짐만 챙기고 안 내리는 쪽으로
   if(g.tut)return;
+  {const fl=fieldNow(),first=fl?!mixSeen("field",CH().k+":"+fl.st):run.leg==="we"&&run.appt?!mixSeen("appt",run.appt.k+":"+run.appt.dest):false;   // 05-5: 처음 가는 구간 (외근지는 첫 묶음의 본 것 기록, 약속은 그 장소)
+    if(first)g.mixZone=mixZoneP(g);if(run.leg==="we"&&run.appt)mixMark("appt",run.appt.k+":"+run.appt.dest,null);}
+  {const S=mixS(),k=mixVarsOf(g.mod).concat(run.leg==="pm"&&run.sched&&run.sched[run.day]&&run.sched[run.day].event?["event"]:[]);(S.recent||(S.recent=[])).push(k);while(S.recent.length>MIX.recentN)S.recent.shift();mixSave();}   // 05-4: 최근 통근 열 번 (다시 시작해도 이어짐)
   mixTop(mixLine(),MIX.topT,false);   // 탈 때 화면 위 한 줄
   let said=false;const sayOnce=(c,k,m)=>{if(mixMark(c,k,said?null:m))said=true;};
   for(const k of mixVarsOf(g.mod))sayOnce("var",k,"("+MODS[MIX_VAR[k].m].name+")");   // 처음 겪는 그날의 변수
@@ -3443,7 +3483,7 @@ function mixTick(g,rdt){   // update에서 매 프레임
     for(const p of g.ps){if(p.state!=="seated")continue;if(p.mixFk===g.st-1){p.mixFk=null;mixMark("fake","pack",MIX_FAKE.pack);}if(p.mixMt===g.st-1){p.mixMt=null;mixMark("fake","mate",MIX_FAKE.mate);}}}
   const fk=g.mixFake;if(fk&&!fk.done&&g.phase==="run"&&g.t>=MIX.fakeAt*runT()){fk.done=true;const P=g.pl;   // 05-2 페이크를 반드시: 내 둘레 앉은 승객 하나가 짐을 챙기는 척
     const c=g.ps.filter(p=>p.state==="seated"&&p.dest!==g.st+1&&p.arch!=="sleeper"&&!p.sp&&!p.fixed&&!(p.fakeT>0)&&hyp(p.seat.x-P.x,p.seat.y-P.y)<MIX.fakeR);if(c.length)pick(c).fakeT=rand(2,3.6);}
-  for(const j of g.jolts)if(j.done&&!j.mix){j.mix=1;if(j.warn&&!j.dep)mixEv(g,"급정거");}   // 05-3 타고 가다 생긴 일 (본편에서 통근 중에 터지는 것)
+  for(const j of g.jolts)if(j.done&&!j.mix){j.mix=1;if(j.warn&&!j.dep&&/^덜컹/.test(j.msg||"")&&g.st===g.mixJoltSeg)mixEv(g,"급정거");}   // 05-3 타고 가다 생긴 일. 05-4: 달리는 중의 덜컹은 거의 구간마다 있어, 노선 20~80% 사이에서 고른 한 구간의 것만 급정거로 알린다 (도착 직전 "곧 정차합니다"는 세지 않음)
   {const r=g.runr;if(r&&r.p&&r.stage>=2&&!r.mix){r.mix=1;mixEv(g,"뛰어 탄 승객");}}
   {const v=g.vend;if(v&&v.p&&v.p.state==="vend"&&!v.mix){v.mix=1;mixEv(g,"통로 판매");}}}
 function mixEv(g,t){if(g.mixEv.includes(t))return;g.mixEv.push(t);mixTop("! "+t,MIX.evT,true);   // 그 순간 화면 위 "!"와 한 줄. 그날의 한 줄에도 더한다
@@ -3454,14 +3494,19 @@ function mixItems(o,w,today){const it=[];if(!o)return it;   // today: 오늘 통
   for(const k of vs)it.push(MIX_VAR[k].n);
   if(o.field)it.push("외근("+o.field.st+")");if(o.event)it.push("행사("+o.event.st+")");if(w%4===0&&o.d===4)it.push("월급날");
   if(today&&run.leg==="we"&&run.appt)it.push("약속: "+run.appt.n+"("+run.appt.dest+")");
+  if(today){const fl=run.leg!=="we"||run.appt?flowNow():null;   // 05-5: 내리는 흐름이 평소와 다른 날은 늘 (본편은 60%의 날에만 한 줄. 규칙은 그대로, 표시만)
+    if(fl){if(fl.fri)it.push("금요일 저녁: 강남·홍대에서 안 내림");if(fl.txt.some(t=>t.includes("환승역")))it.push("비: 환승역에서 갈아타는 사람이 많음");if(fl.vac)it.push("방학: 대학가 역이 한산");}
+    const cc=mixCalmCar();if(cc)it.push(cc+"번 칸이 유독 한산");}   // 05-5: 칸마다 다른 붐빔 가운데 눈에 띄게 한산한 칸 (표시만)
   return it;}
+function mixCalmCar(){if(!run||!run.cars||tutLeg())return null;const ex=run.fx&&run.fx.exactBoard||sk("regular"),v=run.cars.slice(1).map(o=>({c:o.c,v:o.k*o.z.reduce((a,q)=>a+q.w,0)/3+(ex?0:(o.nz[1]+o.nz[2])/2)}));   // 승강장 칸 띠와 같은 값
+  v.sort((a,b)=>a.v-b.v);const med=v[Math.floor(v.length/2)].v;return v[0].v<MIX.calmV&&med-v[0].v>=MIX.calmGap&&v[1].v-v[0].v>=MIX.calmSolo?v[0].c:null;}
 function mixLine(){const today=MIXRT.modKey===mixLegKey(),it=mixItems(run.sched&&run.sched[run.day],run.week,today);return "오늘: "+(it.length?it.join(" · "):"평소대로");}
 function mixResLine(){const D=run.leg!=="we"||run.appt?mixDay(run.week,run.day):{},ev=(D.ev||[]).map(t=>"! "+t);   // 정산·일기: 그날의 한 줄에 타고 가다 생긴 일을 더한다
   const it=mixItems(run.sched&&run.sched[run.day],run.week,MIXRT.modKey===mixLegKey()).concat(ev);return "오늘: "+(it.length?it.join(" · "):"평소대로");}
 function mixCell(o,w,cur){const it=mixItems(o,w,cur&&o.d===run.day&&MIXRT.modKey===mixLegKey());return it.length?it.join(" · "):"평소대로";}   // 주간 일정 칸
 function mixTop(t,sec,ev){const el=$("mixTop");if(!el)return;if(!t){el.style.display="none";MIXRT.topT=0;return;}el.className=ev?"ev":"";el.textContent=t;el.style.display="block";MIXRT.topT=sec;}
 function mixDevLine(){if(!MIX_ON)return "";const f=MIXRT.force&&MIXRT.force.key===mixLegKey()?MIXRT.force:null,nm=f?{sp:()=>SP_INFO[f.k].n,err:()=>ERR[f.k].n,var:()=>MIX_VAR[f.k].n,fake:()=>MIX_FAKE[f.k]}[f.cat]():"없음";
-  return (run&&run.sched?mixLine():"오늘: (통근 전)")+" · 이번 통근에 반드시 넣은 것: "+nm+" · 안 본 것 "+mixLeft()+"/"+mixAll().length+"개";}
+  return (run&&run.sched?mixLine():"오늘: (통근 전)")+" · 이번 통근에 반드시 넣은 것: "+nm+" · 안 본 것 "+mixLeft()+"/"+mixAll().length+"개"+(mixS().bag?" · 이번 벌에서 남은 종류 "+mixS().bag.left.length+"/"+mixS().bag.all.length:"");}
 if(MIX_ON){try{const fr=$("hud")||$("frame")||document.body,st=document.createElement("style");
   st.textContent="#mixTop{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:none;pointer-events:none;background:rgba(20,24,28,.82);color:#fff;font:800 15px var(--font);padding:6px 16px;border-radius:16px;white-space:nowrap;z-index:5}"+
     "#mixTop.ev{background:#F2B705;color:#1F2A44}.wd .mixl{font-size:10px;line-height:1.25;color:#4a5058;margin-top:2px}.dl.dmix{font-size:.85em;opacity:.8}";
