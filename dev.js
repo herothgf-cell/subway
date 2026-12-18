@@ -209,7 +209,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    <label class="dvck"><input type="checkbox" data-rt="staLock"${DEV_RT.staLock?" checked":""}> ${DEV_RT.staLock?"<i style='font-style:normal;color:#E5484D'>●</i> ":""}체력 고정<small>통근 중 체력이 줄지 않는다(늘어나는 것은 그대로). 배치·연출 확인용. 시험 버튼 "체력 -20"은 들어간다</small></label>
    ${trialHtml()}${crushHtml()}${ctlHtml()}${stickHtml()}
    <h4>시험 버튼</h4><p class="dvnote">${on?"패널을 닫으면 바뀐 상태로 이어집니다. 붕괴·체력 -20·민폐는 키 1·2·3과 같습니다.":"통근 중에만 쓸 수 있습니다."}</p>
-   <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],...(typeof STA_ON!=="undefined"&&STA_ON?[["sta50","체력 50"],["sta25","체력 25"],["sta10","체력 10"]]:[]),["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>
+   <div class="dvbtns">${[["collapse","붕괴 스택 +1"],["sta","체력 -20"],...(typeof STA_ON!=="undefined"&&STA_ON?[["sta50","체력 50"],["sta25","체력 25"],["sta10","체력 10"],["sta_melt","멘붕 일으키기"]]:[]),["nuis","민폐 +20"],["full","체력 가득"]].map(([a,n])=>`<button data-a="${a}"${on?"":" disabled"}>${n}</button>`).join("")}</div>
    ${typeof MIX_ON!=="undefined"&&MIX_ON?`<h4>05 첫 묶음<small>v1.51 시험판 · 본 것 기록은 시험판 전용 저장</small></h4><div class="dvbtns"><button data-a="mix_clear">본 것 지우기</button></div><p class="dvnote">${mixDevLine()}</p>`:""}
    <h4>지금 일으키기</h4>
    <div class="dvbtns">${[["jolt","급정거","1초 뒤에 흔들린다. 달리는 중에만 (도착 직전 제외)"],["next","다음 역으로","화면 없이 게임 계산을 다음 역 도착까지 빨리 감는다. 체력·피로·계획표·타고 내림이 평소대로 일어난다"],["yield","다음 역에서 어르신 양보","앉아 있을 때만 (배려석 제외). 다음 역에서 어르신이 탄다"],["so_good","눈치 순간 (유리)","가까운 좌석을 비우고 정면 칸에서, 소심한 상대와. 서 있을 때만"],["so_bad","눈치 순간 (불리)","가까운 좌석을 비우고 사이 칸에서, 뻔뻔한 상대와. 서 있을 때만"]].map(([a,n,t])=>`<button data-a="${a}" title="${t}"${devCan(a)?"":" disabled"}>${n}</button>`).join("")}</div>
@@ -286,14 +286,14 @@ function ctlHtml(){
    <label class="dvck"><input type="checkbox" data-ctl="outline"${CTL.outline?" checked":""}> ${mk("outline")}보고 있는 승객 테두리<small>가운데에 둔 승객의 몸 윤곽. 가려진 부분은 옅게 비친다. 색은 눈 표시와 같음(흰색·노랑·빨강). 켜면 모서리 괄호는 그리지 않는다</small></label>
    ${num("olPx","테두리 굵기 (px)","1","자세히 보는 동안은 아래 값")}
    ${num("olLook","자세히 볼 때 테두리 굵기 (px)","1","")}
-   <div class="dvrow">${mk("glanceCap")}흘끗만으로 오르는 상한 ${opt("glanceCap",[[2,"2 알아챔에서 멈춤 (추천)"],[3,"3 눈 마주침까지"]])}</div>
+   <p class="dvnote">흘끗 상한·묶음 배수: 쓰지 않음 (2026-12-18 기획자 승인으로 v1.5처럼 가운데에 두기만 해도 누구나 초당 1로 눈 마주침까지 오른다)</p>
    ${num("sensK","마우스 감도 배수","0.1","0.5~2 · 기본 감도 0.0018rad/px에 곱함. 좌우 방향키에도")}
    <div class="dvrow">${mk("camFx")}카메라 연출 ${opt("camFx",[["normal","보통"],["reduce","줄임"]])}</div>
    <div class="dvrow">${mk("shake")}화면 흔들림 ${opt("shake",[[1,"보통"],[.4,"약하게"],[0,"끔"]])}</div>
    ${num("lookFov","자세히 보기 시야각 (°)","1","보통 74°. 카메라 연출 줄임이면 당기지 않음")}
    ${num("camBack","어깨 너머 카메라 뒤 거리 (m)","0.05","01-9 열어 두기만. 지금 값")}
    ${num("camSide","어깨 너머 카메라 오른쪽 거리 (m)","0.02","01-9 열어 두기만. 지금 값")}
-   <p class="dvnote">자세히 보기: 화면을 클릭해 마우스를 잠근 뒤 좌클릭을 누르고 있는 동안. 손을 떼면 눈을 피합니다.</p>`;}
+   <p class="dvnote">자세히 보기: 화면을 클릭해 마우스를 잠근 뒤 좌클릭을 누르고 있는 동안. 카드 전체·당겨 보기·화면 엿보기만 하고, 눈 마주침과는 상관없다(가운데에 두면 오른다).</p>`;}
 
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

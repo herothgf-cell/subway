@@ -1475,8 +1475,8 @@ const gritK=()=>(1-.1*(stat("grit")-3))*(sk("xfer")?.6:1);   // 사람에게 떠
 function addCollapse(){                 // 멘붕은 통근당 1회. 멘붕 뒤에는 그 통근에서 스택이 쌓이지 않는다
   const g=G;if(g.meltUsed||g.st>=g.N)return;
   if(g.cfx.noMelt&&g.collapse+1>=meltAt()){g.collapse=meltAt()-1;return;}   // 집 카드 "밤샘 정주행": 내일 하루 멘붕이 오지 않는다 (스택은 한도 바로 아래에서 멈춘다)
-  if(++g.collapse>=meltAt()){g.meltUsed=true;g.melt=20;g.meltdowns=1;g.collapse=0;g.breath=0;g.meltSay=0;ev("melt");
-    toast("멘붕. 계획이 연달아 틀어졌습니다. 가만히 서서 3초 심호흡하거나 자리에 앉으세요.","bad");sfx("bad");}
+  if(++g.collapse>=meltAt()){g.meltUsed=true;g.melt=20;g.meltdowns=1;g.collapse=0;g.breath=0;g.meltSay=0;ev("melt");if(STA_ON)g.br=null;
+    toast(STA_ON?"멘붕. 계획이 연달아 틀어졌습니다. "+BR.keyN+"를 누르고 있다가 초록 고리에서 떼며 세 번 심호흡하거나 자리에 앉으세요.":"멘붕. 계획이 연달아 틀어졌습니다. 가만히 서서 3초 심호흡하거나 자리에 앉으세요.","bad");sfx("bad");}
 }
 function meltEnd(msg){G.melt=0;G.collapse=0;toast(msg,"good");}
 function swept(){                       // 환승역 하차 인파에 밀려 승강장으로 내려짐
@@ -2639,7 +2639,7 @@ const CRUSH={
   againstSlow:.3,   // 가정값: 거스르면 걸음 -30%
   againstSta:1.5,   // 가정값: 거스르는 동안 체력 초당 더 닳음
   nuisK:.4,         // 2026-12-17 기획자 의견("만원일 때는 민폐 좀 낮춰도"): 몸이나 짐이 사람에게 닿거나 미는 민폐에 곱함 (가정값)
-  bumpK:.7,         // 2026-12-18 시험판 2차 (기획자 승인): 내가 다른 승객과 부딪힌 민폐(bump, 본편 7·세게 10)에만 곱함. 그 밖의 닿음·짐·문 막기는 nuisK 그대로
+  bumpK:.85,        // 2026-12-18 기획자 승인 (시험판 2차 0.7 → 0.85): 내가 다른 승객과 부딪힌 민폐(bump, 본편 7·세게 10 → 6·8.5)에만 곱함. 그 밖의 닿음·짐·문 막기는 nuisK 그대로
   waveCap:20        // 가정값: 한 번 정차에서 물결 속(정차 중 g.inFlow)에 오르는 그 민폐의 상한 (배수를 곱한 뒤)
 };
 function crushNuis(g,n,k){   // 몸이 닿아 오르는 민폐 n(본편 값)을 돌려준다. 시험판이면 ×nuisK(k를 주면 ×k: 부딪힘은 bumpK), 정차 중 물결 속이면 그 정차에서 waveCap까지만. 꺼져 있으면 n 그대로
@@ -2684,14 +2684,14 @@ function crushTick(g,rdt,dt){   // 다·라: 정차 중의 물결. 승객을 밀
 /* ========== 조작 개선 시험 (v1.51 01-1~01-3, 01-5~01-8을 시험판에만. plan/v1.51/01_gaze_camera_v151.html, 2026-12-17 기획자 "시험판에 조작과 관련된 개선 기능 일단 넣어줘") ==========
    본편 승인이 아니다. ?dev=1이면 켜진다(2026-12-18 시험판 2차). ?dev=1&base=1이면 꺼지고, 그때는 crush=1(만원 지하철과 함께) 또는 ctl=1(본편 규칙에 조작 개선만)로 켠다(CTL_ON). 둘 다 없으면 아래 분기는 모두 건너뛰어 본편과 같다.
    수치는 문서의 가정값이고 TUNE에 넣지 않는다. 설정은 일시정지 화면이 아니라 개발용 패널 표시 탭의 "조작 개선 시험" 칸(저장하지 않음, 슬롯 저장 형식은 그대로).
-   01-1 시선 게이지가 승객이 하는 일(ctlGroup)을 본다. 흘끗(가운데에 두기만)은 glanceCap(2 알아챔)에서 멈추고 벌이 없다. 자세히 보기(마우스를 잠근 뒤 좌클릭을 누르고 있는 동안)만 3·4.5까지 간다.
+   01-1 (2026-12-18 기획자 승인으로 v1.5로 되돌림: 가운데에 두기만 해도 누구나 초당 1로 눈 마주침 3·"뭘 보세요?" 4.5까지. 아래 예전 글은 기록으로 남김) 시선 게이지가 승객이 하는 일(ctlGroup)을 본다. 흘끗(가운데에 두기만)은 glanceCap(2 알아챔)에서 멈추고 벌이 없다. 자세히 보기(마우스를 잠근 뒤 좌클릭을 누르고 있는 동안)만 3·4.5까지 간다.
    01-2 흘끗은 머리 위 이름표 한 줄(tagT초 머물면), 자세히 보기는 승객 카드 전체. 화면 엿보기는 자세히 보기에서만. 찜(F)은 흘끗으로도.
    01-3 고개를 든 승객을 가운데에 두면 머리 위에 눈 표시(흰색 → 노랑 알아챔 → 빨강 눈 마주침). 알아챈 승객은 고개를 돌려 나를 한 번 본다. 자세히 보는 동안 가장자리가 어둡고 시야각 74° → lookFov, 고리가 굵다. 가운데 점선 원은 판정 각도에 맞춘다.
    01-5 감도 sens(rad/px, 위아래도 같은 비율) × sensK. 좌우 방향키도 sensK. 01-6 카메라 연출 보통/줄임. 01-7 저절로 바뀌는 시점(벽 1인칭·붐빌 때 당겨 올리기·앉기/일어서기). 01-8 화면 흔들림 보통/약하게/끔 */
 const CTL_ON=DEBUG&&(!DEV_BASE||CRUSH_ON||(()=>{try{return /[?&]ctl=1(&|$)/.test(location.search);}catch(e){return false;}})());
 const CTL={
-  glanceCap:2,      // 01-1 가정값(기획 세션 추천): 흘끗만으로 오르는 상한. 2 알아챔에서 멈춤, 3이면 눈 마주침까지(대안)
-  grp:{shut:[0,0],busy:[0,.5],settle:[0,.3],half:[.2,1],up:[.35,1],met:[.35,1],touchy:[.55,1.6]},   // 01-1 4장 표: 묶음별 [흘끗, 자세히 보기] 배수 (지금은 누구나 초당 1)
+  glanceCap:2,      // 쓰지 않음 (2026-12-18 v1.5로 되돌림). 예전 01-1 가정값: 흘끗만으로 오르는 상한
+  grp:{shut:[0,0],busy:[0,.5],settle:[0,.3],half:[.2,1],up:[.35,1],met:[.35,1],touchy:[.55,1.6]},   // 쓰지 않음 (2026-12-18 v1.5로 되돌림: 누구나 초당 1). 예전 01-1 4장 표: 묶음별 [흘끗, 자세히 보기] 배수. ctlGroup은 눈 표시(기본 끔)에만 쓴다
   tagT:.3,          // 01-2 가정값: 흘끗 이름표가 뜨기까지 머무는 초
   noticeLook:1.2,   // 01-3 가정값: 알아챈 승객이 고개를 돌려 나를 보는 초
   lookFov:62,       // 01-3 가정값: 자세히 보는 동안의 시야각 (보통 74°)
@@ -3530,7 +3530,44 @@ function staHud(g){   // hud() 끝에서: 붉은 가장자리, 색 빠짐, 게�
       mi.querySelector("b").style.width=(T&&c-T.t<STA.trailT&&T.from>v?Math.min(100,T.from/raw*100):0)+"%";const f=mi.querySelector("i");f.style.width=Math.max(2,Math.min(100,v/raw*100))+"%";f.style.background=v<25?"#E5484D":v<50?"#F2B705":"#00A84D";}
     else if(mi.style.display!=="none")mi.style.display="none";}
   const w=$("staWarn");if(w){const d=lo?"block":"none";if(w.style.display!==d)w.style.display=d;}
-  if(mid){const pf=$("phonefx");if(pf&&pf.style.opacity!=="0")pf.style.opacity="0";}}   // 휴대폰 보는 척의 가장자리와 겹치면 붉은 쪽만
+  if(mid){const pf=$("phonefx");if(pf&&pf.style.opacity!=="0")pf.style.opacity="0";}   // 휴대폰 보는 척의 가장자리와 겹치면 붉은 쪽만
+  staBrHud(g);}   // 02-10 멘붕 심호흡
+/* v1.51 02-10 멘붕 심호흡 미니게임 (2026-12-18 기획자 승인. 02 체력 표현 시험판 STA_ON 뒤). 멘붕인 동안(서 있을 때)만 BR.key를 가로챈다(그동안 손잡이는 Shift·우클릭, 다른 때는 그대로).
+   누르고 있으면 들이쉼(원이 커짐), 원이 초록 고리에 닿았을 때 떼면 내쉼(성공). 세 번 성공하면 풀림. 빗나가면 벌 없이 그 숨만 다시. 걸으면 하던 숨은 끊기고 성공한 횟수는 남음.
+   앉으면 풀림·20초 뒤 풀림은 본편 그대로, "가만히 3초 서 있으면 풀림"은 없앰. 세 번을 한 번도 안 빗나가고 성공하면 체력 +3. 열차는 멈추지 않고 시간도 느려지지 않는다 */
+const BR={
+  key:"Space",keyN:"Space", // 승인: 키 (기획자가 확인하는 중. 이 둘만 바꾸면 된다: key는 KeyboardEvent.code, keyN은 화면에 보이는 이름)
+  n:3,                      // 승인: 세 번 성공하면 풀림
+  perfect:3,                // 승인: 세 번을 한 번도 안 빗나가고 성공하면 체력 +3
+  // 아래는 기획자 확인 전 (하위 세션이 가장 작고 무난하게 정함)
+  grow:1.6,                 // 원이 가장 작은 데서 가장 큰 데까지 커지는 초 (누르고 있는 동안. 가장 크면 거기서 멈춤)
+  ring:[.72,.92],           // 초록 고리: 원 크기(0~1) 가운데 이 사이에서 떼면 성공 = 약 1.15~1.47초 누르고 있다가 뗌
+  out:.55,                  // 성공한 뒤 내쉬는(원이 줄어드는) 초. 한 번에 약 2초, 세 번에 약 6초
+  missT:.35                 // 빗나갔을 때 원이 줄어드는 초
+};
+const staBr=g=>g.br||(g.br={v:0,hold:false,ok:0,miss:0,out:0,outT:1,v0:0,brk:false,flash:0,res:null});
+const staBrOn=g=>STA_ON&&!!g&&g.melt>0&&!g.pl.seat&&!g.nap&&mode==="play";
+function staBrKey(g,down,rep){   // keydown·keyup: 멘붕인 동안(서 있을 때)만 가로챈다. 가로챈 키는 손잡이를 잡지 않는다
+  if(!staBrOn(g))return false;const b=staBr(g);
+  if(down){if(!rep&&!b.brk&&b.out<=0)b.hold=true;return true;}
+  b.brk=false;if(!b.hold)return true;b.hold=false;
+  const ok=b.v>=BR.ring[0]&&b.v<=BR.ring[1];b.v0=b.v;b.out=b.outT=ok?BR.out:BR.missT;b.res=ok?"ok":"miss";b.flash=.7;
+  if(ok){b.ok++;sfx("tick");}else b.miss++;   // 빗나감: 벌 없이 그 숨만 다시
+  return true;}
+function staBrTick(g,rdt){   // update의 멘붕 블록에서 (서 있을 때). 세 번 성공하고 내쉬기가 끝나면 true
+  const b=staBr(g),walk=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD;
+  if(b.flash>0)b.flash-=rdt;
+  if(walk&&b.out<=0&&(b.hold||b.v>0)){b.hold=false;b.v=0;b.brk=true;b.res="brk";b.flash=.7;}   // 걸으면 하던 숨은 끊긴다 (성공 횟수는 남음. 다시 하려면 키를 한 번 떼고)
+  if(b.out>0){b.out-=rdt;b.v=b.v0*Math.max(0,b.out/b.outT);if(b.out<=0)b.v=0;}
+  else if(b.hold)b.v=Math.min(1,b.v+rdt/BR.grow);
+  if(b.ok>=BR.n&&b.out<=0){if(!b.miss){g.stamina=Math.min(maxSta(),g.stamina+BR.perfect);g.fx.push({x:g.pl.x,y:g.pl.y-26,t:0,txt:"완벽한 심호흡 · 체력 +"+BR.perfect});}return true;}
+  return false;}
+const staBrMsg=g=>g.br&&g.br.ok>=BR.n&&!g.br.miss?"후… 깊은 심호흡. 다시 계획을 세웁니다 (체력 +"+BR.perfect+").":"후… 심호흡. 다시 계획을 세웁니다.";
+function staBrHud(g){const el=$("staBr");if(!el)return;const on=staBrOn(g),d=on?"block":"none";if(el.style.display!==d)el.style.display=d;if(!on)return;   // 커지는 원과 초록 고리, 성공 점 셋, 짧은 안내
+  const b=staBr(g),R=38,inR=b.v>=BR.ring[0]&&b.v<=BR.ring[1],c=el.querySelector(".c");c.setAttribute("r",Math.max(4,R*b.v).toFixed(1));
+  c.setAttribute("fill",b.res==="ok"&&b.out>0?"#7fe0a4":b.hold&&inR?"#00A84D":b.hold&&b.v>BR.ring[1]?"#E5484D":"#fff");
+  el.querySelectorAll(".d i").forEach((x,i)=>x.className=i<b.ok?"on":"");
+  const t=b.flash>0&&b.res==="miss"?"빗나감 · 그 숨만 다시":b.flash>0&&b.res==="brk"?"걸어서 숨이 끊김 · 다시":BR.keyN+" 누르고 있다가 초록에서 떼기",tx=el.querySelector(".t");if(tx.textContent!==t)tx.textContent=t;}
 if(STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=document.createElement("style");   // 02 체력 표현의 화면 요소
   st.textContent="#staEdge{position:absolute;inset:0;pointer-events:none;opacity:0}"+
     "#staWarn{position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:6;display:none;padding:8px 20px;border-radius:19px;background:#E5484D;color:#fff;font:800 15px var(--font);white-space:nowrap;pointer-events:none;box-shadow:0 3px 12px rgba(0,0,0,.35)}"+
@@ -3540,6 +3577,11 @@ if(STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=document.createEl
     ".bar.stB1{animation:stBl "+STA.blink25+"s steps(1) infinite}.bar.stB2{animation:stBl "+STA.blink10+"s steps(1) infinite}@keyframes stBl{50%{box-shadow:0 0 0 2px #E5484D}}"+
     "#staFast{position:absolute;left:-34px;top:50%;margin-top:-8px;color:#E5484D;font:900 12px var(--font);line-height:16px;text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;pointer-events:none;animation:stFb .5s ease-in-out infinite alternate}@keyframes stFb{to{transform:translateY(3px)}}";
   document.head.appendChild(st);
+  st.textContent+="#staBr{position:absolute;left:calc(50% + 150px);bottom:96px;transform:translateX(-50%);z-index:6;display:none;padding:8px 14px 10px;border-radius:14px;background:rgba(20,24,28,.82);color:#fff;text-align:center;pointer-events:none}"+
+    "#staBr svg{display:block;margin:0 auto}#staBr .d{display:flex;justify-content:center;gap:7px;margin:4px 0 5px}#staBr .d i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}#staBr .d i.on{background:#00A84D;border-color:#00A84D}"+
+    "#staBr .t{font:800 12px var(--font);white-space:nowrap}";   // 02-10 멘붕 심호흡: 내 캐릭터 오른쪽 아래
+  {const R=38,i0=R*BR.ring[0],i1=R*BR.ring[1],br=document.createElement("div");br.id="staBr";
+    br.innerHTML=`<svg width="92" height="92" viewBox="-46 -46 92 92"><circle r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/><circle r="${((i0+i1)/2).toFixed(1)}" fill="none" stroke="#00A84D" stroke-width="${(i1-i0).toFixed(1)}" opacity=".6"/><circle class="c" r="4" fill="#fff"/></svg><div class="d"><i></i><i></i><i></i></div><div class="t"></div>`;fr.appendChild(br);}
   const ed=document.createElement("div");ed.id="staEdge";fr.insertBefore(ed,fr.firstChild);
   const wn=document.createElement("div");wn.id="staWarn";wn.textContent=STA.warn10;fr.appendChild(wn);
   const mi=document.createElement("div");mi.id="staMini";mi.innerHTML="<span><b></b><i></i></span>";fr.appendChild(mi);
@@ -3772,7 +3814,7 @@ function startLeg(doorIdx){
   if(run.trains>0)dpSet("wtime",false,"열차를 보냄");   // 결혼식 전용 계획: 계획을 적은 뒤 승강장에서 열차를 보냈다
   if(g.tut)tutTick(0);   // 처음 통근의 요령 안내는 가이드("자리 잡는 법")로 옮겼다
   stopArriveMusic();preloadArriveMusic();
-  if(CTL_ON&&!g.tut)toast("[시험판] 조작 개선: 가운데에 두면 흘끗, 좌클릭을 누르고 있으면 자세히 보기. 손을 떼면 눈을 피합니다.",null,6000);   // 01-4 일부
+  if(CTL_ON&&!g.tut)toast("[시험판] 조작 개선: 좌클릭을 누르고 있으면 자세히 보기(카드 전체·당겨 보기·화면 엿보기). 승객을 가운데에 오래 두면 눈이 마주칩니다.",null,6000);   // 01-4 일부
   if(STICK_ON)toast(g.tut?"[시험판] 특수 승객: 튜토리얼 통근에는 걸지 않습니다.":"[시험판] 특수 승객: 통근마다 한 번 특수 승객이 곁에 붙습니다. 화면 아래 띠에서 번호로 대응합니다.",null,6000);
   if(CRUSH_ON)toast(g.tut?"[시험판] 만원 지하철: 튜토리얼 통근에는 걸지 않습니다. 개발용 패널(` 키) 상황 탭에서 바로 시작하세요.":"[시험판] 만원 지하철: Q “잠시만요”로 틈을 내고, 정차 때는 손잡이로 버티거나 물결을 타세요.",null,6000);
   if(CH().k==="oh")toast("B: 뛰어타기 (출발 전 한 번)");   // C 커피·T 백팩은 왼쪽 아래 스킬 칸에 보이므로 알림에서 뺐다 (09, 7단계)
@@ -5351,7 +5393,7 @@ function update(rdt){
   }
   const vn=g.vend&&g.vend.p&&!g.vend.done&&!pl.seat&&Math.abs(pl.y-MID_Y)<34&&(pl.x-g.vend.p.x)*g.vend.dir>0&&(pl.x-g.vend.p.x)*g.vend.dir<220;   // 판매원이 내 쪽으로 온다
   soUI(g);   // v1.5 01-4 눈치 순간: 화면 아래의 작은 선택
-  prompt(g.yieldGo&&!pl.seat?"양보한 자리 · 앉으실 때까지 <kbd>A</kbd>/<kbd>D</kbd>로 서는 쪽을 골라 끼어들려는 사람을 몸으로 막습니다":g.carrier&&g.carrier.roll>0&&!pl.seat&&hyp(pl.x-g.carrier.x,pl.y-g.carrier.y)<60?"<kbd>E</kbd> 굴러오는 캐리어 잡기 (+10P, 민폐 -10)":vn?"판매원이 옵니다 · 좌석 앞 줄로 비켜서면 밀리지 않습니다":g.melt>0&&!pl.seat?"멘붕! 가만히 서서 심호흡 "+Math.max(0,3-g.breath).toFixed(1)+"초 (또는 자리에 앉기)":g.yieldEv&&g.yieldEv.active?"":hurtJolt(g)&&g.hurtP&&g.ps.includes(g.hurtP)&&g.hurtP.state==="standing"&&!pl.seat&&!hurtJolt(g).caught&&hyp(pl.x-g.hurtP.x,pl.y-g.hurtP.y)<60?"<kbd>E</kbd> 휘청이는 다친 승객 붙잡아 주기 (+15P)":g.strollBlk?(g.strollP.chair?"휠체어":"유모차")+"가 이 자리로 오려 합니다 · 비켜 주면 +5P":g.exitBlock?"내리는 사람이 먼저. <kbd>A</kbd>/<kbd>D</kbd>로 몸을 옆으로 돌려 길을 터 주세요 (돌린 쪽을 막습니다)":pl.seat&&pl.seat.lean&&!pl.seat.lean.spOff?(leanOn(pl.seat)?"옆 승객이 기대 있습니다 (회복 멈춤). ":"옆 승객이 졸다가 기댑니다. ")+"<kbd>Q</kbd> 실례합니다 (깨우기)":pl.seat&&pl.seat.narrow&&!pl.seat.narrow.asked?"좁은 자리 (회복 절반). <kbd>Q</kbd> 실례합니다 (60% 성공, 실패하면 민폐 +5)":pl.phone&&!pl.seat?"휴대폰 보는 척 (눈에 덜 띄지만 시야가 좁고 걸음이 느립니다)":pl.seat&&!g.yieldEv&&slideDir()?"<kbd>A</kbd>/<kbd>D</kbd> 옆 빈자리로 옮겨 앉기":carPromptTxt(g));
+  prompt(g.yieldGo&&!pl.seat?"양보한 자리 · 앉으실 때까지 <kbd>A</kbd>/<kbd>D</kbd>로 서는 쪽을 골라 끼어들려는 사람을 몸으로 막습니다":g.carrier&&g.carrier.roll>0&&!pl.seat&&hyp(pl.x-g.carrier.x,pl.y-g.carrier.y)<60?"<kbd>E</kbd> 굴러오는 캐리어 잡기 (+10P, 민폐 -10)":vn?"판매원이 옵니다 · 좌석 앞 줄로 비켜서면 밀리지 않습니다":g.melt>0&&!pl.seat?(STA_ON?"멘붕! <kbd>"+BR.keyN+"</kbd>를 누르고 있다가 초록 고리에서 떼며 심호흡 "+(g.br&&g.br.ok||0)+"/"+BR.n+" (또는 자리에 앉기)":"멘붕! 가만히 서서 심호흡 "+Math.max(0,3-g.breath).toFixed(1)+"초 (또는 자리에 앉기)"):g.yieldEv&&g.yieldEv.active?"":hurtJolt(g)&&g.hurtP&&g.ps.includes(g.hurtP)&&g.hurtP.state==="standing"&&!pl.seat&&!hurtJolt(g).caught&&hyp(pl.x-g.hurtP.x,pl.y-g.hurtP.y)<60?"<kbd>E</kbd> 휘청이는 다친 승객 붙잡아 주기 (+15P)":g.strollBlk?(g.strollP.chair?"휠체어":"유모차")+"가 이 자리로 오려 합니다 · 비켜 주면 +5P":g.exitBlock?"내리는 사람이 먼저. <kbd>A</kbd>/<kbd>D</kbd>로 몸을 옆으로 돌려 길을 터 주세요 (돌린 쪽을 막습니다)":pl.seat&&pl.seat.lean&&!pl.seat.lean.spOff?(leanOn(pl.seat)?"옆 승객이 기대 있습니다 (회복 멈춤). ":"옆 승객이 졸다가 기댑니다. ")+"<kbd>Q</kbd> 실례합니다 (깨우기)":pl.seat&&pl.seat.narrow&&!pl.seat.narrow.asked?"좁은 자리 (회복 절반). <kbd>Q</kbd> 실례합니다 (60% 성공, 실패하면 민폐 +5)":pl.phone&&!pl.seat?"휴대폰 보는 척 (눈에 덜 띄지만 시야가 좁고 걸음이 느립니다)":pl.seat&&!g.yieldEv&&slideDir()?"<kbd>A</kbd>/<kbd>D</kbd> 옆 빈자리로 옮겨 앉기":carPromptTxt(g));
   const cru=crushOn(g);if(cru)crushTick(g,rdt,dt);   // 만원 지하철 시험판 다·라: 정차 중의 물결
   // 플레이어
   if(pl.seat)g.myRing=null;ringsTick(g);   // 승객이 쥔 고리 (2026-12-07)
@@ -5461,7 +5503,7 @@ function update(rdt){
     g.breath=still?g.breath+rdt:0;
     if(g.meltSay<=0&&!pl.seat){g.meltSay=4;say(pl,pick(["계획이… 계획이 뭐였지","07:16 착석… 아니, 지금 몇 시","플랜 B가… C가… 아니","…괜찮아. 괜찮지 않아"]));}
     if(pl.seat)meltEnd("앉으니 정신이 돌아왔습니다.");
-    else if(g.breath>=3)meltEnd("후… 심호흡. 다시 계획을 세웁니다.");
+    else if(STA_ON?staBrTick(g,rdt):g.breath>=3)meltEnd(STA_ON?staBrMsg(g):"후… 심호흡. 다시 계획을 세웁니다.");   // v1.51 02-10 시험판: 심호흡 세 번 (가만히 3초는 없음)
     else if(g.melt<=0)meltEnd("멘붕이 가라앉았습니다.");
   }
   if(DEBUG){   // 19 3-A: 수치 보기의 게임 초당 변화(부드럽게), 체력 고정(통근 중 줄어든 만큼 되돌린다. 늘어나는 것은 그대로). 탈락 검사보다 먼저
@@ -5532,20 +5574,17 @@ function updateStare(rdt){   // 2026-12-15 기획자 의견: 꾸벅꾸벅 조는
       say(p,"…뭘 보세요?");p.bt=2.4;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"민폐 +"+Math.round(n)});sfx("bad");ev("caught",{arch:p.arch});}
   }
 }
-function ctlStare(rdt){   // 조작 개선 시험 01-1: updateStare와 같되, 승객이 하는 일(ctlGroup)과 흘끗/자세히 보기에 따라 오른다
+function ctlStare(rdt){   // 조작 개선 시험 01-1. 2026-12-18 기획자 승인으로 게이지는 v1.5(updateStare)와 같게: 가운데에 두기만 해도 누구나 초당 1(성향·포커페이스·후드·선글라스·휴대폰 배수 그대로, 조는 승객은 안 오름)로 눈 마주침 3, "뭘 보세요?" 4.5까지.
+  // 좌클릭(자세히 보기)은 카드 전체·당겨 보기·화면 엿보기만 한다(누르고 있어도 게이지가 더 빨리 오르지 않음). 화면 엿보기는 자세히 볼 때만이고, 엿보는 동안의 게이지 2배는 v1.5 규칙 그대로. 알아챔(2)에 고개를 돌려 나를 한 번 보는 것(01-3)은 그대로
   const g=G,P=g.pl,look=ctlLooking(),tgt=GAZE&&stareCenter(focus)&&!eyesShut()?focus:null;
   for(const p of g.ps){
     if(p.hide>0)p.hide-=rdt;if(p.ctlLookT>0)p.ctlLookT-=rdt;
-    const grp=p===tgt?ctlGroup(p):null,m=grp&&CTL.grp[grp]||[0,0],k=look?m[1]:m[0];
-    if(p!==tgt||!(k>0)){if(p.gz>0){p.gz=Math.max(0,p.gz-.5*rdt);if(p.gz<1){p.caught=0;p.ctlSeen=false;}}p.pk=0;continue;}   // 눈을 떼거나(손을 뗀 것 포함) 나를 볼 수 없는 승객이면 초당 0.5씩 준다
+    if(p!==tgt){if(p.gz>0){p.gz=Math.max(0,p.gz-.5*rdt);if(p.gz<1){p.caught=0;p.ctlSeen=false;}}p.pk=0;continue;}   // 시선을 떼면 초당 0.5씩 준다
     const nbp=look&&nbPeekable(p),peeking=look&&p.peek&&!p.known&&hyp(p.x-P.x,p.y-P.y)<=120||nbp;   // 01-2 화면 엿보기는 자세히 볼 때만
     if(peeking){p.pk=(p.pk||0)+rdt;if(p.pk>=2){if(nbp){p.nbKnown=true;ev("nbPeek");}else p.known=true;}}else p.pk=0;
-    const rate=k*(1-.2*sk("poker"))*(eq("hood")?.75:1)*(eq("shades")?.7:1)*CTL_SENS[p.sens]*(P.phone&&!(P.seat&&!G.tut)?.3:1)*(peeking?2:1);   // "뭘 보세요?"의 1.6배는 묶음(touchy)이 맡는다
-    if(look)p.gz=Math.min(6,p.gz+rate*rdt);
-    else if(p.gz<CTL.glanceCap)p.gz=Math.min(CTL.glanceCap,p.gz+rate*rdt);   // 흘끗은 상한에서 멈춘다
-    else p.gz=Math.max(CTL.glanceCap,p.gz-.5*rdt);   // 자세히 보다 손을 떼면 상한까지 초당 0.5씩 준다
+    p.gz=Math.min(6,p.gz+(1-.2*sk("poker"))*(eq("hood")?.75:1)*(eq("shades")?.7:1)*SENS_MUL[actNow(p)==="doze"&&p.wakeT==null?"asleep":p.sens]*(p.touchy?1.6:1)*(P.phone&&!(P.seat&&!G.tut)?.3:1)*(peeking?2:1)*rdt);   // v1.5 updateStare와 같은 식
     if(p.gz>=2&&!p.ctlSeen){p.ctlSeen=true;p.ctlLookT=CTL.noticeLook;}   // 01-3 알아챔(2): 고개를 돌려 나를 한 번 본다. 벌 없음
-    if(p.gz>=3&&p.caught<1){p.caught=1;p.hide=5;p.ctlMet=true;g.eyeN++;const n=(peeking?20:4)*(1-.2*sk("face"));g.nuis+=n;if(peeking)p.pk=0;   // 눈 마주침 (지금과 같음)
+    if(p.gz>=3&&p.caught<1){p.caught=1;p.hide=5;p.ctlMet=true;g.eyeN++;const n=(peeking?20:4)*(1-.2*sk("face"));g.nuis+=n;if(peeking)p.pk=0;   // 눈 마주침
       say(p,pick(["…","(자세를 고쳐 앉는다)","(헛기침)"]));g.fx.push({x:P.x,y:P.y-26,t:0,txt:"눈 마주침 · 민폐 +"+Math.round(n)});sfx("bump");ev("eye",{arch:p.arch});dpSet("unseen",false,"눈이 마주침");}
     if(p.gz>=4.5&&p.caught<2){p.caught=2;p.touchy=true;const n=12*(1-.2*sk("face"));g.nuis+=n;
       say(p,"…뭘 보세요?");p.bt=2.4;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"민폐 +"+Math.round(n)});sfx("bad");ev("caught",{arch:p.arch});}
@@ -6456,7 +6495,7 @@ const GUIDE=[
  ["특수 승객","백팩은 돌 때 등 뒤를 친다. 넓게 앉은 승객 옆은 좁은 자리. 캐리어는 통로를 막고, 덜컹하면 굴러온다. 굴러오는 캐리어를 E로 잡아 주면 고마워한다. 큰 소리로 통화하는 승객의 양옆 자리는 쉬기 어렵다(이어폰이면 괜찮다). 퇴근길과 주말 밤에는 취객이 탄다. 가까이 서 있으면 지치고(체력 -0.5/초), 어깨가 들썩이면 곧 그쪽으로 쏠린다. 앉은 취객의 양옆 자리는 쉬기 어렵고, 취객은 종점까지 내리지 않는다."],
  ["공휴일과 행사일","달력의 공휴일에는 출근하지 않고 주말처럼 약속에 나가거나 쉰다. ★ 행사일에는 퇴근길의 행사 역(야구장, 공연장, 축제)에서 내리는 사람도 타는 사람도 두 배다. 주간 일정에서 미리 볼 수 있다. 비 오는 날 부딪히면 젖은 우산 때문에 민폐가 조금 더 오른다."],
  ["누적 피로와 주차","서서 지난 정거장만큼(8정거장보다 긴 구간은 서서 간 비율만큼) 피로가 쌓여 최대 체력이 줄어든다(체력 막대 오른쪽의 보라색). 체력 아래 보라색 피로 게이지가 지금까지 쌓인 피로이고, 끝의 줄무늬는 이번 통근에서 쌓일 만큼이다. 피로가 20·40·60을 넘은 채 출발하면 뻐근·지침·녹초 단계가 되어 서 있을 때 체력이 10·20·30% 더 빨리 줄고, 녹초면 걸음도 느려진다(피로 줄 이름표에 보인다). 주말에 쉬는 날이나 일찍 자기·계단으로 퇴근 카드로 푼다. 주차가 오를수록 새 압박이 얹히고, 주간 일정에서 미리 알려 준다."],
- ["체력·민폐·멘붕","체력이 바닥나면 그 통근은 실패. 앉아 있으면 회복된다. 부딪히거나 빤히 보거나 배려석·노약자석에 앉으면 민폐가 오르고, 가득 차도 실패. 계획이 틀어지면 붕괴 스택이 쌓이고, 다 차면 멘붕(시야가 좁아짐): 가만히 서서 심호흡하거나 앉으면 풀린다."],
+ ["체력·민폐·멘붕","체력이 바닥나면 그 통근은 실패. 앉아 있으면 회복된다. 부딪히거나 빤히 보거나 배려석·노약자석에 앉으면 민폐가 오르고, 가득 차도 실패. 계획이 틀어지면 붕괴 스택이 쌓이고, 다 차면 멘붕(시야가 좁아짐): "+(STA_ON?BR.keyN+"를 누르고 있다가 초록 고리에서 떼며 세 번 심호흡하거나":"가만히 서서 심호흡하거나")+" 앉으면 풀린다."],
  ["포인트와 성장","번 포인트는 통근이 끝날 때마다 바로 지갑에 들어온다. 런 도중에는 평일 퇴근 뒤 집이나 주말에 상점에서 쓰고, 패시브 스킬은 탈락하거나 퇴사해 런이 끝났을 때만 찍는다. 오래 버틸수록 끝날 때 버틴 날 보너스를 더 받는다. 지각했거나 눈을 붙였다가 내릴 역을 지나친 통근은 착석·찜·양보 포인트의 70%만 받는다(도착·무충돌·남은 체력·계획 달성·약속 보너스 없음, 계획을 다 지켜도 루틴 콤보가 늘지 않음)."],
  ["계획표","통근 전에 지킬 계획을 최대 3개(다이어리를 챙기면 4개) 적는다. 지키면 보상, 2개 이상 적어 모두 지키면 루틴 콤보가 오른다. 날마다 평소·비·지연·한산·만원 같은 변수가 있고, 주간 일정의 예보로 미리 볼 수 있다. 그날에 어울리는 계획은 후보에 더 자주 나오고(이름 옆 칩), 만원 열차의 무접촉 통근처럼 지킬 수 없는 계획은 나오지 않는다. 결혼식·야구 관람·월급날 퇴근에는 그날만의 전용 계획이 맨 위에 덧붙는다. 평일 퇴근 뒤 집에서 카드를 고르고 나면 내일 출근길 계획 한 줄을 예보를 보고 미리 적을 수 있고, 그대로 지키면 그 계획의 보상이 +20%다. 루틴 콤보가 5가 되면 플래너에 금색 스티커가 붙는다."],
 ];
@@ -7027,6 +7066,7 @@ function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널
   else if(k==="sta"){g.stamina=Math.max(1,g.stamina-20);g.devSta=g.stamina;toast("[시험] 체력 -20");}   // 체력 고정 중에도 -20은 들어간다
   else if(k==="nuis"){g.nuis=Math.min(99,g.nuis+20);toast("[시험] 민폐 +20");}
   else if(k==="full"){g.stamina=maxSta();toast("[시험] 체력 가득");}
+  else if(STA_ON&&k==="sta_melt"){if(g.melt>0){toast("[시험] 이미 멘붕입니다.");return false;}g.meltUsed=false;g.collapse=meltAt()-1;addCollapse();if(!(g.melt>0)){toast("[시험] 지금은 멘붕을 일으킬 수 없습니다 (종점·집 카드 \"밤샘 정주행\" 등).");return false;}}   // v1.51 02-10 멘붕 심호흡 확인용
   else if(STA_ON&&["sta50","sta25","sta10"].includes(k)){const v=+k.slice(3)-.5;g.stamina=Math.min(maxSta(),v);g.devSta=g.stamina;toast("[시험] 체력 "+(v+.5)+" (문턱 바로 아래)");}   // v1.51 02 체력 표현: 문턱을 바로 넘겨 본다
   // 지금 일으키기 (19 6장, 3-A)
   else if(k==="so_good"||k==="so_bad"){if(!devCan(k)){toast("[시험] 눈치 순간은 서 있을 때만 일으킵니다.");return false;}   // 가까운 좌석을 비우고 옆에 상대를 세워 바로 띄운다
@@ -7063,7 +7103,8 @@ addEventListener("keydown",e=>{
   if(SHOT.open){if(e.code==="Escape")shotClose();return;}   // 스크린샷 편집 중에는 게임 키를 받지 않는다
   if(e.code==="F2"){e.preventDefault();shotTake();return;}   // 스크린샷 (오류 제보용)
   if(["Tab","Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
-  if(e.code==="Space"&&STICK_ON&&mode==="play"&&!paused&&G&&stkSpace(G,true,e.repeat))return;   // v1.51 특수 승객 시험판 2차: 타이밍 놀이·숨 참기가 떠 있는 동안에만 Space를 가로챈다 (손잡이를 잡지 않음)
+  if(e.code==="Space"&&STICK_ON&&mode==="play"&&!paused&&G&&stkSpace(G,true,e.repeat))return;
+  if(STA_ON&&e.code===BR.key&&!paused&&staBrKey(G,true,e.repeat))return;   // v1.51 02-10 멘붕 심호흡: 멘붕인 동안만 가로챈다 (손잡이를 잡지 않음)   // v1.51 특수 승객 시험판 2차: 타이밍 놀이·숨 참기가 떠 있는 동안에만 Space를 가로챈다 (손잡이를 잡지 않음)
   if(e.repeat)return;keys[e.code]=true;
   if(mode==="play"&&!paused&&G&&G.nap&&NAP_KEYS.includes(e.code)){e.preventDefault();napWakeTry();return;}   // v1.5 03-2 눈 뜨기: E·Space
   if(mode==="play"&&!paused&&G&&G.nap&&/^(Digit|Numpad)[0-9]$/.test(e.code)){e.preventDefault();return;}   // 눈을 감은 동안 번호 키는 아무것도 하지 않는다
@@ -7099,7 +7140,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyC"&&eq("coffee")&&G){if(G.coffeeUsed)toast("커피는 이미 다 마셨습니다.");else{G.coffeeUsed=true;G.coffeeT=30;G.pl.sip=HAND_SIP;G.stamina=Math.min(maxSta(),G.stamina+10);toast("커피 한 모금. 체력 +10. 30초 동안은 부딪히지 않게 조심.","good");sfx("good");}}
   if(e.code==="KeyM"){profile.voice=profile.voice===false;saveProfile();if(profile.voice===false){annStop();stopArriveMusic();}toast(profile.voice===false?"안내방송: 끔":"안내방송: 켬");}
 });
-addEventListener("keyup",e=>{if(e.code==="Space"&&STICK_ON&&G)G.stkBrKey=false;keys[e.code]=false;});   // 숨 참기는 Space를 떼면 끝
+addEventListener("keyup",e=>{if(e.code==="Space"&&STICK_ON&&G)G.stkBrKey=false;if(STA_ON&&e.code===BR.key&&G)staBrKey(G,false,false);keys[e.code]=false;});   // 숨 참기는 Space를 떼면 끝
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;if(STICK_ON&&G)G.stkBrKey=false;});
 const frame=$("frame");
 function toWorld(e){const r=frame.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,cy=CAR.y+CAR.h/2;return{x:640+(sx-640)/TV_K,y:cy+(sy-cy)/TV_K};}   // 탑뷰는 객차를 TV_K배로 줄여 그린다
