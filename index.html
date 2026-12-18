@@ -850,6 +850,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"gapEnd",n:"01-1 끝자리 바로 옆 사이 고리 (1 = 단다, 0 = 뺀다: 끝자리는 문 옆 기둥이 사이 칸 구실. 2026-12-10 기획자: 손잡이를 조금 줄임 → 한쪽 줄 4개)",v:0,min:0,max:1,step:1,when:"leg",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"frontAdv",n:"01-1 정면에 선 사람의 반응 앞당김 (초)",v:.3,min:0,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"rivalR",n:"01-1 맞수를 찾는 범위 (옆 좌석 앞·둘째 줄·문 옆, px)",v:72,min:30,max:150,step:2,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"rivalMeR",n:"01-1 내가 맞수로 도전할 수 있는 거리 (좌석 앞에서 px. 봇은 rivalR). 2026-12-18: 72 → 50",v:50,min:20,max:150,step:2,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"rivalFar",n:"01-1 한산할 때 맞수를 찾는 거리 (px)",v:280,min:80,max:600,step:10,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"perBold",n:"01-3 성격 비율: 뻔뻔함",v:.15,min:0,max:1,step:.01,when:"leg",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"perNorm",n:"01-3 성격 비율: 보통",v:.45,min:0,max:1,step:.01,when:"leg",doc:"v1.5 01"},
@@ -862,6 +863,7 @@ const TUNE_DEF=[   // g 묶음, k 키, n 이름, v 기본값, min·max 범위, s
  {g:"자리 경쟁",k:"soOn",n:"01-4 눈치 순간 (1이면 켬)",v:1,min:0,max:1,step:1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soGap",n:"01-4 눈치 순간 사이 최소 간격 (게임 초. 같은 자리는 같은 역 구간에서 한 번)",v:6,min:0,max:30,step:1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soReach",n:"01-4 이미 빈 자리에 봇과 함께 다가갈 때 눈치 순간이 뜨는 거리 (좌석 앞에서 px)",v:50,min:20,max:120,step:2,when:"now",doc:"v1.5 01"},
+ {g:"자리 경쟁",k:"soWalkT",n:"01-4 눈치 순간에서 이겼는데 앞줄이 아니면 걸어가 앉는 시간 (초. 그동안 그 자리는 내 것)",v:.4,min:.1,max:1.5,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soSlow",n:"01-4 눈치 순간에 느려지는 배율 (0.25면 4배 느리게)",v:.25,min:.05,max:1,step:.05,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soLook",n:"01-4 눈짓 준비: 상대를 이만큼 쳐다보고 있으면 초록이 가장 넓어진다 (실제 초. 뜨기 전 시선 게이지 1.5도 같다)",v:1,min:.1,max:4,step:.1,when:"now",doc:"v1.5 01"},
  {g:"자리 경쟁",k:"soIntroCam",n:"01-4 눈치 순간 도입 ① 카메라가 돌고 맞수가 잡힘 (실제 초. 도입 동안 바늘은 멈춤, E는 받지 않음)",v:.8,min:0,max:3,step:.1,when:"now",doc:"v1.5 01"},
@@ -4460,7 +4462,7 @@ function pickRival(s,mine){   // 01-1 맞수: 사이 칸(끝자리는 문 옆 �
   for(const q of g.ps){if(q===front||!rivalOk(q)||(q.readMe===s&&q.per==="shy"))continue;const d=hyp(q.x-s.fx,q.y-s.fy);   // 내 찜을 읽고 물러난 소심한 봇은 그 자리의 맞수가 되지 않는다
    
     if(d<=TUNE.rivalR){const sc=d-(q.aim===s?20:0);if(sc<bd){bd=sc;best=q;}}else if(d<fd&&!(q.cool>0)){fd=d;far=q;}}
-  if(front!=="player"&&!P.seat&&!(g.melt>0)){const d=hyp(P.x-s.fx,P.y-s.fy);if(d<=TUNE.rivalR&&d<bd)best="player";}   // 나도 맞수가 될 수 있다 (내가 정면이 아니어도 옆·뒤에서 도전)
+  if(front!=="player"&&!P.seat&&!(g.melt>0)){const d=hyp(P.x-s.fx,P.y-s.fy);if(d<=TUNE.rivalMeR&&d<bd&&!seatBlocked(s))best="player";}   // 나도 맞수가 될 수 있다 (내가 정면이 아니어도 옆·뒤에서 도전)
   return best||far;
 }
 function rivalsTick(g){   // 0.5초마다: 자리마다 맞수, 서 있는 봇의 찜(01-2), 내 찜 읽기(01-5), 끝자리 옮겨 앉을 승객(01-6)
@@ -4605,7 +4607,7 @@ function soStart(s,o,front,kind){const g=G,xf=sk("xfer")>=2&&g.phase==="dwell"&&
   g.soN=(g.soN||0)+1;g.soRes=null;sfx("soIn");}   // 2026-12-14: 긴장을 올리는 소리와 눈 마주침
 function soMaybe(s,mine){
   const g=G,P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||spSeat(s)||(g.soCd||0)>0||s.soDone===g.st)return;   // 2026-12-10: 눈치 순간 사이 최소 간격, 같은 자리는 같은 구간에서 한 번
-  const me=mine===s||s.rival==="player"||canReach(s,true);if(!me)return;
+  const me=mine===s||meChal(s)||canReach(s,true);if(!me)return;
   let opp=null,oc=1e9;for(const q of g.ps)if(q.contend===s&&q.ct!=null){const c=q.ct-(seatFront(s,mine)===q?1:0)-(s.rival===q?.5:0);if(c<oc){oc=c;opp=q;}}
   if(!opp)return;soStart(s,opp,mine===s,"open");
 }
@@ -4615,7 +4617,7 @@ function soScan(g){
   const P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||(g.soCd||0)>0)return;
   let best=null,bd=1e9;
   for(const s of g.seats){if(s.occ||s.exiting||s.yg||spSeat(s)||s.soDone===g.st)continue;
-    const d=hyp(P.x-s.fx,P.y-s.fy);if(d>TUNE.soReach&&!canReach(s))continue;
+    const d=hyp(P.x-s.fx,P.y-s.fy);if((d>TUNE.soReach||seatBlocked(s))&&!canReach(s))continue;   // 2026-12-18: 나와 좌석 사이에 선 사람이 있으면 뜨지 않는다
     for(const q of g.ps){const go=q.state==="toSeat"&&q.target===s&&!q.soWin&&!q.mvWalk&&hyp(q.x-s.fx,q.y-s.fy)>12,eye=q.state==="standing"&&q.contend===s&&q.ct!=null;
       if((go||eye)&&!q.elder&&d<bd){bd=d;best=[s,q];}}}
   if(!best)return;const [s,o]=best;soStart(s,o,playerSlot()===s,"approach");}
@@ -4648,7 +4650,7 @@ function soResolve(ch,zone){   // ch: "press"(E·1, zone은 시뮬레이션 봇�
   const w=soGreenW(g,so),u=soU(so),gc=soC(so,w);g.so=null;const s=so.s,o=so.opp,P=g.pl;g.soLast={id:o.id,z:ch==="press"?zone||soJudge(u,w,gc):ch,per:o.per};   // 2026-12-14: 3D에서 맞수의 결과 반응
   g.soCd=TUNE.soGap;s.soDone=g.st;   // 다음 눈치 순간까지 간격, 같은 자리는 이 구간에서 다시 뜨지 않음 (2026-12-15 오류 수정: 502de67부터 위 줄 주석 뒤에 붙어 실행되지 않았다)
   const oppSits=()=>{for(const q of g.ps)if(q!==o&&q.contend===s){q.contend=null;q.ct=null;}commitSeat(o,s);o.soWin=true;s.soTo=o;};
-  const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(o.state==="toSeat"){o.state="standing";o.target=null;o.hx=o.x;o.hy=o.y;o.stk=0;o.lastD=null;}if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"밀치고 앉음 · 민폐 +"+Math.round(n)});}trySit(s,true);};
+  const meSits=(n)=>{o.contend=null;o.ct=null;o.cool=4;if(o.state==="toSeat"){o.state="standing";o.target=null;o.hx=o.x;o.hy=o.y;o.stk=0;o.lastD=null;}if(n){g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"밀치고 앉음 · 민폐 +"+Math.round(n)});}soWalkTo(s);};
   const res=(txt,c)=>{g.soRes={txt,c,t:1.4};};
   if(ch==="press"){const z=zone||soJudge(u,w,gc);
     if(z==="green"){say(o,pick(["(먼저 앉으세요)","…","(머쓱)"]));res("깔끔!","good");sfx("good");ev("soClean",{arch:o.arch});meSits(0);}
@@ -5065,7 +5067,7 @@ function sitRange(){return 46*(1+.25*sk("hip"))*(1+.08*(stat("agi")-3));}
 // 앉을 수 있는 자리: 좌석 앞줄에 서 있고, 나와 좌석 사이에 다른 사람이 없어야 한다 (뒷줄에서 E로 새치기 불가)
 function canReach(s){
   const P=G.pl,dx=Math.abs(P.x-s.fx),dy=Math.abs(P.y-s.fy);
-  if(s.rival==="player"&&!P.seat&&hyp(dx,dy)<=TUNE.rivalR)return true;   // v1.5 01-1: 맞수는 정면이 아니어도 옆·뒤에서 도전할 수 있다
+  if(meChal(s))return true;   // v1.5 01-1: 맞수는 정면이 아니어도 옆·뒤에서 도전할 수 있다 (2026-12-18: TUNE.rivalMeR 안, 사이에 선 사람이 없을 때만)
   if(dx>sitRange()*.75||dy>18)return false;
   for(const q of G.ps){
     if(q.state!=="standing"&&q.state!=="toSeat")continue;
@@ -5074,6 +5076,25 @@ function canReach(s){
   }
   return true;
 }
+/* 2026-12-18 기획자 승인(맞수·눈치 순간으로 너무 먼 곳에서 앉던 것): 나와 좌석 사이에 서 있는 사람이 있으면 도전할 수 없다.
+   나에서 좌석(앉는 자리)까지의 선에서 12px 안에 서 있는(또는 자리로 가는) 사람이 있으면 막힘. 사이 칸·문 옆 기둥(01-1)은 앞사람과 나란히 다투는 칸이라 막히지 않는다 */
+function seatBlocked(s){
+  const g=G,P=g.pl,mg=playerGap();if(mg&&mg.seats.includes(s))return false;
+  if(isEndSeat(s)&&s.zone>=0&&s.zone<=2){const px=s.k===0?DOORS[s.zone].x+DOOR_W:DOORS[s.zone+1].x,py=s.side==="top"?POLE_Y[0]:POLE_Y[1];if(hyp(P.x-px,P.y-py)<=30)return false;}
+  const vx=s.x-P.x,vy=s.y-P.y,L2=vx*vx+vy*vy||1;
+  for(const q of g.ps){if(q.state!=="standing"&&q.state!=="toSeat")continue;const t=clamp(((q.x-P.x)*vx+(q.y-P.y)*vy)/L2,0,1);if(t>.15&&hyp(P.x+vx*t-q.x,P.y+vy*t-q.y)<12)return true;}
+  return false;}
+const meChal=s=>s.rival==="player"&&!G.pl.seat&&hyp(G.pl.x-s.fx,G.pl.y-s.fy)<=TUNE.rivalMeR&&!seatBlocked(s);   // 내가 맞수로 도전할 수 있다
+/* 2026-12-18: 눈치 순간에서 이겼는데 앞줄이 아니면 순간 이동하지 않고 TUNE.soWalkT초 걸어가 앉는다. 그동안 그 자리는 내 것(s.yg: 아무도 앉지 않는다), 조작은 받지 않는다 */
+function soWalkTo(s){
+  const g=G,P=g.pl;if(Math.abs(P.x-s.fx)<=sitRange()*.75&&Math.abs(P.y-s.fy)<=18||!(TUNE.soWalkT>0)){trySit(s,true);return;}
+  s.yg=true;for(const q of g.ps){if(q.contend===s){q.contend=null;q.ct=null;}if(q.state==="toSeat"&&q.target===s){q.state="standing";q.target=null;q.hx=q.x;q.hy=q.y;}}
+  g.soWalk={s,t:0,T:TUNE.soWalkT,x0:P.x,y0:P.y};P.vx=P.vy=P.wx=P.wy=0;P.turn=null;P.screen=null;}
+function soWalkTick(rdt){
+  const g=G,w=g.soWalk,P=g.pl;if(!w)return;const s=w.s;
+  if(P.seat||s.occ||g.ending!=null){s.yg=false;g.soWalk=null;return;}
+  w.t+=rdt;const k=clamp(w.t/w.T,0,1);P.x=w.x0+(s.fx-w.x0)*k;P.y=w.y0+(s.fy-w.y0)*k;P.vx=P.vy=P.wx=P.wy=0;P.face=Math.atan2(s.fy-w.y0,s.fx-w.x0);P.walk+=rdt*10;
+  if(k>=1){s.yg=false;g.soWalk=null;trySit(s,true);}}
 function nearestFreeSeat(){
   let best=null,bd=1e9;
   for(const s of G.seats)if((seatFree(s)||(s.bagBy==="player"||s.stain)&&!s.occ&&!s.exiting)&&canReach(s)){const d=hyp(G.pl.x-s.fx,G.pl.y-s.fy);if(d<bd){bd=d;best=s;}}   // v1.51 특수 승객 시험판: 가방을 몸으로 막아 낸 자리는 잠깐 나만 앉는다
@@ -5081,6 +5102,7 @@ function nearestFreeSeat(){
 }
 function trySit(target,force){   // force: 눈치 순간(v1.5 01-4)에서 이긴 자리. 앞줄이 아니어도 앉는다
   const g=G,pl=g.pl;
+  if(g.soWalk&&!force)return;   // 2026-12-18: 눈치 순간에서 이겨 걸어가는 중
   if(g.so&&!pl.seat&&!force){soResolve("press");return;}   // 눈치 순간의 E는 타이밍 누르기 (2026-12-10)
   if(pl.seat){
     if(g.yieldEv&&g.yieldEv.active){ // 양보
@@ -5227,7 +5249,7 @@ function update(rdt){
   g.door+=((g.doorOpen?1:0)-g.door)*Math.min(1,rdt*6);
   if(g.phase==="run")g.scroll+=dt*clamp(Math.min(g.t,runT()-g.t)*1.2,0,1)*520;
   for(let i=g.timers.length-1;i>=0;i--){g.timers[i].t-=dt;if(g.timers[i].t<=0){const f=g.timers[i].fn;g.timers.splice(i,1);f();}}
-  if(g.ending==null){g.rivT=(g.rivT||0)-dt;if(g.rivT<=0){g.rivT=.5;rivalsTick(g);}aimFrame(g,dt);if(g.soCd>0)g.soCd-=dt;soScan(g);soTick(rdt,dt);yieldGoTick(dt);}   // v1.5 01 자리 경쟁
+  if(g.ending==null){g.rivT=(g.rivT||0)-dt;if(g.rivT<=0){g.rivT=.5;rivalsTick(g);}aimFrame(g,dt);if(g.soCd>0)g.soCd-=dt;soScan(g);soTick(rdt,dt);soWalkTick(rdt);yieldGoTick(dt);}   // v1.5 01 자리 경쟁
   if(g.ending!=null){g.ending-=rdt;if(g.ending<=0){endLeg(null);return;}}
   else if(g.phase==="run"){
     let ban=null;
@@ -5409,7 +5431,7 @@ function update(rdt){
       pl.brace=ok&&hr.hold;pl.grip=grip&&hr.hold;pl.phone=hr.phone;}   // 휴대용 손잡이 (10): 손잡이가 없는 곳에서 절반 효과. 손이 모자라면 손잡이나 휴대폰 중 하나가 꺼진다 (20)
     let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iy=(keys.KeyS?1:0)-(keys.KeyW?1:0);
     if(view==="q"){const fw=-iy,rt=ix,gc=Math.cos(pl.gaze),gs=Math.sin(pl.gaze);ix=gc*fw-gs*rt;iy=gs*fw+gc*rt;if(Math.abs(ix)<1e-6)ix=0;if(Math.abs(iy)<1e-6)iy=0;}   // 3D: W는 시선 방향으로
-    if(pl.brace||pl.grip)ix=iy=0;
+    if(pl.brace||pl.grip||g.soWalk)ix=iy=0;
     if(pl.turn){if(!keys.KeyA&&!keys.KeyD&&!keys.KeyW&&!keys.KeyS)pl.turnRel=true;
       if(!pl.turnRel)ix=iy=0;else if(ix||iy){pl.turn=null;pl.screen=null;}
       if(pl.turn&&!ix&&!iy){const s=pl.turn.s,k=Math.min(1,rdt*14);pl.x+=(pl.turn.x-pl.x)*k;pl.y+=(s.fy-pl.y)*k;}}   // 길 터 주기: 반걸음 옆으로 미끄러지듯 비켜 선다
@@ -5429,7 +5451,7 @@ function update(rdt){
       if(d<=2||s.t<=0)pl.into=null;}
     constrain(pl);
     myCar(g,rdt,movers);
-    for(const q of pl.into?[]:movers){
+    for(const q of pl.into||g.soWalk?[]:movers){
       if(q.state==="gone"||(q.state==="boarding"&&q.step===0)||(q.state==="leaving"&&(q.step!==0||pl.turn))||q.flrL)continue;   // 좌석에서 막 일어난 사람은 나를 밀지 않는다. 시험판 4차: 바닥에 누운 승객은 stickTick이 따로 (밟기·바늘)
       const dx=pl.x-q.x,dy=pl.y-q.y,d=hyp(dx,dy),R=((pl.screen&&q.slot?18:26)*bodyK()+(g.mod.radius||0))*(g.squeeze>0?EXCUSE.shrink:1);   // 잠시만요로 비집는 동안 좁게   // 2026-12-08 플레이 의견(캐릭터끼리 너무 겹친다): 나와 승객이 맞닿는 거리 20 → 26px, 좌석 앞을 몸으로 막을 때 14 → 18px(가정값). 승객끼리는 31px
       if(d<R&&d>.01){
