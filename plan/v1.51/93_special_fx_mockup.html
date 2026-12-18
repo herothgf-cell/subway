@@ -12,6 +12,12 @@
 .ctl button.go{background:#00A84D;border-color:#00A84D;color:#fff;font-weight:700}
 .ctl input[type=range]{width:220px}
 .ctl label{font-size:12.5px;color:#aeb7c2}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:12px;margin:12px 0}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.shots img,.shots svg{display:block;width:100%;height:auto;border-radius:6px}
+.shots figcaption{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.5}
+.shots figcaption b{color:var(--ink,inherit)}
 </style></head>
 <body><div class="wrap">
 <header class="doc"><div class="line"><span class="num">93</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">시안</span><span class="tag">2026-12-18</span></div>
@@ -22,6 +28,40 @@
 <li>기획자: 당하면 체력을 더 깎이게. 대응은 단순 선택지도 있지만 요소별로 간단한 미니게임이나, 자리에 앉을 때 맞수와 겨루는 것 같은 타이밍 요소</li>
 </ul>
 
+<h2>게임 화면 (dev에 들어간 모습)</h2>
+<ul>
+<li>기획자 2026-12-18: 시안은 게임 이미지를 참고해서 → 아래는 실제 게임 화면(<code>?dev=1&amp;base=1&amp;stick=1&amp;sta=1&amp;ctl=1</code>, 2026-12-18에 찍음). 만남 연출과 타이밍 놀이는 이미 dev에 들어가 있음</li>
+<li>직접 보기: <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1&amp;stick=1&amp;sta=1&amp;ctl=1">이 주소</a>에서 개발툴 "지금 붙이기"</li>
+</ul>
+<div class="shots">
+<figure><img src="img/bp_warn.jpg" alt="예고" loading="lazy"><figcaption><b>예고</b>: 백팩 승객이 다가오기 전 주인공의 독백 "…백팩이 이쪽으로 온다"</figcaption></figure>
+<figure><img src="img/bp_needle.jpg" alt="바늘 멈추기" loading="lazy"><figcaption><b>바늘 멈추기</b>(백팩): 이름표 "백팩 승객"과 남은 시간 고리, "가방이 돈다!" 바늘 게이지, 그 아래 선택 띠(말 걸기 / 버티기 / 옮기기)</figcaption></figure>
+<figure><img src="img/bp_hit.jpg" alt="당한 순간" loading="lazy"><figcaption><b>당한 순간</b>: 만화 글자 "퍽!", 체력 게이지 곁의 "-6", 화면 가장자리의 붉은 번쩍</figcaption></figure>
+<figure><img src="img/smell.jpg" alt="누르고 버티기" loading="lazy"><figcaption><b>누르고 버티기</b>(냄새나는 승객): 이름표, 화면 가운데의 숨 게이지, 띠의 "Space 누르고 있으면 숨 참기"</figcaption></figure>
+<figure><img src="img/brawl.jpg" alt="승객끼리 다툼" loading="lazy"><figcaption><b>승객끼리 다툼</b>: 만화 먼지구름과 별, "!#@?" 말풍선</figcaption></figure>
+</div>
+<ul>
+<li>찍지 못한 것: 만남 연출의 어두워지는 순간(0.5초라 잡기 어려움), 가방 던지는 승객의 줄어드는 원, 큰 소리 승객이 붙었을 때의 큰 얼굴, 구경거리 승객, 호통치는 어르신</li>
+</ul>
+
+<h2>새 놀이의 시안 (게임 화면 위에 얹음)</h2>
+<ul>
+<li>7장의 "특수 승객별 미니게임 정리"에서 새로 넣거나 바꾸자는 놀이 넷. 실제 게임 화면 위에 놀이 창만 얹어 그림. 창의 자리와 모양은 지금의 바늘 게이지와 같게</li>
+<li>아직 만들지 않음. 승인 대기</li>
+</ul>
+<div class="shots">
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="취객이 기대 올 때의 좌우로 균형 잡기"><image href="img/base.jpg" width="960" height="540"/>
+<g font-family="inherit" font-weight="800"><rect x="625.0" y="157" width="50" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="650" y="175" font-size="14" text-anchor="middle" fill="#1f2a44">취객</text><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">기대 온다!</text><rect x="386" y="401" width="200" height="14" rx="7" fill="#333"/><rect x="456" y="401" width="60" height="14" fill="#00A84D"/><rect x="468" y="395" width="5" height="26" fill="#fff"/><rect x="596" y="397" width="28" height="22" rx="5" fill="#F2B705"/><text x="610.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">A</text><rect x="630" y="397" width="28" height="22" rx="5" fill="#fff"/><text x="644.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">D</text><rect x="262" y="434" width="436" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="278" y="459" font-size="14" fill="#F2B705">취객이 붙었다</text><rect x="392" y="441" width="96" height="26" rx="13" fill="#fff"/><circle cx="406" cy="454" r="9" fill="#1f2a44"/><text x="406" y="459" font-size="11" text-anchor="middle" fill="#fff">1</text><text x="420" y="459" font-size="13" fill="#1f2a44">받아 주기</text><rect x="494" y="441" width="84" height="26" rx="13" fill="#fff"/><circle cx="508" cy="454" r="9" fill="#1f2a44"/><text x="508" y="459" font-size="11" text-anchor="middle" fill="#fff">2</text><text x="522" y="459" font-size="13" fill="#1f2a44">버티기</text><rect x="584" y="441" width="84" height="26" rx="13" fill="#fff"/><circle cx="598" cy="454" r="9" fill="#1f2a44"/><text x="598" y="459" font-size="11" text-anchor="middle" fill="#fff">3</text><text x="612" y="459" font-size="13" fill="#1f2a44">옮기기</text></g></svg><figcaption><b>좌우로 균형 잡기</b>(취객): 흔들리는 바늘을 A·D로 가운데 초록 칸에 2초 유지. 지금은 놀이 없이 띠만 있음</figcaption></figure>
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="등을 두드리는 박자 맞추기"><image href="img/base.jpg" width="960" height="540"/>
+<g font-family="inherit" font-weight="800"><rect x="625.0" y="157" width="50" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="650" y="175" font-size="14" text-anchor="middle" fill="#1f2a44">취객</text><text x="650" y="150" font-size="20" text-anchor="middle" fill="#1f2a44" stroke="#fff" stroke-width="4" paint-order="stroke">우욱…</text><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">등을 두드린다</text><circle cx="440" cy="408" r="10" fill="#00A84D"/><circle cx="482" cy="408" r="10" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="482" cy="408" r="16" fill="none" stroke="#F2B705" stroke-width="2.5"/><circle cx="524" cy="408" r="10" fill="none" stroke="#fff" stroke-width="2.5" opacity=".5"/><rect x="604" y="397" width="56" height="22" rx="5" fill="#F2B705"/><text x="632.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">Space</text></g></svg><figcaption><b>박자 맞추기</b>(토하는 취객, 바닥에 누운 승객, 구경거리 승객, 손잡이 운동): 노란 고리가 흰 원에 겹칠 때마다 Space. 두세 번</figcaption></figure>
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="다투는 둘을 떼어 놓는 번갈아 누르기"><image href="img/base.jpg" width="960" height="540"/>
+<g font-family="inherit" font-weight="800"><g transform="translate(700,250)"><path d="M-80 30 q-40 -14 -24 -52 q-10 -40 32 -40 q18 -34 56 -14 q40 -18 54 18 q38 14 16 50 q14 38 -30 40 q-22 26 -54 8 q-34 16 -50 -10z" fill="#ece7dc" stroke="#1f2a44" stroke-width="3"/><text x="-10" y="-6" font-size="26" text-anchor="middle" fill="#E5484D">#@!</text></g><rect x="649.0" y="137" width="102" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="700" y="155" font-size="14" text-anchor="middle" fill="#1f2a44">다투는 승객</text><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">둘을 떼어 놓는다</text><rect x="424" y="401" width="160" height="14" rx="7" fill="#333"/><rect x="424" y="401" width="98" height="14" rx="7" fill="#00A84D"/><rect x="596" y="397" width="28" height="22" rx="5" fill="#fff"/><text x="610.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">A</text><rect x="630" y="397" width="28" height="22" rx="5" fill="#F2B705"/><text x="644.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">D</text></g></svg><figcaption><b>번갈아 누르기</b>(다툼 말리기, 얼룩 닦기, 문 앞 비집고 나가기): A와 D를 번갈아 빨리 눌러 게이지를 채움. 지금 다툼은 바늘 멈추기</figcaption></figure>
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="겉옷을 알맞은 높이에서 놓는 누르다 떼기"><image href="img/base.jpg" width="960" height="540"/>
+<g font-family="inherit" font-weight="800"><rect x="159.5" y="137" width="141" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="230" y="155" font-size="14" text-anchor="middle" fill="#1f2a44">좌석에 누운 승객</text><rect x="150" y="262" width="150" height="26" rx="10" fill="#6C8FD6" stroke="#1f2a44" stroke-width="3" opacity=".9"/><path d="M160 228 h130 l14 22 h-158z" fill="#8a6fc7" stroke="#1f2a44" stroke-width="3"/><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">겉옷을 내린다</text><rect x="412" y="401" width="170" height="14" rx="7" fill="#333"/><rect x="412" y="401" width="118" height="14" rx="7" fill="#7FB7E8"/><rect x="528" y="401" width="30" height="14" fill="#00A84D"/><rect x="594" y="397" width="68" height="22" rx="5" fill="#F2B705"/><text x="628.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">Space 떼기</text></g></svg><figcaption><b>누르다 떼기</b>(좌석에 누운 승객): Space를 누르는 동안 겉옷이 내려가고, 초록 높이에서 떼면 덮임. 멘붕 심호흡과 같은 틀. 지금은 바늘 멈추기</figcaption></figure>
+</div>
+
+<h2>처음에 그린 시안 (게임 화면이 아님)</h2>
+<ul><li>게임에 넣기 전에 따로 그린 그림. 만남 연출의 세 가지 안을 견줘 볼 수 있어 남겨 둠</li></ul>
 <div id="stage">
 <canvas id="cv" width="960" height="540" role="img" aria-label="좌석 앞에 선 내 캐릭터 곁으로 특수 승객이 다가온다. 화면이 그 승객을 잡아 보여 주고, 아래에 타이밍 게이지가 뜬 뒤 성공하면 피하고 실패하면 부딪혀 체력이 깎인다"></canvas>
 <div class="ctl">
