@@ -636,6 +636,7 @@ function soMe(g,P,dt,time){   // 내 몸: 같은 박자로 좌석 쪽으로 기�
   if(A&&A.z==="tooEarly"){const age=time-A.t0;if(age<.6){const k=Math.sin(Math.min(1,age/.6)*Math.PI)*.28,ry=me.hold.rotation.y;me.hold.position.x-=Math.sin(ry)*k;me.hold.position.z-=Math.cos(ry)*k;me.p3.torso.rotation.x-=.25*k/.28;}}}
 function syncPerson(p,dt,time,camX,camZ,fx,fz){
   const u=unitFor(p),p3=u.p3,T=u.T,h=(p3.o.h||1)*(p.kid?.64:1);   // 현장학습 어린이는 작게 (2026-12-04)
+  if(u.flrZ)u.flrZ.visible=!!p.flrL;   // v1.51 시험판 4차: 바닥에 누운 승객의 "z" (일어나면 없앰)
   {const sx=X(p.seat?p.seat.x:p.x)-camX,sz=Z(p.seat?p.seat.y:p.y)-camZ;   // 카메라 뒤에 있으면 그리지도, 움직이지도 않는다
     if(sx*fx+sz*fz<-.7||(p.state!=="seated"&&typeof G!=="undefined"&&G&&G.pl.seat&&sx*sx+sz*sz<.3*.3)){u.hold.visible=false;u.lx=p.x;u.ly=p.y;return;}}   // 앉아 있을 때 카메라와 겹친 승객은 그리지 않는다 (개선점: 앞사람이 너무 가까움)
   p3.root.rotation.set(0,0,0);p3.root.position.set(0,0,0);p3.torso.position.y=0;p3.root.scale.setScalar(h);
@@ -667,6 +668,9 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     u.hold.position.set(X(p.x),0,Z(visY(p.x,p.y)));u.hold.rotation.y=0;u.ry=0;u.hold.visible=true;actOff(u);
     C.setSit(p3,false);T.stand(p3,time);for(const l of p3.legs)l.th.rotation.z=0;
     p3.root.rotation.set(0,0,(p.flrL.dir||1)*Math.PI/2);p3.root.position.set(0,.15,0);p3.eyes("closed");p3.torso.rotation.z=0;
+    if(!u.flrZ){u.flrZ=new THREE.Sprite(new THREE.SpriteMaterial({map:C.canvasTex(160,160,x=>{x.fillStyle=C.INK;x.strokeStyle="#fff";x.lineJoin="round";for(const [f,zx,zy,lw] of[[86,18,140,12],[60,76,84,10],[42,116,42,8]]){x.font="700 "+f+"px Gaegu";x.lineWidth=lw;x.strokeText("z",zx,zy);x.fillText("z",zx,zy);}}),transparent:true,depthWrite:false,depthTest:false}));u.flrZ.scale.set(.6,.6,1);u.flrZ.renderOrder=5;u.hold.add(u.flrZ);}   // 조는 승객과 같은 "z"에 흰 테두리. 사람들에 가려도 보이게 그린다 (멀리서도 찾는다)
+    u.flrZ.position.set(-(p.flrL.dir||1)*.55,STICK.flrZH+Math.sin(time*2+(p.ph||0))*.04,0);
+    {const F=typeof G!=="undefined"&&G&&G.flr,Pl=G&&G.pl;u.flrZ.material.opacity=F&&F.p===p&&Pl&&!Pl.seat?clamp((flrSeg(F,Pl.x,Pl.y).d-STICK.flrHintR)/40,0,1):1;}   // 가까이(안내 "E 깨우기 · Space 넘기"가 뜨는 70px 안)에서는 걷힌다: 앞사람 얼굴에 겹쳐 보이지 않게
     u.lx=p.x;u.ly=p.y;if(u.gh>0){u.gh=0;ghost(u,0);}
   }else{
     let x=p.x+(p.state==="standing"?(p.sway||0):0),y=visY(p.x,p.y),lean=0;
@@ -682,6 +686,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(T.key!=="sleeper")p3.eyes(p3.o.eyes||"open");
     const sp=Math.hypot(p.x-u.lx,p.y-u.ly)*S/Math.max(dt,.001);u.spd+=(Math.min(1,sp/.7)-u.spd)*Math.min(1,dt*8);u.lx=p.x;u.ly=p.y;
     u.walk+=dt*10*u.spd;if(u.spd>.05&&!p.chair)legs(p3,u.walk,u.spd);
+    if(p.flrLeg>0){legs(p3,u.walk,1.6);p3.root.position.y+=.04;}   // v1.51 시험판 4차: 바닥에 누운 승객을 넘으며 다리를 높이 든다
     if(lean)p3.torso.rotation.x+=.2*lean;
     u.yk=p.yieldT>0?Math.min(1,(u.yk||0)+dt*6):Math.max(0,(u.yk||0)-dt*4);if(u.yk)p3.torso.rotation.x+=(p.slot?.24:.1)*u.yk;   // 잠시만요: 손잡이 잡은 사람은 좌석 쪽으로 상체를 젖히고, 비켜 선 사람은 살짝 숙인다 (2026-12-01)
     // 손잡이 잡은 승객 (2026-11-30): 좌석 앞에 선 승객은 그 좌석 위 고리를 잡는다(한 손이 비는 차림만, 80%). 내릴 준비(p.prep)나 두리번(p.fk) 중에는 손을 놓는다.
@@ -705,7 +710,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
   if(p.sp==="drunk"){const th=u.hold.rotation.y,tilt=(dir,k)=>{p3.root.rotation.z+=-dir*k*Math.cos(th);p3.root.rotation.x+=dir*k*Math.sin(th);};   // 취객 (06): 월드 x 방향으로 몸을 기울인다
     if(p.state==="seated"){const c=((time+p.ph*3)%4.5)/4.5,k=c<.3?0:c<.6?(c-.3)/.3:c<.85?1:1-(c-.85)/.15;tilt(p.dzDir||1,.36*k);p3.neck.rotation.x+=.35*k;p3.eyes(k>.4?"closed":p3.o.eyes||"open");}   // C. 꾸벅꾸벅 졸다 옆자리로 기운다
     else if(p.state==="standing"){tilt(1,Math.sin(time*2.6+p.ph)*.13);if(p.lurch>0)tilt(p.ldir,.32*Math.min(1,p.lurch/.2));if(p.drWarn)p3.root.rotation.y+=Math.sin(time*26)*.14;
-      if(p.vomW){tilt(1,Math.sin(time*7+p.ph)*.12);p3.torso.rotation.x+=.3;p3.neck.rotation.x+=.15;C.reach(p3.arms[1],V(.05,.5,.2));C.reach(p3.arms[-1],V(-.1,.08,.22));}}}   // 4차 토하는 예고: 입을 막고 비틀거린다   // A. 비틀거림, D. 쏠리기 직전 들썩임과 쏠림
+      if(p.vomW){tilt(1,Math.sin(time*7+p.ph)*.24);p3.root.rotation.y+=Math.sin(time*5.3+p.ph)*.18;p3.torso.rotation.x+=.3;p3.neck.rotation.x+=.15;C.reach(p3.arms[1],V(.05,.5,.2));C.reach(p3.arms[-1],V(-.1,.08,.22));}}}   // 4차 토하는 예고: 입을 막고 비틀거린다   // A. 비틀거림, D. 쏠리기 직전 들썩임과 쏠림
   // 2026-12-04 특수 승객 2차: 통로 판매원은 물건을 담은 판을 두 손으로 앞에 든다
   if(p.sp==="vendor"&&!u.tray){const tg=new THREE.Group();tg.add(C.box(.5,.05,.3,"#c9a26b"));
     [["#e5484d",-.15],["#3f63a0",0],["#f2b705",.15]].forEach(([c,x])=>{const b=C.box(.11,.08,.16,c);b.position.set(x,.065,0);tg.add(b);});
@@ -1019,7 +1024,8 @@ function syncMe(g,dt,time){
     if(!(on&&ha>0)&&pa<=0&&!brief)C.reach(p3.arms[1],V(.09,.17,.19));if(!on)p3.torso.rotation.x=-.06;   // 손잡이를 잡거나 휴대폰·서류 가방을 든 팔은 그대로 둔다
     if(!(on&&ha<0)&&pa>=0)C.reach(p3.arms[-1],V(-.07,.11,.21));p3.neck.rotation.set(.12,clamp(ph,-.75,.75),0);}
   const sp=Math.hypot(P.x-me.lx,P.y-me.ly)*S/Math.max(dt,.001),k=Math.min(1,sp/1.2);me.lx=P.x;me.ly=P.y;const ct=typeof comboTier==="function"?comboTier():0;me.walk+=dt*11*k*(1+.05*ct);legs(p3,me.walk,k);
-  if(ct&&k>.05)p3.root.position.y+=Math.abs(Math.sin(me.walk))*.011*ct*k;   // 루틴 콤보 (12의 4장): 콤보가 높을수록 걸음이 가볍다 (통통 튀는 걸음, 연출만)
+  if(ct&&k>.05)p3.root.position.y+=Math.abs(Math.sin(me.walk))*.011*ct*k;
+  {const fo=typeof STICK_ON!=="undefined"&&STICK_ON&&g.flr&&g.flr.over;if(fo){const f=Math.min(1,fo.t/STICK.flrOverT),sn=Math.sin(f*Math.PI);p3.root.position.y+=.14*sn;legs(p3,f*Math.PI*2,1.8);p3.torso.rotation.x+=.12*sn;}}   // v1.51 시험판 4차: 조심히 넘을 때 다리를 크게 들며 살짝 떠오른다   // 루틴 콤보 (12의 4장): 콤보가 높을수록 걸음이 가볍다 (통통 튀는 걸음, 연출만)
   if(typeof STA_ON!=="undefined"&&STA_ON){const v=g.stamina,w=v<25&&k<.12?1:0;me.staK=(me.staK||0)+(w-(me.staK||0))*Math.min(1,dt*4);const q=me.staK;   // v1.51 02 체력 표현: 25 아래 멈춰 서면 무릎을 짚음(손잡이를 잡고 있으면 팔에 매달린 자세), 10 아래 휘청임 (그림만, 앉으면 풀림)
     if(q>.01){if(on){p3.torso.rotation.x+=.22*q;p3.neck.rotation.x+=.3*q;p3.root.position.y-=.06*q;}
       else{p3.torso.rotation.x+=.7*q;p3.neck.rotation.x-=.3*q;p3.root.position.y-=.1*q;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.17,lerp(-.04,-.5,q),lerp(.04,.32,q)));}}
@@ -1120,6 +1126,13 @@ function overlay(g,time){
       if(m.wipe!=null){ctx.lineWidth=6;ctx.strokeStyle="rgba(20,24,28,.6)";ctx.beginPath();ctx.arc(q[0],q[1],28,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(q[0],q[1],28,-Math.PI/2,-Math.PI/2+TAU*m.wipe);ctx.stroke();   // 앉을 자리 "E" 표시(반지름 19) 바깥 둘레
         ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("닦는 중",q[0],q[1]+44);ctx.fillStyle="#fff";ctx.fillText("닦는 중",q[0],q[1]+44);}
       else if(m.hint){const t="E 길게: 닦기";ctx.font="800 13px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-46,w,24,12);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],q[1]-33);}}
+    else if(m.k==="sick"){const fc=m.p.face||0,cx=R.cam.position.x-X(m.p.x),cz=R.cam.position.z-Z(m.p.y),cd=Math.hypot(cx,cz)||1;if((Math.cos(fc)*cx+Math.sin(fc)*cz)/cd<.55)continue;   // 얼굴이 카메라 쪽(약 ±57°)을 볼 때만
+      const q=headQ(m.p,.1),q2=headQ(m.p,.3);if(!q||!q2)continue;   // 4차 토하는 예고: 얼굴에 만화식 초록빛, 이마의 세로줄, 부푼 볼 (얼굴이 이쪽을 볼 때만)
+      if(!(R.fp>.5)&&R.me&&R.me.hold.visible&&R.me.p3){R.me.p3.neck.getWorldPosition(OLV);const a=proj(OLV.x,OLV.y+.15,OLV.z),b=proj(OLV.x,OLV.y+.4,OLV.z);if(a&&b&&Math.hypot(q[0]-a[0],q[1]-a[1])<Math.abs(a[1]-b[1])*1.1)continue;}   // 어깨 너머에서 내 머리에 가려 있으면 그리지 않는다 (내 뒤통수에 얼굴이 그려지지 않게)
+      const k=clamp(Math.abs(q[1]-q2[1])/.2,40,900)/160,pf=1+.12*Math.sin(time*9);ctx.save();ctx.globalAlpha=m.a;
+      ctx.fillStyle="rgba(110,180,80,.45)";ctx.beginPath();ctx.ellipse(q[0],q[1]-6*k,22*k,17*k,0,0,TAU);ctx.fill();
+      ctx.strokeStyle="#3d7a34";ctx.lineWidth=2.5*k;ctx.lineCap="round";for(const dx of[-9,-3,3,9]){ctx.beginPath();ctx.moveTo(q[0]+dx*k,q[1]-24*k);ctx.lineTo(q[0]+dx*k,q[1]-13*k);ctx.stroke();}
+      ctx.fillStyle="#c5e39a";ctx.strokeStyle="#1f2a44";ctx.lineWidth=2*k;for(const sx of[-1,1]){ctx.beginPath();ctx.arc(q[0]+sx*14*k,q[1]+6*k,8.5*k*pf,0,TAU);ctx.fill();ctx.stroke();}ctx.restore();}
     else if(m.k==="blush"){const fc=m.p.seat?(m.p.seat.side==="top"?Math.PI/2:-Math.PI/2):m.p.face||0;if(Math.cos(fc)*(P.x-m.p.x)+Math.sin(fc)*(P.y-m.p.y)<0)continue;const q=headQ(m.p,.1);if(!q)continue;ctx.save();ctx.globalAlpha=.65*m.a;ctx.fillStyle="#ff6f91";for(const sx of[-1,1]){ctx.beginPath();ctx.ellipse(q[0]+sx*11,q[1]+4,8,5,0,0,TAU);ctx.fill();}ctx.restore();}}   // 3차: 얼굴이 붉어짐 (얼굴이 이쪽을 볼 때만)
   for(const m of SM){if(m.k==="flrHint"){const q=proj(X(m.x),.5,Z(visY(m.x,m.y)));if(!q)continue;const t="E 깨우기 · Space 넘기";   // 4차: 바닥에 누운 승객 곁에서 할 수 있는 일 (3차 얼룩 "E 길게: 닦기"와 같은 모양)
       ctx.font="800 13px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-46,w,24,12);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],q[1]-33);}
