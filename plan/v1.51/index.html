@@ -46,7 +46,7 @@
 </table></div>
 
 <h2>지금 게임에 들어간 것 (2026-12-17)</h2>
-<p class="note">본편(<a href="https://herothgf-cell.github.io/subway/?dev=1">?dev=1</a>, 스위치 없음)은 v1.5 그대로다. 아래는 모두 <b>시험판 스위치</b> 뒤에만 있고, 스위치가 꺼져 있으면 움직임이 같다(검사 72개 통과, 같은 시드의 시뮬레이션 결과 같음). 값은 개발용 패널(<code>`</code> 키) 표시 탭에서 바꾸며 저장하지 않는다.</p>
+<p class="note"><b>주소 (2026-12-18부터)</b>: <a href="https://herothgf-cell.github.io/subway/?dev=1">?dev=1</a>만으로 아래 시험판이 모두 켜진다. 본편(v1.5 그대로)은 <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1">?dev=1&amp;base=1</a>. 표의 "켜지는 주소"는 <code>base=1</code>일 때 하나씩 켜는 스위치다. 아래는 모두 <b>시험판 스위치</b> 뒤에만 있고, 스위치가 꺼져 있으면 움직임이 같다(검사 72개 통과, 같은 시드의 시뮬레이션 결과 같음). 값은 개발용 패널(<code>`</code> 키) 표시 탭에서 바꾸며 저장하지 않는다.</p>
 <div class="tw"><table>
 <tr><th>무엇</th><th>항목</th><th>켜지는 주소</th><th>커밋</th><th>상태</th></tr>
 <tr><td>만원 지하철 시험판: 밀도(최소 116명), "잠시만요" 기본 장착(대기 4초), 모든 역의 내리는·타는 물결, 물결 타기</td><td><a href="90_packed_variant_v151.html">90</a>-1</td><td><code>?dev=1&amp;crush=1</code></td><td>833510f</td><td><span class="st ok">구현됨</span></td></tr>
@@ -59,9 +59,13 @@
 <tr><td>어깨 너머 카메라의 거리</td><td>01-9</td><td>같음</td><td>89195f2</td><td>패널에 값만(기본은 지금 값)</td></tr>
 <tr><td>특수 승객 "따라붙는 시간": 백팩·취객·통로 판매가 내 곁에 와서 방해(붙는 시간 25초와 남은 시간 고리, 예고 2초, 한 번 따라옴, 통근마다 한 번, 서 있을 때도 선택 띠)</td><td><a href="05_daily_surprise_v151.html">05</a>-13 가안</td><td><code>?dev=1&amp;stick=1</code></td><td>5a8bd10</td><td><span class="st ok">시험판에 구현</span> 구현 세션이 정한 값은 05 문서 9장(기획자 확인 전)</td></tr>
 <tr><td>가방 던지는 승객: 빈자리가 나면 예고 1.5초 뒤 가방을 던져 자리를 맡음. 몸으로 막기 / 건네고 앉기 / 양보</td><td>05-16의 하나</td><td>같음</td><td>5a8bd10</td><td><span class="st ok">시험판에 구현</span></td></tr>
+<tr><td>주소 묶기: <code>?dev=1</code>에 시험판 셋 모두, <code>?dev=1&amp;base=1</code>은 본편 그대로</td><td>시험판 2차</td><td><code>?dev=1</code></td><td>f057ba8</td><td><span class="st ok">구현됨</span> 자동 검사는 <code>base=1</code> 주소로 돎</td></tr>
+<tr><td>손잡이가 밀림을 막는 비율 50% → 65%(기둥은 그대로), 만원일 때 부딪힘 민폐 배수 0.4 → 0.7</td><td>시험판 2차</td><td>시험판이 하나라도 켜지면 / <code>crush=1</code></td><td>f057ba8</td><td><span class="st ok">시험판에 구현</span> 패널에 칸</td></tr>
+<tr><td>특수 승객 만남 연출(둘레를 어둡게, 큰 "!", 이름표), 당했을 때 체력(백팩 -6·상한 -18, 취객 -4, 통로 판매 -3, 가방 -6)과 붉은 번쩍·숫자·만화 글자, 타이밍 놀이(백팩 바늘, 가방 던지기 줄어드는 원)</td><td><a href="05_daily_surprise_v151.html">05</a>-17, 시안 <a href="93_special_fx_mockup.html">93</a></td><td><code>stick=1</code></td><td>f057ba8</td><td><span class="st ok">시험판에 구현</span></td></tr>
+<tr><td>냄새나는 승객: 곁에 와서 섬, 둘레 두 칸에 냄새(체력 초당 -1), 숨 참기(Space), 둘레의 앉은 승객이 자리를 뜸</td><td>05-16의 하나</td><td><code>stick=1</code></td><td>f057ba8</td><td><span class="st ok">시험판에 구현</span></td></tr>
 </table></div>
 <ul>
-<li><b>아직 아무것도 안 들어간 것</b>: 02 체력과 상태 표현(02-1~02-9), 03 출근과 퇴근, 04 계획표의 이해, 05 하루하루의 서프라이즈(05-1~05-12, 05-14, 05-15, 05-16의 나머지 유형). 시안만 있는 것: 91 밀렸을 때의 연출, 92 "낚였다" 연출, 93 특수 승객을 만났을 때(만남 연출과 타이밍 놀이)</li>
+<li><b>아직 아무것도 안 들어간 것</b>: 02 체력과 상태 표현(02-1~02-9), 03 출근과 퇴근, 04 계획표의 이해, 05 하루하루의 서프라이즈(05-1~05-12, 05-14, 05-15, 05-16의 나머지 유형). 시안만 있는 것: 91 밀렸을 때의 연출, 92 "낚였다" 연출. 93의 만남 연출 나안과 타이밍 놀이 둘은 시험판에 들어감</li>
 <li><b>본편에 넣지 않은 것</b>: 위 표의 조작 개선도 본편에는 없다. 일시정지 화면의 설정, 슬롯 저장, 튜토리얼 글은 본편에 넣을 때 만든다</li>
 <li>직접 플레이로 확인 못 한 것: 마우스로 돌리는 감도(계산식만 확인), 실제 속도에서 테두리가 떨리는지</li>
 </ul>
