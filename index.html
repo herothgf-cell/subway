@@ -1699,6 +1699,58 @@ const DIARY_TAIL={   // 맺음말: 그날 가장 아팠던 일에 대한 내일�
 const DIARY_BAD=["exhaust","nuis","swept","napMiss","melt","stolen","snatched","soLost","planNone","late","fakeCaught","caught","fakeSleep","fieldCut","packhit","carrierHit","drunkHit","vendorHit","runnerHit","fake","stood","bump"],DIARY_GOOD=["planAll","planned","xferPlanned","nobump"];
 const CLOCK0={am:7*60+14,pm:18*60+32,we:13*60+5};   // 가상 시각: 출근 07:14, 퇴근 18:32 출발. 역 사이 2분
 function clock(){const g=G,m=Math.round((g.clock0||CLOCK0[g.legKey])+2*(g.st+(g.phase==="run"?Math.min(1,g.t/runT()):0)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
+/* v1.51 03 출근과 퇴근 첫 묶음 (2026-12-18 기획자 승인, 03 문서 4장 끝 "dev에 넣는 첫 묶음의 요소와 값"): 통근 제목 카드(03-1), 늘 보이는 표시(03-2), 차 안의 빛(03-3, game3d.js), 정산 화면의 구분(03-9).
+   보이는 것만 더하고 규칙(지각·정산 수치·일기)은 그대로. 때(아침·저녁·밤·낮)는 창밖 시간대(v1.5 08-5 wTod)와 같은 규칙 */
+const DAY={
+  cardT:2,             // 승인: 제목 카드 2초 (클릭이나 아무 키로 넘김)
+  // 아래는 기획자 확인 전 (하위 세션이 가장 작고 무난하게 정함)
+  band:{am:"#86bde6",dusk:"#ea8a5a",night:"#24305a",day:"#5ea8e0"},   // 카드 띠·칩 색: 아침 하늘색 / 노을색 / 남색 / 낮(약속 가는 길, 일찍 끝난 현지 퇴근)
+  ink:{am:"#13233a",dusk:"#2b160b",night:"#ffffff",day:"#0e2236"},
+  word:{am:"아침",dusk:"저녁",night:"밤",day:"낮"},
+  paper:{am:"#EDF0F1",dusk:"#F6EDE3",night:"#E7E8EE"},   // 승강장·정산 화면 바탕 (본편 #F3F0E8에서 살짝). 낮은 그대로
+  scrim:{am:"rgba(11,18,27,.86)",dusk:"rgba(27,17,13,.86)",night:"rgba(7,9,21,.9)"},   // 그 둘레의 어두운 막
+  tint:{am:[.955,.98,1],dusk:[1,.965,.94],night:[.94,.94,.965]},   // 차 안 빛: 화면에 곱하는 색 (±6% 안. 아침 차가운 흰빛, 저녁 따뜻한 빛, 밤 조금 어둡게). 낮은 그대로
+  soften:.5,           // 체력 25 아래 붉은 가장자리나 특수 승객 만남 연출의 어두움이 떠 있으면 차 안 빛을 절반만
+  stMin:2              // 역 사이 2분 (본편 clock과 같음). 도착 시각 = 출발 + 2분 × 정거장 + (보낸 열차 + 계단에서 먼 칸) × 열차 간격 TUNE.carHeadSec. 시한은 출발 + 2분 × 정거장 + 여유 대수 × 열차 간격
+};
+const DAYRT={card:null,first:null,tod:null};   // 카드를 띄운 통근, 오늘 가는 길(출근)의 정산, 탈락 화면의 때 (저장하지 않음)
+function dayTod(){const r=run;if(!r)return "am";   // 아침(출근·외근 출근) / 저녁(퇴근) / 밤(야근·회식·접대 뒤 퇴근, 늦은 현지 퇴근, 약속 귀갓길) / 낮(약속 가는 길, 일찍 끝난 현지 퇴근)
+  if(fieldNow())return r.leg==="am"?"am":r.fx&&r.fx.fieldPm==="late"?"night":"day";
+  if(r.leg==="am")return "am";
+  if(r.leg==="pm"){const c=r.cardLog&&r.cardLog[r.cardLog.length-1];return ["overtime","dinner","entertain"].includes(c)?"night":"dusk";}
+  return r.appt&&r.appt.dir!=="go"?"night":"day";}
+const dayIcon=t=>t==="dusk"||t==="night"?"☾":"☀";
+const dayLabel=()=>run.leg==="we"&&run.appt?(run.appt.dir==="go"?run.appt.n+" 가는 길":"귀갓길"):legName();   // 출근 / 퇴근 / 외근 / 현지 퇴근 / ○○ 가는 길 / 귀갓길
+const dayFrom=()=>run.leg==="am"?"집":run.leg==="pm"?(fieldNow()?"거래처":"회사"):run.appt&&run.appt.dir==="back"?run.appt.n:"집";   // 노선 띠 첫 역의 꼬리표
+const dayKey=()=>run.week+"-"+run.day+"-"+run.leg+(run.appt?"-"+run.appt.dir:"");
+const dayHm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(((m%60)+60)%60).padStart(2,"0");};
+function dayDep(N){const f=fieldNow();if(f){if(run.leg==="am")return Math.max(6*60,(+f.t.slice(0,2))*60+(+f.t.slice(3))-2*N-12);return run.fx&&run.fx.fieldPm==="late"?22*60+12:16*60+4;}return CLOCK0[run.leg]||CLOCK0.pm;}   // 출발 시각 (startLeg의 clock0와 같은 셈)
+function dayChip(sz,t){t=t||dayTod();return `<span class="dayChip" style="display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:${sz||12}px;font-weight:800;line-height:1.5;vertical-align:middle;white-space:nowrap;background:${DAY.band[t]};color:${DAY.ink[t]}${t==="night"?";box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)":""}">${dayIcon(t)} ${dayLabel()}</span>`;}   // 03-2 칩
+function dayPaper(on,t){if(!DAY_ON)return;const s=$("sheet"),o=$("ov");t=on?(t||dayTod()):null;   // 03-3 승강장·정산 화면의 바탕도 같은 계열로 살짝 (다른 화면은 본편 그대로)
+  if(t&&DAY.paper[t]){s.style.setProperty("--paper",DAY.paper[t]);o.style.background=DAY.scrim[t];}else{s.style.removeProperty("--paper");o.style.background="";}}
+function dayCard(next,board){   // 03-1 통근 제목 카드: 승강장(문 고르기)에 서기 전 2초. 클릭이나 아무 키로 넘김
+  DAYRT.card=dayKey();const rt=legRoute(),N=rt.length-1,t=dayTod(),t0=dayDep(N),hd=TUNE.carHeadSec/60,dl=t0+DAY.stMin*N+slackN()*hd,left=slackN()-(run.trains||0);
+  let el=$("dayCard");if(!el){el=document.createElement("div");el.id="dayCard";$("frame").appendChild(el);}
+  el.style.cssText="position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(13,16,19,.55);cursor:pointer";
+  el.innerHTML=`<div style="width:560px;background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--ink)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 26px;background:${DAY.band[t]};color:${DAY.ink[t]};font-weight:800;font-size:21px"><span>${dayIcon(t)} ${DAYS[run.day]} ${DAY.word[t]} · ${dayLabel()}</span><span style="font-variant-numeric:tabular-nums">${dayHm(t0)}</span></div>
+    <div style="padding:26px 28px 20px;text-align:center"><div style="font-size:38px;font-weight:900;letter-spacing:-.5px">${rt[0]} → ${rt[N]}</div>
+      <div style="margin-top:8px;font-size:17px;font-weight:700;color:#4a5560">${N}정거장 · ${fieldNow()&&run.leg==="am"?fieldNow().t+" 약속":dayHm(dl)+"까지"} · 여유 ${left}대</div>
+      ${MIX_ON?`<div style="display:inline-block;margin-top:16px;padding:7px 18px;border-radius:999px;background:#fffdf7;border:1px solid #d9d2c0;font-size:15px;font-weight:700">${mixLine()}</div>`:""}
+      <div style="margin-top:16px;font-size:13px;color:#7a828a">${DAY.cardT}초 뒤 또는 클릭으로 ${board?"열차에":"승강장에"}</div></div></div>`;
+  let done=false,tm=0;const fin=()=>{if(done)return;done=true;clearTimeout(tm);removeEventListener("keydown",kd,true);el.style.display="none";el.innerHTML="";next();},kd=e=>{if(e.repeat)return;e.stopImmediatePropagation();e.preventDefault();fin();};
+  tm=setTimeout(fin,DAY.cardT*1000);addEventListener("keydown",kd,true);el.onclick=fin;sfx("tick");}
+const dayCardDue=()=>DAY_ON&&!!run&&!tutLeg()&&DAYRT.card!==dayKey();   // 통근마다 한 번. 튜토리얼 통근은 띄우지 않음 (알림 "목표: …"가 그대로)
+function dayInfo(g){const go=run.leg==="am"||run.leg==="we"&&!!run.appt&&run.appt.dir==="go",t0=g.clock0||CLOCK0[g.legKey]||CLOCK0.pm;   // 03-9 정산: run.leg가 다음 통근으로 바뀌기 전에 읽어 둔다
+  return {go,tod:dayTod(),label:dayLabel(),goal:goalName(),arr:dayHm(t0+DAY.stMin*g.N+((run.trains||0)+(g.carFarT||0))*TUNE.carHeadSec/60),late:!!g.late,wk:run.week,day:run.day,plan:[g.planDone||0,g.planN||0],tmr:go?"":dayTomorrow(run.day),total:0};}
+function dayTomorrow(d){const n=d+1;if(!run.sched||n>6)return "내일: 다음 주 월요일";const o=run.sched[n],it=[];   // 주간 일정에서
+  if(o.hol)it.push("공휴일("+o.hol+")");else if(n>=5)it.push("주말");
+  if(o.offer&&(n>=5||o.hol)){const a=APP(o.offer.k);if(a)it.push("약속 제안: "+a.n+"("+o.offer.dest+")");}
+  if(o.field)it.push("외근("+o.field.st+")");if(o.event)it.push("행사("+o.event.st+")");if(o.fc)it.push("☂ 비 예보");
+  return "내일: "+DAYS[n]+" · "+(it.length?it.join(" · "):"평소대로");}
+function dayBundle(dI){const f=DAYRT.first&&DAYRT.first.wk===dI.wk&&DAYRT.first.day===dI.day?DAYRT.first:null,p=x=>x.label+" "+(x.total>=0?"+":"")+x.total+"P"+(x.plan[1]?" · 계획 "+x.plan[0]+"/"+x.plan[1]:"");   // 퇴근 정산: 오늘 하루 묶음
+  return "오늘 하루: "+(f?p(f)+" → ":"")+p(dI);}
+const dayStamp=late=>`<span style="position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(-10deg);border:3px solid ${late?"#c0392b":"#1d7a43"};color:${late?"#c0392b":"#1d7a43"};border-radius:8px;padding:1px 10px;font-weight:900;font-size:19px;background:rgba(255,255,255,.75)">${late?"지각":"정시"}</span>`;   // 출근 정산의 도장
 const logEv=(k,o)=>ev(k,o);   // 지역 변수 ev(양보 상황)가 함수 ev를 가리는 곳에서 쓴다 (v1.5 03)
 function ev(k,o){const g=G;if(!g||!g.log)return;g.log.push(Object.assign({k,st:g.route[Math.min(g.N,g.st+(g.phase==="run"&&(k==="exhaust"||k==="nuis")?1:0))],time:clock()},o||{}));}
 function josa(s){return s.replace(/(.)(」?)\{(은|이|을)\}/g,(m,ch,q,j)=>{const c=ch.charCodeAt(0),b=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0;return ch+q+{은:b?"은":"는",이:b?"이":"가",을:b?"을":"를"}[j];});}
@@ -2755,6 +2807,7 @@ function ctlHud(g){   // 01-3 자세히 보는 동안 화면 가장자리를 어
 const STICK_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]stick=1(&|$)/.test(location.search);}catch(e){return false;}})());
 const STA_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]sta=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 02 체력 표현 첫 묶음 (아래 STA). ?dev=1이면 켜짐, ?dev=1&base=1이면 &sta=1로
 const MIX_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]mix=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 1차 첫 묶음 (아래 MIX). ?dev=1이면 켜짐, ?dev=1&base=1이면 &mix=1로
+const DAY_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]day=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 03 출근과 퇴근 첫 묶음 (아래 DAY). ?dev=1이면 켜짐, ?dev=1&base=1이면 &day=1로
 const STICK={
   dur:25,           // 승인: 붙는 시간 (초). 개발용 패널
   warn:2,           // 승인: 다가오기 전 예고 (초). 개발용 패널
@@ -2912,7 +2965,7 @@ const STICK={
   elYellT:1.6       // 호통의 큰 말풍선이 떠 있는 시간 (초)
 };
 const stickOn=g=>STICK_ON&&!!g&&!g.tut;
-const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON||MIX_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
+const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON||MIX_ON||DAY_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
 const TRIAL={hold:.65};   // 2026-12-18 시험판 2차 (기획자 승인): 손잡이가 내 밀림을 막는 비율 50% → 65%. 문 옆 기둥(85%)과 다른 승객은 그대로. 개발용 패널 "시험판 공통"
 const STK_NM={backpack:"백팩",drunk:"취객",vendor:"판매원",smell:"냄새나는 승객",loud:"큰 소리 승객"};
 const STK_TAG={backpack:"백팩 승객",drunk:"취객",vendor:"통로 판매",smell:"냄새나는 승객",thrower:"가방 던지는 승객",loud:"큰 소리 승객"};   // 만남 연출의 이름표 (5차 눈 마주치면 안 되는 승객은 화면에 "큰 소리 승객")
@@ -3991,7 +4044,7 @@ if(STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=document.createEl
   const wn=document.createElement("div");wn.id="staWarn";wn.textContent=STA.warn10;fr.appendChild(wn);
   const mi=document.createElement("div");mi.id="staMini";mi.innerHTML="<span><b></b><i></i></span>";fr.appendChild(mi);
   const sb=$("sbar");if(sb){const t=document.createElement("i");t.id="staTr";sb.parentElement.insertBefore(t,sb);const row=sb.closest(".meter");if(row){row.style.position="relative";const f=document.createElement("b");f.id="staFast";f.textContent="▼▼";f.style.display="none";row.appendChild(f);}}}catch(e){}}
-if(TRIAL_ON){try{const el=document.createElement("div");el.id="crushTag";const on=[CRUSH_ON&&"만원 지하철",CTL_ON&&"조작 개선",STICK_ON&&"특수 승객",STA_ON&&"체력 표현",MIX_ON&&"오늘의 변화"],ls=on.filter(Boolean);el.textContent="[v1.51 dev]"+(ls.length<on.length?" "+ls.join(" · "):"");   // 게임 화면 위쪽 가장자리, 개발용 설정 단추와 같은 줄의 왼쪽 끝
+if(TRIAL_ON){try{const el=document.createElement("div");el.id="crushTag";const on=[CRUSH_ON&&"만원 지하철",CTL_ON&&"조작 개선",STICK_ON&&"특수 승객",STA_ON&&"체력 표현",MIX_ON&&"오늘의 변화",DAY_ON&&"출근과 퇴근"],ls=on.filter(Boolean);el.textContent="[v1.51 dev]"+(ls.length<on.length?" "+ls.join(" · "):"");   // 게임 화면 위쪽 가장자리, 개발용 설정 단추와 같은 줄의 왼쪽 끝
   el.style.cssText="position:absolute;left:6px;top:2px;z-index:40;padding:2px 9px;border-radius:999px;background:rgba(20,24,28,.82);color:#F2B705;font:800 11px var(--font);pointer-events:none;white-space:nowrap";
   ($("frame")||document.body).appendChild(el);}catch(e){}}
 if(STICK_ON||STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=document.createElement("style");   // v1.51 특수 승객 시험판 2차: 백팩 바늘 게이지(눈치 순간 게이지 #so .gz와 같은 모양, 선택 띠 위), 당한 순간의 붉은 번쩍·체력 게이지 흔들림·깎인 숫자
@@ -4207,7 +4260,7 @@ function startLeg(doorIdx){
     if(row.length&&!row.some(p=>p.dest===a.i)){const p=pick(row);p.dest=a.i;p.err=null;assignHints(p);}}
   xferPrep(1);if(g.cfx.xferEarly)xferPrep(2);   // 집 카드 "노선도 공부": 환승역 3정거장 전에 정한다
   mode="play";paused=false;$("ov").classList.remove("on");$("intro").classList.remove("on");$("toasts").innerHTML="";$("tutmemo").style.display=$("tutcard").style.display="none";
-  buildRoute();toast("목표: "+route[route.length-1]+"역("+(am?goalName():"집")+")까지 "+(route.length-1)+"정거장. 도착 전에 체력이 바닥나면 탈락.");
+  buildRoute();if(!DAY_ON||g.tut)toast("목표: "+route[route.length-1]+"역("+(am?goalName():"집")+")까지 "+(route.length-1)+"정거장. 도착 전에 체력이 바닥나면 탈락.");   // v1.51 03-1: 제목 카드가 대신함 (튜토리얼은 그대로)
   if(hang)toast("회식 다음 출근: 체력 -"+hang,"bad");
   if(run.sick&&!g.tut)toast("몸살 기운: 오늘은 노약자석(객차 양 끝 주황)에 앉아도 민폐가 오르지 않습니다. 어르신이 타시면 양보하세요.");   // v1.5 03-10
   if(g.game)toast("오늘은 종합운동장에서 경기가 있습니다. 그 역에서 관중이 많이 타고 내립니다.");
@@ -4647,7 +4700,8 @@ function endLeg(fail){
   if(MIX_ON){g.mixLn=mixResLine();if(lastDiary)MIXRT.dl.set(lastDiary,g.mixLn);mixTop(null);}   // v1.51 05-3 시험판: 정산과 일기의 그날 한 줄 (저장하지 않음)   // 출근 일기
   bookLeg(g,lastDiary,total);   // 플래너 보관 (14 ②)
   if(fl&&run.leg==="am"){const s=profile.fieldSeen||(profile.fieldSeen={}),c=s[CH().k]||(s[CH().k]={});c[fl.st]=(c[fl.st]||0)+1;saveProfile();}   // v1.5 04-3 가 본 구간: 외근 출근을 마치면 그 거래처 방문 +1 (슬롯에 저장)
-  if(fail){finishRun(fail,rows,total);return;}
+  if(fail){if(DAY_ON)DAYRT.tod=dayTod();finishRun(fail,rows,total);return;}
+  const dI=DAY_ON?dayInfo(g):null;   // v1.51 03-9 정산 화면의 구분 (아래에서 run.leg가 다음 통근으로 바뀌기 전에)
   const am=run.leg==="am",we=run.leg==="we";
   run.arrSta=g.stamina;run.stamina=g.stamina;run.fx={};run.needCard=!we;   // 회복량은 회사·집 카드에서 정한다
   run.lateAm=am&&g.late;   // 지각: 회사 카드에 "팀장 호출"이 끼어든다
@@ -4668,6 +4722,7 @@ function endLeg(fail){
     weekLog();
     settleWeek();run.needCard=false;run.allNight=false;run.dayFx={};run.day=lastWorkDay()+1;nextTxt=run.day<5?DAYS[run.day]+"(공휴일)로":"주말로";   // 금요일 퇴근 뒤 주 마감. 주말에는 상점 (스킬은 런이 끝났을 때만, 15)
   }
+  if(dI){dI.total=total;if(dI.go)DAYRT.first={wk:dI.wk,day:dI.day,label:dI.label,total,plan:dI.plan};}   // v1.51 03-9: 오늘 가는 길(출근)의 포인트·계획을 퇴근 정산에
   rows.push(["이번 편도 합계","+"+total+" P"]);
   const title=g.seatStops>=g.N-1?"완벽한 통근":g.seatStops>0?"앉아서 왔다":"서서 버텼다";
   // 22 UI 컨셉 C 3단계 (2026-12-01): 왼쪽은 역명판과 남색 판(무슨 일이 있었나), 오른쪽은 플래너 종이(번 포인트와 계획). 숫자는 글 대신 게이지로
@@ -4675,14 +4730,15 @@ function endLeg(fail){
   const total0=rows.pop();
   sheet(`<span class="tag">${we?run.sched&&APP(run.sched[run.day].offer.k).n:am?(fl?"외근":"출근"):fl?"현지 퇴근":"퇴근"} 완료 · ${g.route[g.N]}역</span>
    <div class="arr"><div class="arrl">
-     <div class="splate"><b>${g.route[g.N]}</b><small>${we?"약속 장소 도착":am?(fl?"거래처 도착":"회사 도착"):"집 도착"}</small></div>
+     <div class="splate"${dI?' style="position:relative"':""}><b>${g.route[g.N]}</b><small>${dI?dI.arr+" ":""}${we?"약속 장소 도착":am?(fl?"거래처 도착":"회사 도착"):"집 도착"}</small>${dI&&dI.go?dayStamp(dI.late):""}</div>
      <div class="ptile arrs"><div class="ah">${title}${g.late?'<span class="chip c2">지각</span>':""}</div>
-      <div class="ar"><span>도착 체력</span><div class="pgauge"><i class="gcur" style="width:${clamp(g.stamina/raw*100,0,100)}%"></i><i class="groom"></i>${fatLoss()?`<i class="glock" style="width:${fatLoss()/raw*100}%"></i>`:""}</div><b>${Math.round(g.stamina)}</b></div>
+      <div class="ar"><span>${dI&&dI.go?dI.goal+"에 들고 온 체력":"도착 체력"}</span><div class="pgauge"><i class="gcur" style="width:${clamp(g.stamina/raw*100,0,100)}%"></i><i class="groom"></i>${fatLoss()?`<i class="glock" style="width:${fatLoss()/raw*100}%"></i>`:""}</div><b>${Math.round(g.stamina)}</b></div>
       <div class="ar"><span>앉아서 간 역</span><div class="pgauge"><i class="gcur" style="width:${g.N?g.seatStops/g.N*100:0}%;background:#9CCBFF"></i></div><b>${g.seatStops}<small>/${g.N}</small></b></div>
       ${g.fatGain!=null?`<div class="ar"><span>누적 피로</span><div class="fgw"><i style="width:${fatPct(f1)}%;opacity:.45"></i><i style="width:${fatPct(f0)}%"></i></div><b>+${g.fatGain}</b></div>`:""}
       <div class="am">충돌 ${g.bumps}회${fs?` · 피로 <span class="chip cf">${FAT_STAGE[fs]}</span>`:""}${g.fatGain!=null&&fatLoss()>g.fatLoss0?` · <b>최대 체력 ${maxSta()}${[0,3,6].includes(Math.round(maxSta())%10)?"으로":"로"} 줄어듦</b>`:""}</div>
       ${MIX_ON&&g.mixLn?`<div class="am">${g.mixLn}</div>`:""}
       ${!fail&&staLegLine(g)?`<div class="am">${staLegLine(g)}</div>`:""}
+      ${dI&&!dI.go?`<div class="am">${dayBundle(dI)}</div><div class="am">${dI.tmr}</div>`:""}
       ${lastLeg?'<div class="am"><b>이번 주 마감.</b> 주말에도 상점을 쓸 수 있습니다.</div>':""}
       ${lastLeg?apptNote():""}
      </div></div>
@@ -4692,7 +4748,7 @@ function endLeg(fail){
      </div></div>
    ${diaryHTML(lastDiary)}
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button>${devAgainBtn()}</div>`);
-  $("sheet").classList.add("cc","arrsheet");devAgainBind();
+  $("sheet").classList.add("cc","arrsheet");devAgainBind();if(dI)dayPaper(true,dI.tod);   // v1.51 03-3: 정산 바탕
   $("b1").onclick=run.needCard?showCard:lastLeg?()=>showWeek(showWeekend,true):we?nextWeekendDay:showPlatform;$("b2").onclick=()=>finishRun("quit",null,0);$("bdiary").onclick=()=>diaryPNG(lastDiary);
 }
 function apptNote(){   // 08 금요일 저녁 약속 연락 (2026-12-04 결정: 알림만). 주를 마감한 퇴근 정산에 내일(쉬는 날 첫날) 약속 한 줄. 약속은 주 초 주간 일정에 이미 보이고, 나갈지는 그날 고른다
@@ -4724,7 +4780,7 @@ function finishRun(why,rows,total){
    <div class="recbox"><div class="rh"><b>② 스킬 찍기</b><span>찍은 스킬은 다음 런부터 계속 적용됩니다</span></div><div id="recs"></div></div>
    ${rows&&lastDiary?diaryHTML(lastDiary):""}
    <div class="btns"><button class="btn go" id="b1"></button><button class="btn ghost" id="b3"></button><button class="btn ghost" id="b2">처음으로</button>${devAgainBtn()}</div>`);
-  devAgainBind();$("sheet").classList.add("cc","oversheet");
+  devAgainBind();$("sheet").classList.add("cc","oversheet");if(DAY_ON&&why!=="quit"&&DAYRT.tod)dayPaper(true,DAYRT.tod);   // v1.51 03-3: 탈락 정산 바탕
   let bought=0;
   const draw=()=>{const list=overRecs(why2);
     $("recs").innerHTML=list.length?list.map(r=>{const L=LINES[r.s.line],short=r.c-profile.points;
@@ -6512,9 +6568,9 @@ function buildRoute(){
   const tl=n=>{const tr=(ST[n]&&ST[n].tr)||[];return tr.length?`<span class="tl">${tr.map(t=>{const c=LINE_C[t]||["#7b8187",t.replace(/선$/,"")];return `<b style="background:${c[0]}" title="${t}">${c[1]}</b>`;}).join("")}</span>`:"";};   // 갈아탈 노선 표지
   const cur=g.napRev?g.napRev.cur:g.st,mis=g.napRev&&g.napRev.miss&&g.napRev.cur>=g.N;   // v1.5 03-2: 눈을 뜬 순간에는 잠든 역부터 차례로 채운다. 지나쳤으면 내릴 역이 빨갛다
   $("route").innerHTML=g.route.map((n,i)=>{const xf=((ST[n]&&ST[n].tr)||[]).length>0;
-    return `<div class="stop ${i<cur?"past":i===cur?"now":""} ${i===g.N?"goal":""} ${xf?"xf":""} ${mis&&i===g.N?"missed":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+(mis?"지나침":goal)+"</em>":""}${xf&&lab(i)?tl(n):""}</div>`;}).join("")+`<span id="rtTrain" class="idle">열차</span>`;
+    return `<div class="stop ${i<cur?"past":i===cur?"now":""} ${i===g.N?"goal":""} ${xf?"xf":""} ${mis&&i===g.N?"missed":""}"><i></i>${lab(i)?n:""}${i===g.N?"<em>"+(mis?"지나침":goal)+"</em>":""}${DAY_ON&&i===0?`<em style="display:block;width:max-content;margin:2px auto 0;font-style:normal;background:#5b6670;color:#fff;border-radius:4px;padding:0 5px;font-size:10.5px;white-space:nowrap">${dayFrom()}</em>`:""}${xf&&lab(i)?tl(n):""}</div>`;}).join("")+`<span id="rtTrain" class="idle">열차</span>`;
   routeFocus();
-  $("daytxt").textContent=DAYS[run.day]+" "+legName();
+  if(DAY_ON)$("daytxt").innerHTML=DAYS[run.day]+dayChip(13);else $("daytxt").textContent=DAYS[run.day]+" "+legName();   // v1.51 03-2: 요일 옆 칩 "☀ 출근" / "☾ 퇴근"
   $("weektxt").textContent=g.st>=g.N?"도착":g.route[g.N]+"("+goal+")까지 "+(g.N-g.st)+"정거장";
 }
 function routeFocus(){   // 2026-12-01 (1차 플레이 의견): 창에 들어가는 만큼의 역을 같은 폭 칸으로 보이고, 지금 역에 맞춰 칸 단위로 민다
@@ -6590,8 +6646,8 @@ function hud(){
   if(STA_ON&&g.staFx)staHud(g);   // v1.51 02 체력 표현 (휴대폰 덮개·졸다 깬 흐림 뒤에)
   {const el=$("dplan"),on=mode==="play"&&g.dp.length>0;let h="";
     const fold=!!profile.dpFold,nd=g.dp.filter(d=>d.status==="done").length;   // Tab으로 접고 편다 (개선점: 계획표 겹침)
-    if(on&&fold)h="<b><span>"+(run?planName():"계획표")+" ✔ "+nd+"/"+g.dp.length+"</span><kbd>Tab</kbd></b>";
-    else if(on)h="<b><span>"+(run?planName():"계획표")+(run&&run.combo?" · 콤보 "+run.combo+(run.combo>=GOLD_AT?" "+goldSticker():""):"")+"</span><kbd>Tab</kbd></b>"+g.dp.map(d=>`<div class="${d.status}"><i>${d.status==="done"?"✔":d.status==="fail"?"✕":d.status==="void"?"–":"☐"}</i><span>${d.n}${d.pre?" ✎":""}${d.k==="scan"&&d.status==="pending"?" ("+g.scanned.size+"/5)":""}</span></div>`).join("");
+    if(on&&fold)h="<b><span>"+(run?planName():"계획표")+(DAY_ON&&run?dayChip(11):"")+" ✔ "+nd+"/"+g.dp.length+"</span><kbd>Tab</kbd></b>";
+    else if(on)h="<b><span>"+(run?planName():"계획표")+(DAY_ON&&run?dayChip(11):"")+(run&&run.combo?" · 콤보 "+run.combo+(run.combo>=GOLD_AT?" "+goldSticker():""):"")+"</span><kbd>Tab</kbd></b>"+g.dp.map(d=>`<div class="${d.status}"><i>${d.status==="done"?"✔":d.status==="fail"?"✕":d.status==="void"?"–":"☐"}</i><span>${d.n}${d.pre?" ✎":""}${d.k==="scan"&&d.status==="pending"?" ("+g.scanned.size+"/5)":""}</span></div>`).join("");
     if(el.innerHTML!==h)el.innerHTML=h;el.style.display=on?"block":"none";el.classList.toggle("fold",fold);}
   // 승객 카드
   let c=$("card"),p=mode==="play"&&!paused&&!eyesShut()&&focus&&focus.state!=="gone"&&!working()&&G.ps.includes(focus)&&(!GAZE||focus.state!=="seated"||stareCenter(focus))?focus:null;   // 곁눈질로는 차림새 카드가 뜨지 않는다
@@ -6631,7 +6687,7 @@ function seatAt(x,y){const up=view==="q"?40:SEAT_D/2+6;for(const s of G.seats)if
 
 /* ========== 화면 ========== */
 function sheet(html){if(document.pointerLockElement)document.exitPointerLock();   // 팝업이 뜨면 바로 마우스로 누를 수 있게 (개선점)
-  $("intro").classList.remove("on");$("tutmemo").style.display=$("tutcard").style.display="none";$("sheet").className="sheet";$("sheet").innerHTML=html;$("ov").classList.add("on");banner(null);prompt(null);soUI({});$("card").style.display="none";
+  $("intro").classList.remove("on");$("tutmemo").style.display=$("tutcard").style.display="none";$("sheet").className="sheet";if(DAY_ON)dayPaper(false);$("sheet").innerHTML=html;$("ov").classList.add("on");banner(null);prompt(null);soUI({});$("card").style.display="none";
   tipClose();$("sheet").querySelectorAll(".ti[data-tip]").forEach(b=>b.onclick=()=>tipShow(b.dataset.tip));}   // ? 버튼: 누르면 안내 팝업이 한 겹 더 (21 시안 B)
 /* ========== 안내 팝업 (21 시안 B, 2026-12-01 승인) ==========
    팝업에 효과 설명 글을 늘어놓지 않는다. 칸마다 ? 버튼을 두고, 누르면 그 항목에서 나올 수 있는 경우를 모두 적은 안내 팝업을 한 겹 더 띄운다.
@@ -6895,7 +6951,7 @@ const minPlans=()=>run&&run.leg==="am"&&run.fx&&run.fx.minPlans||0;   // 집 카
 function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계획표에 적는다
   const am=run.leg==="am";
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${planName()}</span>
-   <h2>${planName().replace(" 계획표","")}에는 무엇을 지킬까요? (최대 ${planMax()}개)</h2>${infoHtml()}
+   <h2>${planName().replace(" 계획표","")}에는 무엇을 지킬까요? (최대 ${planMax()}개)${DAY_ON?dayChip(14):""}</h2>${infoHtml()}
    <p class="sub">적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b>${run.combo>=GOLD_AT?" "+goldSticker():""} (계획 보상 +${run.combo*10+Math.round(planUp()*100)}%${planUp()?", 칼같은 하루 +"+Math.round(planUp()*100)+"% 포함":""})${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}</p>
    <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${isPre(k)?` <span class="chip fit pre">미리 적음 +${Math.round(PRE_BONUS*100)}%</span>`:""}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${planFit(d).why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
    ${run.reroll?`<p class="sub">${sk("routine")>=3?"칼각 루틴":"일정 조율"}: ${run.rerollOn?"<b>새로 뽑을 후보를 누르세요.</b>":"마음에 안 드는 후보 1개를 새로 뽑을 수 있습니다."}</p>`:""}
@@ -6942,6 +6998,7 @@ function rerollPlan(k){   // 칼각 루틴 3단계: 후보 1개를 같은 별 �
   const n=pick(alt);run.cand[run.cand.indexOf(k)]=n.k;run.picks=run.picks.filter(x=>x!==k);run.reroll=false;sfx("good");showPlanner();
 }
 function showDoors(){   // 21 시안 B (2026-12-01 승인): 목표는 도착지만, 체력은 게이지, 설명은 ? 버튼의 안내 팝업
+  if(dayCardDue()){dayCard(showDoors,false);return;}   // v1.51 03-1 통근 제목 카드 (승강장에 서기 전)
   const dv=run.dv,lab=v=>v<.85?["여유","c0",1]:v<1.25?["보통","c1",2]:["혼잡","c2",3],mc=["var(--line)","#d99a00","var(--bad)"];
   const rt=legRoute(),from=rt[0],to=rt[rt.length-1],raw=maxStaRaw(),lost=fatLoss(),fs=fatStage(run.fatigue||0),d=dayNow(),left=slackN()-run.trains;
   const TD={normal:["☀","평소"],rain:["☂","비"],delay:["⏱","지연"],quiet:["☀","한산"],packed:["▣","만원"]}[d.k];
@@ -6956,7 +7013,7 @@ function showDoors(){   // 21 시안 B (2026-12-01 승인): 목표는 도착지�
    ${infoHtml()}${carStripHtml()}<div class="pdh">${tutLeg()||!run.cars?"":run.car+"번 칸의 "}어느 문 앞에 설까요? <button class="ti" data-tip="board">?</button>${sk("regular")?'<span class="chip cn" style="margin-left:auto">단골 칸: 안내판 정확</span>':run.fx&&run.fx.exactBoard?'<span class="chip cn" style="margin-left:auto">오늘은 안내판 정확</span>':""}</div>
    <div class="doors">${dv.map((v,i)=>{const l=lab(v);return `<button class="door" data-i="${i}"><div class="n">${i+1}<small>번 문</small></div><div class="dmeter">${[0,1,2].map(n=>`<i${n<l[2]?` style="background:${mc[l[2]-1]}"`:""}></i>`).join("")}</div><span class="chip ${l[1]}">${l[0]}</span>${run.doorSeats?`<span class="seats">곧 빌 자리 ${run.doorSeats[i]}</span>`:""}</button>`;}).join("")}</div>
    <div class="btns"><button class="btn ghost" id="bskip">열차 한 대 보내기</button><span class="late${left<0?" bad":""}">${left<0?"지각":"여유 "+left+"대"} <button class="ti" data-tip="late">?</button></span>${sk("alarm")>=2?`<span class="late" style="margin-left:auto">다음 열차 <span class="chip ${lab(run.nextCrowd.reduce((a,c)=>a+c.w,0)/3)[1]}">${lab(run.nextCrowd.reduce((a,c)=>a+c.w,0)/3)[0]}</span></span>`:""}</div>`);
-  $("sheet").classList.add("cc");   // 22 UI 컨셉 C 2단계
+  $("sheet").classList.add("cc");if(DAY_ON)dayPaper(true);   // 22 UI 컨셉 C 2단계. v1.51 03-3: 승강장 바탕
   // v1.5 09-6 승강장 10칸 띠 처음 안내는 2026-12-17 기획자 의견으로 뺌 (문 버튼을 가렸다. 띠 읽는 법은 "어느 칸에 탈까요?"의 ?와 가이드에)
   document.querySelectorAll(".door").forEach(b=>b.onclick=()=>startLeg(+b.dataset.i));
   $("bskip").onclick=skipTrain;
@@ -7474,10 +7531,11 @@ function devStartScene(sc0){   // 이 상황으로 시작: 개발용 슬롯에 �
 }
 function devBoard(){   // 개발용 상황의 승강장: 계획표를 칸대로 적고, 탈 문을 정해 두었으면 바로 탄다
   const d=run.dev1,ok=k=>!!DP(k)&&planOK(DP(k));
+  if(DAY_ON)DAYRT.card=null;   // v1.51 03-1: 개발용 상황은 같은 통근을 되풀이하므로 시작할 때마다 제목 카드
   if(d.plan==="auto"){const c=run.cand.slice();run.picks=[];while(run.picks.length<3&&c.length)run.picks.push(c.splice(irand(0,c.length-1),1)[0]);}
   else if(Array.isArray(d.plan)){run.picks=d.plan.filter(ok);if(run.picks.includes("early"))run.picks=run.picks.filter(k=>k!=="stand");   // 모순되는 조합(일찍 앉기 + 서서 가기)은 함께 적지 않는다
     for(const k of run.picks)if(!run.cand.includes(k))run.cand.push(k);}
-  if(d.door>=0)startLeg(d.door);else showDoors();
+  if(d.door>=0){if(dayCardDue()){dayCard(()=>startLeg(d.door),true);return;}startLeg(d.door);}else showDoors();   // v1.51 03-1: 개발용 상황에서 바로 탈 때도 제목 카드
 }
 const devAgainBtn=()=>SLOT===0&&DEBUG&&DEV.last?`<button class="btn ghost" id="bdev">같은 상황 다시 (개발용)</button>`:"";   // 정산·런 종료 화면 (19 5-2)
 function devAgainBind(){if(!(SLOT===0&&DEBUG&&DEV.last))return;const b=$("bdev");if(b)b.onclick=()=>devStartScene(DEV.last);}

@@ -428,6 +428,11 @@ function wDwellOpp(g){   // 08-2 다음 역 맞은편 승강장: 열차가 들�
   const W=R.W;if(W.O)return;const Lt=W_LT*(HL*2+.6),xs=-Lt/2+30,kind=Math.random()<.5?"in":"out";
   W.O={mode:"stn",st:g.st+1,kind,lt:Lt,xs,tau:0,t0:kind==="in"?0:4+1.5+Math.random()*3.5,T:12,a:kind==="in"?2*(HL+25-xs)/144:1,snd:false};
   if(kind==="in"&&typeof sfxPass==="function")sfxPass(7,wT("winOppVol",.06)*.6);}
+function dayLight(g){   // v1.51 03-3 차 안의 빛: 지하에서도 때에 맞춘 색을 화면에 곱한다 (아침 차가운 흰빛, 저녁 따뜻한 빛, 밤 조금 어둡게. 낮은 그대로).
+  // 창밖 풍경이 켜져 있으면 그 빛(outSync가 매 화면 새로 정한 색) 위에 곱하고, 꺼져 있으면 이것만. 체력 25 아래 붉은 가장자리·만남 연출의 어두움이 떠 있으면 절반만
+  const W=R.W;if(!W||!W.tq)return;const k=DAY.tint[wTod(g)],u=W.tq.material.uniforms.c.value;if(!W.on)u.setRGB(1,1,1);
+  if(k){const sf=(typeof staRed==="function"&&staRed(g))||(typeof stkZoom==="function"&&stkZoom(g)<.999)?DAY.soften:1;u.setRGB(u.r*(1-(1-k[0])*sf),u.g*(1-(1-k[1])*sf),u.b*(1-(1-k[2])*sf));}
+  W.tq.visible=u.r<.997||u.g<.997||u.b<.997;}
 function outSync(g,dt,time){   // 매 화면 (카메라를 정하기 전에): 흐름·역·반대편 열차·빛
   const W=R.W;if(!W)return;const on=wOn();
   if(on!==W.on){W.on=on;W.root.visible=on;for(const m of WB.plat)m.visible=!on;wGlassMat().uniforms.solid.value=on?0:1;if(!on){W.tq.visible=false;if(W.amb)W.amb.color.setRGB(1,1,1);}}
@@ -1308,6 +1313,7 @@ window.draw3D=function(time){
   if(R.g!==g){for(const [id,u] of[...R.units])release(id,u);R.g=g;R.camPos.set(X(P.x),1.7,Z(P.y)+1.3);}        // 새 구간: 승객을 다시 맞춘다
   if(R.carSeq!==(g.carSeq||0)){R.carSeq=g.carSeq||0;R.camPos.set(X(P.x)-Math.cos(P.gaze)*1.6,1.9,Z(P.y)-Math.sin(P.gaze)*1.6);R.fp=0;}   // v1.5 07-3 옆 칸으로 옮기면 카메라가 객차를 가로질러 날아가지 않게 곧바로 옮긴다
   outSync(g,dt,time);   // v1.5 08 창밖 연출: 흐름·역·반대편 열차·빛
+  if(typeof DAY_ON!=="undefined"&&DAY_ON)dayLight(g);   // v1.51 03-3 차 안의 빛 (창밖 빛 위에 얹음)
   // 카메라: 서 있으면 오른쪽 어깨 너머, 앉으면 1인칭
   const yaw=P.gaze,fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx,px=X(P.x),pz=Z(P.seat?P.y:visY(P.x,P.y)),pt=typeof pitch3==="number"?pitch3:0;
   let cx,cy,cz,tx,ty,tz;
