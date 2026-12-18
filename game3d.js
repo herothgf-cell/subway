@@ -663,6 +663,11 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
       PUT(ap.phone,[0,.42,.3],[-.3,0,0]);C.reach(p3.arms[1],V(.06,.36,.28));C.reach(p3.arms[-1],V(-.06,.36,.28));p3.neck.rotation.set(.25,0,0);}
     if(p.slide&&p.slide.occ&&p.slide.occ!=="player"&&hn.stage<1&&hint(p.slide.occ).stage>=.5){const w=Math.pow(Math.max(0,Math.sin(time*1.6+p.ph)),3);p3.neck.rotation.y+=Math.sign(p.slide.x-s.x)*(s.side==="top"?1:-1)*.75*w;}   // v1.5 01-6: 끝자리로 옮겨 앉을 승객은 끝자리 쪽을 흘끗 본다
     u.lx=p.x;u.ly=p.y;if(u.gh>0){u.gh=0;ghost(u,0);}
+  }else if(p.flrL){   // v1.51 특수 승객 시험판 4차: 통로 바닥에 누운 승객 (새 모델 없이 몸을 눕힘. 3차 좌석에 누운 승객과 같은 방식, 몸은 통로를 따라)
+    u.hold.position.set(X(p.x),0,Z(visY(p.x,p.y)));u.hold.rotation.y=0;u.ry=0;u.hold.visible=true;actOff(u);
+    C.setSit(p3,false);T.stand(p3,time);for(const l of p3.legs)l.th.rotation.z=0;
+    p3.root.rotation.set(0,0,(p.flrL.dir||1)*Math.PI/2);p3.root.position.set(0,.15,0);p3.eyes("closed");p3.torso.rotation.z=0;
+    u.lx=p.x;u.ly=p.y;if(u.gh>0){u.gh=0;ghost(u,0);}
   }else{
     let x=p.x+(p.state==="standing"?(p.sway||0):0),y=visY(p.x,p.y),lean=0;
     if(p.contend&&p.ct!=null&&p.ct<.35){lean=1-p.ct/.35;x+=Math.sign(p.contend.fx-p.x)*lean*5;}               // 빈자리 쪽으로 몸을 기울인다
@@ -691,7 +696,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
         const arm=p3.arms[ha],dl=tg.clone().sub(arm.S),L=Math.min(dl.length(),arm.a+arm.b),hand=p3.torso.localToWorld(arm.S.clone().addScaledVector(dl.normalize(),L));
         const aim=strapAim(rg,hand);if(aim.distanceTo(hand)<.12){C.reach(arm,p3.torso.worldToLocal(aim.clone()));pullStrap(rg,aim);rg.held=R.frame;}else p3.torso.rotation.z=0;}}
   }
-  if(p.state==="standing"&&!p.chair&&!p.sp)standCue(p,p3,u,time);else if(p.state!=="seated")for(const l of p3.legs)l.th.rotation.z=0;   // v1.5 01-2·01-3
+  if(p.state==="standing"&&!p.chair&&!p.sp&&!p.flrL)standCue(p,p3,u,time);else if(p.state!=="seated")for(const l of p3.legs)l.th.rotation.z=0;   // v1.5 01-2·01-3
   // 특수 승객 (06): 백팩은 큰 배낭, 넓게 앉기는 옆자리에 올려 둔 짐
   if(p.sp==="backpack"&&!u.bigpack){const bg=new THREE.Group();bg.add(C.box(.46,.54,.24,"#e8843c"));const pk=C.box(.3,.2,.07,"#c9661f");pk.position.set(0,-.1,-.14);bg.add(pk);
     bg.position.set(0,.22,-.27);p3.torso.add(bg);u.bigpack=bg;bg.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
@@ -699,7 +704,8 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(u.bigpack.visible){u.bigpack.position.z=p.bpFront?.27:-.27;if(p.bpWarn)p3.root.rotation.y+=Math.sin(time*26)*.14;}}   // 돌기 직전에 어깨를 들썩인다
   if(p.sp==="drunk"){const th=u.hold.rotation.y,tilt=(dir,k)=>{p3.root.rotation.z+=-dir*k*Math.cos(th);p3.root.rotation.x+=dir*k*Math.sin(th);};   // 취객 (06): 월드 x 방향으로 몸을 기울인다
     if(p.state==="seated"){const c=((time+p.ph*3)%4.5)/4.5,k=c<.3?0:c<.6?(c-.3)/.3:c<.85?1:1-(c-.85)/.15;tilt(p.dzDir||1,.36*k);p3.neck.rotation.x+=.35*k;p3.eyes(k>.4?"closed":p3.o.eyes||"open");}   // C. 꾸벅꾸벅 졸다 옆자리로 기운다
-    else if(p.state==="standing"){tilt(1,Math.sin(time*2.6+p.ph)*.13);if(p.lurch>0)tilt(p.ldir,.32*Math.min(1,p.lurch/.2));if(p.drWarn)p3.root.rotation.y+=Math.sin(time*26)*.14;}}   // A. 비틀거림, D. 쏠리기 직전 들썩임과 쏠림
+    else if(p.state==="standing"){tilt(1,Math.sin(time*2.6+p.ph)*.13);if(p.lurch>0)tilt(p.ldir,.32*Math.min(1,p.lurch/.2));if(p.drWarn)p3.root.rotation.y+=Math.sin(time*26)*.14;
+      if(p.vomW){tilt(1,Math.sin(time*7+p.ph)*.12);p3.torso.rotation.x+=.3;p3.neck.rotation.x+=.15;C.reach(p3.arms[1],V(.05,.5,.2));C.reach(p3.arms[-1],V(-.1,.08,.22));}}}   // 4차 토하는 예고: 입을 막고 비틀거린다   // A. 비틀거림, D. 쏠리기 직전 들썩임과 쏠림
   // 2026-12-04 특수 승객 2차: 통로 판매원은 물건을 담은 판을 두 손으로 앞에 든다
   if(p.sp==="vendor"&&!u.tray){const tg=new THREE.Group();tg.add(C.box(.5,.05,.3,"#c9a26b"));
     [["#e5484d",-.15],["#3f63a0",0],["#f2b705",.15]].forEach(([c,x])=>{const b=C.box(.11,.08,.16,c);b.position.set(x,.065,0);tg.add(b);});
@@ -1092,6 +1098,13 @@ function overlay(g,time){
       const pu=new THREE.Mesh(new THREE.CircleGeometry(.15,20),mt("#8f7a35"));pu.rotation.x=-Math.PI/2;pu.scale.set(1.3,.75,1);pu.position.set(.07,.006,.4);g3.add(pu);
       R.scene.add(g3);R.stainM={g:g3,mats:[a,hl,dr,pu].map(m=>m.material)};}
     if(R.stainM){R.stainM.g.visible=!!ss;if(ss){R.stainM.g.position.set(X(ss.x),0,Z(ss.y));R.stainM.g.rotation.y=ss.side==="top"?0:Math.PI;const op=st.clear||st.seen?.85:STICK.stainFar;for(const m of R.stainM.mats)m.opacity=op;}}}
+  {const vs=typeof G!=="undefined"&&G&&G.voms||[];R.vomM=R.vomM||[];   // 4차 토한 자국: 이유 있는 빈자리의 얼룩과 같은 그림을 바닥에 (통근 끝까지)
+    while(R.vomM.length<vs.length){const g3=new THREE.Group(),mt=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+      const a=new THREE.Mesh(new THREE.CircleGeometry(.2,24),mt("#9c8236"));a.rotation.x=-Math.PI/2;a.scale.set(1.25,.9,1);a.position.set(0,.007,0);g3.add(a);
+      const hl=new THREE.Mesh(new THREE.CircleGeometry(.06,16),mt("#e8d898"));hl.rotation.x=-Math.PI/2;hl.position.set(-.06,.009,-.02);g3.add(hl);
+      const pu=new THREE.Mesh(new THREE.CircleGeometry(.15,20),mt("#8f7a35"));pu.rotation.x=-Math.PI/2;pu.scale.set(1.3,.75,1);pu.position.set(.17,.006,.13);g3.add(pu);
+      R.scene.add(g3);R.vomM.push(g3);}
+    R.vomM.forEach((m,i)=>{const v=vs[i];m.visible=!!v;if(v)m.position.set(X(v.x),0,Z(visY(v.x,v.y)));});}
   for(const m of SM){   // v1.51 특수 승객 시험판: 냄새 물결 → 예고 "!"·이름표와 남은 시간 고리 → 가방 원 → 만화 글자 → 숨 게이지
     if(m.k==="smell"){const p=m.p,cy=visY(p.x,p.y);for(let i=0;i<3;i++){const ph=(time*.45+i/3)%1,r=m.r*(.35+.65*ph);ctx.beginPath();let on=false;   // 2차 냄새나는 승객: 둘레 두 칸에 옅은 물결
         for(let j=0;j<=28;j++){const a=j/28*TAU,w=1+.07*Math.sin(a*6+time*3+i),q=proj(X(p.x+Math.cos(a)*r*w),.06,Z(cy+Math.sin(a)*r*w));if(!q){on=false;continue;}if(on)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);on=true;}}
@@ -1108,6 +1121,12 @@ function overlay(g,time){
         ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("닦는 중",q[0],q[1]+44);ctx.fillStyle="#fff";ctx.fillText("닦는 중",q[0],q[1]+44);}
       else if(m.hint){const t="E 길게: 닦기";ctx.font="800 13px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-46,w,24,12);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],q[1]-33);}}
     else if(m.k==="blush"){const fc=m.p.seat?(m.p.seat.side==="top"?Math.PI/2:-Math.PI/2):m.p.face||0;if(Math.cos(fc)*(P.x-m.p.x)+Math.sin(fc)*(P.y-m.p.y)<0)continue;const q=headQ(m.p,.1);if(!q)continue;ctx.save();ctx.globalAlpha=.65*m.a;ctx.fillStyle="#ff6f91";for(const sx of[-1,1]){ctx.beginPath();ctx.ellipse(q[0]+sx*11,q[1]+4,8,5,0,0,TAU);ctx.fill();}ctx.restore();}}   // 3차: 얼굴이 붉어짐 (얼굴이 이쪽을 볼 때만)
+  for(const m of SM){if(m.k==="flrHint"){const q=proj(X(m.x),.5,Z(visY(m.x,m.y)));if(!q)continue;const t="E 깨우기 · Space 넘기";   // 4차: 바닥에 누운 승객 곁에서 할 수 있는 일 (3차 얼룩 "E 길게: 닦기"와 같은 모양)
+      ctx.font="800 13px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-46,w,24,12);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],q[1]-33);}
+    else if(m.k==="vdrop"){const u=m.t/.6;if(u>=1)continue;ctx.save();ctx.globalAlpha=u<.75?1:1-(u-.75)/.25;ctx.fillStyle="#d9c873";ctx.strokeStyle="#1f2a44";ctx.lineWidth=2;   // 4차: 토할 때 물방울 모양 효과 (가려서 그림)
+      for(let i=0;i<7;i++){const f=Math.min(1,u*(1.15+.2*(i%3))),sx=(i/6-.5)*30,sy=((i*3)%7/6-.5)*18,x=lerp(m.a.x,m.b.x+sx,f),y=lerp(m.a.y,m.b.y+sy,f),h=lerp(1.45,.08,f)+Math.sin(f*Math.PI)*.3,q=proj(X(x),h,Z(visY(x,y)));if(!q)continue;
+        const r=5+(i%3),x0=q[0],y0=q[1];ctx.beginPath();ctx.moveTo(x0,y0-r*2.1);ctx.quadraticCurveTo(x0+r,y0-r*.7,x0+r,y0);ctx.arc(x0,y0,r,0,Math.PI);ctx.quadraticCurveTo(x0-r,y0-r*.7,x0,y0-r*2.1);ctx.fill();ctx.stroke();}
+      ctx.restore();}}
   for(const m of SM)if(m.k==="rg"){const q=proj(X(m.x),m.h,Z(visY(m.x,m.y)));if(!q)continue;const r0=30,r=r0+(1-m.f)*90;   // 2차 가방 원: 흰 원에 노란 원이 줄어들어 겹칠 때 Space
     ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(q[0],q[1],r0,0,TAU);ctx.stroke();ctx.lineWidth=6;ctx.strokeStyle=m.res==="bad"?"#E5484D":m.res==="ok"?"#2fe07a":"#F2B705";ctx.beginPath();ctx.arc(q[0],q[1],r,0,TAU);ctx.stroke();
     ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("Space",q[0],q[1]+r0+16);ctx.fillStyle="#fff";ctx.fillText("Space",q[0],q[1]+r0+16);}
