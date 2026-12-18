@@ -3049,7 +3049,7 @@ function stkLeave(g,p){   // 냄새에 둘레의 앉은 승객이 못 참고 일
   if(!best)return false;const s=best,q=s.occ;s.occ=null;q.seat=null;q.state="standing";q.x=s.fx;q.y=s.fy+(s.side==="top"?8:-8);q.delay=null;
   let f=freeSpot(null);for(let i=0;i<6&&hyp(f.x-p.x,f.y-p.y)<160;i++)f=freeSpot(null);q.hx=f.x;q.hy=f.y;q.wt=99;q.cool=10;   // 냄새에서 먼 곳에 선다
   say(q,pick(["(못 참고 일어난다)","(코를 막고 자리를 뜬다)"]));q.bt=2;seatOpen(s);return true;}
-function stkSpace(g,down,rep){   // 2차: Space는 타이밍 놀이·숨 참기가 떠 있는 동안에만 가로챈다 (그 밖에는 손잡이·칸 이동·눈 뜨기 그대로). 가로챈 Space는 손잡이를 잡지 않는다
+function stkSpace(g,down,rep){   // 2차: 타이밍 놀이·숨 참기가 떠 있는 동안의 Space (키 정리 2026-12-18: 시험판에서 Space는 손잡이가 아니라 타이밍과 숨 전용)
   if(!stickOn(g)||g.nap||g.pl.seat)return false;const s=g.stick,t=g.thr,L=g.lie;
   if(down&&!rep){
     if(L&&L.nd&&L.nd.res==null){const u=L.nd.u;L.nd.res=u>=STICK.ndG[0]&&u<=STICK.ndG[1]?"ok":"bad";sfx("tick");return true;}   // 3차 겉옷: 초록 칸에서 누르면 성공
@@ -3534,11 +3534,11 @@ function staHud(g){   // hud() 끝에서: 붉은 가장자리, 색 빠짐, 게�
   const w=$("staWarn");if(w){const d=lo?"block":"none";if(w.style.display!==d)w.style.display=d;}
   if(mid){const pf=$("phonefx");if(pf&&pf.style.opacity!=="0")pf.style.opacity="0";}   // 휴대폰 보는 척의 가장자리와 겹치면 붉은 쪽만
   staBrHud(g);}   // 02-10 멘붕 심호흡
-/* v1.51 02-10 멘붕 심호흡 미니게임 (2026-12-18 기획자 승인. 02 체력 표현 시험판 STA_ON 뒤). 멘붕인 동안(서 있을 때)만 BR.key를 가로챈다(그동안 손잡이는 Shift·우클릭, 다른 때는 그대로).
+/* v1.51 02-10 멘붕 심호흡 미니게임 (2026-12-18 기획자 승인. 02 체력 표현 시험판 STA_ON 뒤). 멘붕인 동안(서 있을 때) BR.key(Space, 키 정리 2026-12-18 확정)로 한다.
    누르고 있으면 들이쉼(원이 커짐), 원이 초록 고리에 닿았을 때 떼면 내쉼(성공). 세 번 성공하면 풀림. 빗나가면 벌 없이 그 숨만 다시. 걸으면 하던 숨은 끊기고 성공한 횟수는 남음.
    앉으면 풀림·20초 뒤 풀림은 본편 그대로, "가만히 3초 서 있으면 풀림"은 없앰. 세 번을 한 번도 안 빗나가고 성공하면 체력 +3. 열차는 멈추지 않고 시간도 느려지지 않는다 */
 const BR={
-  key:"Space",keyN:"Space", // 승인: 키 (기획자가 확인하는 중. 이 둘만 바꾸면 된다: key는 KeyboardEvent.code, keyN은 화면에 보이는 이름)
+  key:"Space",keyN:"Space", // 승인: 키 Space (2026-12-18 키 정리로 확정. 바꾸려면 이 둘만: key는 KeyboardEvent.code, keyN은 화면에 보이는 이름)
   n:3,                      // 승인: 세 번 성공하면 풀림
   perfect:3,                // 승인: 세 번을 한 번도 안 빗나가고 성공하면 체력 +3
   // 아래는 기획자 확인 전 (하위 세션이 가장 작고 무난하게 정함)
@@ -3549,7 +3549,7 @@ const BR={
 };
 const staBr=g=>g.br||(g.br={v:0,hold:false,ok:0,miss:0,out:0,outT:1,v0:0,brk:false,flash:0,res:null});
 const staBrOn=g=>STA_ON&&!!g&&g.melt>0&&!g.pl.seat&&!g.nap&&mode==="play";
-function staBrKey(g,down,rep){   // keydown·keyup: 멘붕인 동안(서 있을 때)만 가로챈다. 가로챈 키는 손잡이를 잡지 않는다
+function staBrKey(g,down,rep){   // keydown·keyup: 멘붕인 동안(서 있을 때)
   if(!staBrOn(g))return false;const b=staBr(g);
   if(down){if(!rep&&!b.brk&&b.out<=0)b.hold=true;return true;}
   b.brk=false;if(!b.hold)return true;b.hold=false;
@@ -4081,7 +4081,7 @@ const TUTS=[
   hold:(t,g)=>!g.pl.brace,
   txt:(t,g)=>{const P=g.pl;if(P.brace)return "좋아요. 그대로 누르고 있으면 덜컹해도 밀리지 않습니다.";if(!nearHandle(P.x,P.y))return "덜컹! 먼저 초록 바닥 안으로 들어가세요. 그다음 마우스 오른쪽 버튼을 누른 채로 손잡이를 잡습니다.";
     if(ringBlock()&&!nearPole(P.x,P.y)&&!ringNear(P.x,P.y,38,g.ringBy,"player"))return "덜컹! 가까운 고리는 다른 승객이 쥐고 있습니다. 빈 고리 아래로 조금 옮겨 마우스 오른쪽 버튼을 누르세요.";   // 다른 승객이 쥔 손잡이 (2026-12-07): 초록 바닥 안이어도 못 잡는 때
-    return "덜컹! 마우스 오른쪽 버튼을 누른 채로 손잡이를 잡으세요(Shift·Space도 됩니다).";},
+    return "덜컹! 마우스 오른쪽 버튼을 누른 채로 손잡이를 잡으세요("+(TRIAL_ON?"Shift도":"Shift·Space도")+" 됩니다).";},
   done:t=>t.jolt.done},
  {k:"look3",key:["마우스"],enter:t=>{t.zones=false;t.seen=new Set();},
   txt:t=>`앉은 승객을 한 명씩 잠깐 바라보세요 (${Math.min(3,t.seen.size)}/3). 차림새와 몸짓이 내릴 역의 단서입니다. 너무 오래 쳐다보면 눈이 마주칩니다.`,
@@ -4700,7 +4700,7 @@ function soUI(g){   // 눈치 순간 표시 (2026-12-10 타이밍): 가로 게�
    3D 둘러보기로 마우스가 잠겨 있으면 번호 키만 받는다(잠금을 풀었다 다시 걸면 시점이 튀고 둘러보기가 끊긴다). 예전 키(E·Q·S)도 그대로 받는다 */
 function choiceOpts(g){   // 지금 떠 있는 띠의 선택지. 띠가 없으면 null, 띠는 있는데 고를 수 없으면 []
   if(!g)return null;const P=g.pl;
-  if(g.so){const st=g.so.stage;if(st==="intro"||st==="choose")return [{t:"앉기",k:"E",off:st==="intro",fn:()=>soResolve("press")},{t:"물러서기",k:"S",off:st==="intro",fn:()=>soResolve("back")}];return [{t:"앉기 (초록에서)",k:"E",fn:()=>soResolve("press")}];}   // 2026-12-14: 도입 중에는 흐리게, 고르는 단계에서 앉기·물러서기, 앉기로 정한 뒤에는 바늘 누르기만   // 2026-12-10 타이밍: E·1 앉기, S·2 물러서기
+  if(g.so){const st=g.so.stage;if(st==="intro"||st==="choose")return [{t:"앉기",k:"E",off:st==="intro",fn:()=>soResolve("press")},{t:"물러서기",k:"S",off:st==="intro",fn:()=>soResolve("back")}];return [{t:"앉기 (초록에서)",k:TRIAL_ON?"E 또는 Space":"E",fn:()=>soResolve("press")}];}   // 2026-12-14: 도입 중에는 흐리게, 고르는 단계에서 앉기·물러서기, 앉기로 정한 뒤에는 바늘 누르기만   // 2026-12-10 타이밍: E·1 앉기, S·2 물러서기
   if(g.se){const se=g.se,o=SE_TXT[se.k];if(se.wait>0)return [];
     const out=[{t:o.end,fn:()=>seResolve(null)},{t:o.say,k:"Q",fn:()=>seResolve("say")}];
     if(o.look)out.push(napping()?{t:o.look,off:1,offT:"눈 감음"}:{t:o.look,look:1,fn:()=>{const q=se.p;seLookAt(q);q.gz=Math.min(6,(q.gz||0)+TUNE.seLook);seResolve("look");}});   // 쳐다보기: 고르면 알아서 고개를 돌려 쳐다본다
@@ -5421,7 +5421,7 @@ function update(rdt){
   if(pl.seat)g.myRing=null;ringsTick(g);   // 승객이 쥔 고리 (2026-12-07)
   let touching=false,myPush=false;
   if(!pl.seat){
-    {const want=!!(keys.ShiftLeft||keys.ShiftRight||keys.Space||keys.Mouse2);if(want&&!pl.seat)g.zoneShow=true;
+    {const want=!!(keys.ShiftLeft||keys.ShiftRight||!TRIAL_ON&&keys.Space||keys.Mouse2);if(want&&!pl.seat)g.zoneShow=true;   // v1.51 키 정리 (2026-12-18 기획자 승인): 시험판에서는 손잡이가 Shift·우클릭만 (Space는 타이밍과 숨)
     const zone=want&&nearHandle(pl.x,pl.y),pole=zone&&nearPole(pl.x,pl.y),ring=zone&&!pole?ringNear(pl.x,pl.y,38,g.ringBy,"player"):null,taken=zone&&!pole&&!ring&&ringBlock();
     const ok=zone&&!taken,grip=want&&!ok&&eq("grip");
     g.myRing=ok&&ring?ring.i:null;   // 내가 쥔 고리 (기둥이면 없음). 승객은 이 고리를 가져가지 않는다
@@ -6504,11 +6504,11 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
 /* ========== 가이드 (개선점: 가이드 버튼). 화면에 표시하지 않는 규칙(자리 등급 등)은 여기에서만 알려 준다 ==========
    v1.5 09-9 (2026-12-15): "눈치 순간과 맞수"·"외근" 항목, 조작에 선택 띠·눈치 순간·연결문·눈 뜨기. 수치가 든 항목은 함수로 두어 지금 조정값을 읽는다. 처음 안내(09-6·09-7)의 글도 "칸 옮기기"·"앉아 있을 때"에 */
 const GUIDE=[
- ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 Shift·Space로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, V는 1인칭 / 어깨 너머 시점(서 있을 때, 슬롯에 기억), Esc는 일시정지. 화면 아래 선택 띠(눈치 순간·앉아서 할 일·옆자리 사건·양보)는 번호 키 1~9로 고른다(마우스 커서가 보이면 클릭도). 눈치 순간에는 1(또는 E) 앉기 · 2(또는 S) 물러서기, 앉기를 골랐으면 바늘이 초록에 올 때 1(또는 E). 객차 양 끝 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다. 눈을 붙인 동안은 E(또는 Space)로 눈을 뜬다. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
+ ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 "+(TRIAL_ON?"Shift":"Shift·Space")+"로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, V는 1인칭 / 어깨 너머 시점(서 있을 때, 슬롯에 기억), Esc는 일시정지. 화면 아래 선택 띠(눈치 순간·앉아서 할 일·옆자리 사건·양보)는 번호 키 1~9로 고른다(마우스 커서가 보이면 클릭도). 눈치 순간에는 1(또는 E) 앉기 · 2(또는 S) 물러서기, 앉기를 골랐으면 바늘이 초록에 올 때 1(또는 E). 객차 양 끝 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다. 눈을 붙인 동안은 E(또는 Space)로 눈을 뜬다. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
  ["곧 내릴 사람 읽기","앉은 승객은 내리기 전에 몸짓(낌새)을 보인다. 짐을 챙기거나 휴대폰을 넣는 식이다. 낌새가 보이기 전에 찜해 두고 그 자리에 앉으면 '계획대로', 끝자리를 계획대로 앉으면 '완벽한 계획대로'. 페이크 동작에 속지 말 것. 오래 빤히 보면 눈이 마주쳐 민폐가 오른다."],
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 빈자리가 나면 E로 앉는다. 자리마다 앞사람 말고도 그 자리를 노리는 맞수가 있어, 빈자리를 두고 겨루면 눈치 순간이 뜬다(아래 “눈치 순간과 맞수”). 앉은 채 A/D로 옆 빈자리로 옮겨 앉을 수 있다."],
- ["눈치 순간과 맞수",()=>"맞수: 자리마다 앞사람 말고도 그 자리를 노리는 사람이 한 명 있다. 대개 좌석 사이 고리 아래(사이 칸)에 선 사람이고, 끝자리는 문 옆 기둥에 선 사람이다. 정면에 서면 유리할 뿐 독차지는 아니다. 서 있는 사람이 몸과 발끝을 어느 자리 쪽으로 두고 그 자리를 힐끗거리거나 가방을 끌어안으면 그 자리를 노리는 낌새다. 성격은 글자로 나오지 않고 자세로만 보인다(뻔뻔하면 빠르고 시선에 둔하며, 소심하면 느리다). 눈치 순간: 빈자리가 날 때나 빈자리에 봇과 함께 다가갈 때 시간이 느려지고 맞수와 눈이 마주친다. 그다음 화면 아래 띠에서 "+TUNE.soChoose+"초 안에 1(E) 앉기 또는 2(S) 물러서기를 고른다. 안 고르면 머뭇거리는 사이 맞수가 앉는다(벌은 없다). 물러서면 +"+TUNE.soBackPts+"P. 앉기를 고르면 바늘이 한 번 지나가고, 초록에서 1(E)을 누르면 깔끔하게 앉는다. 조금 이르거나 늦으면 밀치고 앉아 민폐 +"+TUNE.soGrabNuis+"(지친 사람·어르신이 상대면 ×"+TUNE.soGrabNuisK+"), 너무 이르면 부딪혀 못 앉고 민폐 +"+TUNE.soEarlyNuis+", 끝까지 늦으면 맞수가 앉는다. 초록은 정면 칸·찜·소심한 상대·눈짓 준비(미리 맞수를 쳐다보기)·스킬로 넓어지고, 사이 칸에서 도전·뻔뻔한 상대·피로로 좁아진다. 바늘 빠르기는 상대마다, 그때마다 조금씩 다르다. 첫 출근 튜토리얼에서 탈락 걱정 없이 연습한다."],
+ ["눈치 순간과 맞수",()=>"맞수: 자리마다 앞사람 말고도 그 자리를 노리는 사람이 한 명 있다. 대개 좌석 사이 고리 아래(사이 칸)에 선 사람이고, 끝자리는 문 옆 기둥에 선 사람이다. 정면에 서면 유리할 뿐 독차지는 아니다. 서 있는 사람이 몸과 발끝을 어느 자리 쪽으로 두고 그 자리를 힐끗거리거나 가방을 끌어안으면 그 자리를 노리는 낌새다. 성격은 글자로 나오지 않고 자세로만 보인다(뻔뻔하면 빠르고 시선에 둔하며, 소심하면 느리다). 눈치 순간: 빈자리가 날 때나 빈자리에 봇과 함께 다가갈 때 시간이 느려지고 맞수와 눈이 마주친다. 그다음 화면 아래 띠에서 "+TUNE.soChoose+"초 안에 1(E) 앉기 또는 2(S) 물러서기를 고른다. 안 고르면 머뭇거리는 사이 맞수가 앉는다(벌은 없다). 물러서면 +"+TUNE.soBackPts+"P. 앉기를 고르면 바늘이 한 번 지나가고, 초록에서 1(E"+(TRIAL_ON?" 또는 Space":"")+")을 누르면 깔끔하게 앉는다. 조금 이르거나 늦으면 밀치고 앉아 민폐 +"+TUNE.soGrabNuis+"(지친 사람·어르신이 상대면 ×"+TUNE.soGrabNuisK+"), 너무 이르면 부딪혀 못 앉고 민폐 +"+TUNE.soEarlyNuis+", 끝까지 늦으면 맞수가 앉는다. 초록은 정면 칸·찜·소심한 상대·눈짓 준비(미리 맞수를 쳐다보기)·스킬로 넓어지고, 사이 칸에서 도전·뻔뻔한 상대·피로로 좁아진다. 바늘 빠르기는 상대마다, 그때마다 조금씩 다르다. 첫 출근 튜토리얼에서 탈락 걱정 없이 연습한다."],
  ["서 있을 때","출입문 옆 칸막이에 기대 서면 덜 지친다. 다만 그 자리는 내리는 사람이 지나는 곳이라 환승역에서 쓸려 내리기 쉽다. 손잡이는 좌석 앞 손잡이 줄과 출입문 양옆 기둥에서만 잡을 수 있고, 잡을 수 있는 곳은 바닥에 옅은 초록으로 보인다(Esc 화면의 설정에서 끈다). 좌석 앞 고리를 다른 승객들이 모두 쥐고 있으면 잡을 수 없으니 빈 고리 아래나 기둥으로 간다(설정 “다른 승객이 쥔 손잡이는 못 잡음”, 기본 켬). 급정거 경고가 뜨면 손잡이를 잡을 것. 화면 위 노선도의 열차 표지가 노랗게 바뀌면 곧 역에 서며 흔들린다. 손은 두 개다: 화면 왼쪽 아래에 왼손·오른손에 쥔 것이 보인다. 서류 가방은 왼손을 늘 차지해서, 그날은 손잡이를 잡은 채 휴대폰을 보면(R) 손잡이를 놓고, 휴대폰을 보다가 손잡이를 잡으면 휴대폰을 넣는다."],
  ["앉아 있을 때",()=>"앉으면 화면 아래 띠에서 번호로 할 일을 한 번 고른다(고르기 전에는 둘러보기, 고르면 일어설 때까지 그대로. 같은 역 구간에서 다시 앉아도 그대로, 다음 역을 지나 앉으면 새로 고른다): 1 둘러보기(주변을 보며 다음 자리를 준비) · 2 휴대폰 보기(미리 일하기: 업무 메일을 "+TUNE.workSt+"정거장쯤 붙잡고 있으면 끝나 출근길이면 오늘 회사 카드 +1장, 퇴근길이면 다음 출근 여유 +1대. 하는 동안 회복이 절반이고 주변이 잘 안 보이며 양보할 일도 늦게 알아챈다. 옆 사람이 내 화면을 흘끗거리기도 한다) · 3 눈 붙이기(한 통근에 한 번, 내릴 역까지 2정거장 이상 남았을 때. 눈을 감고 귀로 읽는다: 화면이 어두워진 채 시간이 고르지 않게 흐르고 체력이 빨리 돌아온다. 얕게 자다 깊게 자다 해서 얼마나 잤는지 알 수 없고, 깊은 잠에서는 소리도 먹먹하다. 끊겨 들리는 방송·흐릿한 자막·눈꺼풀 너머 밝기·정차의 덜컹으로 짐작해 E(또는 Space)로 눈을 뜬다. 깊은 잠 한가운데에서는 바로 떠지지 않는다. 눈을 떴을 때 이미 내릴 역을 지났거나 끝까지 안 뜨면 지나친 것이고, 지나치면 그 잠으로 얻은 회복이 사라지고(잠들기 전 체력 - "+TUNE.napMissSta+") 도착 시한 여유 "+TUNE.napMissSlack+"대를 잃는다. 여유가 없어 지각이면 누적 피로도 쌓인다. 지나친 통근은 지각이 아니어도 착석·찜·양보 포인트의 70%만 받는다. 처음 눈을 붙인 통근에서는 내릴 역 한 정거장 전 방송이 또렷하게 한 번 들린다). 옆자리에서 일이 생기면(화면 흘끗, 소리 켠 영상, 말 거는 어르신, 화장하는 옆자리, 기대어 잠든 승객) 화면 아래 띠에서 번호 키(마우스 커서가 보이면 클릭도)로 고른다: 1 참기(대가는 작다, 가만히 있어도 참기), 2 한마디(Q), 3 눈치 주기(고르면 알아서 쳐다본다), 4 자리 옮기기(E). 양보할 분이 앞에 서도 같은 띠에 1 양보하기, 2 자는 척이 뜬다. 상대의 성격에 따라 통하기도 하고 무시당하기도 한다. 몸살 기운이 있는 날에는 노약자석에 앉아도 민폐가 오르지 않는다. 양보할 분이 앞에 서면 S로 자는 척할 수도 있지만, 예민한 승객이 보고 있으면 들킨다."],
  ["칸 옮기기",()=>"열차는 10칸이고 칸마다 붐비는 정도가 다르다. 승강장에서 문을 고를 때 칸도 함께 고른다: 10칸 띠에서 칸을 누르면 아래 문 네 개가 그 칸 것으로 바뀐다. 막대 셋은 그 칸의 붐빔이고, “끝 칸”(1·10번)은 한산하며, “환승 계단” 칸은 붐비지만 환승역에서 한꺼번에 빈다. ▲ 계단은 내릴 역 계단 앞 칸이다. 타고 나서도 객차 양 끝(노약자석 사이) 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다(한 통근에 "+TUNE.carMoveMax+"번, 맨 끝 칸은 한쪽만). 연결문 가까이에서 창 너머를 쳐다보면 옆 칸에 서 있는 사람 수(붐빔)만 보이고, 빈자리와 낌새는 가 봐야 안다. 옮기면 지금 칸에서 본 것과 찜은 버리고, 막 들어간 칸에서는 잠깐("+TUNE.carBlindT+"초) 둘러보느라 낌새가 보이지 않는다. 연결 통로에는 손잡이가 없어 지나는 동안 덜컹하면 체력이 "+TUNE.carGangSta+" 빠지고, 캐리어나 뒤로 멘 백팩을 끌고 붐비는 칸을 지나면 민폐가 오른다. 화면 왼쪽 위의 10칸 띠에 내 칸(노랑)과 내릴 역 계단 앞 칸(▲)이 보인다. 계단에서 "+TUNE.carFarN+"칸 이상 먼 칸에서 내리면 계단까지 "+TUNE.carFarSec+"초쯤 더 걸어, 열차 여유를 다 쓴 날에는 그것만으로 지각이 된다."],
@@ -6703,7 +6703,7 @@ function showItemShop(after){   // 상점: 진열 4개 (런이 끝날 때마다 
 }
 function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
-  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기 · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],["우클릭 / Shift·Space","손잡이"],["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
+  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기"+(TRIAL_ON?" (Space도)":"")+" · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],...(TRIAL_ON?[["우클릭 / Shift","손잡이"],["Space","타이밍과 숨: 눈치 순간의 바늘, 시험판의 바늘·숨 놀이 · 눈 붙인 동안 눈 뜨기"]]:[["우클릭 / Shift·Space","손잡이"]]),["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
       <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label>
@@ -7125,8 +7125,9 @@ addEventListener("keydown",e=>{
   if(SHOT.open){if(e.code==="Escape")shotClose();return;}   // 스크린샷 편집 중에는 게임 키를 받지 않는다
   if(e.code==="F2"){e.preventDefault();shotTake();return;}   // 스크린샷 (오류 제보용)
   if(["Tab","Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
-  if(e.code==="Space"&&STICK_ON&&mode==="play"&&!paused&&G&&stkSpace(G,true,e.repeat))return;
-  if(STA_ON&&e.code===BR.key&&!paused&&staBrKey(G,true,e.repeat))return;   // v1.51 02-10 멘붕 심호흡: 멘붕인 동안만 가로챈다 (손잡이를 잡지 않음)   // v1.51 특수 승객 시험판 2차: 타이밍 놀이·숨 참기가 떠 있는 동안에만 Space를 가로챈다 (손잡이를 잡지 않음)
+  if(e.code==="Space"&&STICK_ON&&mode==="play"&&!paused&&G&&stkSpace(G,true,e.repeat))return;   // v1.51 특수 승객 시험판: 타이밍 놀이·숨 참기 (시험판에서 Space는 타이밍과 숨 전용)
+  if(STA_ON&&e.code===BR.key&&!paused&&staBrKey(G,true,e.repeat))return;   // v1.51 02-10 멘붕 심호흡
+  if(TRIAL_ON&&e.code==="Space"&&!e.repeat&&mode==="play"&&!paused&&G&&G.so&&G.so.stage==="run"&&!G.pl.seat){soResolve("press");return;}   // v1.51 키 정리: 눈치 순간의 바늘은 시험판에서 Space로도 (앉기를 고르는 키는 E·1, 물러서기는 S 그대로)
   if(e.repeat)return;keys[e.code]=true;
   if(mode==="play"&&!paused&&G&&G.nap&&NAP_KEYS.includes(e.code)){e.preventDefault();napWakeTry();return;}   // v1.5 03-2 눈 뜨기: E·Space
   if(mode==="play"&&!paused&&G&&G.nap&&/^(Digit|Numpad)[0-9]$/.test(e.code)){e.preventDefault();return;}   // 눈을 감은 동안 번호 키는 아무것도 하지 않는다
@@ -7179,7 +7180,7 @@ addEventListener("mouseup",e=>{if(e.button===2)keys.Mouse2=false;if(CTL_ON&&e.bu
 frame.addEventListener("mousedown",e=>{   // 3D에서 마우스가 잠기면 클릭이 잠금 대상(frame)으로 온다. 그래서 cv가 아니라 frame에서 받는다
   if(mode!=="play"||paused)return;
   if(!locked()&&e.target!==cv&&e.target.id!=="gl")return;   // 잠기지 않았을 때는 화면(캔버스)을 누른 것만
-  if(e.button===2){   // 우클릭을 누르고 있는 동안 손잡이를 잡는다 (Shift·Space와 같음)
+  if(e.button===2){   // 우클릭을 누르고 있는 동안 손잡이를 잡는다 (Shift와 같음. 본편은 Space도)
     e.preventDefault();if(view==="q"&&!locked()&&frame.requestPointerLock)frame.requestPointerLock();
     keys.Mouse2=true;return;}
   if(e.button!==0)return;
