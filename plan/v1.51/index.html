@@ -51,7 +51,7 @@
 <li>① 시험판 3차: 이유 있는 빈자리, 좌석에 누운 승객 <span class="st ok">시험판에 구현</span>(844a653)</li>
 <li>② <a href="02_stamina_state_v151.html">02</a> 체력과 상태 표현의 첫 묶음 <span class="st ok">시험판에 구현</span>(3da8207). 다음 묶음(소리, 탈락하는 순간, 원인 요약, 민폐)은 남음</li>
 <li>③ 특수 승객 묶음 1: 통로 바닥에 누운 승객, 토하는 취객 <span class="st ok">시험판에 구현</span>(40437f4)</li>
-<li>④ <a href="05_daily_surprise_v151.html">05</a>의 1차: 이미 만들어 둔 것이 더 자주, 골고루, 눈에 띄게 나오게 하기(05-1 ~ 05-5. 예전 이름 "다시 나눠 주기")</li>
+<li>④ <a href="05_daily_surprise_v151.html">05</a>의 1차: 이미 만들어 둔 것이 더 자주, 골고루, 눈에 띄게 나오게 하기. 첫 묶음(05-1·05-2·05-3) <span class="st ok">시험판에 구현</span>(9e703ed), 다음 묶음(05-4·05-5)은 남음</li>
 <li>⑤ 특수 승객 묶음 2~4(시선 묶음, 다툼과 호통, 나머지 일곱)와 03·04를 번갈아</li>
 <li>모두 <code>?dev=1</code>에만 넣음(본편에는 아직 넣지 않음). "낚였다" 연출(05-15)은 보류. 묶음마다 만들기 전에 요소와 값을 확인</li>
 </ul>
@@ -61,12 +61,12 @@
 <div class="tw"><table>
 <tr><th>문서</th><th><span class="st ok">시험판에 구현</span></th><th><span class="st wait">안 됨</span></th></tr>
 <tr><td><a href="01_gaze_camera_v151.html">01</a> 시선과 카메라</td><td>01-1, 01-2, 01-3, 01-5, 01-6, 01-7, 01-8. 01-4는 일부(시작 안내와 키 줄), 01-9는 패널에 값만</td><td>01-4의 튜토리얼·계획표·가이드 글, 일시정지 화면의 설정</td></tr>
-<tr><td><a href="02_stamina_state_v151.html">02</a> 체력과 상태 표현</td><td>02-1(25·10 아래의 자세), 02-2, 02-4, 02-5, 02-9(보통 승객에게 밀렸을 때도)</td><td>02-3 소리, 02-6 탈락하는 순간, 02-7 원인 요약, 02-8 민폐, 02-1의 50 아래 자세(넣지 않기로 함)</td></tr>
+<tr><td><a href="02_stamina_state_v151.html">02</a> 체력과 상태 표현</td><td>02-1(25·10 아래의 자세), 02-2, 02-4, 02-5, 02-9(보통 승객에게 밀렸을 때도), 02-10 멘붕 심호흡 미니게임</td><td>02-3 소리, 02-6 탈락하는 순간, 02-7 원인 요약, 02-8 민폐, 02-1의 50 아래 자세(넣지 않기로 함)</td></tr>
 <tr><td><a href="03_commute_split_v151.html">03</a> 출근과 퇴근</td><td>없음</td><td>모두</td></tr>
 <tr><td><a href="04_plan_clarity_v151.html">04</a> 계획표의 이해</td><td>없음</td><td>모두</td></tr>
-<tr><td><a href="05_daily_surprise_v151.html">05</a> 하루하루의 서프라이즈</td><td>05-13(따라붙는 틀과 백팩·취객·통로 판매), 05-16의 여섯(가방 던지는 승객, 냄새나는 승객, 이유 있는 빈자리, 좌석에 누운 승객, 통로 바닥에 누운 승객, 토하는 취객), 05-17(만남 연출 나안, 당했을 때 체력과 연출, 타이밍 놀이 둘)</td><td>05-1 ~ 05-12, 05-14(직장 상사), 05-15("낚였다"), 05-16의 나머지 유형, 05-17의 취객 균형 놀이</td></tr>
+<tr><td><a href="05_daily_surprise_v151.html">05</a> 하루하루의 서프라이즈</td><td>05-13(따라붙는 틀과 백팩·취객·통로 판매), 05-16의 여섯(가방 던지는 승객, 냄새나는 승객, 이유 있는 빈자리, 좌석에 누운 승객, 통로 바닥에 누운 승객, 토하는 취객), 05-17(만남 연출 나안, 당했을 때 체력과 연출, 타이밍 놀이 둘), 05-1·05-2·05-3</td><td>05-4 ~ 05-12, 05-14(직장 상사), 05-15("낚였다"), 05-16의 나머지 유형, 05-17의 취객 균형 놀이</td></tr>
 <tr><td><a href="90_packed_variant_v151.html">90</a> 만원 지하철</td><td>90-1(밀도, "잠시만요", 물결, 물결 타기, 민폐 낮춤, 부딪힘 민폐 0.7)</td><td>빈 틈, 내릴 역의 긴장, 민폐 다시 정하기</td></tr>
-<tr><td>공통</td><td>주소 묶기(<code>?dev=1</code> / <code>base=1</code>), 손잡이 65%</td><td>본편에 넣기(설정 화면, 저장, 튜토리얼 글)</td></tr>
+<tr><td>공통</td><td>주소 묶기(<code>?dev=1</code> / <code>base=1</code>), 손잡이 65%, 키 정리(손잡이에서 Space를 뺌)</td><td>본편에 넣기(설정 화면, 저장, 튜토리얼 글)</td></tr>
 <tr><td>시안</td><td><a href="93_special_fx_mockup.html">93</a>의 만남 연출 나안과 놀이 둘, <a href="91_push_fx_mockup.html">91</a> 밀렸을 때의 연출, <a href="94_stamina_fx_mockup.html">94</a>의 체력 구간별 표현</td><td><a href="92_fooled_fx_mockup.html">92</a> "낚였다"(보류), 93의 가안과 취객 균형 놀이, <a href="94_stamina_fx_mockup.html">94</a>의 탈락하는 순간·원인 요약·민폐</td></tr>
 </table></div>
 <div class="tw"><table>
@@ -95,6 +95,11 @@
 <tr><td>손잡이가 밀림을 막는 비율 50% → 65%(기둥은 그대로), 만원일 때 부딪힘 민폐 배수 0.4 → 0.7</td><td>시험판 2차</td><td>시험판이 하나라도 켜지면 / <code>crush=1</code></td><td>f057ba8</td><td><span class="st ok">시험판에 구현</span> 패널에 칸</td></tr>
 <tr><td>특수 승객 만남 연출(둘레를 어둡게, 큰 "!", 이름표), 당했을 때 체력(백팩 -6·상한 -18, 취객 -4, 통로 판매 -3, 가방 -6)과 붉은 번쩍·숫자·만화 글자, 타이밍 놀이(백팩 바늘, 가방 던지기 줄어드는 원)</td><td><a href="05_daily_surprise_v151.html">05</a>-17, 시안 <a href="93_special_fx_mockup.html">93</a></td><td><code>stick=1</code></td><td>f057ba8</td><td><span class="st ok">시험판에 구현</span></td></tr>
 <tr><td>냄새나는 승객: 곁에 와서 섬, 둘레 두 칸에 냄새(체력 초당 -1), 숨 참기(Space), 둘레의 앉은 승객이 자리를 뜸</td><td>05-16의 하나</td><td><code>stick=1</code></td><td>f057ba8</td><td><span class="st ok">시험판에 구현</span></td></tr>
+<tr><td>새 게임의 첫날 풀기, 아직 못 본 것부터 먼저 나오게, "오늘은 이런 날" 한 줄 알림</td><td><a href="05_daily_surprise_v151.html">05</a>-1, 05-2, 05-3</td><td><code>mix=1</code></td><td>9e703ed</td><td><span class="st ok">시험판에 구현</span> 지연이 하루 단위가 됨, 하루의 세기는 목표와 조금 다름(05 문서)</td></tr>
+<tr><td>눈 마주침을 1.5 수준으로 되돌림(좌클릭 없이도 눈이 마주침, 게이지는 누구나 초당 1), 만원일 때 부딪힘 민폐 배수 0.85</td><td>01-1 ~ 01-3 고침, 90-1 고침</td><td><code>ctl=1</code>, <code>crush=1</code></td><td>17b1bf1</td><td><span class="st ok">시험판에 구현</span></td></tr>
+<tr><td>멘붕 심호흡 미니게임(Space를 누르고 있다가 초록 고리에서 떼기, 세 번이면 풀림)</td><td><a href="02_stamina_state_v151.html">02</a>-10</td><td><code>sta=1</code></td><td>17b1bf1</td><td><span class="st ok">시험판에 구현</span></td></tr>
+<tr><td>키 정리: 손잡이는 Shift와 마우스 오른쪽 버튼만, Space는 타이밍과 숨 전용, 눈치 순간의 바늘은 E 또는 Space</td><td>공통</td><td>시험판이 하나라도 켜지면</td><td>357e591</td><td><span class="st ok">시험판에 구현</span></td></tr>
+<tr><td>4차의 어설픈 곳 고침: 바닥 승객 위의 "z", 넘는 몸짓, 토하는 예고의 얼굴, 급정거 걸림, 바늘이 뜨는 조건, 띠 순서</td><td>05-16 고침</td><td><code>stick=1</code></td><td>865c567</td><td><span class="st ok">시험판에 구현</span> 기획자가 구현 세션에 직접 맡김</td></tr>
 <tr><td>통로 바닥에 누운 승객(밟으면 민폐 +8·체력 -4와 따라붙음, 바늘로 넘기, E로 깨우기), 토하는 취객(예고 2초, 못 비키면 체력 -8, 등을 두드려 주기, 바닥의 자국)</td><td>05-16의 둘</td><td><code>stick=1</code></td><td>40437f4</td><td><span class="st ok">시험판에 구현</span></td></tr>
 <tr><td>체력 표현 첫 묶음: 50 아래 독백, 25 아래 무릎 짚기·붉은 가장자리·게이지 깜박임, 10 아래 휘청임·색 빠짐·알림, 게이지의 하얀 자국과 가운데 아래 막대, 밀렸을 때의 만화 글자(탁·퍽·쿵·우르르)</td><td><a href="02_stamina_state_v151.html">02</a>-1, 02-2, 02-4, 02-5, 02-9</td><td><code>sta=1</code></td><td>3da8207</td><td><span class="st ok">시험판에 구현</span></td></tr>
 <tr><td>이유 있는 빈자리(얼룩이 보이는 자리. 앉으면 "철퍽" 체력 -8, E 길게 닦기), 좌석에 누운 승객(세 칸 차지. 띠 넷과 겉옷 덮어 주기 바늘)</td><td>05-16의 둘</td><td><code>stick=1</code></td><td>844a653</td><td><span class="st ok">시험판에 구현</span></td></tr>
