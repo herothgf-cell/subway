@@ -45,38 +45,38 @@ test("defaults_match_old_constants",()=>{const c=load();
 test("stored_ignored_without_debug",()=>{const c=load({store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:.5},show:{ghost:true}})}});
   eq(run(c,"TUNE.seatRec"),.8);eq(run(c,"DEV.show.ghost"),false);
   run(c,"devSave()");eq(saved(c).tune.seatRec,.5);});   // 디버그가 아닌 세션은 저장값을 덮지 않는다
-test("stored_applied_with_debug",()=>{const c=load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:.5},show:{ghost:true}})}});
+test("stored_applied_with_debug",()=>{const c=load({search:"?dev=1&base=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:.5},show:{ghost:true}})}});
   eq(run(c,"TUNE.seatRec"),.5);eq(run(c,"DEV.show.ghost"),true);eq(run(c,"DEV.show.zones"),true);});
-test("old_format_migrates",()=>{const c=load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify({ghost:true,homeBase:30})}});
+test("old_format_migrates",()=>{const c=load({search:"?dev=1&base=1",store:{"plan-line2-dev":JSON.stringify({ghost:true,homeBase:30})}});
   eq(run(c,"TUNE.homeBase"),30);eq(run(c,"DEV.show.ghost"),true);
   run(c,"devSave()");const s=saved(c);eq(s.v,2);eq(s.tune.homeBase,30);eq("ghost" in s,false);});
-test("bad_stored_values",()=>{const c=load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:99,fatPer:"abc",nope:5}})}});
+test("bad_stored_values",()=>{const c=load({search:"?dev=1&base=1",store:{"plan-line2-dev":JSON.stringify({v:2,tune:{seatRec:99,fatPer:"abc",nope:5}})}});
   eq(run(c,"TUNE.seatRec"),2);eq(run(c,"TUNE.fatPer"),3);eq(run(c,"'nope' in TUNE"),false);
-  const d=load({search:"?dev=1",store:{"plan-line2-dev":"{"}});eq(run(d,"JSON.stringify(TUNE)"),JSON.stringify(WANT));});
-test("tuneSet_snaps_and_saves",()=>{const c=load({search:"?dev=1"});
+  const d=load({search:"?dev=1&base=1",store:{"plan-line2-dev":"{"}});eq(run(d,"JSON.stringify(TUNE)"),JSON.stringify(WANT));});
+test("tuneSet_snaps_and_saves",()=>{const c=load({search:"?dev=1&base=1"});
   eq(run(c,"tuneSet('seatRec',.83)"),.85);eq(run(c,"TUNE.seatRec"),.85);
   eq(saved(c).tune.seatRec,.85);
   eq(run(c,"tuneSet('seatRec',.8)"),.8);eq("seatRec" in saved(c).tune,false);});
-test("tuneSet_invalid",()=>{const c=load({search:"?dev=1"});
+test("tuneSet_invalid",()=>{const c=load({search:"?dev=1&base=1"});
   eq(run(c,"tuneSet('seatRec','')"),.8);eq(run(c,"tuneSet('seatRec','  ')"),.8);eq(run(c,"tuneSet('seatRec','abc')"),.8);eq(run(c,"tuneSet('seatRec',null)"),.8);
   eq(run(c,"tuneSet('seatRec',-5)"),.2);
   eq(run(c,"tuneSet('nope',1)"),undefined);eq(run(c,"'nope' in TUNE"),false);});
-test("devChanged_counts",()=>{const c=load({search:"?dev=1"});
+test("devChanged_counts",()=>{const c=load({search:"?dev=1&base=1"});
   run(c,"tuneSet('seatRec',1);tuneSet('pRain',.5);devShowSet('ghost',true)");
   eq(run(c,"JSON.stringify(devChanged())"),JSON.stringify({tune:2,show:1,rt:0,total:3}));
   run(c,"tuneResetGroup('일정')");eq(run(c,"devChanged().tune"),1);
   run(c,"tuneResetAll()");eq(run(c,"devChanged().tune"),0);});
-test("card_base_reads_tune",()=>{const c=load({search:"?dev=1"});
+test("card_base_reads_tune",()=>{const c=load({search:"?dev=1&base=1"});
   run(c,"tuneSet('homeBase',40);tuneSet('workBase',25)");eq(run(c,"CARD_BASE.home"),40);eq(run(c,"CARD_BASE.work"),25);});
 
 test("old_constant_names_gone",()=>{const src=SCRIPT;   // 상수 30개를 조정값으로 옮긴 뒤에는 옛 이름과 옛 식이 남지 않는다 (주석 포함)
   for(const n of ["SEAT_REC","END_REC","LEAN_K","REROLL_P","EVENT_P","DRUNK_R","T_RUN","T_DWELL","DEVOPT","DEV_DEF"])
     eq(new RegExp("\\b"+n+"\\b").test(src),false,n);
   for(const s of [".22+.015*","?128:104",".08*Math.max","46+3.2*L"])eq(src.includes(s),false,s);});
-test("getters_follow_tune",()=>{const c=load({search:"?dev=1"});
+test("getters_follow_tune",()=>{const c=load({search:"?dev=1&base=1"});
   run(c,"tuneSet('fatRest',20);tuneSet('bonusDay',30)");eq(run(c,"FAT.restDay"),20);eq(run(c,"DAY_BONUS.day"),30);});
 
-test("devAct_test_buttons",()=>{const c=load({search:"?dev=1"});   // 표시 탭의 시험 버튼과 키 1·2·3이 같은 동작을 쓴다
+test("devAct_test_buttons",()=>{const c=load({search:"?dev=1&base=1"});   // 표시 탭의 시험 버튼과 키 1·2·3이 같은 동작을 쓴다
   run(c,"devAct('sta')");eq(run(c,"G"),null);   // 통근 중이 아니면 아무것도 하지 않는다
   run(c,"startRun();G={stamina:50,nuis:10,collapse:0,meltUsed:false,melt:0,fx:[],pl:{x:0,y:0}};mode='play'");
   run(c,"devAct('sta')");eq(run(c,"G.stamina"),30);
@@ -109,20 +109,20 @@ test("so_green_place",()=>{const c=load();   // 2026-12-15 플레이 의견: 초
   eq(run(c,"__pl(0,.09,.9).C")<.45,true,"기본값이면 가운데보다 왼쪽에도 놓인다");
   eq(run(c,"soC({u0:0,T:.9,cr:0,tut:true},.3)"),run(c,"SO_C"),"튜토리얼 연습은 늘 같은 자리");
   eq(run(c,"soJudge(.4,.09,.4)"),"green","판정도 그 자리 기준");eq(run(c,"soJudge(.6,.09,.4)"),"miss");});
-test("so_green_dist",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 2026-12-15 플레이 의견: 빈자리까지 내가 상대보다 가까우면 초록이 넓고, 멀면 좁다
+test("so_green_dist",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 2026-12-15 플레이 의견: 빈자리까지 내가 상대보다 가까우면 초록이 넓고, 멀면 좁다
   run(c,"window.__o={per:'shy',gz:0,soSelf:{w:0,t:0}};window.__w=dd=>soGreenW({plans:[]},{s:{},opp:__o,look:0,front:true,xf:false,dd})");
   const w=e=>run(c,e),d=w("TUNE.soGreenDist"),r=w("TUNE.soDistRef");
   eq(w("__w(20)")>w("__w(0)"),true,"내가 더 가까우면 넓다");eq(w("__w(-20)")<w("__w(0)"),true,"내가 더 멀면 좁다");
   eq(Math.abs(w("__w("+r*5+")")-w("__w(0)")-d)<1e-9,true,"아무리 가까워도 soGreenDist까지");eq(Math.abs(w("__w(0)")-w("__w(-"+r*5+")")-d)<1e-9,true,"아무리 멀어도 soGreenDist까지");
   eq(w("__w(undefined)"),w("__w(0)"),"거리를 모르면 보정 없음");
   w("devStartScene({week:1,day:1,leg:'am',door:-1})");w("startLeg(1)");w("G.so=null;G.soCd=0;devAct('so_good')");eq(w("typeof G.so.dd"),"number","실제 눈치 순간은 뜨는 순간의 거리 차이를 잰다");eq(w("G.so.dd>0"),true,"유리한 시험 장면은 내가 좌석 앞");});
-test("so_green_width",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 초록 너비: 넓히는 조건·좁히는 조건·상한·하한
+test("so_green_width",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 초록 너비: 넓히는 조건·좁히는 조건·상한·하한
   run(c,"window.__o={per:'norm',gz:0,soSelf:{w:0,t:0}};window.__w=o=>soGreenW({plans:[]},Object.assign({s:{},opp:__o,look:0,front:false,xf:false},o||{}))");
   const w=e=>run(c,e),base=w("__w()");
   eq(w("__w({front:true})")>base,true,"정면 칸이면 넓다");eq(w("__o.per='shy';__w()")>base,true,"소심한 상대면 넓다");eq(w("__o.per='bold';__w({front:true})")<w("__o.per='norm';__w({front:true})"),true,"뻔뻔한 상대면 좁다 (정면 칸 기준: 뒤에서 도전하면 보통 상대도 하한이다)");
   eq(w("__o.per='shy';__w({look:99})")>w("__o.per='shy';__w()"),true,"눈짓 준비를 하면 넓다");eq(w("__o.per='bold';__w({look:99})"),w("__o.per='bold';__w()"),"뻔뻔한 상대에게 눈짓은 소용없다");
   w("TUNE.soGreen=5");eq(w("__o.per='norm';__w()"),w("TUNE.soGreenMax"),"상한");w("TUNE.soGreen=-5");eq(w("__w()"),w("TUNE.soGreenMin"),"하한");});
-test("so_self_diff",()=>{const c=load({search:"?dev=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 2026-12-14 승객마다 타고난 초록 너비 차이: 같은 승객은 늘 같고, 승객끼리는 다르다
+test("so_self_diff",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});run(c,"devStartScene({week:1,day:1,leg:'am'})");   // 2026-12-14 승객마다 타고난 초록 너비 차이: 같은 승객은 늘 같고, 승객끼리는 다르다
   run(c,"window.__w=o=>soGreenW({plans:[]},{s:{},opp:o,look:0,front:true,xf:false})");
   eq(run(c,"(()=>{const o={per:'norm',gz:0};return __w(o)===__w(o);})()"),true,"같은 승객은 같은 너비");
   eq(run(c,"(()=>{const a={per:'norm',gz:0,soSelf:{w:1,t:0}},b={per:'norm',gz:0,soSelf:{w:-1,t:0}};return Math.abs(__w(a)-__w(b)-2*TUNE.soSelfW)<1e-9;})()"),true,"승객끼리 ±soSelfW만큼 다르다");});
@@ -140,13 +140,13 @@ test("presets_all_start",()=>{   // 프리셋 10개(v1.5 04 외근 4개 더함)�
     {w:2,d:2,leg:"am",chk:"G.route[G.N]==='홍대입구'&&G.fw.visit===3&&!G.fw.un&&G.known.has('홍대입구')"},
     {w:3,d:1,leg:"pm",chk:"CH().k==='jung'&&G.route[G.N]==='잠실'&&run.fx.fieldPm==='early'&&G.N>=3&&G.N<=15&&G.route[0]!=='시청'"},
     {w:2,d:3,leg:"pm",chk:"G.route[0]==='잠실'&&G.route[G.N]==='신림'&&run.fx.fieldPm==='late'&&run.fx.drunk===TUNE.fieldLateDrunk&&G.ps.some(p=>p.sp==='drunk')"}];
-  for(let i=0;i<want.length;i++)for(let rep=0;rep<8;rep++){const c=load({search:"?dev=1",store:realStore()}),before=snap(c),lab="프리셋 "+(i+1)+" ";
+  for(let i=0;i<want.length;i++)for(let rep=0;rep<8;rep++){const c=load({search:"?dev=1&base=1",store:realStore()}),before=snap(c),lab="프리셋 "+(i+1)+" ";
     eq(run(c,"devPresetApply(DEV_PRESETS["+i+"]);DEV.scene.door="+(rep%4)+";devStartScene(DEV.scene)"),true,lab+"시작");
     eq(run(c,"mode"),"play",lab+"화면");eq(run(c,"SLOT"),0,lab+"슬롯");
     eq(run(c,"run.week"),want[i].w,lab+"주차");eq(run(c,"run.day"),want[i].d,lab+"요일");eq(run(c,"G.legKey"),want[i].leg,lab+"출퇴근");
     eq(run(c,"!!G.tut"),false,lab+"튜토리얼");eq(run(c,want[i].chk),true,lab+"상황");
     eq(snap(c),before,lab+"슬롯 1~3 저장");}});
-test("scene_cells_apply",()=>{const c=load({search:"?dev=1",store:realStore()});
+test("scene_cells_apply",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});
   run(c,"devStartScene({char:'jung',week:4,day:4,leg:'pm',mod:'delay',press:{special:0,event:3,rival:1},sta:55,fat:45,pts:777,skills:{bal:2,zzz:9},items:'custom',equip:{bag:'bare',kit:['coffee','book']},sp:{backpack:'off',sprawl:'off',carrier:'off',call:'off',drunk:'sit',vendor:'off',runner:'off',hikers:'off',field:'off',leaner:'off',badge:'off',stroller:'off',hurt:'off'},plan:['stamina','quiet','nope'],door:-1})");
   eq(run(c,"mode"),"platform");eq(run(c,"CH().k"),"jung");eq(run(c,"run.mod===MODS[3]"),true,"지연");
   eq(run(c,"JSON.stringify(pressCount())"),JSON.stringify({special:0,event:3,rival:1}));
@@ -157,11 +157,11 @@ test("scene_cells_apply",()=>{const c=load({search:"?dev=1",store:realStore()});
   eq(run(c,"G.ps.filter(p=>p.sp).map(p=>p.sp+':'+p.state).join()"),"drunk:seated");eq(run(c,"G.carrier||null"),null);eq(run(c,"G.dp.length"),2);
   eq(run(c,"run.dev1"),null);   // 특수 승객 고정은 그 통근 한 번만
   eq(run(c,"pressLine().length>0&&pressList().length>0"),true);});
-test("scene_defaults_follow_profile",()=>{const c=load({search:"?dev=1",store:realStore()});   // 캐릭터·장착은 쓰던 슬롯 것, 스킬은 없음, 체력 가득
+test("scene_defaults_follow_profile",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 캐릭터·장착은 쓰던 슬롯 것, 스킬은 없음, 체력 가득
   run(c,"profile.char='oh';devStartScene({})");
   eq(run(c,"CH().k"),"oh");eq(run(c,"profile.equip.bag"),"pack");eq(run(c,"JSON.stringify(profile.skills)"),"{}");eq(run(c,"run.stamina"),run(c,"maxSta()"));
   run(c,"devStartScene({skills:'profile'})");eq(run(c,"profile.skills.obs"),1,"개발용 슬롯에서 다시 시작해도 쓰던 슬롯의 스킬");eq(run(c,"profile.points"),0);});
-test("dev_slot_keeps_real_slots",()=>{const c=load({search:"?dev=1",store:realStore()}),before=snap(c);   // 슬롯 1~3의 기록이 바뀌지 않는다 (19 8장 2단계 확인)
+test("dev_slot_keeps_real_slots",()=>{const c=load({search:"?dev=1&base=1",store:realStore()}),before=snap(c);   // 슬롯 1~3의 기록이 바뀌지 않는다 (19 8장 2단계 확인)
   run(c,"devStartScene({week:2,day:4,leg:'pm',door:0,pts:50})");
   run(c,"G.pts=30;G.stamina=40;endLeg(false)");eq(run(c,"mode"),"result");eq(run(c,"profile.points>50"),true);eq(snap(c),before,"통근 정산 뒤");
   run(c,"showWeekend();restDay()");eq(snap(c),before,"주말 뒤");
@@ -171,51 +171,51 @@ test("dev_slot_keeps_real_slots",()=>{const c=load({search:"?dev=1",store:realSt
   run(c,"showMenu()");eq(run(c,"SLOT"),1);eq(run(c,"profile.points"),321);eq(run(c,"profile.runs"),5);eq(run(c,"devAgainBtn()"),"");eq(snap(c),before,"타이틀로 돌아온 뒤");
   eq(run(c,"[1,2,3].map(n=>slotInfo(n).used).join()"),"true,true,false","불러오기 목록에 개발용 슬롯은 없다");
   eq(run(c,"loadRun().week"),3,"쓰던 슬롯의 런은 그대로");});
-test("scene_from_run_and_user_preset",()=>{const c=load({search:"?dev=1",store:realStore()});
+test("scene_from_run_and_user_preset",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});
   run(c,"startRun();run.week=3;run.day=2;run.leg='pm';run.fatigue=12;run.stamina=64;devSceneFromRun()");
   eq(run(c,"[DEV.scene.char,DEV.scene.week,DEV.scene.day,DEV.scene.leg,DEV.scene.sta,DEV.scene.fat,DEV.scene.equip.bag,DEV.scene.skills.obs].join()"),"han,3,2,pm,64,12,pack,1");
   run(c,"tuneSet('seatRec',.5);devPresetSave(' 내 상황 ',true);tuneResetAll();DEV.scene=devSceneFix({});devPresetApply(DEV.presets[0])");
   eq(run(c,"DEV.presets.length+':'+DEV.presets[0].n+':'+DEV.scene.week+':'+TUNE.seatRec"),"1:내 상황:3:0.5");
-  const d=load({search:"?dev=1",store:{"plan-line2-dev":run(c,"localStorage.getItem('plan-line2-dev')")}});   // 새로고침해도 칸과 프리셋이 남는다
+  const d=load({search:"?dev=1&base=1",store:{"plan-line2-dev":run(c,"localStorage.getItem('plan-line2-dev')")}});   // 새로고침해도 칸과 프리셋이 남는다
   eq(run(d,"DEV.presets[0].n+':'+DEV.presets[0].tune.seatRec+':'+DEV.scene.week+':'+DEV.scene.leg"),"내 상황:0.5:3:pm");
   run(d,"devPresetDel('내 상황')");eq(run(d,"DEV.presets.length"),0);
   eq(run(load({store:{"plan-line2-dev":run(c,"localStorage.getItem('plan-line2-dev')")}}),"DEV.presets.length+':'+DEV.scene.week"),"0:1","평소 주소에서는 읽지 않는다");});
 
 /* ---------- 3-A단계: 바뀐 값 복사, 내보내기·불러오기, 시뮬레이터 --tune=, 배속·체력 고정, 지금 일으키기, 하차역·수치 보기 ---------- */
-test("tune_load_resets_and_reports",()=>{const c=load({search:"?dev=1"});   // 파일·프리셋의 수치를 통째로: 적히지 않은 값은 기본값
+test("tune_load_resets_and_reports",()=>{const c=load({search:"?dev=1&base=1"});   // 파일·프리셋의 수치를 통째로: 적히지 않은 값은 기본값
   run(c,"tuneSet('pRain',.5)");
   const r=JSON.parse(run(c,"JSON.stringify(tuneLoad({seatRec:.83,homeBase:99,nope:1,fatPer:'x'}))"));
   eq(JSON.stringify(r.set),JSON.stringify({seatRec:.85,homeBase:60}));eq(r.unknown.join(),"nope");eq(r.bad.join(),"fatPer");
   eq(run(c,"TUNE.pRain"),.2,"적히지 않은 값은 기본값");eq(saved(c).tune.homeBase,60);eq("pRain" in saved(c).tune,false);});
-test("export_import_round_trip",()=>{const c=load({search:"?dev=1"});
+test("export_import_round_trip",()=>{const c=load({search:"?dev=1&base=1"});
   run(c,"tuneSet('seatRec',.7);devPresetSave('비 퇴근',true)");
   const file=run(c,"JSON.stringify(devExport())"),o=JSON.parse(file);
   eq(o.kind,"plan-line2-dev");eq(o.v,1);eq(o.tune.seatRec,.7);eq(o.presets[0].n,"비 퇴근");eq(/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(o.at),true,"내보낸 때");
-  const d=load({search:"?dev=1"}),r=JSON.parse(run(d,"JSON.stringify(devImport("+file+"))"));
+  const d=load({search:"?dev=1&base=1"}),r=JSON.parse(run(d,"JSON.stringify(devImport("+file+"))"));
   eq(r.ok,true);eq(r.tune,1);eq(r.presets,1);eq(run(d,"TUNE.seatRec"),.7);eq(run(d,"DEV.presets[0].tune.seatRec"),.7);
   eq(saved(d).tune.seatRec,.7,"불러온 값은 저장된다");});
-test("import_rejects_bad",()=>{const c=load({search:"?dev=1"});run(c,"tuneSet('seatRec',.7)");
+test("import_rejects_bad",()=>{const c=load({search:"?dev=1&base=1"});run(c,"tuneSet('seatRec',.7)");
   for(const bad of ["null","5","'abc'","({foo:1})","[]","({tune:5})","({presets:'x'})"]){eq(run(c,"devImport("+bad+").ok"),false,bad);eq(run(c,"TUNE.seatRec"),.7,bad+" 수치 그대로");eq(run(c,"DEV.presets.length"),0,bad+" 프리셋 그대로");}});
-test("import_presets_merge_cap",()=>{const c=load({search:"?dev=1"});
+test("import_presets_merge_cap",()=>{const c=load({search:"?dev=1&base=1"});
   run(c,"for(let i=0;i<29;i++)devPresetSave('p'+i,false)");
   const r=JSON.parse(run(c,"JSON.stringify(devImport({presets:[{n:'p0',sc:{week:5}},{n:'새1',sc:{}},{n:'새2',sc:{}},{n:'',sc:{}}]}))"));
   eq(r.ok,true);eq(r.tune,null);eq(r.presets,2);eq(r.dropped,1);
   eq(run(c,"DEV.presets.length"),30);eq(run(c,"DEV.presets.find(p=>p.n==='p0').sc.week"),5,"같은 이름은 바꾼다");
   eq(run(c,"DEV.presets.some(p=>p.n==='새2')"),false,"30개를 넘는 것은 버린다");});
-test("changed_text",()=>{const c=load({search:"?dev=1"});eq(run(c,"devChangedText()"),"");
+test("changed_text",()=>{const c=load({search:"?dev=1&base=1"});eq(run(c,"devChangedText()"),"");
   run(c,"tuneSet('homeBase',30);tuneSet('seatRec',.7)");
   eq(run(c,"devChangedText()"),"앉은 회복 (초당) 0.8 → 0.7, 집 기준 회복 35 → 30");});
-test("dev_ticks_speed",()=>{const c=load({search:"?dev=1"});   // 배속: 시간을 키우지 않고 한 화면에 계산을 여러 번 (×0.5만 시간 절반)
+test("dev_ticks_speed",()=>{const c=load({search:"?dev=1&base=1"});   // 배속: 시간을 키우지 않고 한 화면에 계산을 여러 번 (×0.5만 시간 절반)
   eq(run(c,"JSON.stringify(devTicks(.02,false))"),JSON.stringify({n:1,dt:.02}));eq(run(c,"devTicks(.02,true).n"),6,"앉은 채 건너뛰기는 지금처럼 6번");
   run(c,"DEV_RT.speed=4");eq(run(c,"devTicks(.02,false).n"),4);eq(run(c,"devTicks(.02,false).dt"),.02);eq(run(c,"devTicks(.02,true).n"),24);
   run(c,"DEV_RT.speed=.5");eq(run(c,"JSON.stringify(devTicks(.02,false))"),JSON.stringify({n:1,dt:.01}));
   const p=load();run(p,"DEV_RT.speed=4");eq(run(p,"JSON.stringify(devTicks(.02,false))"),JSON.stringify({n:1,dt:.02}),"평소 주소에서는 배속 없음");});
-test("rt_counts_not_saved",()=>{const c=load({search:"?dev=1"});   // 체력 고정·배속은 저장하지 않고 구석 표시에 센다 (2026-12-04 결정)
+test("rt_counts_not_saved",()=>{const c=load({search:"?dev=1&base=1"});   // 체력 고정·배속은 저장하지 않고 구석 표시에 센다 (2026-12-04 결정)
   run(c,"DEV_RT.speed=2;DEV_RT.staLock=true;tuneSet('seatRec',.7)");
   eq(run(c,"JSON.stringify(devChanged())"),JSON.stringify({tune:1,show:0,rt:2,total:3}));
   const s=saved(c);eq(JSON.stringify(s).includes("staLock")||JSON.stringify(s).includes("speed"),false,"저장하지 않는다");
-  eq(run(load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify(s)}}),"DEV_RT.speed+':'+DEV_RT.staLock"),"1:false","새로고침하면 꺼진다");});
-test("sta_lock_holds",()=>{const c=load({search:"?dev=1",store:realStore()});   // 체력 고정: 통근 중 체력이 줄지 않는다. 늘어나는 것은 그대로, 시험 버튼 -20은 들어간다
+  eq(run(load({search:"?dev=1&base=1",store:{"plan-line2-dev":JSON.stringify(s)}}),"DEV_RT.speed+':'+DEV_RT.staLock"),"1:false","새로고침하면 꺼진다");});
+test("sta_lock_holds",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 체력 고정: 통근 중 체력이 줄지 않는다. 늘어나는 것은 그대로, 시험 버튼 -20은 들어간다
   run(c,"devStartScene({week:3,day:1,leg:'am',door:0,sta:60,sp:Object.fromEntries(DEV_SP.map(k=>[k,'off']))});for(let i=0;i<400&&G.phase!=='run';i++)update(1/30)");
   eq(run(c,"G.phase"),"run");
   const s0=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");
@@ -225,20 +225,20 @@ test("sta_lock_holds",()=>{const c=load({search:"?dev=1",store:realStore()});   
   run(c,"devAct('sta')");run(c,"update(1/30)");eq(run(c,"G.stamina<="+s1+"-19"),true,"시험 버튼 체력 -20은 그대로 들어간다");
   run(c,"DEV_RT.staLock=false");const s2=run(c,"G.stamina");run(c,"for(let i=0;i<150;i++)update(1/30)");eq(run(c,"G.stamina<"+s2),true,"끄면 다시 줄어든다");});
 const SP_OFF="Object.fromEntries(DEV_SP.map(k=>[k,'off']))";   // 상황 탭이 다루는 특수 승객 모두 안 나옴 (유형이 늘어도 따라간다)
-test("act_jolt",()=>{const c=load({search:"?dev=1",store:realStore()});   // 지금 일으키기: 급정거 (1초 뒤, 달리는 중에만)
+test("act_jolt",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 지금 일으키기: 급정거 (1초 뒤, 달리는 중에만)
   run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");eq(run(c,"G.phase==='run'"),false);eq(run(c,"devAct('jolt')"),false,"정차 중에는 안 됨");
   run(c,"for(let i=0;i<400&&G.phase!=='run';i++)update(1/30)");
   const n=run(c,"G.jolts.length");eq(run(c,"devAct('jolt')"),true);eq(run(c,"G.jolts.length"),n+1);
   eq(run(c,"Math.abs(G.jolts[G.jolts.length-1].at-G.t-1)<1e-9"),true,"1초 뒤");
   run(c,"for(let i=0;i<36;i++)update(1/30)");eq(run(c,"G.jolts[G.jolts.length-1].done"),true);});
-test("act_next",()=>{const c=load({search:"?dev=1",store:realStore()});   // 다음 역으로: 빨리 감기 (화면 없이 계산을 도착까지)
+test("act_next",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 다음 역으로: 빨리 감기 (화면 없이 계산을 도착까지)
   run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");const st=run(c,"G.st"),s=run(c,"G.stamina");
   eq(run(c,"devAct('next')"),true);eq(run(c,"G.st"),st+1);eq(run(c,"G.phase"),"dwell");eq(run(c,"G.stamina<"+s),true,"서서 지나면 체력이 준다");
   eq(run(c,"devAct('next')"),true);eq(run(c,"G.st"),st+2,"정차 중에 누르면 출발해서 그다음 역까지");
   run(c,"G.tut={}");eq(run(c,"devAct('next')"),false,"튜토리얼에서는 안 됨");
   run(c,"G.tut=null;G.ending=1");eq(run(c,"devAct('next')"),false,"도착 연출 중에는 안 됨");
   run(c,"G.ending=null;G.st=G.N");eq(run(c,"devAct('next')"),false,"종점에서는 안 됨");});
-test("act_yield",()=>{const c=load({search:"?dev=1",store:realStore()});   // 다음 역에서 어르신 양보: 앉아 있을 때만. 그 통근에 이미 양보가 있었어도
+test("act_yield",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 다음 역에서 어르신 양보: 앉아 있을 때만. 그 통근에 이미 양보가 있었어도
   run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"})");
   eq(run(c,"devAct('yield')"),false,"서 있으면 안 됨");
   run(c,"{let s=G.seats.find(x=>!x.occ&&!x.pink&&!x.exiting);if(!s){s=G.seats.find(x=>!x.pink&&x.occ&&x.occ!=='player');const q=s.occ;G.ps=G.ps.filter(p=>p!==q);s.occ=null;}G.pl.x=s.fx;G.pl.y=s.fy;trySit(s);}");   // 출근길 첫 역의 빈자리는 대개 배려석·노약자석뿐이고 가끔 그마저 없다 (양보는 배려석만 뺀다). 없으면 한 자리를 비운다
@@ -246,33 +246,33 @@ test("act_yield",()=>{const c=load({search:"?dev=1",store:realStore()});   // �
   eq(run(c,"devAct('yield')"),true);run(c,"G.yieldDone=true;devAct('next')");
   eq(run(c,"!!G.yieldEv&&G.yieldEv.p.arch==='elder'"),true,"다음 역에서 어르신이 탄다");eq(run(c,"G.devYield"),false,"한 번만");
   eq(run(c,"devAct('yield')"),false,"양보 사건이 있는 동안은 안 됨");});
-test("act_next_swept",()=>{const c=load({search:"?dev=1",store:realStore()});   // 최종 검토 1: 빨리 감는 도중 환승역에서 쓸려 내리면 그렇게 알린다 (통근이 끝났다고 하지 않는다)
+test("act_next_swept",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 최종 검토 1: 빨리 감는 도중 환승역에서 쓸려 내리면 그렇게 알린다 (통근이 끝났다고 하지 않는다)
   run(c,"devStartScene({week:1,day:1,leg:'am',door:0,sp:"+SP_OFF+"});var __t=[];toast=function(m){__t.push(String(m));};G.sweptNow=true");
   eq(run(c,"devAct('next')"),true);eq(run(c,"mode"),"reboard");
   eq(run(c,"__t.some(m=>m.includes('쓸려 내렸습니다'))"),true,"쓸려 내림 알림");eq(run(c,"__t.some(m=>m.includes('통근이 끝났습니다'))"),false,"통근이 끝났다고 하지 않는다");});
-test("show_dest_nums",()=>{const c=load({search:"?dev=1"});   // 하차역 보기·수치 보기: 기본은 끔, 켜면 저장되고 표시 탭 개수에 센다
+test("show_dest_nums",()=>{const c=load({search:"?dev=1&base=1"});   // 하차역 보기·수치 보기: 기본은 끔, 켜면 저장되고 표시 탭 개수에 센다
   eq(run(c,"DEV.show.dest+':'+DEV.show.nums"),"false:false");
   run(c,"devShowSet('dest',true);devShowSet('nums',true)");eq(run(c,"devChanged().show"),2);
-  eq(run(load({search:"?dev=1",store:{"plan-line2-dev":JSON.stringify(saved(c))}}),"DEV.show.dest+':'+DEV.show.nums"),"true:true","새로고침해도 남는다");
+  eq(run(load({search:"?dev=1&base=1",store:{"plan-line2-dev":JSON.stringify(saved(c))}}),"DEV.show.dest+':'+DEV.show.nums"),"true:true","새로고침해도 남는다");
   eq(run(load({store:{"plan-line2-dev":JSON.stringify(saved(c))}}),"DEV.show.dest"),false,"평소 주소에서는 읽지 않는다");});
 
 test("zone_display_setting",()=>{   // 손잡이 영역 표시 (20, 7단계): 본 게임은 늘 옅게(1), 일시정지 설정으로 끔(0, 슬롯 프로필에 저장). 키·예고·튜토리얼은 진하게(2). 개발용 주소에서는 표시 탭 칸이 우선
   const c=load();eq(run(c,"zoneMode({})"),1,"기본 켬");eq(run(c,"zoneMode({zoneShow:true})"),2,"손잡이 키");eq(run(c,"zoneMode({tut:{zones:true}})"),2,"튜토리얼");
   run(c,"profile.zones=false;saveProfile()");eq(run(c,"zoneMode({})"),0,"끔");eq(run(c,"zoneMode({zoneShow:true})"),2,"꺼도 키를 누르면 보인다");
   eq(run(load({store:{"plan-line2-v1":run(c,"localStorage.getItem('plan-line2-v1')")}}),"zoneMode({})"),0,"새로고침해도 끔");
-  const d=load({search:"?dev=1"});eq(run(d,"zoneMode({})"),2,"개발용 칸 켬(기본): 진하게");
+  const d=load({search:"?dev=1&base=1"});eq(run(d,"zoneMode({})"),2,"개발용 칸 켬(기본): 진하게");
   run(d,"devShowSet('zones',false)");eq(run(d,"zoneMode({})"),0,"개발용 칸 끔: 옅은 바닥도 끔");eq(run(d,"zoneMode({zoneShow:true})"),2);});
 
-test("import_message_details",()=>{const c=load({search:"?dev=1"});   // 불러오기 알림: 못 읽은 프리셋 수, 범위에 맞춘 수치, 목록에 없는 이름은 5개까지 (3-A에서 미룬 점)
+test("import_message_details",()=>{const c=load({search:"?dev=1&base=1"});   // 불러오기 알림: 못 읽은 프리셋 수, 범위에 맞춘 수치, 목록에 없는 이름은 5개까지 (3-A에서 미룬 점)
   const r=JSON.parse(run(c,"JSON.stringify(devImport({tune:{homeBase:99,seatRec:.7,a1:1,a2:1,a3:1,a4:1,a5:1,a6:1,a7:1},presets:[{n:'좋음',sc:{}},{nope:1},5,{n:''}]}))"));
   eq(r.ok,true);eq(r.presets,1);eq(r.skipped,3,"못 읽은 프리셋");
   eq(r.msg.includes("못 읽은 프리셋 3개"),true,r.msg);eq(r.msg.includes("범위에 맞춘 수치 1개 (집 기준 회복 60)"),true,r.msg);
   eq(r.msg.includes("a1, a2, a3, a4, a5 외 2개"),true,r.msg);eq(r.msg.includes("a6"),false,"6번째 이름부터는 적지 않는다");});
 /* ---------- 3-B단계: 승객 배치 고정 (같은 시드면 승강장 혼잡도, 시작 때 배치·하차역·특수 승객, 역마다 처음 타는 승객이 같다) ---------- */
 const FIX_SNAP="JSON.stringify({crowd:run.crowd.map(c=>+c.w.toFixed(6)),mod:MODS.indexOf(run.mod),ps:G.ps.map(p=>[p.arch,p.state,Math.round(p.x),Math.round(p.y),p.dest,p.sp||'',p.seat?G.seats.indexOf(p.seat):-1].join()).join(';')})";
-const fixStart=(seed,skew)=>{const c=load({search:"?dev=1",store:realStore()});   // skew: 시작 전에 무작위를 몇 번 더 뽑아, 두 실행의 무작위 흐름을 어긋나게 한다
+const fixStart=(seed,skew)=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // skew: 시작 전에 무작위를 몇 번 더 뽑아, 두 실행의 무작위 흐름을 어긋나게 한다
   run(c,"for(let i=0;i<"+(skew||0)+";i++)Math.random()");run(c,"devStartScene({week:3,day:2,leg:'pm',door:1,fix:"+seed+"})");return c;};
-test("fix_scene_field",()=>{const c=load({search:"?dev=1"});
+test("fix_scene_field",()=>{const c=load({search:"?dev=1&base=1"});
   eq(run(c,"devSceneFix({fix:'42'}).fix"),42);eq(run(c,"devSceneFix({fix:-3}).fix"),0);eq(run(c,"devSceneFix({fix:'abc'}).fix"),0);
   eq(run(c,"devSceneFix({}).fix"),0,"기본은 끔");eq(run(c,"devSceneFix({fix:123456}).fix"),99999);
   run(c,"DEV.scene=devSceneFix({fix:7});devPresetSave('고정',false)");eq(run(c,"DEV.presets[0].sc.fix"),7,"프리셋에 남는다");});
@@ -298,15 +298,15 @@ test("fix_later_stations",()=>{   // 최종 검토 1: 2번째 역부터도 처�
 test("fix_week_and_preset",()=>{   // 최종 검토 3·4: 시작 때 만드는 주간 일정도 같고, 기본 프리셋을 눌러도 시드가 꺼지지 않는다
   const wk=c=>run(c,"JSON.stringify(run.sched.map(o=>[!!o.rain,!!o.quiet,!!o.packed,o.event?o.event.st:'',o.hol||''].join()))");
   eq(wk(fixStart(42,0)),wk(fixStart(42,37)),"그 주의 일정이 같다");
-  const c=load({search:"?dev=1"});run(c,"DEV.scene=devSceneFix({fix:42});devPresetApply(DEV_PRESETS[0])");eq(run(c,"DEV.scene.fix"),42,"기본 프리셋은 시드를 그대로 둔다");
+  const c=load({search:"?dev=1&base=1"});run(c,"DEV.scene=devSceneFix({fix:42});devPresetApply(DEV_PRESETS[0])");eq(run(c,"DEV.scene.fix"),42,"기본 프리셋은 시드를 그대로 둔다");
   run(c,"devPresetApply({n:'내것',sc:{fix:7}})");eq(run(c,"DEV.scene.fix"),7,"시드를 적은 프리셋은 그 시드로");
   run(c,"devPresetApply({n:'끔',sc:{fix:0}})");eq(run(c,"DEV.scene.fix"),0,"끔으로 저장한 프리셋은 끈다");});
 test("fix_skip_train_and_again",()=>{   // 열차 한 대 보내기 뒤에도, 같은 상황 다시도 같다
-  const viaSkip=skew=>{const c=load({search:"?dev=1",store:realStore()});run(c,"for(let i=0;i<"+skew+";i++)Math.random()");
+  const viaSkip=skew=>{const c=load({search:"?dev=1&base=1",store:realStore()});run(c,"for(let i=0;i<"+skew+";i++)Math.random()");
     run(c,"devStartScene({week:3,day:2,leg:'pm',door:-1,fix:42});skipTrain();startLeg(1)");return run(c,FIX_SNAP);};
   const s1=viaSkip(0);eq(s1,viaSkip(37),"보낸 다음 열차도 같다");eq(s1!==run(fixStart(42,0),FIX_SNAP),true,"보낸 열차는 처음 열차와 다르다");
   const c=fixStart(42,0),first=run(c,FIX_SNAP);run(c,"for(let i=0;i<50;i++)Math.random();devStartScene(DEV.last)");eq(run(c,FIX_SNAP),first,"같은 상황 다시");});
-test("fix_random_restored",()=>{const c=load({search:"?dev=1",store:realStore()});   // 고정 구역을 나오면 원래 무작위로 돌아온다
+test("fix_random_restored",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 고정 구역을 나오면 원래 무작위로 돌아온다
   run(c,"var __o=Math.random;devStartScene({week:3,day:2,leg:'pm',door:1,fix:42})");eq(run(c,"Math.random===__o"),true,"시작 뒤");
   run(c,"for(let i=0;i<3000&&G.st<2&&mode==='play';i++)update(1/30)");eq(run(c,"Math.random===__o"),true,"출발·도착 뒤");
   run(c,"run.devSeed=0");eq(run(c,"devFixWrap('s',()=>{throw 1})"),false,"시드가 없으면 아무것도 하지 않는다");
@@ -344,7 +344,7 @@ test("field_save_and_old_save",()=>{   // 외근 날 저장·불러오기, 외�
   run(c,"run=null;run=loadRun()");eq(run(c,"run.sched[0].field.st+'|'+legRoute()[legRoute().length-1]+'|'+fieldVisit()"),"시청|시청|3","불러온 외근 날");
   const old=load({store:{"plan-line2-v1":JSON.stringify({points:10,skills:{},char:"han"}),"plan-line2-v1-run":JSON.stringify({week:4,day:1,leg:"am",stamina:80,sched:[{d:0},{d:1},{d:2},{d:3},{d:4},{d:5},{d:6}],char:"han",at:"platform",hist:{work:[],home:[]},cardLog:[],fx:{},dayFx:{}})}});
   eq(run(old,"run=loadRun();(fieldNow()===null)+'|'+legRoute().slice(-1)[0]+'|'+fieldSeen('삼성')"),"true|강남|0","예전 저장은 평소 통근");});
-test("field_known_card",()=>{const c=load({search:"?dev=1",store:realStore()});   // 04-3: 낯선 역이 범위에 걸치면 카드가 가려지고, 세 번째 방문부터 열린다
+test("field_known_card",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 04-3: 낯선 역이 범위에 걸치면 카드가 가려지고, 세 번째 방문부터 열린다
   run(c,"devStartScene({char:'han',week:2,day:2,leg:'am',field:'잠실',fvisit:1,skills:{obs:1},door:1})");
   eq(run(c,"G.known.has('사당')&&!G.known.has('삼성')"),true,"평소 구간은 안다, 처음 가는 역은 모른다");
   const r=run(c,"(()=>{let h=0,k=0;for(const p of G.ps){if(p.state!=='seated')continue;const l=likelyStops(p);if(l===false)h++;else k++;}return h+'/'+k;})()");eq(/^[1-9]/.test(r),true,"가려진 카드가 있다 "+r);
@@ -352,7 +352,7 @@ test("field_known_card",()=>{const c=load({search:"?dev=1",store:realStore()}); 
   eq(run(c,"G.ps.filter(p=>p.state==='seated').every(p=>likelyStops(p)!==false)"),true,"세 번째 방문은 다 보인다");});
 
 /* ---------- 미룬 점: 배속의 한 화면 계산 시간 한도 ---------- */
-test("dev_speed_budget",()=>{const c=load({search:"?dev=1"});   // 배속으로 더 돌리는 계산이 한 화면 12ms를 넘으면 그 화면에서는 멈춘다. 기본 횟수(1, 앉은 채 건너뛰기 6)는 늘 다 돈다
+test("dev_speed_budget",()=>{const c=load({search:"?dev=1&base=1"});   // 배속으로 더 돌리는 계산이 한 화면 12ms를 넘으면 그 화면에서는 멈춘다. 기본 횟수(1, 앉은 채 건너뛰기 6)는 늘 다 돈다
   run(c,"var __n=0;var __clk=0;var step=()=>{__n++;return true;};var slow=()=>(__clk+=5);var fast=()=>0");
   eq(run(c,"__n=0;__clk=0;devRunTicks({n:24},false,step,slow)"),3,"5ms씩 걸리면 3번에서 멈춘다");
   eq(run(c,"__n=0;devRunTicks({n:24},false,step,fast)"),24,"빠르면 다 돈다");
@@ -364,7 +364,7 @@ test("dev_speed_budget",()=>{const c=load({search:"?dev=1"});   // 배속으로 
 // v1.5 07 칸 이동 (2026-12-10): 옮긴 뒤 통근 상태가 이어지는지, 끝 칸에서 한쪽만 되는지, 횟수 상한, 미리 보기와 같은 붐빔, 계단에서 먼 칸의 지각
 const carGo=(c,dir)=>run(c,`(()=>{const g=G,P=g.pl;if(P.seat){P.seat.occ=null;P.seat=null;}P.x=${dir}<0?CAR.x+24:CAR.x+CAR.w-24;P.y=MID_Y;g.so=null;const r=carTry();for(let i=0;i<200&&g.pass;i++)update(1/30);return r;})()`);
 const carStart=(c,car)=>{run(c,"devStartScene({week:2,day:1,leg:'am',door:-1})");if(car)run(c,"carPick("+car+")");run(c,"startLeg(1)");};
-test("car_move_keeps_state",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);
+test("car_move_keeps_state",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});carStart(c);
   eq(run(c,"G.car"),4,"기본 칸");eq(run(c,"G.carMoves"),0);
   run(c,"G.pl.packFront=true;G.stamina=60;G.nuis=10;G.pts=33;G.log.push({k:'sat',st:G.route[0]});const s=G.seats.find(s=>s.occ&&s.occ!=='player'&&!spSeat(s));togglePlan(s);globalThis.__ids=new Set(G.ps.map(p=>p.id));globalThis.__r=G.route.join();globalThis.__n=carNb(G,1).n");
   eq(run(c,"G.plans.length"),1,"찜 하나");
@@ -383,17 +383,17 @@ test("car_move_keeps_state",()=>{const c=load({search:"?dev=1",store:realStore()
   run(c,"G.pl.packFront=false;G.nuis=0;TUNE.carBusyN=1");eq(carGo(c,-1),true);eq(run(c,"G.car"),4,"되돌아가면 다시 만든다");
   eq(run(c,"eq('pack')?G.nuis>TUNE.carBagNuis*.5:true"),true,"백팩을 뒤로 멘 채 붐비는 칸을 지나면 민폐");
   eq(run(c,"G.ps.some(p=>__ids.has(p.id))"),false,"되돌아간 칸도 새로");});
-test("car_end_one_side_and_cap",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c,10);
+test("car_end_one_side_and_cap",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});carStart(c,10);
   eq(run(c,"G.car"),10);eq(run(c,"carHasDoor(G,1)"),false,"맨 끝 칸 바깥쪽");eq(run(c,"carHasDoor(G,-1)"),true);
   carGo(c,1);eq(run(c,"G.car"),10,"승무원실 쪽으로는 못 감");eq(run(c,"G.carMoves"),0);
   carGo(c,-1);carGo(c,-1);eq(run(c,"G.car"),8);eq(run(c,"G.carMoves"),2);
   carGo(c,-1);eq(run(c,"G.car"),8,"상한 "+run(c,"TUNE.carMoveMax")+"번");});
-test("car_far_stair_late",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);
+test("car_far_stair_late",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});carStart(c);
   run(c,"run.stairCar=2;G.car=9;run.trains=slackN();endLeg(null)");eq(run(c,"G.late"),true,"여유를 다 쓴 날 먼 칸이면 지각");
   carStart(c);run(c,"run.stairCar=2;G.car=9;run.trains=0;endLeg(null)");eq(run(c,"G.late"),false,"여유가 있으면 지각 아님");
   carStart(c);run(c,"run.stairCar=2;G.car=3;run.trains=slackN();endLeg(null)");eq(run(c,"G.late"),false,"가까운 칸");});
 // 2026-12-14 기획자 결정: 지각했거나 내릴 역을 지나친 통근은 착석·찜·양보의 70%만 받는다 (도착·무충돌·남은 체력·계획·약속 보너스 없음, 콤보는 늘지도 끊기지도 않음)
-test("late_settle_seat_only",()=>{const c=load({search:"?dev=1",store:realStore()});
+test("late_settle_seat_only",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});
   const go=pre=>{carStart(c);run(c,"run.stairCar=0;G.pts=100;G.bumps=0;G.stamina=80;G.dp=[];run.combo=2;"+pre+";__p0=profile.points;endLeg(null)");return run(c,"profile.points-__p0");};
   eq(go("run.trains=0"),100+10+15+8,"제시간: 착석 + 도착 + 무충돌 + 남은 체력");eq(run(c,"!!G.pen"),false,"제시간은 벌점 없음");
   eq(go("run.trains=slackN()+1"),70,"지각: 착석·찜·양보의 70%만");eq(run(c,"G.late&&G.pen"),true,"지각 표시");
@@ -402,7 +402,7 @@ test("late_settle_seat_only",()=>{const c=load({search:"?dev=1",store:realStore(
   go(plan+"run.trains=0");eq(run(c,"run.combo"),3,"제시간에 계획을 다 지키면 콤보 +1");eq(run(c,"G.planPts>0"),true,"계획 보상");
   eq(go(plan+"run.trains=slackN()+1"),70,"지각이면 계획 보상 없음");eq(run(c,"run.combo"),2,"콤보는 늘지도 끊기지도 않는다");eq(run(c,"G.planPts||0"),0,"계획 포인트 0");
   go("G.dp=[{k:'a',n:'계획 가',p:20,status:'fail'},{k:'b',n:'계획 나',p:20,status:'fail'}];run.trains=slackN()+1");eq(run(c,"run.combo"),0,"계획이 모두 틀어지면 지각이어도 콤보 초기화(전과 같음)");});
-test("car_tut_and_platform",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);
+test("car_tut_and_platform",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});carStart(c);
   eq(run(c,"run.cars.length"),11);eq(run(c,"run.cars[1].end&&run.cars[10].end&&run.cars[1].k<1"),true,"끝 칸은 한산");
   eq(run(c,"carStripHtml().includes('pcar')"),true,"칸 고르기 띠");
   run(c,"G.tut={i:99};G.pl.x=CAR.x+24;G.pl.y=MID_Y");eq(run(c,"carDoorAt(G)"),0,"튜토리얼은 연결문을 쓰지 않는다");
@@ -411,7 +411,7 @@ test("car_tut_and_platform",()=>{const c=load({search:"?dev=1",store:realStore()
 // v1.5 03-2 눈 붙이기 (2026-12-14 다시 만듦): 얕은 잠·깊은 잠의 불규칙한 시간, 눈 뜨기 판정(주사위 없음), 통근당 한 번
 const napScene=c=>{run(c,"devStartScene({week:1,day:1,leg:'am',door:-1})");run(c,"startLeg(1)");
   run(c,"(()=>{const s=G.seats.find(s=>!spSeat(s)&&!isEndSeat(s));if(s.occ&&s.occ!=='player'){const q=s.occ;G.ps.splice(G.ps.indexOf(q),1);}s.occ='player';G.pl.seat=s;G.pl.x=s.x;G.pl.y=s.y;G.saPick=null;G.sa='look';})()");};
-test("nap_irregular_time",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);
+test("nap_irregular_time",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});napScene(c);
   eq(run(c,"napOk()"),true,"앉아서 2정거장 넘게 남으면 고를 수 있다");run(c,"saPick('nap')");
   eq(run(c,"!!G.nap&&G.nap.ph"),"light","얕은 잠으로 시작");eq(run(c,"napOk()"),false,"두 번째는 못 고른다");
   eq(run(c,"napShare({t:0})"),run(c,"TUNE.napDeep0"),"깊은 잠 비중 처음");eq(run(c,"Math.abs(napShare({t:20})-(TUNE.napDeep0+2*TUNE.napDeepUp))<1e-9"),true,"10초마다 napDeepUp씩");eq(run(c,"napShare({t:999})"),run(c,"TUNE.napDeepCap"),"상한");
@@ -421,7 +421,7 @@ test("nap_irregular_time",()=>{const c=load({search:"?dev=1",store:realStore()})
   run(c,"G.nap.ph='deep';G.nap.tgt=4;G.nap.phT=99;napLoop(1/30)");eq(run(c,"G.nap.spd>1&&G.nap.spd<1.5&&G.nap.aw<1&&G.nap.aw>.9"),true,"빠르기와 들리는 정도는 서서히 바뀐다");
   run(c,"G.ff=true;DEV_RT.speed=8;profile.seatSpeed=8");const st=run(c,"G.st");for(let i=0;i<30;i++)run(c,"napLoop(1/30)");
   eq(run(c,"G.st-"+st+"<=1"),true,"X 건너뛰기·배속을 받지 않는다");});
-test("nap_quiet_and_cut",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 2026-12-14 플레이 의견: 눈을 감은 동안 안내 음성·신호음·도착 음악을 틀지 않고, 깊은 잠 동안 지나간 역은 단서가 없다
+test("nap_quiet_and_cut",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});napScene(c);   // 2026-12-14 플레이 의견: 눈을 감은 동안 안내 음성·신호음·도착 음악을 틀지 않고, 깊은 잠 동안 지나간 역은 단서가 없다
   run(c,"globalThis.__say=0;globalThis.__au=0;window.speechSynthesis={speak(){__say++;},cancel(){},pause(){},resume(){},getVoices(){return [];}};annSay=function(){__say++;return true;};Audio=function(){__au++;return {play(){return {catch(){}};},pause(){},load(){}};};profile.voice=true");
   run(c,"announceNext('사당',false)");eq(run(c,"__say"),1,"평소에는 안내 음성이 나온다");
   run(c,"__say=0;__au=0;saPick('nap');announceNext('사당',false);bell();playArriveMusic()");eq(run(c,"__say+'/'+__au"),"0/0","눈을 감은 동안 안내 음성·신호음·도착 음악을 틀지 않는다");
@@ -433,18 +433,18 @@ test("nap_quiet_and_cut",()=>{const c=load({search:"?dev=1",store:realStore()});
   run(c,"G.nap.ph='light';G.nap.aw=1;globalThis.__r=Math.random;Math.random=()=>.99");eq(run(c,"napClue(G.nap,98)"),null,"얕은 잠이어도 단서가 없는 역이 많다");
   run(c,"Math.random=()=>0");eq(run(c,"napClue(G.nap,97)"),"bright","단서는 한 가지");eq(run(c,"G.nap.ann={};napAnnRoll(G.nap,'a96')"),true,"얕은 잠의 역 방송은 대개 들린다");run(c,"G.nap.ph='deep'");eq(run(c,"napAnnRoll(G.nap,'a95')"),false,"깊은 잠으로 건너뛴 역은 방송이 없다");run(c,"G.nap.ph='light'");run(c,"Math.random=__r");
 });
-test("stand_phone_toggle",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 2026-12-15 기획자 의견: 서 있을 때 R은 누를 때마다 휴대폰을 켜고 끈다 (누르고 있지 않아도 유지)
+test("stand_phone_toggle",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});napScene(c);   // 2026-12-15 기획자 의견: 서 있을 때 R은 누를 때마다 휴대폰을 켜고 끈다 (누르고 있지 않아도 유지)
   run(c,"globalThis.__key=k=>{const e={code:k,key:k,repeat:false,preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};for(const f of __L.keydown||[])f(e);for(const f of __L.keyup||[])f(e);}");
   run(c,"G.pl.seat.occ=null;G.pl.seat=null;G.pl.y=MID_Y;profile.equip.bag=null;__key('KeyR');for(let i=0;i<30;i++)update(1/30)");eq(run(c,"!!G.pl.phone&&!keys.KeyR"),true,"한 번 누르고 떼도 휴대폰을 계속 본다");
   run(c,"__key('KeyR');update(1/30)");eq(run(c,"!!G.pl.phone"),false,"다시 누르면 넣는다");
   run(c,"__key('KeyR');update(1/30);const s=G.seats.find(s=>!s.occ);trySit(s);update(1/30)");eq(run(c,"!G.pl.seat||G.pl.phoneOn===false"),true,"앉으면 서서 보던 휴대폰은 꺼진다");
   eq(run(c,"'phone' in SA_TIP"),false,"휴대폰 보기 처음 안내 글은 없다 (2026-12-15 기획자 의견)");});
-test("doze_stare_no_nuis",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 2026-12-15 기획자 의견: 꾸벅꾸벅 조는 승객은 쳐다봐도 눈이 마주치지 않는다 (깨면 평소대로)
+test("doze_stare_no_nuis",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});napScene(c);   // 2026-12-15 기획자 의견: 꾸벅꾸벅 조는 승객은 쳐다봐도 눈이 마주치지 않는다 (깨면 평소대로)
   run(c,"G.pl.seat.occ=null;G.pl.seat=null;G.pl.y=MID_Y;globalThis.__p=G.ps.find(p=>p.state==='seated');__p.act='doze';__p.settle=null;__p.cardHold=false;__p.wakeT=null;__p.sens='edgy';__p.gz=0;__p.caught=0;__p.vis=1;G.pl.x=__p.x;G.pl.gaze=Math.atan2(__p.y-G.pl.y,__p.x-G.pl.x);focus=__p;globalThis.__n0=G.nuis");
   eq(run(c,"stareCenter(__p)"),true,"정면으로 보고 있다");
   for(let i=0;i<30;i++)run(c,"focus=__p;updateStare(.2)");eq(run(c,"__p.gz===0&&G.nuis===__n0"),true,"조는 동안은 6초를 봐도 게이지·민폐 그대로");
   run(c,"__p.act=null");for(let i=0;i<30;i++)run(c,"focus=__p;updateStare(.2)");eq(run(c,"__p.gz>0&&G.nuis>__n0"),true,"깨어 있으면 평소대로 눈이 마주친다");});
-test("nap_wake_key_event",()=>{const c=load({search:"?dev=1",store:realStore()});   // 2026-12-14 오류(E 눈 뜨기가 안 눌림): 눈을 감은 상태에서 진짜 keydown 처리로 E·Space·1을 보내면 눈이 떠진다
+test("nap_wake_key_event",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 2026-12-14 오류(E 눈 뜨기가 안 눌림): 눈을 감은 상태에서 진짜 keydown 처리로 E·Space·1을 보내면 눈이 떠진다
   run(c,"globalThis.__key=k=>{const e={code:k,key:k,repeat:false,preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};for(const f of __L.keydown||[])f(e);}");
   napScene(c);run(c,"saPick('nap')");eq(run(c,"!!G.nap&&G.nap.t===0"),true,"잠드는 페이드가 막 시작됨");run(c,"__key('KeyE')");eq(run(c,"G.nap"),null,"페이드 중·얕은 잠: E로 바로 떠진다");
   napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';__key('KeyE')");eq(run(c,"!!G.nap&&G.nap.wake>0&&G.nap.press>0"),true,"깊은 잠: E가 받아들여지고 눌림이 보인다");
@@ -452,7 +452,7 @@ test("nap_wake_key_event",()=>{const c=load({search:"?dev=1",store:realStore()})
   napScene(c);run(c,"devSE('napGo');__key('Space')");eq(run(c,"G.nap"),null,"Space로도");
   napScene(c);run(c,"devSE('napGo');G.yieldEv={active:true,t:0,p:{}};__key('Digit1')");eq(run(c,"!!G.nap&&G.nap.wake==null&&!!G.yieldEv"),true,"1은 눈을 뜨지도 띠를 고르지도 않는다 (2026-12-15: E·Space만)");
   eq(run(c,"napFx.toString().includes('<kbd>E</kbd><kbd>Space</kbd>')&&!napFx.toString().includes('· 1')"),true,"안내는 E·Space 키 모양");});
-test("so_two_stage_keys",()=>{const c=load({search:"?dev=1",store:realStore()});   // 2026-12-14 두 단계: 도입 → 고르기(앉기·물러서기, 안 고르면 머뭇거림) → 준비 → 바늘. 진짜 keydown·keyup 경로로
+test("so_two_stage_keys",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 2026-12-14 두 단계: 도입 → 고르기(앉기·물러서기, 안 고르면 머뭇거림) → 준비 → 바늘. 진짜 keydown·keyup 경로로
   run(c,"globalThis.__ev=(t,k)=>{const e={code:k,key:k,repeat:false,preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};for(const f of __L[t]||[])f(e);};globalThis.__to=st=>{for(let i=0;i<900&&G.so&&G.so.stage!==st;i++)update(1/30);return G.so&&G.so.stage;}");
   const start=()=>{run(c,"devStartScene({week:1,day:1,leg:'am',door:-1})");run(c,"startLeg(1)");run(c,"for(let i=0;i<60;i++)update(1/30)");run(c,"G.soCd=0;G.so=null;devAct('so_bad')");return run(c,"!!G.so&&G.so.stage");};
   eq(start(),"intro","도입부터");run(c,"__ev('keydown','KeyE');__ev('keyup','KeyE')");eq(run(c,"G.so.stage"),"intro","도입 중 E는 받지 않는다");
@@ -463,13 +463,13 @@ test("so_two_stage_keys",()=>{const c=load({search:"?dev=1",store:realStore()});
   run(c,"__ev('keyup','KeyE');update(1/30);__ev('keydown','KeyE')");eq(run(c,"G.so===null&&['green','early','late','tooEarly','miss'].includes(G.soLast.z)"),true,"뗐다 다시 누르면 판정");
   start();run(c,"__to('choose');__ev('keyup','KeyE');__ev('keydown','Digit2')");eq(run(c,"G.so===null&&G.soLast.z"),"back","고르는 단계의 2 = 물러서기");
   start();run(c,"__to('choose')");run(c,"for(let i=0;i<300&&G.so;i++)update(1/30)");eq(run(c,"G.soLast&&G.soLast.z"),"hesi","안 고르면 머뭇거림으로 상대가 앉는다");eq(run(c,"G.soRes&&G.soRes.txt"),"머뭇거리는 사이 자리를 내줬다");});
-test("so_gap_after_resolve",()=>{const c=load({search:"?dev=1",store:realStore()});   // 2026-12-15 오류 수정: 눈치 순간이 끝나면 다음까지 간격(soGap)이 걸리고, 같은 자리는 같은 구간에서 다시 뜨지 않는다 (502de67부터 이 줄이 주석에 묻혀 있었다)
+test("so_gap_after_resolve",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 2026-12-15 오류 수정: 눈치 순간이 끝나면 다음까지 간격(soGap)이 걸리고, 같은 자리는 같은 구간에서 다시 뜨지 않는다 (502de67부터 이 줄이 주석에 묻혀 있었다)
   for(const ch of["back","press"]){run(c,"devStartScene({week:1,day:1,leg:'am',door:-1})");run(c,"startLeg(1)");run(c,"for(let i=0;i<60;i++)update(1/30)");run(c,"G.soCd=0;G.so=null;devAct('so_bad')");
     run(c,"for(let i=0;i<900&&G.so&&G.so.stage!=='choose';i++)update(1/30);globalThis.__s=G.so.s");eq(run(c,"G.so.stage"),"choose");
     run(c,ch==="back"?"soResolve('back')":"soResolve('press');soResolve('press','green')");
     eq(run(c,"G.so"),null,ch+": 끝남");eq(run(c,"G.soCd"),run(c,"TUNE.soGap"),ch+": 다음 눈치 순간까지 간격");eq(run(c,"__s.soDone===G.st"),true,ch+": 같은 자리는 이 구간에서 한 번");
     run(c,"__s.occ=null;__s.exiting=null;soMaybe(__s,null)");eq(run(c,"G.so"),null,ch+": 간격 동안·같은 구간에는 다시 뜨지 않는다");}});
-test("nap_wake_judge",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);run(c,"saPick('nap');G.nap.aw=1;napWakeTry()");
+test("nap_wake_judge",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});napScene(c);run(c,"saPick('nap');G.nap.aw=1;napWakeTry()");
   eq(run(c,"G.nap"),null,"얕은 잠에서는 바로 떠진다");eq(run(c,"G.log.some(e=>e.k==='napWake')"),true,"눈을 뜬 기록");eq(run(c,"!!G.napMissed"),false,"내릴 역 전이면 성공");eq(run(c,"napOk()"),false,"한 번 뜨면 끝");
   napScene(c);run(c,"devSE('napGo');G.nap.aw=.15;G.nap.ph='deep';napWakeTry()");const w=run(c,"G.nap&&G.nap.wake");
   eq(w>=run(c,"TUNE.napWakeMin")&&w<=run(c,"TUNE.napWakeMax"),true,"깊은 잠에서는 늦게 떠진다");run(c,"napWakeTry()");eq(run(c,"G.nap.wake"),w,"다시 눌러도 그대로");
@@ -526,14 +526,14 @@ test("tut_sa_nap_wakes",()=>{const c=tutStart("han"),r=run(c,"tutDrive('nap')");
   eq(r.saPick,"nap");eq(r.napInFinish,true,"눈을 감은 채 다음 단계(계획표)에서 기다린다");eq(r.napMissed,false,"튜토리얼은 내릴 역을 지나치지 않는다");eq(r.mode,"result");
   eq(run(c,"JSON.stringify(profile.saTips)"),"{}","처음 안내(휴대폰·눈 붙이기)는 실제 통근에서 처음 고를 때 뜨도록 남겨 둔다");
   eq(run(c,"saOn({tut:{}})"),false,"09-3 단계 전에는 앉아서 할 일이 없다");eq(run(c,"saOn({tut:{sa:true}})"),true);eq(run(c,"saOn({})"),true);});
-test("first_tips_once",()=>{const c=load({search:"?dev=1",store:realStore()});carStart(c);   // 09-6: 처음 한 번만 뜨고 슬롯에 남는다. 예전 슬롯(값 없음)도 오류 없이
+test("first_tips_once",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});carStart(c);   // 09-6: 처음 한 번만 뜨고 슬롯에 남는다. 예전 슬롯(값 없음)도 오류 없이
   eq(run(c,"profile.tips==null||typeof profile.tips==='object'"),true);eq(run(c,"!!(profile.tips&&profile.tips.carStrip)"),false,"승강장 10칸 띠 안내는 뺐다 (2026-12-17)");
   run(c,"G.pl.seat=null;G.pl.x=CAR.x+24;G.pl.y=MID_Y;carTick(G,1/30)");eq(run(c,"!!profile.tips.carDoor"),true,"연결문 가까이");eq(run(c,"tipOnce('carDoor')"),false,"두 번째는 안 뜬다");
   run(c,"G.nap={};");eq(run(c,"tipOnce('carFar')"),false,"눈을 감은 동안은 안 띄우고");eq(run(c,"!!profile.tips.carFar"),false,"본 것으로 치지 않는다");run(c,"G.nap=null;G.tut={};");eq(run(c,"tipOnce('carFar')"),false,"튜토리얼 통근에서는 안 뜬다");
   run(c,"G.tut=null");eq(run(c,"tipOnce('carFar')"),true);eq(run(c,"JSON.parse(localStorage.getItem(KEY)).tips.carFar"),1,"슬롯에 저장");
   eq(run(c,"TIP_TXT.carDoor().includes(TUNE.carMoveMax+'번')&&TIP_TXT.carFar().includes(TUNE.carFarSec+'초')"),true,"횟수·시간은 지금 조정값");
   const t=tutStart("han");run(t,"G.pl.x=CAR.x+24;G.pl.y=MID_Y;carTick(G,1/30)");eq(run(t,"!!(profile.tips&&profile.tips.carDoor)"),false,"튜토리얼에서는 연결문 안내 없음");});
-test("nap_clear_first_time",()=>{const c=load({search:"?dev=1",store:realStore()});napScene(c);   // 09-7: 처음 눈을 붙인 통근에서만 내릴 역 한 정거장 전 방송을 또렷하게
+test("nap_clear_first_time",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});napScene(c);   // 09-7: 처음 눈을 붙인 통근에서만 내릴 역 한 정거장 전 방송을 또렷하게
   run(c,"delete profile.saTips;globalThis.__tw=[];const _t=toast;toast=(m,...a)=>{__tw.push(m);return _t(m,...a);};saPick('nap');toast=_t");eq(run(c,"G.nap.clear"),true,"처음 눈 붙이기");eq(run(c,"__tw.length"),0,"설명 알림이 뜨지 않는다");eq(run(c,"!!profile.saTips.nap"),true);
   run(c,"G.st=G.N-1;G.nap.ph='deep';G.nap.aw=.15;napHear('ann',G.route[G.N])");eq(run(c,"G.nap.clearDone&&G.nap.ph==='light'&&G.nap.aw===1"),true,"깊은 잠이어도 또렷하게 들린다");
   eq(run(c,"G.nap.sub.txt.includes('…')"),false,"끊긴 조각 없음");eq(run(c,"G.nap.sub.txt.includes(G.route[G.N])"),true,"역 이름이 그대로");

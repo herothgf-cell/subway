@@ -1014,7 +1014,9 @@ function syncMe(g,dt,time){
 function proj(x,y,z){const v=R.v.set(x,y,z).project(R.cam);return v.z>1||v.z<-1?null:[(v.x*.5+.5)*W,(-v.y*.5+.5)*H];}
 function overlay(g,time){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.textBaseline="middle";
-  const P=g.pl;
+  const P=g.pl,SM=typeof stkMarks==="function"?stkMarks(g):[];   // v1.51 특수 승객 시험판 (index.html stkMarks)
+  for(const m of SM)if(m.k==="dark"){const q=headQ(m.p,-.45)||proj(X(m.p.x),1.2,Z(visY(m.p.x,m.p.y))),cx=q?q[0]:W/2,cy=q?q[1]:H/2,gr=ctx.createRadialGradient(cx,cy,STICK.lightR[0],cx,cy,STICK.lightR[1]);   // 2차 만남 연출: 둘레를 살짝 어둡게, 그 승객 둘레만 밝게 (도입과 예고 동안만)
+    gr.addColorStop(0,"rgba(31,42,68,0)");gr.addColorStop(1,"rgba(31,42,68,"+(STICK.dark*m.a).toFixed(3)+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
     ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),26,H-150);}   // 개발용만. 왼쪽 아래 손·스킬 칸(C·T가 늘어도) 바로 위
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.dest){   // 개발용 하차역 보기 (19 6장, 3-A): 앉은 승객 머리 위에 내릴 역과 남은 정거장. 다음 역에서 내리면 노랑
@@ -1073,10 +1075,28 @@ function overlay(g,time){
   {const t=typeof G!=="undefined"&&G&&G.thr,b=t&&t.bag;
     if(b&&!R.thM){const m=new THREE.Group();m.add(C.box(.5,.3,.26,"#5b4a8a"));const hd=C.box(.22,.05,.04,"#2b2540");hd.position.set(0,.18,0);m.add(hd);R.scene.add(m);R.thM=m;}
     if(R.thM){R.thM.visible=!!b;if(b){R.thM.position.set(X(b.x),b.h,Z(b.y));R.thM.rotation.set(0,0,b.r||0);}}}
-  if(typeof stkMarks==="function")for(const m of stkMarks(g)){const p=m.p,q=headQ(p,.42)||proj(X(p.x),2.05,Z(visY(p.x,p.y)));if(!q)continue;const x=q[0],y=q[1];
-    if(m.k==="warn"){const pu=1+.16*Math.sin(time*14);ctx.save();ctx.translate(x,y);ctx.scale(pu,pu);ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.stroke();
-      ctx.fillStyle="#1f2a44";ctx.font="900 18px "+FONT;ctx.textAlign="center";ctx.fillText("!",0,1);ctx.restore();}   // 예고: 노란 "!"
-    else{ctx.lineWidth=5;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(x,y,13,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(x,y,13,-Math.PI/2,-Math.PI/2+TAU*m.f);ctx.stroke();}}   // 남은 시간 고리 (하늘색. 시선 게이지의 흰색·노랑·빨강과 겹치지 않게)
+  for(const m of SM){   // v1.51 특수 승객 시험판: 냄새 물결 → 예고 "!"·이름표와 남은 시간 고리 → 가방 원 → 만화 글자 → 숨 게이지
+    if(m.k==="smell"){const p=m.p,cy=visY(p.x,p.y);for(let i=0;i<3;i++){const ph=(time*.45+i/3)%1,r=m.r*(.35+.65*ph);ctx.beginPath();let on=false;   // 2차 냄새나는 승객: 둘레 두 칸에 옅은 물결
+        for(let j=0;j<=28;j++){const a=j/28*TAU,w=1+.07*Math.sin(a*6+time*3+i),q=proj(X(p.x+Math.cos(a)*r*w),.06,Z(cy+Math.sin(a)*r*w));if(!q){on=false;continue;}if(on)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);on=true;}}
+        ctx.strokeStyle="rgba(150,175,70,"+(.45*(1-ph)).toFixed(3)+")";ctx.lineWidth=3;ctx.stroke();}}}
+  for(const m of SM){if(m.k!=="tag"&&m.k!=="warn")continue;const p=m.p,q=headQ(p,.42)||proj(X(p.x),2.05,Z(visY(p.x,p.y)));if(!q)continue;const x=q[0],y=q[1];
+    if(m.k==="warn"){ctx.save();ctx.translate(x,y-36);ctx.scale(m.s,m.s);ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#1f2a44";ctx.font="900 18px "+FONT;ctx.textAlign="center";ctx.fillText("!",0,1);ctx.restore();continue;}   // 예고: 크게 튀는 노란 "!" (2차 만남 연출)
+    ctx.save();ctx.globalAlpha=m.a;ctx.font="800 15px "+FONT;ctx.textAlign="center";const w=ctx.measureText(m.t).width+26;ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,26,13);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#1f2a44";ctx.fillText(m.t,x,y+1);   // 이름표
+    if(m.f!=null){const rx=x+w/2+18;ctx.lineWidth=5;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(rx,y,12,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(rx,y,12,-Math.PI/2,-Math.PI/2+TAU*m.f);ctx.stroke();}   // 남은 시간 고리 (하늘색, 이름표 오른쪽)
+    ctx.restore();}
+  for(const m of SM)if(m.k==="rg"){const q=proj(X(m.x),m.h,Z(visY(m.x,m.y)));if(!q)continue;const r0=30,r=r0+(1-m.f)*90;   // 2차 가방 원: 흰 원에 노란 원이 줄어들어 겹칠 때 Space
+    ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(q[0],q[1],r0,0,TAU);ctx.stroke();ctx.lineWidth=6;ctx.strokeStyle=m.res==="bad"?"#E5484D":m.res==="ok"?"#2fe07a":"#F2B705";ctx.beginPath();ctx.arc(q[0],q[1],r,0,TAU);ctx.stroke();
+    ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("Space",q[0],q[1]+r0+16);ctx.fillStyle="#fff";ctx.fillText("Space",q[0],q[1]+r0+16);}
+  for(const m of SM)if(m.k==="word"){const q=proj(X(m.x),m.h,Z(visY(m.x,m.y)))||[W/2,H*.42],u=m.t/.9,hit=m.kind==="hit",pop=u<.15?.5+u/.15*.75:1.25-Math.min(.25,(u-.15)*.8),al=u<.7?1:1-(u-.7)/.3;   // 2차 만화 글자 ("퍽", "툭", "휙", "탁")
+    const x=clamp(q[0],140,W-140),y=clamp(q[1],140,H-170)-u*22;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(x,y);ctx.rotate(-.1);ctx.scale(pop,pop);ctx.font="900 "+(hit?60:52)+"px "+FONT;ctx.textAlign="center";ctx.lineJoin="round";
+    ctx.lineWidth=9;ctx.strokeStyle="#1f2a44";ctx.strokeText(m.txt,0,0);ctx.fillStyle=hit?"#F2B705":"#fff";ctx.fillText(m.txt,0,0);
+    if(hit&&u<.45){ctx.lineWidth=5;ctx.lineCap="round";for(let i=0;i<6;i++){const an=i/6*TAU+.3,r=48+u*100;ctx.beginPath();ctx.moveTo(Math.cos(an)*r,Math.sin(an)*r);ctx.lineTo(Math.cos(an)*(r+18),Math.sin(an)*(r+18));ctx.stroke();}}ctx.restore();}
+  for(const m of SM)if(m.k==="breath"){const x=W/2,y=H/2+72,w=110;ctx.save();ctx.fillStyle="rgba(20,24,28,.72)";ctx.beginPath();ctx.roundRect(x-w/2-34,y-11,w+46,22,11);ctx.fill();   // 2차 냄새나는 승객: 남은 숨 (작은 게이지)
+    ctx.font="800 12px "+FONT;ctx.textAlign="left";ctx.fillStyle="#fff";ctx.fillText("숨",x-w/2-24,y+1);ctx.fillStyle="#3a4656";ctx.beginPath();ctx.roundRect(x-w/2,y-4,w,8,4);ctx.fill();
+    ctx.fillStyle=m.cd?"#8a949e":m.f<.3?"#E5484D":"#4FC3F7";ctx.beginPath();ctx.roundRect(x-w/2,y-4,Math.max(0,w*m.f),8,4);ctx.fill();
+    if(m.hold){ctx.strokeStyle="#4FC3F7";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2-34,y-11,w+46,22,11);ctx.stroke();}ctx.restore();}
   // 앉을 수 있는 자리
   const can=!P.seat?nearestFreeSeat():null;
   if(can){const q=proj(X(can.x),.62,Z(can.y));if(q){ctx.fillStyle="#00A84D";ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],19,0,TAU);ctx.fill();ctx.stroke();
@@ -1181,7 +1201,7 @@ window.draw3D=function(time){
   syncMe(g,dt,time);soMe(g,P,dt,time);   // v1.5 01-4 눈치 순간: 내 몸이 좌석 쪽으로 기운다
   for(const o of R.rings)if(o.moved&&o.held!==R.frame&&o!==R.me.ring)restStrap(o);   // 아무도 쥐지 않은 고리는 제자리로
   {const zm=zoneMode(g);R.zoneG.visible=zm>0;if(zm)R.zoneG.userData.m.opacity=ZONE_A[zm];}   // 손잡이 영역 (20, 7단계): 늘 옅게(일시정지 설정으로 끔), 손잡이 키를 누르는 동안·흔들림 예고·튜토리얼·개발용은 진하게
-  {const fovT=P.phone?54:R.soState&&!CTred()?(R.soState.intro?64:70):CT()&&!CTred()&&ctlLooking()&&!P.seat?CTL.lookFov:74;if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다   // 조작 개선 시험 01-3: 자세히 보는 동안 조금 당겨 본다(서 있을 때, 줄임이면 안 함). 01-6 줄임이면 눈치 순간에도 그대로
+  {const fovT=(P.phone?54:R.soState&&!CTred()?(R.soState.intro?64:70):CT()&&!CTred()&&ctlLooking()&&!P.seat?CTL.lookFov:74)*(typeof stkZoom==="function"&&!CTred()?stkZoom(G):1);if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다   // 조작 개선 시험 01-3: 자세히 보는 동안 조금 당겨 본다(서 있을 때, 줄임이면 안 함). 01-6 줄임이면 눈치 순간에도 그대로
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   reflSync(g);   // v1.5 08-7 창문 반사 시선
   R.renderer.render(R.scene,R.cam);
