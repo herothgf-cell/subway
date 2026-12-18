@@ -2841,7 +2841,13 @@ const STICK={
   vomOff:20,        // 자국이 생기는 곳: 취객 앞(나 쪽) 20px
   vomR:32,          // "한 걸음" (px, 반걸음 push 16의 두 배): 예고가 끝날 때 자국 자리에서 이만큼 안이면 맞음
   vomOnR:22,        // 자국 위에 서 있음: 자국 가운데에서 이만큼(px) 안 (자국 반지름 약 16 + 발)
-  vomBlock:30       // 다른 승객이 서지 않는 둘레 (px): 자국 가운데에서. 좌석 앞 칸이 걸리면 그 칸은 비워 둔다
+  vomBlock:30,      // 다른 승객이 서지 않는 둘레 (px): 자국 가운데에서. 좌석 앞 칸이 걸리면 그 칸은 비워 둔다
+  // 4차 어설픈 곳 고침 (2026-12-18 기획자 "추천안 모두 넣기")
+  flrTripR:40,      // 급정거 순간에 몸에서 이만큼(px) 안이면 발에 걸림 (내가 얼마나 밀리는지와 상관없이. 몸이 미끄러져 가는 쪽의 반대편 끝 뒤는 뺌)
+  // 위 고침에서 하위 세션이 정한 값 (기획자 확인 전)
+  flrToward:8,      // 바늘은 몸 쪽으로 이 빠르기(px/초) 넘게 걸어갈 때만 뜬다 (멈춰 있거나 멀어지면 안 뜸)
+  flrWalkK:.5,      // 걸어가는 승객이 몸 위를 지나는 동안의 걸음 (×). 다리를 드는 몸짓은 지난 뒤 0.35초까지
+  flrZH:1.2         // 몸 위 "z" 표시의 높이 (m). 조는 승객의 "z"(0.32m)를 0.6m로 키우고 흰 테두리를 둘러 사람들에 가려도 보이게 그린다 (머리 위 1.95m는 가까이서 화면 위 표시판에 가렸다). 안내가 뜨는 70px 안에서는 40px에 걸쳐 걷힌다
 };
 const stickOn=g=>STICK_ON&&!!g&&!g.tut;
 const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
@@ -2961,11 +2967,12 @@ function stkOpts(g){   // 붙어 있는 동안의 띠 선택지 (쓴 것은 빠�
   const s=g&&g.stick;if(!s||!s.att||g.so||g.pl.seat)return null;const u=s.used,o=[];
   if(s.k==="vendor"){if(u.ign)return null;return [{t:"사기 ("+STICK.buyP+"P · 체력 +"+STICK.buySta+")",off:g.pts<STICK.buyP?1:0,offT:"포인트 모자람",fn:()=>stkAct("buy")},{t:"거절 (한마디)",fn:()=>stkAct("no")},{t:"고개 돌리기",fn:()=>stkAct("ign")}];}
   if(s.k==="smell")return [{t:"옮기기",fn:()=>stkAct("move")}];   // 2차: 숨 참기(Space)와 옮기기
-  if(s.vw)o.push({t:"등을 두드려 주기 (+"+STICK.vomPts+"P)",fn:()=>stkAct("pat")});   // 4차: 토하는 예고 동안 더해짐
   if(s.k==="backpack"&&!u.talk)o.push({t:"말 걸기 (“가방 좀 앞으로”)",fn:()=>stkAct("talk")});
   if(s.k==="drunk"&&!u.acc)o.push({t:"받아 주기 (한마디)",fn:()=>stkAct("acc")});
   if(!u.brace)o.push({t:"버티기",fn:()=>stkAct("brace")});
-  o.push({t:"옮기기",fn:()=>stkAct("move")});return o;}
+  o.push({t:"옮기기",fn:()=>stkAct("move")});
+  if(s.vw)o.push({t:"등을 두드려 주기 (+"+STICK.vomPts+"P)",hot:1,fn:()=>stkAct("pat")});   // 4차: 토하는 예고 동안 맨 뒤 번호에 노랗게 더해짐 (다른 선택지 번호는 그대로)
+  return o;}
 function stkBand(g){const s=g.stick,o=stkOpts(g);if(!o)return "";const r=Math.max(0,1-s.t/s.dur);return `<span class="t">${STK_HEAD[s.k]}</span>${cbHtml(o)}${s.k==="smell"?`<span class="en"><kbd>Space</kbd>누르고 있으면 숨 참기</span>`:""}<i class="bar"><i style="width:${Math.round(r*20)*5}%"></i></i>`;}
 function stickTick(g,rdt,dt){   // 매 프레임 (update, 띠를 그리기 전)
   if(!STICK_ON)return;const P=g.pl;
@@ -3218,15 +3225,18 @@ function stkZoneTick(g,dt,now){const Z=stkZones(g);if(!Z.length)return;   // 서
       const o=stkZoneOut(z,q.x,q.y);if(o){const k=now?1:Math.min(1,dt*4);q.x+=(o.x-q.x)*k;q.y+=(o.y-q.y)*k;constrain(q);}}}}
 function flrTick(g,rdt,dt){stkZoneTick(g,dt);vomTick(g,rdt,dt);const F=g.flr;if(!F)return;const p=F.p,P=g.pl;
   if(!g.ps.includes(p)||p.state==="gone"||!p.flrL){g.flr=null;return;}
-  for(const j of g.jolts||[])if(j.done&&!j.flr){j.flr=1;if(j.warn&&!j.dep)F.roll={v:j.dir,t:0};}   // 급정거(본편: 경고가 뜬 달리는 중의 덜컹)에 쏠려 굴러온다
+  for(const j of g.jolts||[])if(j.done&&!j.flr){j.flr=1;if(j.warn&&!j.dep){F.roll={v:j.dir,t:0};   // 급정거(본편: 경고가 뜬 달리는 중의 덜컹)에 쏠려 굴러온다
+    if(!P.seat&&!P.into&&!F.over&&flrSeg(F,P.x,P.y).d<STICK.flrTripR&&!((P.x-F.x)*j.dir<-F.hl)){F.roll.hit=1;F.pg={x:j.dir*STICK.push,y:0,t:.2};say(P,pick(["어이쿠, 발이…","(발에 걸렸다)"]));P.bt=1.6;sfx("bump");}}}   // 그 순간 몸 곁 40px 안이면 발에 걸림: 반걸음 밀림, 체력 피해 없음
   if(F.roll){const r=F.roll,e=t=>1-(1-t)*(1-t),u0=Math.min(1,r.t/STICK.flrRollT);r.t+=dt;const u1=Math.min(1,r.t/STICK.flrRollT);F.x=clamp(F.x+r.v*STICK.flrRoll*(e(u1)-e(u0)),CAR.x+F.hl+12,CAR.x+CAR.w-F.hl-12);
-    if(!r.hit&&!P.seat&&!P.into&&!F.over&&Math.sign(P.x-F.x)===r.v&&flrSeg(F,P.x,P.y).d<STICK.flrHit){r.hit=1;F.pg={x:r.v*STICK.push,y:0,t:.2};say(P,pick(["어이쿠, 발이…","(발에 걸렸다)"]));P.bt=1.6;sfx("bump");}   // 발에 걸림: 반걸음 밀림, 체력 피해 없음
     if(u1>=1)F.roll=null;}
   if(F.pg){const f=Math.min(rdt,F.pg.t)/.2;P.x+=F.pg.x*f;P.y+=F.pg.y*f;constrain(P);if((F.pg.t-=rdt)<=0)F.pg=null;}
   p.x=p.hx=F.x;p.y=p.hy=F.y;p.sway=0;p.face=0;   // 둘레가 밀어도 그 자리
   if((F.glT-=dt)<=0){F.glT=rand(STICK.stGl[0],STICK.stGl[1]);const c=g.ps.filter(q=>q.state==="standing"&&q!==p&&!q.stkOn&&q.delay==null&&flrSeg(F,q.x,q.y).d<100);   // 둘레 승객이 가끔 발을 들고 비켜 선다
     if(c.length){const q=pick(c);say(q,pick(["(발을 들고 비켜 선다)","(어휴, 누워 있네…)","(조심조심…)"]));q.bt=2;q.face=Math.atan2(F.y-q.y,F.x-q.x);}}
-  for(const q of g.ps){if(q.flrSay>0)q.flrSay-=dt;if(q===p||q.state==="seated"||q.state==="gone"||q.flrSay>0)continue;if(flrSeg(F,q.x,q.y).d<14){q.flrSay=8;say(q,"(발을 들고 넘어간다)");q.bt=1.6;}}   // 지나가는 승객은 발을 들고 넘어간다
+  for(const q of g.ps){if(q.flrSay>0)q.flrSay-=dt;if(q.flrLeg>0)q.flrLeg-=dt;if(q===p||q.state==="seated"||q.state==="gone"||q.stkOn){q.flrPX=null;continue;}   // 지나가는 승객은 발을 들고 넘어간다 (지나는 동안 느려진다)
+    const dq=flrSeg(F,q.x,q.y).d;
+    if(dq<16){if(q.flrPX!=null){q.x=q.flrPX+(q.x-q.flrPX)*STICK.flrWalkK;q.y=q.flrPY+(q.y-q.flrPY)*STICK.flrWalkK;}q.flrLeg=.35;if(!(q.flrSay>0)){q.flrSay=8;say(q,"(발을 들고 넘어간다)");q.bt=1.6;}}
+    if(dq<60){q.flrPX=q.x;q.flrPY=q.y;}else q.flrPX=null;}
   if(P.seat||P.into||g.so||g.ending!=null||mode!=="play"){F.nd=null;F.over=null;return;}
   if(F.over){const o=F.over;o.t+=rdt;const f=Math.min(1,o.t/STICK.flrOverT),e=f*f*(3-2*f);P.x=lerp(o.a.x,o.b.x,e);P.y=lerp(o.a.y,o.b.y,e);constrain(P);P.wx=P.wy=0;if(f>=1){F.over=null;F.cdZ=true;}return;}   // 조심히 넘어가는 중
   const sg=flrSeg(F,P.x,P.y),d=sg.d,mv=!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||g.stkGo);
@@ -3236,7 +3246,7 @@ function flrTick(g,rdt,dt){stkZoneTick(g,dt);vomTick(g,rdt,dt);const F=g.flr;if(
     if(n.res==="bad"){flrStep(g,F,sg);return;}   // 초록 밖에서 누름: 밟음
     if(d>=STICK.flrNear+4)F.nd=null;   // 물러섰다
     else if(n.t>=STICK.ndT){F.nd=null;if(d<STICK.flrHit+3){flrStep(g,F,sg);return;}}}   // 안 누른 채 몸 앞까지 밀고 왔다: 밟음 (몸에서 떨어져 있으면 바늘이 다시 뜬다)
-  else if(!F.cdZ&&!F.roll&&d<STICK.flrNear){F.nd={u:0,t:0,res:null};sfx("tick");}
+  else if(!F.cdZ&&!F.roll&&d<STICK.flrNear){const ax=sg.cx-P.x,ay=sg.cy-P.y,ad=hyp(ax,ay)||1;if(((P.wx||0)*ax+(P.wy||0)*ay)/ad>STICK.flrToward){F.nd={u:0,t:0,res:null};sfx("tick");}}   // 몸 쪽으로 걸어갈 때만 (곁에서 머뭇거리면 다시 뜨지 않음)
   if(d<STICK.flrHit){
     if(!F.nd&&!F.roll&&mv){flrStep(g,F,sg);return;}   // 바늘 없이 걸어 들어갔다 (넘은 직후 되돌아오는 등): 밟음
     const dx=P.x-sg.cx,dy=P.y-sg.cy,e=hyp(dx,dy),nx=e>.5?dx/e:0,ny=e>.5?dy/e:(P.y<F.y?-1:1);P.x=sg.cx+nx*STICK.flrHit;P.y=sg.cy+ny*STICK.flrHit;constrain(P);}}   // 바늘이 끝날 때까지는 몸 앞에서 막힌다
@@ -3272,7 +3282,7 @@ function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레
     if(w)out.push({k:"warn",p:s.p,s:stkPop(s.it)});
     out.push({k:"tag",p:s.p,t:STK_TAG[s.k],a:Math.min(1,s.it/STICK.intro),f:s.att?Math.max(0,1-s.t/s.dur):null});
     if(s.k==="smell")out.push({k:"smell",p:s.p,r:STICK.smR});
-    if(s.vw)out.push({k:"warn",p:s.p,s:stkPop(s.vw.it)});}   // 4차 토하는 예고: 만남 연출의 "!" 틀
+    if(s.vw){out.push({k:"warn",p:s.p,s:stkPop(s.vw.it)});out.push({k:"sick",p:s.p,a:Math.min(1,s.vw.it/.25)});}}   // 4차 토하는 예고: 만남 연출의 "!" 틀, 얼굴에 만화식 초록빛과 부푼 볼
   if(t&&t.it!=null&&g.ps.includes(t.p)&&["warn","fly","held"].includes(t.stage)){const w=t.stage==="warn",a=dk(t,w);if(a>0)out.push({k:"dark",p:t.p,a});
     if(w)out.push({k:"warn",p:t.p,s:stkPop(t.it)});out.push({k:"tag",p:t.p,t:STK_TAG.thrower,a:Math.min(1,t.it/STICK.intro),f:null});}
   if(t&&t.stage==="fly"&&t.blk){const dx=t.p.x-P.x,dy=t.p.y-P.y,d=hyp(dx,dy)||1;out.push({k:"rg",x:P.x+dx/d*22,y:P.y+dy/d*22,h:1.25,f:Math.min(1,t.ft/t.T),res:t.ring&&t.ring.res});}
@@ -3404,6 +3414,7 @@ if(STICK_ON||STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=documen
     "#stkRed{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(229,72,77,0) 48%,rgba(229,72,77,.6) 100%)}#stkRed.on{animation:stkRd .5s ease-out}@keyframes stkRd{0%{opacity:1}100%{opacity:0}}"+
     ".meter.stkSh{animation:stkSh .36s linear}@keyframes stkSh{0%,100%{transform:translateX(0)}20%{transform:translateX(calc(var(--a,5px)*-1))}40%{transform:translateX(var(--a,5px))}60%{transform:translateX(calc(var(--a,5px)*-.7))}80%{transform:translateX(calc(var(--a,5px)*.5))}}"+
     ".stkDmg{position:absolute;right:34px;top:-8px;color:#E5484D;font:900 19px var(--font);text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;pointer-events:none;animation:stkDm 1.1s ease-out forwards;z-index:5}@keyframes stkDm{0%{transform:translateY(8px) scale(.5);opacity:0}15%{transform:translateY(0) scale(1.25);opacity:1}30%{transform:scale(1)}70%{opacity:1}100%{transform:translateY(-16px);opacity:0}}";
+  if(STICK_ON)st.textContent+=".cb.hot{background:#F2B705}";   // 4차: 예고 동안 더해지는 "등을 두드려 주기"를 노랗게
   document.head.appendChild(st);
   const r=document.createElement("div");r.id="stkRed";fr.insertBefore(r,fr.firstChild);
   const gz=document.createElement("div");gz.id="stkG";fr.appendChild(gz);}catch(e){}}
@@ -4516,7 +4527,7 @@ function choiceOpts(g){   // 지금 떠 있는 띠의 선택지. 띠가 없으�
   if(P.seat&&saOn(g)&&!g.saPick&&!g.nap&&g.ending==null)return [{t:"둘러보기",fn:()=>saPick("look")},{t:"휴대폰 보기",off:run.leg==="we"||g.workDone,fn:()=>saPick("phone")},{t:"눈 붙이기",off:!napOk(),fn:()=>saPick("nap")}];   // 앉아서 할 일 (03-1): 한 번 고른다
   if(STICK_ON&&!P.seat){const o=stkOpts(g)||thrOpts(g)||lieOpts(g);if(o)return o;}   // v1.51 특수 승객 시험판: 서 있을 때도 같은 띠 (붙은 승객, 가방이 놓인 자리)
   return null;}
-function cbHtml(opts,o){return (opts||[]).map((c,i)=>`<button class="cb" data-i="${i}"${c.off?" disabled":""}><b>${i+1}</b>${c.look&&o&&o.look?`<i class="ey" style="--k:${Math.round(o.look*10)*10}%"></i>`:""}${c.t}${c.k?`<small>${c.k}</small>`:""}${c.off&&c.offT?`<small>${c.offT}</small>`:""}</button>`).join("");}
+function cbHtml(opts,o){return (opts||[]).map((c,i)=>`<button class="cb${c.hot?" hot":""}" data-i="${i}"${c.off?" disabled":""}><b>${i+1}</b>${c.look&&o&&o.look?`<i class="ey" style="--k:${Math.round(o.look*10)*10}%"></i>`:""}${c.t}${c.k?`<small>${c.k}</small>`:""}${c.off&&c.offT?`<small>${c.offT}</small>`:""}</button>`).join("");}
 function choicePick(i){const o=choiceOpts(G),c=o&&o[i];if(!c||c.off)return false;c.fn();sfx("tick");return true;}
 /* ========== v1.5 03 앉아 있을 때 (2026-12-10 하위 세션, plan/v1.5/03_seated_events_v15.html) ==========
    03-1 앉아서 할 일: R로 돌려 가며 둘러보기 → 휴대폰 보기 → 눈 붙이기 (창 없음, 화면 아래 작은 표시).
