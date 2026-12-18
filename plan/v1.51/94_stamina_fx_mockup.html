@@ -19,6 +19,7 @@
 <p class="status">움직이는 시안(게임 화면이 아니라 따로 그린 그림) · 게임 코드는 바꾸지 않음 · 문턱과 시간은 가정값 · 소리(02-3)는 이 시안에 없음 · <a href="index.html">목록</a> · 관련: <a href="02_stamina_state_v151.html">02</a>의 02-1 ~ 02-8, 밀렸을 때의 연출(02-9)은 <a href="91_push_fx_mockup.html">91</a></p>
 <ul>
 <li>기획자 2026-12-18: 02는 추천대로 하되, 실제 연출 시안을 한 번 보고 최종 결정</li>
+<li>기획자(시안을 보고): 50 아래는 어깨가 처지는 것이 잘 안 느껴짐. 그보다 독백 한 줄인데 대사는 바꾸자 → 시안 아래에 "50 아래 대사" 후보와 "어깨 처짐" 세기를 고르는 버튼을 더함</li>
 <li>보는 법: "처음부터 재생"을 누르면 체력이 100에서 0까지 내려가며 모든 표현이 차례로 나옴. 막대를 끌거나 문턱 버튼으로 한 구간만 볼 수 있음</li>
 </ul>
 
@@ -31,6 +32,8 @@
 <div class="g" id="gView"><span>시점</span><button data-v="tp" class="on">어깨 너머</button><button data-v="fp">1인칭</button></div>
 <div class="g" id="gNu"><span>민폐</span><button data-v="0" class="on">낮음</button><button data-v="70">70 넘음</button><button data-v="90">90 넘음</button></div>
 <div class="g"><button id="bFast">빨리 줄어드는 자리 ▼▼</button></div>
+<div class="g" id="gLine"><span>50 아래 대사</span><button data-v="0" class="on">하… 벌써 다리가 무겁다</button><button data-v="1">(슬슬 앉아야겠다…)</button><button data-v="2">아직 절반인데 벌써 지친다</button><button data-v="3">(체력이 절반. 자리를 찾자)</button><button data-v="4">처음 안: (저기 자리. 가자)</button></div>
+<div class="g" id="gDroop"><span>50 아래 어깨 처짐</span><button data-v="0" class="on">없음</button><button data-v="1">처음 안</button><button data-v="2">크게</button></div>
 </div>
 </div>
 
@@ -38,7 +41,7 @@
 <div class="tw"><table>
 <tr><th>체력</th><th>몸 (02-1)</th><th>화면 가장자리 (02-2)</th><th>독백과 알림 (02-4)</th><th>게이지 (02-5)</th></tr>
 <tr><td><b>50 넘음</b></td><td>평소</td><td>없음</td><td>없음</td><td><ul><li>한 번에 2 넘게 깎이면 깎인 만큼이 하얗게 남았다 사라짐</li><li>깎이는 순간 화면 가운데 아래에 작은 막대 1.5초</li></ul></td></tr>
-<tr><td><b>50 아래</b></td><td><ul><li>어깨가 처지고 고개가 조금 숙여짐</li></ul></td><td>없음</td><td><ul><li>처음 넘는 순간 독백 한 줄: "(저기 자리. 가자)"</li></ul></td><td>위와 같음. 문턱을 넘는 순간에도 작은 막대</td></tr>
+<tr><td><b>50 아래</b></td><td><ul><li>처음 안: 어깨가 처지고 고개가 조금 숙여짐</li><li>기획자 2026-12-18: 잘 안 느껴짐 → 빼거나 크게(아래 버튼으로 견줌)</li></ul></td><td>없음</td><td><ul><li>처음 넘는 순간 독백 한 줄. 50 아래는 이 독백이 주된 알림</li><li>기획자: 대사는 바꿈 → 후보 넷(아래 버튼으로 견줌)</li></ul></td><td>위와 같음. 문턱을 넘는 순간에도 작은 막대</td></tr>
 <tr><td><b>25 아래</b></td><td><ul><li>멈춰 서면 무릎을 짚음</li></ul></td><td><ul><li>붉게, 2.4초 주기로 숨 쉬듯</li></ul></td><td><ul><li>독백: "(손잡이를 잡아야 덜 흔들린다)"</li></ul></td><td><ul><li>게이지 테두리가 깜박임</li></ul></td></tr>
 <tr><td><b>10 아래</b></td><td><ul><li>좌우로 휘청임(그림만)</li></ul></td><td><ul><li>더 진하고 빠르게(1.2초)</li><li>화면 색이 조금 빠짐</li></ul></td><td><ul><li>독백: "(문 옆에 기대기라도 하자)"</li><li>화면 위 알림: "체력이 바닥납니다. 0이 되면 이번 주 통근이 끝납니다"</li></ul></td><td>깜박임이 빨라짐</td></tr>
 <tr><td><b>0</b></td><td colspan="4"><ul><li>탈락하는 순간(02-6): 1.5초 동안 무릎이 꺾이고 화면이 가장자리부터 어두워짐. 옆 승객이 돌아봄("괜찮으세요?")</li><li>원인 요약(02-7): 체력이 어디서 빠졌는지 세 줄과 다음에는 이렇게 하라는 한마디</li></ul></td></tr>
@@ -67,11 +70,12 @@ const NAVY="#1f2a44",YEL="#F2B705",RED="#E5484D",GRN="#00A84D",FONT='"Pretendard
 let DPR=1;function fit(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;}
 fit();addEventListener("resize",fit);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),eo=t=>1-Math.pow(1-clamp(t,0,1),3),seg=(e,a,b)=>clamp((e-a)/(b-a),0,1),lerp=(a,b,t)=>a+(b-a)*t;
-const S={hp:100,view:"tp",nu:0,fast:false,play:null,trailHp:100,trailT:-9,miniT:-9,mono:null,monoT:-9,deadT:null,last:100};
+const LINES=["하… 벌써 다리가 무겁다.","(슬슬 앉아야겠다…)","아직 절반인데 벌써 지친다.","(체력이 절반. 자리를 찾자)","(저기 자리. 가자)"];
+const S={line:0,droop:0,hp:100,view:"tp",nu:0,fast:false,play:null,trailHp:100,trailT:-9,miniT:-9,mono:null,monoT:-9,deadT:null,last:100};
 const MONO={50:"(저기 자리. 가자)",25:"(손잡이를 잡아야 덜 흔들린다)",10:"(문 옆에 기대기라도 하자)"};
 function setHp(v,now,hit){v=clamp(v,0,100);const o=S.hp;
   if(v<o){if(o-v>2||hit){if(now-S.trailT>700)S.trailHp=o;S.trailT=now;S.miniT=now;}
-    for(const th of[50,25,10])if(o>=th&&v<th){S.mono=MONO[th];S.monoT=now;S.miniT=now;}}
+    for(const th of[50,25,10])if(o>=th&&v<th){S.mono=th===50?LINES[S.line]:MONO[th];S.monoT=now;S.miniT=now;}}
   if(v<=0&&o>0)S.deadT=now;if(v>0)S.deadT=null;
   S.hp=v;document.getElementById("hp").value=Math.round(v);document.getElementById("hpv").textContent=Math.round(v);}
 function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.stroke();}
@@ -112,7 +116,7 @@ function frame(now){
   if(dead>.5&&dead<4)bubble("괜찮으세요?",700,150,seg(dead,.5,.8)*(1-seg(dead,3.4,4)));
   // 서 있는 사람들과 나
   person(250,548,1.18,{body:"#3E8E7E",hair:"#1d1d1d",back:1});
-  const sl=hp<50?eo(seg(50-hp,0,12)):0,kn=hp<25?eo(seg(25-hp,0,8)):0,sway=hp<10&&dead<0?Math.sin(t*2.6)*.07+Math.sin(t*4.1)*.03:0;
+  const sl=(hp<50?eo(seg(50-hp,0,12)):0)*(hp<25?Math.max(1,S.droop):S.droop),kn=hp<25?eo(seg(25-hp,0,8)):0,sway=hp<10&&dead<0?Math.sin(t*2.6)*.07+Math.sin(t*4.1)*.03:0;
   const fall=dead>0?eo(seg(dead,0,1.2)):0;
   if(!fp)person(612+sway*90,560+fall*70,1.3,{body:"#7B53C9",hair:"#1d1d1d",back:1,slump:sl,knee:Math.max(kn,fall),rot:sway+fall*.22});
   // 독백
@@ -160,7 +164,9 @@ $("bHit").onclick=()=>{S.play=null;setHp(S.hp-6,now(),true);};
 $("bFast").onclick=e=>{S.fast=!S.fast;e.target.classList.toggle("on",S.fast);};
 $("gTh").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.play=null;const v=+b.dataset.v;S.hp=Math.min(100,v+3);S.deadT=null;S.trailHp=S.hp;setHp(v,now(),true);};
 function group(id,key,num){const g=$(id);g.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;for(const x of g.querySelectorAll("button"))x.classList.toggle("on",x===b);S[key]=num?+b.dataset.v:b.dataset.v;});}
-group("gView","view");group("gNu","nu",true);
+group("gView","view");group("gNu","nu",true);group("gLine","line",true);group("gDroop","droop",true);
+$("gLine").addEventListener("click",()=>{S.play=null;S.hp=53;S.deadT=null;S.trailHp=53;setHp(47,now(),true);});
+$("gDroop").addEventListener("click",()=>{S.play=null;S.hp=53;S.deadT=null;S.trailHp=53;setHp(42,now(),true);});
 window.__fx={S,setHp:(v,hit)=>setHp(v,now(),hit)};
 requestAnimationFrame(frame);
 })();
