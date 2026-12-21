@@ -61,3 +61,7 @@ tr.pick td{background:var(--th)}
 /* 그림 속 어두운 덮개와 붉은 경고 */
 svg .dim{fill:#000;opacity:.45}svg .red{fill:#E5484D}svg .sred{stroke:#E5484D;fill:none;stroke-width:2.5}svg .dusk{fill:#E8A24A}svg .morn{fill:#7FB7E8}
 svg text.r{fill:#E5484D;font-weight:700}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:12px;margin:12px 0}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.shots img,.shots svg{display:block;width:100%;height:auto;border-radius:6px}
+.shots figcaption{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.5}

@@ -7,7 +7,7 @@
 <p style="margin-top:8px">함께 보는 문서: <a href="../../PLAN.md">PLAN.md</a> (현재 게임 기준 기획서, v1.5까지 반영) · <a href="../v1.5/index.html">추가 기획서 v1.5</a> · <a href="../v1/index.html">추가 기획서 v1</a> · <a href="../v2/index.html">추가 기획서 v2</a> · <a href="DECISIONS.md">DECISIONS.md</a> (v1.51 결정 기록)</p></header>
 
 <p class="note"><b>현황 (2026-12-18)</b>: 기획자 결정으로 <b>v1.51은 시험판이 아니라 dev 버전</b>이다(본편에 넣기 전의 테스트 용도). 만든 것은 모두 dev(<a href="https://herothgf-cell.github.io/subway/?dev=1">?dev=1</a>)에 반영하고, v1.5 본편 그대로는 <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1">?dev=1&amp;base=1</a>로 본다. 항목마다 반영 여부를 표시함(각 문서의 항목 표, 아래 "구현 상태 한눈에").
-<b>dev에 반영된 것</b>: 01 시선과 카메라(거의 모두), 02 체력과 상태 표현(모두), 05의 05-1 ~ 05-5·05-13·05-17과 특수 승객 유형 열, 90 만원 지하철.
+<b>dev에 반영된 것</b>: 01 시선과 카메라(거의 모두), 02 체력과 상태 표현(모두), 05의 05-1 ~ 05-5·05-13·05-17과 특수 승객 유형 열, 90 만원 지하철(2026-12-21부터 "오늘: 만원"이 뜬 날에만 켜짐).
 03 출근과 퇴근의 첫 묶음(03-1·03-2·03-3·03-9).
 <b>안 된 것</b>: 03의 03-4 ~ 03-8, 04 계획표의 이해, 05의 05-6 ~ 05-12·05-14와 특수 승객 여섯.
 아래 글과 결정 기록에 남은 "시험판"은 이 결정 전의 표현이고 dev 버전을 뜻한다. 수치는 가정값.</p>
@@ -108,6 +108,7 @@
 <tr><td>키 정리: 손잡이는 Shift와 마우스 오른쪽 버튼만, Space는 타이밍과 숨 전용, 눈치 순간의 바늘은 E 또는 Space</td><td>공통</td><td>시험판이 하나라도 켜지면</td><td>357e591</td><td><span class="st ok">dev에 반영</span></td></tr>
 <tr><td>4차의 어설픈 곳 고침: 바닥 승객 위의 "z", 넘는 몸짓, 토하는 예고의 얼굴, 급정거 걸림, 바늘이 뜨는 조건, 띠 순서</td><td>05-16 고침</td><td><code>stick=1</code></td><td>865c567</td><td><span class="st ok">dev에 반영</span> 기획자가 구현 세션에 직접 맡김</td></tr>
 <tr><td>통로 바닥에 누운 승객(밟으면 민폐 +8·체력 -4와 따라붙음, 바늘로 넘기, E로 깨우기), 토하는 취객(예고 2초, 못 비키면 체력 -8, 등을 두드려 주기, 바닥의 자국)</td><td>05-16의 둘</td><td><code>stick=1</code></td><td>40437f4</td><td><span class="st ok">dev에 반영</span></td></tr>
+<tr><td>만원 지하철을 만원인 날에만: "오늘: 만원"이 뜬 통근에만 켜짐, "잠시만요" 기본 장착과 물결·민폐 배수도 그날에만, 개발툴에 "켜는 날"(그런 날에만 / 늘 / 끔)</td><td><a href="90_packed_variant_v151.html">90</a>의 끝 절</td><td><code>?dev=1</code></td><td>7a680e1</td><td><span class="st ok">dev에 반영</span></td></tr>
 <tr><td>특수 승객 놀이 셋 바꾸기: 좌석에 누운 승객은 누르다 떼기, 통로 바닥에 누운 승객은 박자 맞추기, 다툼은 A·D 번갈아 누르기</td><td><a href="93_special_fx_mockup.html">93</a>의 7장(05-17)</td><td><code>stick=1</code></td><td>04faa74</td><td><span class="st ok">dev에 반영</span></td></tr>
 <tr><td>출근과 퇴근 첫 묶음: 통근을 시작할 때 제목 카드, 화면 위 "☀ 출근"·"☾ 퇴근" 칩과 끝 역 꼬리표, 때에 맞는 차 안의 빛, 출근·퇴근 정산의 구분</td><td><a href="03_commute_split_v151.html">03</a>-1, 03-2, 03-3, 03-9</td><td><code>day=1</code></td><td>76a06e3</td><td><span class="st ok">dev에 반영</span> 카드의 시각은 계산한 값</td></tr>
 <tr><td>체력 표현 남은 묶음: 숨·심장 소리, 탈락하는 순간(1.5초 주저앉음과 "괜찮으세요?"), 탈락 화면의 원인 요약과 "다음에는" 한마디, 민폐 70·90의 표현</td><td><a href="02_stamina_state_v151.html">02</a>-3, 02-6, 02-7, 02-8</td><td><code>sta=1</code></td><td>e3e5976</td><td><span class="st ok">dev에 반영</span> 소리는 아무도 들어 보지 못함</td></tr>
