@@ -711,6 +711,8 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
         const aim=strapAim(rg,hand);if(aim.distanceTo(hand)<.12){C.reach(arm,p3.torso.worldToLocal(aim.clone()));pullStrap(rg,aim);rg.held=R.frame;}else p3.torso.rotation.z=0;}}
   }
   if(p.state==="standing"&&!p.chair&&!p.sp&&!p.flrL)standCue(p,p3,u,time);
+  if(p.dzStand&&p.state==="standing"&&!p.chair&&!p.sp&&!p.flrL&&!p.prep&&!(p.fk>0)&&!((p.aimK||0)>.2)&&p.delay==null&&u.spd<.15){   // v1.51 03-4 저녁 칸: 서서 조는 사람 (index.html p.dzStand). 고개가 천천히 떨어졌다 들린다
+    const c=((time+p.ph*3)*.22)%1,dn=c<.8?sm(c/.8):1-sm((c-.8)/.12);p3.neck.rotation.x+=.12+.5*dn;p3.torso.rotation.x+=.05*dn;p3.eyes("closed");}
   if(typeof STICK_ON!=="undefined"&&STICK_ON&&typeof G!=="undefined"&&G&&!p.flrL&&u.hold.visible){   // v1.51 시험판 5차: 큰 소리 승객은 들여다보는 얼굴 쪽으로, 다른 승객은 구경거리 승객 쪽으로 고개를 돌린다
     const L=p.loud?p.loudLook:G.showLook&&G.showLook.p!==p?G.showLook:null;
     if(L){const ta=Math.atan2(X(L.x)-u.hold.position.x,Z(visY(L.x,L.y))-u.hold.position.z);p3.neck.rotation.y=clamp(angTo(u.hold.rotation.y,ta),-1.2,1.2);}}else if(p.state!=="seated")for(const l of p3.legs)l.th.rotation.z=0;   // v1.5 01-2·01-3
