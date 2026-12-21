@@ -369,6 +369,86 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 #intro .dl,#intro .dr{position:absolute;top:0;bottom:0;width:50%;background:#dfe6ea;border:4px solid #8b949d;z-index:2}
 #intro .dl{left:0;animation:i-dl 1.2s .2s forwards}#intro .dr{right:0;animation:i-dr 1.2s .2s forwards}
 @keyframes i-dl{to{transform:translateX(-96%)}}@keyframes i-dr{to{transform:translateX(96%)}}
+/* v1.51 03-5 회사와 집을 장소로 (가안, 2026-12-21 기획자 승인): 카드 화면 위쪽의 한 컷. 인트로 컷과 같은 방식(HTML·CSS 2D, 굵은 #14181c 테두리). DAY_ON일 때만 그려진다 (dayPlace) */
+.dplRow{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:center;margin:0 0 12px}
+.dplRow h2{margin:0 0 10px}.dplRow .cstat{margin:0!important}
+.dpl{position:relative;width:340px;height:126px;border-radius:10px;overflow:hidden;background:#E9E2D0;box-shadow:0 0 0 2px #E6E1D3,0 3px 0 rgba(0,0,0,.12);flex:none;transition:filter .3s}
+.dpl>i,.dpl>b,.dpl>u{position:absolute;display:block;box-sizing:border-box}
+.dpl .fl{left:0;right:0;bottom:0;height:20px;background:#C9B994;border-top:3px solid #14181c}
+.dpl .w{left:12px;top:10px;width:106px;height:70px;border:3px solid #14181c;border-radius:4px;background:linear-gradient(#f0956a,#f8d39a);transition:background .25s;overflow:hidden}
+.dpl[data-sky=day] .w{background:linear-gradient(#8fc6ec,#dcf0fb)}
+.dpl[data-sky=night] .w,.dpl.home .w{background:radial-gradient(#fff 0 .8px,transparent 1.4px) 3px 4px/19px 15px,#18213d}
+.dpl .w:before,.dpl .w:after{content:"";position:absolute;background:#14181c}.dpl .w:before{left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px}.dpl .w:after{left:0;right:0;top:46%;height:3px}
+.dpl .w s{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(90deg,#7b8190 0 18%,transparent 18% 24%,#666d7b 24% 46%,transparent 46% 53%,#868b98 53% 80%,transparent 80% 85%,#666d7b 85%);transition:filter .25s}
+.dpl[data-sky=night] .w s,.dpl.home .w s{filter:brightness(.38)}
+.dpl .w em{position:absolute;right:10px;top:7px;width:13px;height:13px;border-radius:50%;background:#f5e9b8;display:none}.dpl[data-sky=night] .w em,.dpl.home .w em{display:block}
+.dpl .ck{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #14181c}
+.dpl .ck b,.dpl .ck u{position:absolute;left:50%;bottom:50%;width:3px;margin-left:-1.5px;background:#14181c;border-radius:2px;transform-origin:50% 100%;transition:transform .35s}.dpl .ck b{height:7px}.dpl .ck u{height:10px;width:2px;margin-left:-1px}
+.dpl .dk{left:196px;top:80px;width:134px;height:10px;background:#8B6B4A;border:3px solid #14181c;border-radius:3px;z-index:3}
+.dpl .dk:before{content:"";position:absolute;left:10px;top:7px;width:7px;height:26px;background:#6d523a;border:2px solid #14181c;border-top:0}
+.dpl .mn{left:250px;top:38px;width:60px;height:36px;background:#a9d3ef;border:3px solid #14181c;border-radius:4px;box-shadow:inset 0 0 0 3px #2b3442;z-index:3}
+.dpl .mn:after{content:"";position:absolute;left:50%;top:100%;width:12px;height:6px;margin:3px 0 0 -6px;background:#2b3442}
+.dpl .cs{left:146px;top:91px;width:34px;height:7px;background:#3b3f46;border:2px solid #14181c;border-radius:3px;z-index:1}
+.dpl .cb{left:139px;top:50px;width:8px;height:48px;background:#3b3f46;border:2px solid #14181c;border-radius:4px;z-index:1}
+.dpl .cl{left:159px;top:97px;width:5px;height:12px;background:#14181c}
+.dpl .me{left:150px;top:30px;width:50px;height:80px;z-index:2}
+.dpl .me i{position:absolute;display:block;box-sizing:border-box;border:2.5px solid #14181c}
+.dpl .me .up{position:absolute;inset:0;transform-origin:14px 58px;transition:transform .3s}
+.dpl .me.p1 .up{transform:rotate(22deg)}.dpl .me.p2 .up{transform:rotate(60deg)}
+.dpl .me .bd{left:3px;top:24px;width:25px;height:36px;border-radius:10px 10px 6px 6px;background:var(--shirt)}
+.dpl .me .tie{left:21px;top:26px;width:6px;height:18px;border-width:1.5px;border-radius:2px 2px 3px 3px;background:var(--tieC);transform-origin:50% 0;transition:transform .25s}
+.dpl.flush .me .tie{transform:rotate(-24deg) translate(-2px,4px) scaleY(.8)}
+.dpl .me .ar{left:12px;top:33px;width:31px;height:9px;border-radius:5px;background:var(--shirt);transform-origin:4px 50%;transform:rotate(14deg)}
+.dpl .me.p2 .ar{transform:rotate(-50deg)}
+.dpl .me .hd{left:4px;top:0;width:26px;height:26px;border-radius:50%;background:#F1C9A5}
+.dpl .me .hd:after{content:"";position:absolute;left:16px;top:8px;width:3px;height:3px;border-radius:50%;background:#14181c}
+.dpl .me.p2 .hd:after{height:1.5px;width:5px;border-radius:1px;top:10px}
+.dpl .me .hr{left:2px;top:-3px;width:22px;height:13px;border-radius:12px 12px 3px 9px;background:var(--hair)}
+.dpl .me.long .hr{height:30px;width:16px;border-radius:10px 6px 6px 8px}
+.dpl .me .chk{left:17px;top:13px;width:8px;height:5px;border:0;border-radius:50%;background:#f08a8a;opacity:0;transition:opacity .25s}
+.dpl.flush .me .chk{opacity:.95}
+.dpl .me .lg{left:8px;top:52px;width:40px;height:11px;border-radius:5px;background:var(--pants)}
+.dpl .me .sh{left:36px;top:56px;width:11px;height:26px;border-radius:4px;background:var(--pants)}
+/* 외근 날: 거래처 회의실 */
+.dpl.mtg{background:#DCE3EA}
+.dpl.mtg .dk{background:#C9CFD6;width:140px}.dpl.mtg .dk:before{background:#9aa2ab}
+.dpl .wb{left:196px;top:10px;width:78px;height:40px;background:#fff;border:3px solid #14181c;border-radius:3px}
+.dpl .wb:after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:22px;background:linear-gradient(90deg,#3a7bd5 0 16%,transparent 16% 28%,#00A84D 28% 44%,transparent 44% 56%,#d99a00 56% 72%,transparent 72%);clip-path:polygon(0 60%,28% 60%,28% 30%,56% 30%,56% 0,72% 0,72% 100%,0 100%)}
+.dpl .lt{left:214px;top:68px;width:28px;height:14px;background:#a9d3ef;border:2.5px solid #14181c;border-radius:2px;z-index:3;transform:skewX(-12deg)}
+.dpl .op{left:296px;top:44px;width:26px;height:50px;border-radius:45% 45% 12% 12%;background:#8a8f98;border:2.5px solid #14181c;z-index:2}
+/* 집: 방 */
+.dpl.home{background:#3A3F55}.dpl.home .fl{background:#4b4237}
+.dpl .bd2{left:150px;top:86px;width:178px;height:14px;background:#EDE7DA;border:3px solid #14181c;border-radius:4px;z-index:1}
+.dpl .bf{left:154px;top:99px;width:170px;height:12px;background:#8B6B4A;border:3px solid #14181c;border-top:0;z-index:1}
+.dpl .hb{left:318px;top:56px;width:12px;height:54px;background:#8B6B4A;border:3px solid #14181c;border-radius:4px 4px 0 0;z-index:1}
+.dpl .pw{left:284px;top:76px;width:32px;height:12px;background:#fff;border:2.5px solid #14181c;border-radius:6px;z-index:1}
+.dpl .bk{left:206px;top:82px;width:96px;height:10px;background:#6E8FC7;border:2.5px solid #14181c;border-radius:4px;z-index:3}
+.dpl.home .me .lg{width:24px}.dpl.home .me .sh{left:16px;top:58px;height:22px}
+.dpl .lp{left:118px;top:30px;width:26px;height:78px;z-index:1;background:linear-gradient(#14181c,#14181c) 50% 100%/20px 5px no-repeat}
+.dpl .lp:before{content:"";position:absolute;left:0;top:0;width:26px;height:17px;background:#F4D58D;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);transition:background .25s}
+.dpl .lp:after{content:"";position:absolute;left:11px;top:17px;width:3px;height:57px;background:#14181c}
+.dpl .gl{left:56px;top:-28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(rgba(255,214,140,.42),transparent 68%);z-index:0;transition:opacity .25s;pointer-events:none}
+.dpl.dark{filter:brightness(.55)}.dpl.dark .gl{opacity:0}.dpl.dark .lp:before{background:#7a705a}
+.dpl .bw{left:70px;top:101px;width:22px;height:11px;background:#E5484D;border:2.5px solid #14181c;border-radius:2px 2px 11px 11px;z-index:3;opacity:0;transition:opacity .25s}
+.dpl .bw:before{content:"";position:absolute;left:3px;top:-9px;width:2px;height:10px;background:#14181c;box-shadow:5px 0 0 #14181c}
+.dpl.bowl .bw{opacity:1}
+.dpl .tvg{left:150px;top:0;width:110px;height:126px;background:radial-gradient(ellipse at 35% 40%,rgba(120,170,255,.45),transparent 65%);z-index:4;opacity:0;transition:opacity .25s;pointer-events:none}
+.dpl.blue .tvg{opacity:1}
+/* 03-6 하루의 끝과 시작: 다음 화면을 먼저 그린 뒤 그 위에 덮는 막 (클릭이나 아무 키로 넘김) */
+#dayEnd{position:absolute;inset:0;z-index:41;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;color:#F3F0E8}
+#dayEnd .ckb{position:relative;width:132px;height:132px;border-radius:50%;background:#fff;border:5px solid #14181c;box-sizing:border-box}
+#dayEnd .ckb b,#dayEnd .ckb u{position:absolute;left:50%;bottom:50%;background:#14181c;border-radius:3px;transform-origin:50% 100%}
+#dayEnd .ckb b{width:6px;height:34px;margin-left:-3px}#dayEnd .ckb u{width:4px;height:50px;margin-left:-2px}
+#dayEnd .ckb:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#14181c}
+#dayEnd .tx{font-size:34px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#dayEnd .tx small{display:block;text-align:center;font-size:16px;font-weight:700;color:#C3CBDA;margin-top:4px;letter-spacing:0}
+#dayEnd .rm{transform:scale(1.5);transform-origin:50% 50%;margin:20px 0 26px;transition:filter .25s}
+#dayEnd .rm.off{filter:brightness(.22)}
+#dayEnd .ph{position:absolute;left:calc(50% + 150px);top:120px;width:70px;height:122px;background:#0c0f14;border:3px solid #2a3240;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transform:rotate(-8deg);opacity:0}
+#dayEnd .ph b{font-size:17px;font-weight:900;color:#e9f1ff}#dayEnd .ph small{font-size:10px;color:#8fa3bf}
+#dayEnd .ph.on{opacity:1;animation:dE-buzz .12s 4 linear}
+@keyframes dE-buzz{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-3deg) translateX(2px)}}
+#dayEnd .hide{opacity:0}#dayEnd .tx{transition:opacity .2s}
 #intro .memo{position:absolute;right:5%;top:8%;width:28%;background:#fffdf3;transform:rotate(3deg);border-radius:4px;padding:16px 26px;font-family:"Nanum Pen Script",cursive;color:#1f2a44;font-size:30px;z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #intro .crack{position:relative;display:inline-block}
 #intro .crack:after{content:"";position:absolute;left:-4%;right:-4%;top:50%;height:3px;background:#E5484D;transform:scaleX(0);transform-origin:left;animation:i-crack .5s 1.6s forwards}
@@ -1436,7 +1516,7 @@ const isPre=k=>!!(run&&run.pre&&run.pre.k===k&&run.pre.week===run.week&&run.pre.
 const preOK=()=>!!(run&&run.leg==="am"&&run.sched&&run.day<5&&!isOffDay(run.day));   // 집 카드를 고른 뒤(날짜는 이미 내일): 내일이 출근일인가
 function preOptions(){const key=run.week+"-"+run.day;   // 예보 기준 후보. 그날 밤에는 다시 열어도 같다
   if(!run.preOpts||run.preOpts.key!==key)run.preOpts={key,ks:genCandidates(run.fx&&run.fx.cand||0,true)};return run.preOpts.ks;}
-function preDone(k){run.pre=k?{k,week:run.week,day:run.day}:null;run.preOpts=null;showPlatform();}   // 한 줄 적거나(k) 적지 않고 다음 날로
+function preDone(k){run.pre=k?{k,week:run.week,day:run.day}:null;run.preOpts=null;showPlatform();if(DAY_ON)dayEnd("night");}   // 한 줄 적거나(k) 적지 않고 다음 날로
 function preApply(){   // 다음 날 출근: 미리 적은 줄을 후보 맨 위에 덧붙이고 적어 둔다. 날이 지났거나 오늘 지킬 수 없는 계획이면 지운다
   const p=run.pre;if(!p)return;
   if(!isPre(p.k)){if(p.week!==run.week||p.day!==run.day)run.pre=null;return;}
@@ -1726,7 +1806,17 @@ const DAY={
   lateRec:3,           // 승인: 03-7 집으로 가는 길에 늦은 열차 한 대마다 그날 밤 집 기준 회복 -3 (상한은 두지 않음: 기획자 확인 전)
   planUp:3,            // 승인: 03-8 때에 어울리는 계획을 3배 자주 (그날의 변수에도 어울리면 3배 그대로, 곱하지 않음: 기획자 확인 전)
   planFit:{go:["early","stamina","firm","quiet","asplanned","planA"],home:["eye","scan","carwin","end","yield","stand"]},   // 승인: 출근에 어울림(맞춰 가기) / 퇴근에 어울림(풀어 가기)
-  planTag:{go:"출근길",home:"퇴근길"}   // 승인: 후보에 붙는 까닭 꼬리표
+  planTag:{go:"출근길",home:"퇴근길"},   // 승인: 후보에 붙는 까닭 꼬리표
+  /* 셋째 묶음 (2026-12-21 기획자 승인 "03도 추천대로"): 03-5 회사와 집을 장소로(가안: 카드 화면 위쪽에 한 컷, 화면 수는 그대로), 03-6 하루의 끝과 시작.
+     보이는 것만. 내 캐릭터의 자세는 도착 체력의 02 단계(STA.th 50·25): 50 이상 멀쩡함, 25~49 처짐, 25 아래 엎드림 */
+  workT:1,             // 승인: 회사 카드를 고르면 시계가 퇴근 시각으로 감기는 1초
+  nightT:1.5,          // 승인: 집 카드를 고르면 불 꺼짐 → 알람 → 다음 날 요일 1.5초 (금요일 퇴근 뒤에는 알람 대신 "주말")
+  pmT:{overtime:21*60+32,halfday:14*60+32,dinner:22*60+12,stagger:19*60+32},   // 퇴근 시각: 야근 21시대·반차 14시대는 승인. 분(:32), 회식 22:12, 시차 퇴근 19:32는 기획자 확인 전. 나머지는 본편 18:32
+  // 아래는 기획자 확인 전 (하위 세션이 가장 작게 정함)
+  windT:.85,           // 1초 가운데 바늘이 도는 시간 (끝 0.15초는 멈춘 시계)
+  night:{off:.3,alarm:.6,text:.85},   // 1.5초 안의 차례 (초): 불이 꺼짐 → 알람 → "화요일 → 수요일"
+  flush:["dinner","entertain"],        // 03-5 마우스를 올리면: 회식·저녁 접대는 넥타이를 풀고 볼이 붉음. 창밖과 시계는 모든 회사 카드에서 그 카드의 퇴근 시각(pmT)대로
+  hoverHome:{sleep:"dark",snack:"bowl",drama:"blue",allnight:"blue"}   // 03-5 집 카드에 마우스를 올리면: 일찍 자기는 불이 꺼짐, 야식은 그릇, 드라마·밤샘 정주행은 푸른 화면 빛
 };
 const DAYRT={card:null,first:null,tod:null};   // 카드를 띄운 통근, 오늘 가는 길(출근)의 정산, 탈락 화면의 때 (저장하지 않음)
 function dayTod(){const r=run;if(!r)return "am";   // 아침(출근·외근 출근) / 저녁(퇴근) / 밤(야근·회식·접대 뒤 퇴근, 늦은 현지 퇴근, 약속 귀갓길) / 낮(약속 가는 길, 일찍 끝난 현지 퇴근)
@@ -1743,7 +1833,9 @@ const dayLabel=()=>run.leg==="we"&&run.appt?(run.appt.dir==="go"?run.appt.n+" �
 const dayFrom=()=>run.leg==="am"?"집":run.leg==="pm"?(fieldNow()?"거래처":"회사"):run.appt&&run.appt.dir==="back"?run.appt.n:"집";   // 노선 띠 첫 역의 꼬리표
 const dayKey=()=>run.week+"-"+run.day+"-"+run.leg+(run.appt?"-"+run.appt.dir:"");
 const dayHm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(((m%60)+60)%60).padStart(2,"0");};
-function dayDep(N){const f=fieldNow();if(f){if(run.leg==="am")return Math.max(6*60,(+f.t.slice(0,2))*60+(+f.t.slice(3))-2*N-12);return run.fx&&run.fx.fieldPm==="late"?22*60+12:16*60+4;}return CLOCK0[run.leg]||CLOCK0.pm;}   // 출발 시각 (startLeg의 clock0와 같은 셈)
+function dayDep(N){const f=fieldNow();if(f){if(run.leg==="am")return Math.max(6*60,(+f.t.slice(0,2))*60+(+f.t.slice(3))-2*N-12);return run.fx&&run.fx.fieldPm==="late"?22*60+12:16*60+4;}return run.leg==="pm"?dayPmT():CLOCK0[run.leg]||CLOCK0.pm;}   // 출발 시각 (startLeg의 clock0와 같은 셈)
+function dayPmT(k){if(k===undefined)k=run.cardLog&&run.cardLog[run.cardLog.length-1];   // 03-6 회사 카드 k를 고른 날의 퇴근 시각 (외근 날은 본편 현지 퇴근 열차대로)
+  if(fieldNow())return k==="entertain"?22*60+12:16*60+4;return DAY.pmT[k]||CLOCK0.pm;}
 function dayChip(sz,t){t=t||dayTod();return `<span class="dayChip" style="display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:${sz||12}px;font-weight:800;line-height:1.5;vertical-align:middle;white-space:nowrap;background:${DAY.band[t]};color:${DAY.ink[t]}${t==="night"?";box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)":""}">${dayIcon(t)} ${dayLabel()}</span>`;}   // 03-2 칩
 function dayPaper(on,t){if(!DAY_ON)return;const s=$("sheet"),o=$("ov");t=on?(t||dayTod()):null;   // 03-3 승강장·정산 화면의 바탕도 같은 계열로 살짝 (다른 화면은 본편 그대로)
   if(t&&DAY.paper[t]){s.style.setProperty("--paper",DAY.paper[t]);o.style.background=DAY.scrim[t];}else{s.style.removeProperty("--paper");o.style.background="";}}
@@ -1761,7 +1853,7 @@ function dayCard(next,board){   // 03-1 통근 제목 카드: 승강장(문 고�
   tm=setTimeout(fin,DAY.cardT*1000);addEventListener("keydown",kd,true);el.onclick=fin;sfx("tick");}
 const dayCardDue=()=>DAY_ON&&!!run&&!tutLeg()&&DAYRT.card!==dayKey();   // 통근마다 한 번. 튜토리얼 통근은 띄우지 않음 (알림 "목표: …"가 그대로)
 function dayInfo(g){const go=run.leg==="am"||run.leg==="we"&&!!run.appt&&run.appt.dir==="go",t0=g.clock0||CLOCK0[g.legKey]||CLOCK0.pm;   // 03-9 정산: run.leg가 다음 통근으로 바뀌기 전에 읽어 둔다
-  return {go,tod:dayTod(),label:dayLabel(),goal:goalName(),arr:dayHm(t0+DAY.stMin*g.N+((run.trains||0)+(g.carFarT||0))*TUNE.carHeadSec/60),late:!!g.late,wk:run.week,day:run.day,plan:[g.planDone||0,g.planN||0],tmr:go?"":dayTomorrow(run.day),total:0};}
+  return {go,tod:dayTod(),label:dayLabel(),goal:goalName(),arr:dayHm(t0+DAY.stMin*g.N+((run.trains||0)+(g.carFarT||0))*TUNE.carHeadSec/60),late:!!g.late,tm:t0+DAY.stMin*g.N+((run.trains||0)+(g.carFarT||0))*TUNE.carHeadSec/60,wk:run.week,day:run.day,plan:[g.planDone||0,g.planN||0],tmr:go?"":dayTomorrow(run.day),total:0};}
 function dayTomorrow(d){const n=d+1;if(!run.sched||n>6)return "내일: 다음 주 월요일";const o=run.sched[n],it=[];   // 주간 일정에서
   if(o.hol)it.push("공휴일("+o.hol+")");else if(n>=5)it.push("주말");
   if(o.offer&&(n>=5||o.hol)){const a=APP(o.offer.k);if(a)it.push("약속 제안: "+a.n+"("+o.offer.dest+")");}
@@ -1770,6 +1862,45 @@ function dayTomorrow(d){const n=d+1;if(!run.sched||n>6)return "내일: 다음 �
 function dayBundle(dI){const f=DAYRT.first&&DAYRT.first.wk===dI.wk&&DAYRT.first.day===dI.day?DAYRT.first:null,p=x=>x.label+" "+(x.total>=0?"+":"")+x.total+"P"+(x.plan[1]?" · 계획 "+x.plan[0]+"/"+x.plan[1]:"");   // 퇴근 정산: 오늘 하루 묶음
   return "오늘 하루: "+(f?p(f)+" → ":"")+p(dI);}
 const dayStamp=late=>`<span style="position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(-10deg);border:3px solid ${late?"#c0392b":"#1d7a43"};color:${late?"#c0392b":"#1d7a43"};border-radius:8px;padding:1px 10px;font-weight:900;font-size:19px;background:rgba(255,255,255,.75)">${late?"지각":"정시"}</span>`;   // 출근 정산의 도장
+/* v1.51 03-5 회사와 집을 장소로: 카드 화면 위쪽의 한 컷 (사무실 / 외근 날 거래처 회의실 / 방)과 내 캐릭터. 그림은 CSS의 .dpl */
+const dayPose=v=>v<STA.th[1]?2:v<STA.th[0]?1:0;   // 0 멀쩡함 / 1 처짐 / 2 엎드림 (02의 체력 단계 50·25)
+function dayMe(pose,tie){const L=CH().look||{};   // 고른 캐릭터의 옷·머리·바지 색. 넥타이는 셔츠·정장 차림만 (라운드 티·코트는 없음)
+  return `<div class="me p${pose}${L.hairStyle==="long"?" long":""}" style="position:absolute;--shirt:${L.shirt||"#a9c8e8"};--hair:${L.hair||"#1d1b1a"};--pants:${L.pants||"#26304a"};--tieC:${L.pin||"#4a86c8"}"><i class="lg"></i><i class="sh"></i><div class="up"><i class="bd"></i>${tie&&!["round","coat"].includes(L.collar)?'<i class="tie"></i>':""}<i class="ar"></i><i class="hd"></i><i class="hr"></i><i class="chk"></i></div></div>`;}
+function dayPlace(kind,pose){   // kind: "off" 사무실 / "mtg" 거래처 회의실 / "home" 방
+  const w=`<i class="w"><s></s><em></em></i>`,ck=`<i class="ck" style="left:${kind==="mtg"?290:298}px;top:8px"><b></b><u></u></i>`;
+  if(kind==="home")return `<div class="dpl home">${w}<i class="gl"></i><i class="lp"></i><i class="hb"></i><i class="bf"></i><i class="bd2"></i><i class="pw"></i>${dayMe(pose,false)}<i class="bk"></i><i class="bw"></i><i class="tvg"></i><i class="fl"></i></div>`;
+  return `<div class="dpl ${kind}">${w}<i class="fl"></i>${ck}${kind==="mtg"?'<i class="wb"></i><i class="op"></i><i class="lt"></i>':'<i class="mn"></i>'}<i class="cb"></i><i class="cs"></i><i class="cl"></i>${dayMe(pose,true)}<i class="dk"></i></div>`;}
+function dayPlaceVar(el,k){if(!el)return;   // 카드에 마우스를 올리면 그 카드의 모습으로 (k 없으면 기준 카드)
+  if(el.classList.contains("home")){const v=DAY.hoverHome[k]||"";for(const c of["dark","bowl","blue"])el.classList.toggle(c,c===v);return;}
+  const t=dayPmT(k),h=t/60;el.dataset.sky=h<17?"day":h<20?"dusk":"night";el.classList.toggle("flush",DAY.flush.includes(k));
+  const b=el.querySelector(".ck b"),u=el.querySelector(".ck u");if(b){b.style.transform=`rotate(${(h%12)*30}deg)`;u.style.transform=`rotate(${(t%60)*6}deg)`;}}
+function dayPlaceMount(work){   // showCard 뒤: 제목과 도착 체력 줄 왼쪽에 한 컷을 붙인다 (화면 수는 그대로, 높이도 거의 그대로)
+  const s=$("sheet"),h=s.querySelector(":scope>h2"),c=s.querySelector(":scope>.cstat");if(!h||!c)return;
+  const base=(work?WORK_CARDS:HOME_CARDS).find(x=>x.base&&!!x.field===!!(work&&fieldNow())),row=document.createElement("div");
+  row.className="dplRow";row.innerHTML=dayPlace(work?(fieldNow()?"mtg":"off"):"home",dayPose(run.arrSta));h.before(row);
+  const r=document.createElement("div");r.append(h,c);row.append(r);
+  const el=row.firstElementChild;dayPlaceVar(el,base&&base.k);
+  s.querySelectorAll(".ccard").forEach(b=>{b.addEventListener("mouseenter",()=>dayPlaceVar(el,b.dataset.k));b.addEventListener("mouseleave",()=>dayPlaceVar(el,base&&base.k));});}
+/* v1.51 03-6 하루의 끝과 시작: 다음 화면을 먼저 그려 두고 그 위에 덮는다. 게임 진행은 막지 않고, 클릭이나 아무 키로 넘긴다.
+   카메라 연출을 "줄임"(01-6)으로 두었으면 글자만. 다음 통근의 제목 카드(03-1)는 계획표 화면을 지나 뜨므로 이 막과 겹치지 않는다 (겹치면 이 막이 위에서 먼저 걷힌다) */
+function dayEnd(kind){if(!DAY_ON||!run)return;   // kind: "work" 회사 카드를 고름 / "night" 집 카드를 고름(다음 날 아침) / "week" 금요일(주의 마지막) 퇴근 뒤
+  const lite=ctlReduce(),T=(kind==="work"?DAY.workT:DAY.nightT)*1000;
+  let el=$("dayEnd");if(el&&el._fin)el._fin();el=document.createElement("div");el.id="dayEnd";$("frame").appendChild(el);
+  const tm=[],at=(s,f)=>{if(!lite)tm.push(setTimeout(f,s*1000));};
+  if(kind==="work"){const t1=dayPmT(),f=DAYRT.first&&DAYRT.first.wk===run.week&&DAYRT.first.day===run.day&&DAYRT.first.t||9*60,t0=Math.min(f,t1-60),c=cardDef(run.cardLog[run.cardLog.length-1]),sp=c&&!c.base?c.n.replace(/ \(.*\)$/,""):"";
+    el.style.background="#0d1013";   // 불투명: 바로 아래에 제목 카드(03-1)가 떠 있어도 글자가 겹치지 않는다 (두 시계가 함께 흘러 더 길어지지 않음)
+    el.innerHTML=(lite?"":`<div class="ckb"><b style="transform:rotate(${(t0/60%12)*30}deg)"></b><u style="transform:rotate(${(t0%60)*6}deg)"></u></div>`)+`<div class="tx">${dayHm(t1)} 퇴근<small>${sp?sp+" · ":""}${fieldNow()?"거래처에서":"회사에서"}</small></div>`;
+    if(!lite){const b=el.querySelector(".ckb b"),u=el.querySelector(".ckb u");void el.offsetWidth;const tr=`transform ${DAY.windT}s cubic-bezier(.45,.05,.4,1)`;b.style.transition=u.style.transition=tr;
+      b.style.transform=`rotate(${(t0/60%12)*30+(t1-t0)/2}deg)`;u.style.transform=`rotate(${(t0%60)*6+(t1-t0)*6}deg)`;}   // 시침은 1분에 0.5도, 분침은 6도
+  }else{const fri=kind==="week",nd=run.day,prev=DAYS[fri?lastWorkDay():nd-1],hol=!fri&&run.sched&&run.sched[nd]&&run.sched[nd].hol,c=CH(),a=(INTRO[c.k]||INTRO.han).t[0];
+    const to=fri?(nd<5?DAYS[nd]+" · 공휴일":"주말"):DAYS[nd]+(hol?" · 공휴일":"");
+    el.style.background="#07090c";
+    el.innerHTML=(lite?"":`<div class="rm">${dayPlace("home",2)}</div>${fri||hol?"":`<div class="ph"><b>${a}</b><small>알람 · 출근</small></div>`}`)+`<div class="tx${lite?"":" hide"}">${prev} → ${to}</div>`;
+    at(DAY.night.off,()=>{const r=el.querySelector(".rm");if(r){r.classList.add("off");r.firstElementChild.classList.add("dark");}});
+    at(DAY.night.alarm,()=>{const p=el.querySelector(".ph");if(p){p.classList.add("on");sfx("buzz");}});
+    at(DAY.night.text,()=>el.querySelector(".tx").classList.remove("hide"));}
+  let done=false;const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);removeEventListener("keydown",kd,true);el.remove();},kd=e=>{if(e.repeat)return;e.stopImmediatePropagation();e.preventDefault();fin();};
+  el._fin=fin;tm.push(setTimeout(fin,T));addEventListener("keydown",kd,true);el.onclick=e=>{e.stopPropagation();fin();};}
 const logEv=(k,o)=>ev(k,o);   // 지역 변수 ev(양보 상황)가 함수 ev를 가리는 곳에서 쓴다 (v1.5 03)
 function ev(k,o){const g=G;if(!g||!g.log)return;g.log.push(Object.assign({k,st:g.route[Math.min(g.N,g.st+(g.phase==="run"&&(k==="exhaust"||k==="nuis")?1:0))],time:clock()},o||{}));}
 function josa(s){return s.replace(/(.)(」?)\{(은|이|을)\}/g,(m,ch,q,j)=>{const c=ch.charCodeAt(0),b=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0;return ch+q+{은:b?"은":"는",이:b?"이":"가",을:b?"을":"를"}[j];});}
@@ -2184,6 +2315,7 @@ function showCard(){
       <span class="cft"><span class="cr"><em>체력</em><i class="mg"><i style="width:${clamp(after/raw*100,0,100)}%;background:${after<25?"var(--bad)":after<50?"#d99a00":"#2fd47a"}"></i></i><b class="${gn.sta<0?"dn":gn.sta>0?"up":""}">${gn.sta>=0?"+":""}${gn.sta} → ${after}</b></span><span class="cr"><em>피로</em><i class="mg"><i style="width:${fatPct(f1)}%;background:var(--sfat)"></i></i>${gn.fat?`<b class="${gn.fat>0?"dn":"up"}">${gn.fat>0?"+":""}${gn.fat} → ${f1}</b>`:`<b class="nc">그대로 ${f0}</b>`}</span><span class="cr"><em>포인트</em><i></i>${gn.pts?`<b class="${gn.pts<0?"dn":"up"}">${gn.pts>0?"+":""}${gn.pts} P</b>`:'<b class="nc">없음</b>'}</span></span></button>`;}).join("")}</div>
    <div class="btns">${!forcedEv(run.cardEv)?`<button class="btn ghost" id="brr" ${run.rerollKey===run.week+"-"+run.day+"-"+run.leg||profile.points<TUNE.rerollP?"disabled":""}>다시 뽑기 (${TUNE.rerollP}P, 하루 1회)</button>`:""}${work?"":`<button class="btn" id="bit">상점 들르기</button>`}</div>`);
   $("sheet").classList.add("cc","cardsheet");   // 22 UI 컨셉 C 3단계
+  if(DAY_ON)dayPlaceMount(work);   // v1.51 03-5: 사무실 / 거래처 회의실 / 방 한 컷
   if($("brr"))$("brr").onclick=cardReroll;
   document.querySelectorAll(".ccard").forEach(b=>b.onclick=()=>chooseCard(b.dataset.k));
   if(!work)$("bit").onclick=()=>showItemShop(showCard);   // 15: 평일 퇴근 뒤 집에서 상점. 카드는 그대로 남는다
@@ -2214,7 +2346,7 @@ function chooseCard(k){
   if(c.modPre)modPreRoll(!work);if(c.app)appRoll();if(c.spPre)spPreRoll();   // 정보 카드: 다음 통근의 것을 지금 정해 알려 준다 (run.fx에 담겨 그 통근까지만)
   bookCard(work,k);   // 플래너 보관 (14 ②): 그날 고른 카드를 한 줄로
   run.cardOpts=null;run.cardEv=null;run.needCard=false;run.lateAm=false;if(work)run.workCard=0;run.cardLog.push(k);run.sellK=null;
-  sfx("tick");if(!work&&preOK())showPre();else showPlatform();   // 집 카드 뒤: 내일 출근 계획 미리 적기 (04·12, 2026-12-04). 예보를 확실하게 하는 카드(날씨 앱)를 고른 뒤에 적게 된다
+  sfx("tick");const pre=!work&&preOK();if(pre)showPre();else showPlatform();if(DAY_ON&&!pre)dayEnd(work?"work":"night");   // v1.51 03-6: 다음 화면 위에 하루의 끝 연출 (미리 적기가 있는 날은 그 화면을 넘긴 뒤). 집 카드 뒤: 내일 출근 계획 미리 적기 (04·12, 2026-12-04). 예보를 확실하게 하는 카드(날씨 앱)를 고른 뒤에 적게 된다
 }
 function showPre(){   // 내일 출근길 계획 한 줄 미리 적기. 화면 없이 돌릴 때(시뮬레이터)는 mode가 "pre"인 것을 보고 preDone을 부른다
   mode="pre";const o=run.sched[run.day],c=planCtx(true),ks=preOptions(),sure=o.fc===o.rain&&run.cardLog[run.cardLog.length-1]==="weather";
@@ -4358,6 +4490,7 @@ function startLeg(doorIdx){
   {const f=fieldNow();if(f){const c=CH(),v=fieldVisit(),pmL=run.leg==="pm"&&!!run.fx&&run.fx.fieldPm==="late";   // v1.5 04 외근 통근(G.fw. G.field는 현장학습 단체): 몇 번째 방문인지, 아는 역(관찰력 카드 범위), 일기·시계의 출발 시각
     g.fw={st:f.st,t:f.t,visit:v,un:v<TUNE.fieldKnowN,usualN:routeBetween(c.home,c.work).length-1,late:pmL};g.known=fieldKnownSet();
     g.clock0=run.leg==="am"?Math.max(6*60,(+f.t.slice(0,2))*60+(+f.t.slice(3))-2*(route.length-1)-12):pmL?22*60+12:16*60+4;}}
+  if(DAY_ON&&run.leg==="pm"&&!fieldNow()){const t=dayPmT();if(t!==CLOCK0.pm)g.clock0=t;}   // v1.51 03-6: 야근·반차·회식·시차 퇴근 날의 퇴근 시각 (시계·제목 카드·정산·일기의 시각만. 보이는 것만)
   if(run.leg==="we"&&!g.evSt){const gi=route.indexOf("종합운동장");if(gi>0&&gi<route.length-1&&Math.random()<TUNE.pGame){g.evSt="종합운동장";g.game=true;}}   // 03: 주말에 종합운동장을 지나면 경기 있는 날일 수 있다 (행사일처럼 그 역 승하차 ×2)
   g.dev=run.dev1||null;run.dev1=null;   // 개발용 상황의 특수 승객 고정은 그 통근 한 번만 (19)
   // 좌석 승객
@@ -4888,7 +5021,7 @@ function endLeg(fail){
     weekLog();
     settleWeek();run.needCard=false;run.allNight=false;run.dayFx={};run.day=lastWorkDay()+1;nextTxt=run.day<5?DAYS[run.day]+"(공휴일)로":"주말로";   // 금요일 퇴근 뒤 주 마감. 주말에는 상점 (스킬은 런이 끝났을 때만, 15)
   }
-  if(dI){dI.total=total;if(dI.go)DAYRT.first={wk:dI.wk,day:dI.day,label:dI.label,total,plan:dI.plan};}   // v1.51 03-9: 오늘 가는 길(출근)의 포인트·계획을 퇴근 정산에
+  if(dI){dI.total=total;if(dI.go)DAYRT.first={wk:dI.wk,day:dI.day,label:dI.label,total,plan:dI.plan,t:dI.tm};}   // v1.51 03-9: 오늘 가는 길(출근)의 포인트·계획을 퇴근 정산에
   rows.push(["이번 편도 합계","+"+total+" P"]);
   const title=g.seatStops>=g.N-1?"완벽한 통근":g.seatStops>0?"앉아서 왔다":"서서 버텼다";
   // 22 UI 컨셉 C 3단계 (2026-12-01): 왼쪽은 역명판과 남색 판(무슨 일이 있었나), 오른쪽은 플래너 종이(번 포인트와 계획). 숫자는 글 대신 게이지로
@@ -4915,7 +5048,7 @@ function endLeg(fail){
    ${diaryHTML(lastDiary)}
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button>${devAgainBtn()}</div>`);
   $("sheet").classList.add("cc","arrsheet");devAgainBind();if(dI)dayPaper(true,dI.tod);   // v1.51 03-3: 정산 바탕
-  $("b1").onclick=run.needCard?showCard:lastLeg?()=>showWeek(showWeekend,true):we?nextWeekendDay:showPlatform;$("b2").onclick=()=>finishRun("quit",null,0);$("bdiary").onclick=()=>diaryPNG(lastDiary);
+  $("b1").onclick=run.needCard?showCard:lastLeg?()=>{showWeek(showWeekend,true);if(DAY_ON)dayEnd("week");}:we?nextWeekendDay:showPlatform;$("b2").onclick=()=>finishRun("quit",null,0);$("bdiary").onclick=()=>diaryPNG(lastDiary);
 }
 function apptNote(){   // 08 금요일 저녁 약속 연락 (2026-12-04 결정: 알림만). 주를 마감한 퇴근 정산에 내일(쉬는 날 첫날) 약속 한 줄. 약속은 주 초 주간 일정에 이미 보이고, 나갈지는 그날 고른다
   const o=run.sched&&run.sched[run.day],a=o&&o.offer&&APP(o.offer.k);if(!a)return "";
