@@ -3170,7 +3170,7 @@ function stickTick(g,rdt,dt){   // 매 프레임 (update, 띠를 그리기 전)
     const a=s.an||stkAnchor(g,s);
     if(s.k==="vendor"&&s.an&&s.inRow&&!s.vp&&hyp(p.x-a.x,p.y-a.y)<40){s.vp=1;const h={x:P.x,y:a.y+(Math.sign(MID_Y-a.y)||1)*(STICK.near-2)};constrain(h);s.pg={x:h.x-P.x,y:h.y-P.y,t:.2};s.push=.8;say(P,pick(["윽","어어"]));stkHurt(g,STICK.vnDmg,"툭!",stkAt(P,p));}   // 판매원이 내 앞(좌석 쪽)에 서며 나는 통로 쪽으로 반걸음. 2차: 밀 때마다 -3
     stkWalk(p,a,s.k==="drunk"?STICK.drWalk:STICK.walk,dt,mv);
-    if(s.an&&hyp(p.x-a.x,p.y-a.y)<4){s.stage="on";stkAttach(g,s);}
+    if(s.an&&hyp(p.x-a.x,p.y-a.y)<4){s.stage="on";stkAttach(g,s);if(s.k==="vendor")vendOffer(g,s);}   // 2026-12-21 막는 순간 물건을 내 시선 앞으로 (다시 따라와 막을 때도)
     else if(s.ct>(s.fol?STICK.chase:STICK.come))stkEnd(g,s.fol?"lost":"noreach");
     return;}
   // 붙어 있는 중
@@ -3244,8 +3244,14 @@ const balNow=g=>STICK_ON&&!!g&&!!g.stick&&!!g.stick.bl;   // 균형 잡기 동�
 function vomBeat(g,s){const r=mgBeat(s.vb);sfx("tick");   // 토하는 취객: 예고 동안 박자에 맞춰 등을 두드림
   if(r==="step")return;s.vb.res=r;mgPostSet(g,"beat",s.vb);s.vb=null;if(r==="ok")vomPat(g,s);}   // 틀리면 창만 닫히고 예고는 그대로 (끝나면 토함. 비키기는 그대로)
 function vomPat(g,s){const P=g.pl,p=s.p;s.vw=null;p.vomW=false;say(P,"(등을 토닥토닥)");P.bt=1.8;addPts(STICK.vomPts,"등을 두드려 줌");sfx("good");stkEnd(g,"pat");say(p,pick(["(꿀꺽)… 휴우, 고마워~","(꿀꺽)… 살았다~"]));p.bt=2.2;}   // 4차의 "등을 두드려 주기" 결과 그대로: 토하지 않고 가라앉음, +5P, 붙는 시간이 끝남
-function vendGaze(g,s,dt){const P=g.pl,p=s.p;   // 통로 판매 시선 돌리기: 가운데 점(시선)이 내민 물건(판매원 쪽)에서 큰 소리 승객의 얼굴 폭만큼 벗어난 채 3초
-  if(Math.abs(angDiff(Math.atan2(p.y-P.y,p.x-P.x),P.gaze))<STICK.lFaceA)s.vOff=0;else s.vOff=(s.vOff||0)+dt;
+function vendOffer(g,s){const P=g.pl;s.vFa=P.gaze;s.vOff=0;s.vFolT=0;if(s.vFol==null)s.vFol=0;vendFront(g,s);}   // 물건을 내 시선 앞으로 내민다 (따라 들어온 횟수에 세지 않음)
+function vendFront(g,s){const P=g.pl;s.an={x:P.x+Math.cos(P.gaze)*STICK.near,y:P.y+Math.sin(P.gaze)*STICK.near};constrain(s.an);}   // 판매원이 내 시선 앞에 선다 (큰 소리 승객이 따라 들어올 때와 같게 몸을 옮김)
+function vendGaze(g,s,dt){const P=g.pl,p=s.p;   // 통로 판매 시선 돌리기 (2026-12-21 기획자 결정 "물건이 따라 들어오게", 큰 소리 승객과 같은 방식·같은 값): 물건이 있는 방향 s.vFa에서 가운데 점(시선)이 얼굴 폭(lFaceA)만큼 벗어난 채 이어서
+  if(s.vFa==null)vendOffer(g,s);
+  if(s.vFolT>0){const k=Math.min(1,dt/s.vFolT);s.vFolT-=dt;s.vFa+=angDiff(P.gaze,s.vFa)*k;}   // 물건이 가운데로 따라 들어오는 중 (0.5초)
+  if(s.vFolT>0||Math.abs(angDiff(s.vFa,P.gaze))<STICK.lFaceA){s.vOff=0;return false;}   // 가운데 점이 물건 위
+  s.vOff+=dt;
+  if(s.vFol<STICK.loudFollow&&s.vOff>=STICK.lFollowT){s.vFol++;s.vFolT=.5;s.vOff=0;vendFront(g,s);say(p,pick(["여기 보세요~","손님, 이거요~"]));p.bt=1.8;s.act=Math.max(s.act,1.8);return false;}   // 1초 떼면 따라 들어온다. 두 번까지
   if(s.vOff<STICK.vgOff)return false;
   mgPostSet(g,"gaze",{f:1,res:"ok"});say(P,"(눈을 돌린다)");P.bt=1.4;addPts(STICK.mgPts,"시선 돌리기");sfx("good");stkEnd(g,"look");return true;}   // 성공: 다음 사람에게 넘어감
 function showClap(g){const S=g.show,c=S.cl,r=mgBeat(c);sfx("tick");   // 구경거리 승객 박수
@@ -3279,7 +3285,7 @@ function mgHtml(g,k,st,post){const pc=v=>(v*100).toFixed(1)+"%",res=st.res,cls=r
   else if(k==="bal"){const x=v=>(v+1)/2,w=STICK.blW,nx=st.v>w*.5?"KeyA":st.v<-w*.5?"KeyD":null;   // 2026-12-21 균형 잡기: 가운데 초록 칸, 흰 바늘. 아래 가는 파란 채움이 칸 안에 있던 시간(합쳐서 2초). 바늘을 가운데로 밀 키가 노랗다
     h=`<span class="t">균형 잡기</span><span class="gz${cls}"><i class="z2" style="left:${pc(x(-w))};width:${pc(x(w)-x(-w))}"></i><i class="z5" style="left:0;top:auto;height:4px;width:${pc(Math.min(1,st.in/STICK.blIn))}"></i><i class="nd" style="left:${pc(x(st.v))}"></i></span><kbd${!post&&nx==="KeyA"?' class="on"':""}>A</kbd><kbd${!post&&nx==="KeyD"?' class="on"':""}>D</kbd>`;
     tl=1-st.t/STICK.blT;}
-  else if(k==="gaze")h=`<span class="t">시선 돌리기</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(Math.min(1,st.f))}"></i></span><span class="en">가운데 점을 물건에서 ${STICK.vgOff}초 떼기</span>`;   // 2026-12-21 통로 판매: 얼마나 이어서 뗐는지 (큰 소리 승객 창과 같은 모양, 채움은 파랑)
+  else if(k==="gaze")h=`<span class="t">시선 돌리기</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(Math.min(1,st.f))}"></i></span><span class="en">가운데 점을 물건에서 ${STICK.vgOff}초 떼기${st.fol!=null&&st.fol<STICK.loudFollow?" · 물건이 따라옴 "+st.fol+"/"+STICK.loudFollow:""}</span>`;   // 2026-12-21 통로 판매: 얼마나 이어서 뗐는지 (큰 소리 승객 창과 같은 모양, 채움은 파랑)
   else if(k==="shut"){const w=1-STICK.elWin;   // 2026-12-21 눈 감고 버티기: 파란 채움이 호통 게이지, 끝의 초록 칸이 들여다보는 순간 (그때 감기 시작해 다 찰 때까지 누르고 있기)
     h=`<span class="t">눈 감고 버티기</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(Math.min(1,st.f))}"></i><i class="z2" style="left:${pc(w)};width:${pc(1-w)}"></i><i class="nd" style="left:${pc(Math.min(1,st.f))}"></i></span><kbd>${st.hold?"S 떼지 않기":"S"}</kbd>`;}
   if(tl!=null&&!post)h+=`<i class="tl"><i style="width:${pc(clamp(tl,0,1))}"></i></i>`;   // 2026-12-21 덧붙임: 창 아래 줄어드는 가는 줄
@@ -3296,7 +3302,7 @@ function stkGUI(g){   // 2차 백팩 바늘 게이지: 눈치 순간 게이지(#
   else if(on&&Bw&&Bw.stage==="fight"&&Bw.ms)h=mgHtml(g,"mash",Bw.ms);
   else if(on&&s&&s.k==="drunk"&&s.bl)h=mgHtml(g,"bal",s.bl);   // 2026-12-21 다음 여섯
   else if(on&&s&&s.vw&&s.vb)h=mgHtml(g,"beat",s.vb);
-  else if(on&&s&&s.k==="vendor"&&s.att&&s.stage==="on"){if(!s.vgTip){s.vgTip={};mgTipSet(g,"gaze",s.vgTip);}h=mgHtml(g,"gaze",{f:(s.vOff||0)/STICK.vgOff,res:null,tip:s.vgTip.tip});}
+  else if(on&&s&&s.k==="vendor"&&s.att&&s.stage==="on"){if(!s.vgTip){s.vgTip={};mgTipSet(g,"gaze",s.vgTip);}h=mgHtml(g,"gaze",{f:(s.vOff||0)/STICK.vgOff,res:null,tip:s.vgTip.tip,fol:s.vFol||0});}
   else if(on&&g.wipe&&g.wipe.ms)h=mgHtml(g,"mash",g.wipe.ms);
   else if(g&&mode==="play"&&g.show&&g.show.cl)h=mgHtml(g,"beat",g.show.cl);   // 박수는 앉아서도
   else if(g&&mode==="play"&&eldShutOn(g)){const E=g.eld;if(!E.shTip){E.shTip={};mgTipSet(g,"shut",E.shTip);}h=mgHtml(g,"shut",{f:E.f,hold:!!(E.fk&&E.fk.hold),res:null,tip:E.shTip.tip});}   // 앉아 있을 때
