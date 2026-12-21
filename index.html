@@ -3301,8 +3301,8 @@ function stkGUI(g){   // 2차 백팩 바늘 게이지: 눈치 순간 게이지(#
   else if(g&&mode==="play"&&g.show&&g.show.cl)h=mgHtml(g,"beat",g.show.cl);   // 박수는 앉아서도
   else if(g&&mode==="play"&&eldShutOn(g)){const E=g.eld;if(!E.shTip){E.shTip={};mgTipSet(g,"shut",E.shTip);}h=mgHtml(g,"shut",{f:E.f,hold:!!(E.fk&&E.fk.hold),res:null,tip:E.shTip.tip});}   // 앉아 있을 때
   else if(g&&mode==="play"&&g.mgPost&&(on||g.pl.seat&&["beat","shut"].includes(g.mgPost.k)))h=mgHtml(g,g.mgPost.k,g.mgPost.st,true);
-  if(!h&&g&&loudOn(g)&&mode==="play"){const s=g.stick,f=Math.min(1,(s.lOff||0)/STICK.loudOff);   // 5차: 얼마나 뗐는지
-    h=`<span class="t">시선 돌리기</span><span class="gz"><i class="z2" style="left:0;width:${(f*100).toFixed(1)}%"></i></span><span class="en">가운데 점을 얼굴에서 ${STICK.loudOff}초 떼기${s.lFol<STICK.loudFollow?" · 얼굴이 따라옴 "+s.lFol+"/"+STICK.loudFollow:""}</span>`;}
+  if(!h&&g&&loudOn(g)&&mode==="play"){const s=g.stick,f=Math.min(1,(s.lOff||0)/STICK.loudOff);   // 5차: 얼마나 뗐는지 (2026-12-21 채움을 초록에서 파랑으로: 초록은 "지금 하면 좋은 때"만)
+    h=`<span class="t">시선 돌리기</span><span class="gz"><i class="z5" style="left:0;width:${(f*100).toFixed(1)}%"></i></span><span class="en">가운데 점을 얼굴에서 ${STICK.loudOff}초 떼기${s.lFol<STICK.loudFollow?" · 얼굴이 따라옴 "+s.lFol+"/"+STICK.loudFollow:""}</span>`;}
   if(h===stkGLast)return;stkGLast=h;el.style.display=h?"flex":"none";if(h)el.innerHTML=h;}
 function stickArrive(g){   // 칸에 셋 다 없었으면 이 역에서 하나를 태워 붙인다 (취객은 본편에서 취객이 나올 수 있는 통근일 때만)
   const b=g.stkBoard;if(!stickOn(g)||!b||b.p||g.stick||g.stkUsed||g.st>=g.N)return;const P=g.pl;
