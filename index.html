@@ -1516,7 +1516,7 @@ function xferPrep(tx){   // 환승역 2정거장 전: 비율에 모자란 만큼
   const g=G,x=xferAt(tx);if(!x)return;
   const fill=(list,ratio,seated)=>{
     let need=Math.round(list.length*ratio)-list.filter(p=>p.dest===tx).length;
-    const pool=list.filter(p=>p.dest>tx&&p.arch!=="sleeper"&&p.arch!=="elder"&&p.arch!=="mom"&&!p.elder&&!(p.err&&!ERR[p.err].set.has(g.route[tx]))&&!p.mate);   // 02: 사정(둘째 단서)과 어긋나는 사람, 일행은 빼고
+    const pool=list.filter(p=>p.dest>tx&&p.arch!=="sleeper"&&p.arch!=="elder"&&p.arch!=="mom"&&!p.elder&&!(p.err&&!ERR[p.err].set.has(g.route[tx]))&&!p.mate&&!p.s6Stay);   // v1.51 2026-12-21 s6Stay(STICK_ON에서만): 문 앞·자전거 승객은 내 역까지 남는다   // 02: 사정(둘째 단서)과 어긋나는 사람, 일행은 빼고
     for(let i=pool.length-1;i>0;i--){const j=irand(0,i);[pool[i],pool[j]]=[pool[j],pool[i]];}
     while(need-->0&&pool.length){const q=pool.shift();q.dest=tx;assignHints(q);q.rush=seated&&Math.random()<.2;}   // 급하차: 낌새 없이 문이 열린 뒤 일어난다
   };
@@ -4106,7 +4106,7 @@ function s6Tick(g,rdt,dt){if(g.s6Cut>0)g.s6Cut-=rdt;if(g.s6Frag&&(g.s6Frag.t+=rd
   bikeTick(g,rdt,dt);nailTick(g,rdt,dt);pullTick(g,rdt,dt);foodTick(g,rdt,dt);spkTick(g,rdt,dt);dbTick(g,rdt,dt);}
 /* 자전거를 끌고 탄 승객: 다음 역에서 문이 열릴 때 바퀴 소리와 함께 타서 통로에 자전거를 세운다(통로 한 칸 반이 막힘). 덜컹·급정거 직전 바퀴가 반짝, 그때 곁(60px)에 있으면 굴러온다.
    누르고 버티기(E): 2.6초 안에 E를 2초 이어서 누르고 있으면 핸들을 잡아 줌 +10P. 못 하면 정강이를 찍혀 "딱!" -5와 반걸음 밀림. 곁에 없으면 조금 굴러가기만 한다 */
-function bikeSet(g,p,o,stage){s6Grab(p);p.dest=99;p.bikeOwn=true;p.err=null;g.bike={stage,p,x:o.x,y:MID_Y,hl:STICK.bkHL,o:{x:o.x,y:MID_Y+STICK.bkSide},snd:0,gl:false,gr:null,slide:null,back:null,tilt:0,goT:0};}
+function bikeSet(g,p,o,stage){s6Grab(p);p.dest=99;p.s6Stay=true;p.bikeOwn=true;p.err=null;g.bike={stage,p,x:o.x,y:MID_Y,hl:STICK.bkHL,o:{x:o.x,y:MID_Y+STICK.bkSide},snd:0,gl:false,gr:null,slide:null,back:null,tilt:0,goT:0};}
 function bikeSpawn(g,now){   // now(개발용): 지금 내 곁 통로에. 아니면 다음 역에서 문이 열릴 때 탄다 (stickArrive)
   if(!now){g.bike={stage:"wait"};return true;}
   const P=g.pl,lo=CAR.x+80,hi=CAR.x+CAR.w-80,sd=P.x<(lo+hi)/2?1:-1,x=clamp(P.x+sd*100,lo,hi);
@@ -4224,7 +4224,7 @@ function spkTick(g,rdt,dt){const S=g.spk;if(!S)return;const p=S.p,P=g.pl;
    이 게임에는 걸어서 내리는 동작이 없어 "못 내림"은 만들지 않았다 (가장 가까운 작은 방법: 2초 늦어짐과 밀고 나감) */
 function doorSpawn(g,dev){const P=g.pl;let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-P.x)<Math.abs(d.cx-P.x))d=o;
   const a={x:d.cx,y:BY1-8},q=s6Stand(g).sort((u,v)=>hyp(u.x-a.x,u.y-a.y)-hyp(v.x-a.x,v.y-a.y))[0];if(!q)return false;
-  s6Grab(q);q.dest=99;q.dbPh=true;g.dblk={p:q,d,x:a.x,y:a.y,stage:"go",goT:0,ms:null,res:null,late:false};return true;}
+  s6Grab(q);q.dest=99;q.s6Stay=true;q.dbPh=true;g.dblk={p:q,d,x:a.x,y:a.y,stage:"go",goT:0,ms:null,res:null,late:false};return true;}
 function dbDoor(g){const P=g.pl,x=P.seat?P.seat.fx:P.x;let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-x)<Math.abs(d.cx-x))d=o;return d;}   // 내가 내릴 문 = 가장 가까운 문
 const dbNear=g=>{const D=g&&g.dblk;return !!(STICK_ON&&D&&D.stage==="stand"&&D.res==null&&g.st>=g.N-1&&g.ps.includes(D.p)&&dbDoor(g)===D.d);};   // 내릴 역이 가깝고 내 문을 막고 있다
 function dbTick(g,rdt,dt){const D=g.dblk;if(!D)return;const p=D.p;
@@ -4233,8 +4233,8 @@ function dbTick(g,rdt,dt){const D=g.dblk;if(!D)return;const p=D.p;
   else if(D.stage==="stand"){p.x=p.hx=D.x;p.y=p.hy=D.y;p.face=-Math.PI/2;}   // 문 한가운데, 폰을 본다
   else if(D.stage==="aside"&&D.ax){stkWalk(p,D.ax,STICK.walk,dt,g.ps.filter(q=>q.state!=="seated"));if(hyp(p.x-D.ax.x,p.y-D.ax.y)<4){D.ax=null;s6Let(g,p);}}
   const m=D.ms;
-  if(!m&&D.res==null&&dbNear(g)&&g.phase==="run"&&g.t>=runT()-STICK.dbLead&&mode==="play"&&!g.so){D.ms={n:0,last:null,t:0,res:null,N:STICK.dbN,lim:STICK.dbLead+STICK.dbExtra,ttl:"비집고 나간다"};mgTipSet(g,"mash",D.ms);say(p,"(폰만 본다)");p.bt=1.6;sfx("tick");}
-  if(m&&m.res==null){m.t+=rdt;if(m.t>=m.lim)dbFail(g);}}
+  if(!m&&D.res==null&&dbNear(g)&&g.phase==="run"&&g.t>=runT()-STICK.dbLead&&mode==="play"){D.ms={n:0,last:null,t:0,res:null,N:STICK.dbN,lim:STICK.dbLead+STICK.dbExtra,ttl:"비집고 나간다"};mgTipSet(g,"mash",D.ms);say(p,"(폰만 본다)");p.bt=1.6;sfx("tick");}   // 눈치 순간이 떠 있어도 뜬다 (그것 때문에 놓치지 않게)
+  if(m&&m.res==null){m.t=Math.min(m.t+rdt,g.st<g.N?STICK.dbLead:m.lim);if(m.t>=m.lim)dbFail(g);}}   // 닿기 전에는 2초에서 멈춰 기다린다 (열차가 늦게 닿아도 닿은 뒤 2초를 준다)
 function dbAside(g){const D=g.dblk,p=D.p;D.stage="aside";p.dbPh=false;const sd=D.x<640?1:-1;D.ax={x:D.x+sd*44,y:D.y-6};constrain(D.ax);say(p,"아, 네네");p.bt=1.8;}   // 비켜 선다
 function dbOk(g,how){const D=g.dblk,P=g.pl,m=D.ms;D.res="ok";if(m){m.res="ok";mgPostSet(g,"mash",m);D.ms=null;}dbAside(g);if(how==="mash"){say(P,"(비집고 나간다)");P.bt=1.4;}sfx("good");}
 function dbFail(g){const D=g.dblk,P=g.pl,m=D.ms,p=D.p;m.res="bad";mgPostSet(g,"mash",m);D.ms=null;D.res="bad";   // 못 비킴: 밀고 나감
