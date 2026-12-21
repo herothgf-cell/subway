@@ -1328,19 +1328,22 @@ const FIELD_CL={han:["홍대입구","삼성","잠실"],oh:["시청","홍대입�
 const FLD_T=["09:30","10:00","10:30"];   // 거래처 약속 시각 (보이는 글. 출발 시각은 정거장 수로 거꾸로 센다)
 const fieldLen=(c,st)=>routeBetween(c.home,st).length-1;
 const josaRo=w=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c<11172?c%28:0;return w+(j&&j!==8?"으로":"로");};   // "삼성으로", "잠실로"
-function fieldClients(c){c=c||CH();const L=FIELD_CL[c.k],ok=st=>!!ST[st]&&st!==c.home&&st!==c.work&&fieldLen(c,st)>=TUNE.fieldMinN&&fieldLen(c,st)<=TUNE.fieldMaxN;
+function fieldClients(c){c=c||CH();const L=(FLD_ON?FLD.cl:FIELD_CL)[c.k],ok=st=>!!ST[st]&&st!==c.home&&st!==c.work&&fieldLen(c,st)>=TUNE.fieldMinN&&fieldLen(c,st)<=TUNE.fieldMaxN;
   return (L==="all"?LINE2.map(x=>x.n):L||[]).filter(ok);}
 const fieldMake=()=>{const cl=fieldClients();return cl.length?{st:pick(cl),t:pick(FLD_T)}:null;};
 const fieldOf=d=>run&&run.sched&&run.sched[d]&&run.sched[d].field||null;
 const fieldNow=()=>run&&(run.leg==="am"||run.leg==="pm")&&fieldOf(run.day)||null;   // 오늘이 외근 날이면 {st,t}
-const fieldSeen=st=>{const f=profile.fieldSeen&&profile.fieldSeen[CH().k];return f&&f[st]||0;};   // 그 거래처에 다녀온 횟수 (슬롯에 저장)
+const fieldSeen=st=>{const f=FLD_ON?fldS().cl[CH().k]:profile.fieldSeen&&profile.fieldSeen[CH().k];return f&&f[st]||0;};   // 그 거래처에 다녀온 횟수 (슬롯에 저장. v1.51 FLD_ON이면 dev 전용 저장)
 const fieldVisit=()=>{const f=fieldNow();return f?fieldSeen(f.st)+(run.leg==="am"?1:0):0;};   // 오늘이 그 거래처 몇 번째 방문인가 (퇴근은 출근에서 이미 셌다)
-const fieldUnknown=()=>!!fieldNow()&&fieldVisit()<TUNE.fieldKnowN;   // 오늘 구간이 아직 낯설다
+const fieldUn=()=>FLD_ON?fldUn():fieldVisit()<TUNE.fieldKnowN;   // 오늘 외근 통근의 구간이 아직 낯설다 (v1.51 05-8: 외근 출근에서 낯선 구간이 걸칠 때만)
+const fieldUnknown=()=>!!fieldNow()&&fieldUn();   // 오늘 구간이 아직 낯설다
 function fieldKnownSet(){   // 외근 통근에서 "아는 역": 평소 통근 구간 + 익숙해진 거래처 구간. 외근이 아니면 null (다 안다)
+  if(FLD_ON)return fldKnownSet();   // v1.51 05-8: 외근 출근에만, 구간 단위
   const f=fieldNow();if(!f)return null;const c=CH(),s=new Set(routeBetween(c.home,c.work));
   for(const st of Object.keys(profile.fieldSeen&&profile.fieldSeen[c.k]||{}).concat(f.st))if((st===f.st?fieldVisit():fieldSeen(st))>=TUNE.fieldKnowN&&ST[st])for(const n of routeBetween(c.home,st))s.add(n);
   return s;}
 function fieldWeek(){   // 04-1: 주 초에 이번 주 외근 날을 정한다. 1주차(튜토리얼 주)에는 없다
+  if(FLD_ON)return fldWeek();   // v1.51 05-6: 1주차부터 주 1~2회
   if(run.week<Math.max(2,TUNE.fieldWk0)||!fieldClients().length)return;
   const p=CH().k==="jung"?TUNE.pFieldJung:TUNE.pFieldWk,c=run.sched.filter(o=>o.d<5&&!o.hol&&!o.event);let n=0;
   for(let i=0;i<TUNE.fieldTries;i++)if(Math.random()<p)n++;
@@ -1349,14 +1352,14 @@ function fieldWeek(){   // 04-1: 주 초에 이번 주 외근 날을 정한다. 
 }
 function fieldNextOk(){   // 회사 카드 "내일 외근"이 나올 수 있는가: 내일이 출근일이고 아직 외근이 아닐 때
   const o=run&&run.sched&&run.sched[run.day+1];
-  return !!o&&run.week>=Math.max(2,TUNE.fieldWk0)&&run.day<4&&!o.hol&&!o.field&&!o.event&&fieldClients().length>0;}
+  return !!o&&run.week>=(FLD_ON?FLD.wk0:Math.max(2,TUNE.fieldWk0))&&run.day<4&&!o.hol&&!o.field&&!o.event&&fieldClients().length>0&&(!FLD_ON||run.sched.filter(x=>x.field).length<FLD.maxN);}   // v1.51 05-6: 1주차부터, 이번 주 외근이 이미 FLD.maxN번이면 안 나옴
 function fieldNextPick(){const key=run.week+"-"+run.day;if(!run.fieldNext||run.fieldNext.key!==key)run.fieldNext=Object.assign({key},fieldMake());return run.fieldNext;}   // 카드가 나올 때 거래처를 정하고, 그 카드 화면 동안 그대로
 function fieldPmSet(c){   // 04-6 외근 날 회사 카드를 고르면: 저녁 접대는 늦은 열차, 나머지는 오후 4시 한산한 열차
   const late=!!c.late;run.fx.fieldPm=late?"late":"early";run.fx.crowd=(run.fx.crowd||1)*(late?TUNE.fieldLateCrowd:TUNE.fieldEarlyCrowd);if(late)run.fx.drunk=TUNE.fieldLateDrunk;}
 const fieldPmTxt=late=>late?"늦은 열차로 퇴근 (취객이 많다)":"오후 4시 한산한 열차로 퇴근 (승객 "+pct(TUNE.fieldEarlyCrowd-1)+")";
 function fieldInfo(){   // 계획표·문 고르기 화면의 정보 줄
-  const f=fieldNow();if(!f)return null;const v=fieldVisit(),un=v<TUNE.fieldKnowN;
-  if(run.leg==="am")return "외근: "+f.st+" 약속 "+f.t+" · 여유 "+slackN()+"대 · "+(v<=1?"처음 가는 구간":v+"번째 방문")+(un&&seeLikely()?" · 낯선 역이 걸친 관찰력 카드의 범위는 아직 보이지 않는다 ("+TUNE.fieldKnowN+"번째 방문부터)":"");
+  const f=fieldNow();if(!f)return null;const v=fieldVisit(),un=fieldUn();
+  if(run.leg==="am")return "외근: "+f.st+" 약속 "+f.t+" · 여유 "+slackN()+"대 · "+(v<=1?(FLD_ON&&!un?"처음 가는 거래처 · 와 본 구간":"처음 가는 구간"):v+"번째 방문")+(un&&seeLikely()?" · 낯선 역이 걸친 관찰력 카드의 범위는 아직 보이지 않는다 ("+(FLD_ON?"그 구간을 "+FLD.knowN+"번째 지날 때부터":TUNE.fieldKnowN+"번째 방문부터")+")":"");
   return "현지 퇴근: "+f.st+" → 집 · "+(run.fx&&run.fx.fieldPm==="late"?"저녁 접대 뒤 늦은 열차, 취객이 많다":"일이 일찍 끝나 오후 4시 한산한 열차")+(un&&seeLikely()?" · 아직 낯선 구간":"");}
 const planName=()=>(run.leg==="am"?"출근길":run.leg==="pm"||!run.appt?"퇴근길":run.appt.dir==="go"?"가는 길":"귀갓길")+" 계획표";   // 통근마다 적는 계획표 이름
 const legName=()=>run.leg==="am"?(fieldNow()?"외근":"출근"):run.leg==="pm"||!run.appt?(fieldNow()?"현지 퇴근":"퇴근"):run.appt.n;
@@ -1962,7 +1965,7 @@ function makeDiary(fail){
   const nextOff=run.day<6&&isOffDay(run.day+1),ri=n=>g.route.indexOf(n),cx={nextOff,up:n=>DIARY_UP.has(n)||DIARY_UP.has(g.route[ri(n)+1]),stay:!!(g.pl.seat&&g.pl.seat.narrow&&g.pl.seat.narrow.asked)};   // 그날의 사정 (DIARY_IF)
   const lines=chosen.map(e=>diaryFill(diaryPick(e.k,DIARY[e.k].t,diaryOK(e,cx)),Object.assign({from,to,arch:"승객",who:"유모차·휠체어 승객",what:"유모차·휠체어"},e,e.arch?{arch:DIARY_ARCH[e.arch]||"승객"}:{})));
   const am=g.legKey==="am",mk=modKind(g.mod);
-  const fd=g.fw||null,fk=fd&&(am?(fd.visit<=1?"amNew":fd.un?"am2":"amKnown"):fd.late?"pmLate":"pmEarly");   // v1.5 04 외근 통근
+  const fd=g.fw||null,fk=fd&&(am?(typeof FLD_ON!=="undefined"&&FLD_ON&&!fd.un?"amKnown":fd.visit<=1?"amNew":fd.un?"am2":"amKnown"):fd.late?"pmLate":"pmEarly");   // v1.5 04 외근 통근. v1.51 05-8: 처음 가는 거래처여도 지나는 구간이 다 익숙하면 "와 본 구간"
   const lb=fd?(am?fd.st+" 외근":"현지 퇴근"):am?"출근":g.legKey==="we"&&run.appt?(run.appt.dir==="go"?"약속 가는 길":"귀갓길"):"퇴근",t0=g.clock0||CLOCK0[g.legKey]||CLOCK0.pm;   // 주말 약속 통근은 약속 시각 기준
   const head=DAYS[run.day]+" "+lb+". "+String(Math.floor(t0/60)).padStart(2,"0")+":"+String(t0%60).padStart(2,"0")+" "+from+" 출발. "+(fd?diaryFill(diaryPick("field_"+fk,DIARY_FIELD[fk]),{st:fd.st})+(mk==="normal"?"":" "+diaryPick("head_"+mk,DIARY_HEAD[mk])):diaryPick("head_"+mk,DIARY_HEAD[mk]));   // 외근 날은 외근 한 줄이 "늘 타던 열차" 같은 평소 줄을 대신한다
   const anyGood=DIARY_GOOD.some(k=>seen.has(k)),bad=DIARY_BAD.find(k=>seen.has(k)&&(k==="bump"?g.bumps>=3&&!anyGood:k==="stood"?!anyGood:true)),   // 잘 풀린 날은 충돌 몇 번으로 다짐하지 않는다
@@ -2991,6 +2994,46 @@ const STA_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]sta=1(&|$)/.test(location.
 const MIX_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]mix=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 1차 첫 묶음 (아래 MIX). ?dev=1이면 켜짐, ?dev=1&base=1이면 &mix=1로
 const DAY_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]day=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 03 출근과 퇴근 첫 묶음 (아래 DAY). ?dev=1이면 켜짐, ?dev=1&base=1이면 &day=1로
 const PLN_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]pln=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 04 계획표 첫 묶음 (아래 PLN). ?dev=1이면 켜짐, ?dev=1&base=1이면 &pln=1로
+const FLD_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fld=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 2차 외근 05-6·05-8 (아래 FLD). ?dev=1이면 켜짐, ?dev=1&base=1이면 &fld=1로
+/* ========== v1.51 05 2차 "경로를 자주 바꾼다" 셋째 묶음 (?dev=1. ?dev=1&base=1이면 &fld=1로): 05-6 외근을 앞으로, 더 여러 곳으로 + 05-8 낯선 구간 규칙 좁히기 ==========
+   기획자 승인 2026-12-21 "모두 추천대로" (plan/v1.51/05_daily_surprise_v151.html 5장 "2차", 6장 앞 "05-6 ~ 05-12: dev에 넣는 차례와 값").
+   꺼져 있으면 본편 그대로(주간 일정에서 난수를 쓰는 횟수·순서도 같음). 수치는 FLD (TUNE 아님. TUNE 값은 바꾸지 않고, 켜져 있을 때 FLD를 쓴다).
+   05-6 외근은 1주차부터(튜토리얼을 하는 월요일, 첫 판의 조용한 첫날은 빼고) 주 1~2회. 거래처를 넓힌다(FLD.cl). 정부장은 지금처럼 집에서 TUNE.fieldMinN~fieldMaxN 안의 모든 역.
+   05-8 관찰력 카드의 범위 가림은 외근 출근에만(현지 퇴근은 가리지 않음). 익숙함은 거래처가 아니라 구간(ZONES 여덟: 역마다 zone) 단위로 센다.
+        외근 출근을 마치면 집에서 거래처까지 지난 구간마다 +1. 오늘 지나는 구간은 오늘 것까지 세어 FLD.knowN번째부터 그 구간의 역을 모두 안다. 평소 통근 구간의 역은 지금처럼 늘 안다.
+   저장: 슬롯마다 따로 둔 dev 전용 키(plan-line2-fld-s<슬롯>, 개발용 슬롯은 plan-line2-fld-dev)에 거래처별 방문 수(cl)와 구간별 지난 수(zone).
+        켜져 있으면 profile.fieldSeen은 읽지도 쓰지도 않는다(본편 저장을 바꾸지 않음) */
+const FLD={
+  wk0:1,          // 승인: 1주차부터 (튜토리얼을 하는 월요일만 빼고)
+  minN:1,maxN:2,  // 승인: 주 1~2회. 뽑는 법은 기획자 확인 전: 지금처럼 TUNE.fieldTries번(한 번에 TUNE.pFieldWk, 정부장 pFieldJung) 뽑아 1~2로 맞춘다
+  knowN:2,        // 승인: 3번째가 아니라 2번째 방문부터 열림 (구간 단위: 그 구간을 두 번째 지날 때)
+  cl:{han:["홍대입구","삼성","잠실","신도림","합정","시청"],   // 승인: 지금의 셋 + 신도림(4정거장, 지상 구간)·합정(8, 당산철교)·시청(14)
+    // 아래 둘은 기획자 확인 전 (하위 세션이 가장 작게: 없던 짧은 곳 ~4정거장과 긴 곳 ~14정거장만 더함. 지상 구간·당산철교는 지금의 거래처가 이미 지난다)
+    oh:["시청","홍대입구","삼성","영등포구청","종합운동장"],   // + 영등포구청(4, 대림·신도림 지상), 종합운동장(14, 삼성 너머 잠실 구간). 잠실은 16정거장이라 TUNE.fieldMaxN(15) 밖
+    yu:["동대문역사문화공원","구로디지털단지","왕십리","신도림","한양대"],   // + 신도림(4, 당산철교·지상), 한양대(14, 왕십리 너머 성수 쪽 고가가 시작)
+    jung:"all"}   // 승인: 그대로 (그 안의 모든 역)
+};
+const fldKey=()=>"plan-line2-fld-"+(SLOT===0?"dev":"s"+SLOT);
+let fldSt=null;
+function fldS(){if(fldSt&&fldSt.key===fldKey())return fldSt;let v=null;try{v=JSON.parse(localStorage.getItem(fldKey())||"null");}catch(e){}
+  fldSt=v&&typeof v==="object"?v:{};fldSt.key=fldKey();if(!fldSt.cl||typeof fldSt.cl!=="object")fldSt.cl={};if(!fldSt.zone||typeof fldSt.zone!=="object")fldSt.zone={};return fldSt;}
+function fldSave(){try{localStorage.setItem(fldKey(),JSON.stringify(fldS()));}catch(e){}}
+const fldDay0=o=>run.week===1&&o.d===0&&(!!run.tut||!mixRun2());   // 1주차 월요일 가운데 외근을 넣지 않는 날: 튜토리얼을 하는 날, 첫 판의 조용한 첫날(05-1. 오늘의 변화가 꺼져 있으면 1주차 월요일은 늘 조용한 날)
+function fldWeek(){   // 05-6: 주 초에 이번 주 외근 날. 날은 지금처럼 평일(공휴일·행사일 빼고) 가운데 무작위
+  if(run.week<FLD.wk0||!fieldClients().length)return;
+  const p=CH().k==="jung"?TUNE.pFieldJung:TUNE.pFieldWk,c=run.sched.filter(o=>o.d<5&&!o.hol&&!o.event&&!fldDay0(o));let n=0;
+  for(let i=0;i<TUNE.fieldTries;i++)if(Math.random()<p)n++;
+  n=Math.max(FLD.minN,Math.min(FLD.maxN,n));   // 지금은 0~fieldTries회. 0이면 1회, 많아도 FLD.maxN회
+  for(let i=0;i<n&&c.length;i++){const o=c.splice(irand(0,c.length-1),1)[0];o.field=fieldMake();}}
+const fldZones=(c,st)=>[...new Set(routeBetween(c.home,st).map(n=>ST[n].zone))];   // 집에서 그 거래처까지 지나는 구간
+function fldZoneN(z){const c=CH(),f=fldS().zone[c.k],n=f&&f[z]||0,fl=fieldNow();return n+(fl&&run.leg==="am"&&fldZones(c,fl.st).includes(z)?1:0);}   // 그 구간을 몇 번째 지나는가 (외근 출근 중이면 오늘 것까지)
+function fldKnownSet(){   // 05-8 외근 출근에서 "아는 역": 평소 통근 구간 + FLD.knowN번째부터 지나는 구간의 역. 현지 퇴근·평소 통근은 null (가리지 않음)
+  const f=fieldNow();if(!f||run.leg!=="am")return null;const c=CH(),s=new Set(routeBetween(c.home,c.work));
+  for(const o of LINE2)if(fldZoneN(o.zone)>=FLD.knowN)s.add(o.n);return s;}
+function fldUn(){const s=fldKnownSet(),f=fieldNow();return !!s&&!!f&&routeBetween(CH().home,f.st).some(n=>!s.has(n));}   // 오늘 외근 출근 길에 아직 낯선 역이 있다
+function fldDone(st){   // 외근 출근을 마침: 그 거래처 방문 +1, 집에서 거래처까지 지난 구간마다 +1
+  const S=fldS(),c=CH(),a=S.cl[c.k]||(S.cl[c.k]={}),z=S.zone[c.k]||(S.zone[c.k]={});a[st]=(a[st]||0)+1;for(const k of fldZones(c,st))z[k]=(z[k]||0)+1;fldSave();}
+function fldClientKnown(c,st){const z=fldS().zone[c.k]||{},u=new Set(routeBetween(c.home,c.work));return routeBetween(c.home,st).every(n=>u.has(n)||(z[ST[n].zone]||0)+1>=FLD.knowN);}   // 다음에 그 거래처로 가면 범위가 다 보이는가 (플래너의 "익숙함")
 const STICK={
   dur:25,           // 승인: 붙는 시간 (초). 개발용 패널
   warn:2,           // 승인: 다가오기 전 예고 (초). 개발용 패널
@@ -3187,7 +3230,7 @@ const STICK={
   dbLead:2                   // 문 앞: 내릴 역에 닿기 2초 전에 놀이 창. 닿을 때까지 못 비키면 2초 더 걸리고, 그 2초 안에도 못 하면 밀고 나감
 };
 const stickOn=g=>STICK_ON&&!!g&&!g.tut;
-const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON||MIX_ON||DAY_ON||PLN_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
+const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON||MIX_ON||DAY_ON||PLN_ON||FLD_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
 /* ========== v1.51 04 계획표 첫 묶음 (?dev=1. ?dev=1&base=1이면 &pln=1로): 04-1 진행도 줄, 04-2 판정 방식 표시, 04-3 판정 순간을 계획표에 남기기, 04-9 루틴 콤보를 곱셈으로 ==========
    기획자 승인 2026-12-21 "04도 추천대로" (plan/v1.51/04_plan_clarity_v151.html 4장). 보이는 것만 바뀐다: 판정하는 때와 조건, 포인트, 콤보 계산은 그대로이고 난수도 쓰지 않는다. 꺼져 있으면 본편 그대로.
    진행도 줄: 계획 이름 아래 작은 글씨 한 줄(폭을 늘리지 않으려고 이름 오른쪽이 아니라 둘째 줄). 여유(남은 몫)가 warn 아래로 줄면 노랑, 어기면(실패) 빨강.
@@ -4700,7 +4743,7 @@ if(STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=document.createEl
   const mi=document.createElement("div");mi.id="staMini";mi.innerHTML="<span><b></b><i></i></span>";fr.appendChild(mi);
   const sb=$("sbar");if(sb){const t=document.createElement("i");t.id="staTr";sb.parentElement.insertBefore(t,sb);const row=sb.closest(".meter");if(row){row.style.position="relative";const f=document.createElement("b");f.id="staFast";f.textContent="▼▼";f.style.display="none";row.appendChild(f);}}}catch(e){}}
 function trialTagTxt(){const cr=CRUSH_ON&&(G?crushOn(G):CRUSH.mode!=="off");   // "만원인 날에만": 통근이 있으면 그 통근에 만원 지하철이 실제로 켜졌는지, 통근 전에는 개발용 패널의 켜는 날이 "끔"이 아닌지
-  const on=[cr&&"만원 지하철",CTL_ON&&"조작 개선",STICK_ON&&"특수 승객",STA_ON&&"체력 표현",MIX_ON&&"오늘의 변화",DAY_ON&&"출근과 퇴근",PLN_ON&&"계획표"],ls=on.filter(Boolean);return "[v1.51 dev]"+(ls.length<on.length?" "+ls.join(" · "):"");}
+  const on=[cr&&"만원 지하철",CTL_ON&&"조작 개선",STICK_ON&&"특수 승객",STA_ON&&"체력 표현",MIX_ON&&"오늘의 변화",DAY_ON&&"출근과 퇴근",PLN_ON&&"계획표",FLD_ON&&"외근"],ls=on.filter(Boolean);return "[v1.51 dev]"+(ls.length<on.length?" "+ls.join(" · "):"");}
 function trialTag(){const el=$("crushTag");if(!el)return;const t=trialTagTxt();if(el.textContent!==t)el.textContent=t;}   // 루프에서 프레임마다 (바뀔 때만 고친다)
 if(TRIAL_ON){try{const el=document.createElement("div");el.id="crushTag";el.textContent=trialTagTxt();   // 게임 화면 위쪽 가장자리, 개발용 설정 단추와 같은 줄의 왼쪽 끝
   el.style.cssText="position:absolute;left:6px;top:2px;z-index:40;padding:2px 9px;border-radius:999px;background:rgba(20,24,28,.82);color:#F2B705;font:800 11px var(--font);pointer-events:none;white-space:nowrap";
@@ -4855,7 +4898,7 @@ function startLeg(doorIdx){
   if(CRUSH_ON)g.cruDay=crushDay(g.mod);   // v1.51 만원 지하철 "만원인 날에만": 이 통근에 켜는지를 여기서 한 번 정한다
   g.car=tutLeg()?TUNE.carDef:(run.car||TUNE.carDef);g.car0=g.car;g.carMoves=0;g.nbc={};g.cdOpen=[0,0];g.carSeq=0;g.carBlind=0;   // v1.5 07 이번 통근에 탄 칸 (튜토리얼은 기본 칸)
   {const f=fieldNow();if(f){const c=CH(),v=fieldVisit(),pmL=run.leg==="pm"&&!!run.fx&&run.fx.fieldPm==="late";   // v1.5 04 외근 통근(G.fw. G.field는 현장학습 단체): 몇 번째 방문인지, 아는 역(관찰력 카드 범위), 일기·시계의 출발 시각
-    g.fw={st:f.st,t:f.t,visit:v,un:v<TUNE.fieldKnowN,usualN:routeBetween(c.home,c.work).length-1,late:pmL};g.known=fieldKnownSet();
+    g.fw={st:f.st,t:f.t,visit:v,un:fieldUn(),usualN:routeBetween(c.home,c.work).length-1,late:pmL};g.known=fieldKnownSet();
     g.clock0=run.leg==="am"?Math.max(6*60,(+f.t.slice(0,2))*60+(+f.t.slice(3))-2*(route.length-1)-12):pmL?22*60+12:16*60+4;}}
   if(DAY_ON&&run.leg==="pm"&&!fieldNow()){const t=dayPmT();if(t!==CLOCK0.pm)g.clock0=t;}   // v1.51 03-6: 야근·반차·회식·시차 퇴근 날의 퇴근 시각 (시계·제목 카드·정산·일기의 시각만. 보이는 것만)
   if(run.leg==="we"&&!g.evSt){const gi=route.indexOf("종합운동장");if(gi>0&&gi<route.length-1&&Math.random()<TUNE.pGame){g.evSt="종합운동장";g.game=true;}}   // 03: 주말에 종합운동장을 지나면 경기 있는 날일 수 있다 (행사일처럼 그 역 승하차 ×2)
@@ -5364,7 +5407,8 @@ function endLeg(fail){
   lastDiary=makeDiary(fail);
   if(MIX_ON){g.mixLn=mixResLine();if(lastDiary)MIXRT.dl.set(lastDiary,g.mixLn);mixTop(null);}   // v1.51 05-3 시험판: 정산과 일기의 그날 한 줄 (저장하지 않음)   // 출근 일기
   bookLeg(g,lastDiary,total);   // 플래너 보관 (14 ②)
-  if(fl&&run.leg==="am"){const s=profile.fieldSeen||(profile.fieldSeen={}),c=s[CH().k]||(s[CH().k]={});c[fl.st]=(c[fl.st]||0)+1;saveProfile();}   // v1.5 04-3 가 본 구간: 외근 출근을 마치면 그 거래처 방문 +1 (슬롯에 저장)
+  if(fl&&run.leg==="am"&&FLD_ON)fldDone(fl.st);   // v1.51 05-8: 거래처 방문과 지난 구간 (dev 전용 저장)
+  else if(fl&&run.leg==="am"){const s=profile.fieldSeen||(profile.fieldSeen={}),c=s[CH().k]||(s[CH().k]={});c[fl.st]=(c[fl.st]||0)+1;saveProfile();}   // v1.5 04-3 가 본 구간: 외근 출근을 마치면 그 거래처 방문 +1 (슬롯에 저장)
   if(fail){if(DAY_ON)DAYRT.tod=dayTod();finishRun(fail,rows,total);return;}
   const dI=DAY_ON?dayInfo(g):null;   // v1.51 03-9 정산 화면의 구분 (아래에서 run.leg가 다음 통근으로 바뀌기 전에)
   const am=run.leg==="am",we=run.leg==="we";
@@ -7329,7 +7373,7 @@ function hud(){
   if(p.err)h+=`<div>${ERR[p.err].card}</div>`;   // v1.5 02-2 둘째 단서: 눈에 보이는 소품만 적는다
   if(p.state==="seated"&&actNow(p)==="kid")h+=`<div>무릎에 아이를 앉혔다.</div>`;
   const bl=g.carBlind>0;if(bl)h+=`<div class="hint">막 들어와 둘러보는 중 · ${Math.ceil(g.carBlind)}초 뒤부터 자세히 보인다</div>`;   // v1.5 07-6 옮긴 칸의 처음 5초: 차림·소품(눈에 보이는 것)만, 짐작 줄(관찰력 범위·눈여겨볼 것·곧 내릴 것 같다·화면 엿보기)은 숨긴다   // 2026-12-10 기획자 결정: 무릎의 아이(02-3)는 무엇인지 알 수 있게 카드에 한 줄 (쇼핑객은 무릎에 쇼핑백이 있어 아이를 안지 않는다)
-  if(!bl&&seeLikely()){const l=likelyStops(p);h+=l===false?`<div class="hint">이런 차림은 보통: 낯선 구간이라 아직 모르겠다 (이 거래처 ${TUNE.fieldKnowN}번째 방문부터)</div>`:`<div class="hint">이런 차림은 보통: ${l||"한참 더 감"}</div>`;if(p.err)h+=`<div class="hint">눈여겨볼 것: ${ERR[p.err].n}. ${josaRo(ERR[p.err].kind)} 가는 길일지도</div>`;}   // 02: 관찰력 카드는 범위와 둘째 단서를 짚어 준다
+  if(!bl&&seeLikely()){const l=likelyStops(p);h+=l===false?`<div class="hint">이런 차림은 보통: 낯선 구간이라 아직 모르겠다 (${FLD_ON?"이 구간을 "+FLD.knowN+"번째 지날 때부터":"이 거래처 "+TUNE.fieldKnowN+"번째 방문부터"})</div>`:`<div class="hint">이런 차림은 보통: ${l||"한참 더 감"}</div>`;if(p.err)h+=`<div class="hint">눈여겨볼 것: ${ERR[p.err].n}. ${josaRo(ERR[p.err].kind)} 가는 길일지도</div>`;}   // 02: 관찰력 카드는 범위와 둘째 단서를 짚어 준다
   // 낌새와 하는 일은 카드에 쓰지 않는다. 승객의 몸짓을 직접 보고 판단
   if(!bl&&p.peek&&p.state==="seated"){
     if(p.known)h+=`<div class="peek">화면: ${p.dest===99?"웹툰 정주행 중. 내릴 기색이 없다.":"‘"+g.route[p.dest]+"역 출구’ 검색 중."}</div>`;
@@ -7455,7 +7499,7 @@ function slotInfo(n){   // 슬롯 요약 (전환하지 않고 읽기만)
 }
 function useSlot(n,fresh){   // 슬롯 바꾸기. fresh면 그 슬롯을 비우고 새로 시작. 음성·시점·인트로 설정은 그대로 가져간다
   const keep={voice:profile.voice,view:profile.view,fpView:profile.fpView,seenIntro:profile.seenIntro,seenHelp:profile.seenHelp};
-  SLOT=n;KEY=slotKey(n);try{localStorage.setItem(SLOT_META,String(n));if(fresh){localStorage.removeItem(KEY);localStorage.removeItem(rkey());}}catch(e){}
+  SLOT=n;KEY=slotKey(n);try{localStorage.setItem(SLOT_META,String(n));if(fresh){localStorage.removeItem(KEY);localStorage.removeItem(rkey());}if(fresh&&FLD_ON){localStorage.removeItem(fldKey());fldSt=null;}}catch(e){}   // v1.51 05-8: 슬롯을 비우면 dev 전용 외근 기록도
   profile=loadProfile();fixProfile();
   for(const k of["voice","view","seenIntro"])if(keep[k]!=null)profile[k]=keep[k];
    // 튜토리얼은 슬롯마다: 새 슬롯의 첫 출근은 튜토리얼 (2026-11-26 결정)
@@ -7649,7 +7693,7 @@ const GUIDE=[
  ["서 있을 때","출입문 옆 칸막이에 기대 서면 덜 지친다. 다만 그 자리는 내리는 사람이 지나는 곳이라 환승역에서 쓸려 내리기 쉽다. 손잡이는 좌석 앞 손잡이 줄과 출입문 양옆 기둥에서만 잡을 수 있고, 잡을 수 있는 곳은 바닥에 옅은 초록으로 보인다(Esc 화면의 설정에서 끈다). 좌석 앞 고리를 다른 승객들이 모두 쥐고 있으면 잡을 수 없으니 빈 고리 아래나 기둥으로 간다(설정 “다른 승객이 쥔 손잡이는 못 잡음”, 기본 켬). 급정거 경고가 뜨면 손잡이를 잡을 것. 화면 위 노선도의 열차 표지가 노랗게 바뀌면 곧 역에 서며 흔들린다. 손은 두 개다: 화면 왼쪽 아래에 왼손·오른손에 쥔 것이 보인다. 서류 가방은 왼손을 늘 차지해서, 그날은 손잡이를 잡은 채 휴대폰을 보면(R) 손잡이를 놓고, 휴대폰을 보다가 손잡이를 잡으면 휴대폰을 넣는다."],
  ["앉아 있을 때",()=>"앉으면 화면 아래 띠에서 번호로 할 일을 한 번 고른다(고르기 전에는 둘러보기, 고르면 일어설 때까지 그대로. 같은 역 구간에서 다시 앉아도 그대로, 다음 역을 지나 앉으면 새로 고른다): 1 둘러보기(주변을 보며 다음 자리를 준비) · 2 휴대폰 보기(미리 일하기: 업무 메일을 "+TUNE.workSt+"정거장쯤 붙잡고 있으면 끝나 출근길이면 오늘 회사 카드 +1장, 퇴근길이면 다음 출근 여유 +1대. 하는 동안 회복이 절반이고 주변이 잘 안 보이며 양보할 일도 늦게 알아챈다. 옆 사람이 내 화면을 흘끗거리기도 한다) · 3 눈 붙이기(한 통근에 한 번, 내릴 역까지 2정거장 이상 남았을 때. 눈을 감고 귀로 읽는다: 화면이 어두워진 채 시간이 고르지 않게 흐르고 체력이 빨리 돌아온다. 얕게 자다 깊게 자다 해서 얼마나 잤는지 알 수 없고, 깊은 잠에서는 소리도 먹먹하다. 끊겨 들리는 방송·흐릿한 자막·눈꺼풀 너머 밝기·정차의 덜컹으로 짐작해 E(또는 Space)로 눈을 뜬다. 깊은 잠 한가운데에서는 바로 떠지지 않는다. 눈을 떴을 때 이미 내릴 역을 지났거나 끝까지 안 뜨면 지나친 것이고, 지나치면 그 잠으로 얻은 회복이 사라지고(잠들기 전 체력 - "+TUNE.napMissSta+") 도착 시한 여유 "+TUNE.napMissSlack+"대를 잃는다. 여유가 없어 지각이면 누적 피로도 쌓인다. 지나친 통근은 지각이 아니어도 착석·찜·양보 포인트의 70%만 받는다. 처음 눈을 붙인 통근에서는 내릴 역 한 정거장 전 방송이 또렷하게 한 번 들린다). 옆자리에서 일이 생기면(화면 흘끗, 소리 켠 영상, 말 거는 어르신, 화장하는 옆자리, 기대어 잠든 승객) 화면 아래 띠에서 번호 키(마우스 커서가 보이면 클릭도)로 고른다: 1 참기(대가는 작다, 가만히 있어도 참기), 2 한마디(Q), 3 눈치 주기(고르면 알아서 쳐다본다), 4 자리 옮기기(E). 양보할 분이 앞에 서도 같은 띠에 1 양보하기, 2 자는 척이 뜬다. 상대의 성격에 따라 통하기도 하고 무시당하기도 한다. 몸살 기운이 있는 날에는 노약자석에 앉아도 민폐가 오르지 않는다. 양보할 분이 앞에 서면 S로 자는 척할 수도 있지만, 예민한 승객이 보고 있으면 들킨다."],
  ["칸 옮기기",()=>"열차는 10칸이고 칸마다 붐비는 정도가 다르다. 승강장에서 문을 고를 때 칸도 함께 고른다: 10칸 띠에서 칸을 누르면 아래 문 네 개가 그 칸 것으로 바뀐다. 막대 셋은 그 칸의 붐빔이고, “끝 칸”(1·10번)은 한산하며, “환승 계단” 칸은 붐비지만 환승역에서 한꺼번에 빈다. ▲ 계단은 내릴 역 계단 앞 칸이다. 타고 나서도 객차 양 끝(노약자석 사이) 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다(한 통근에 "+TUNE.carMoveMax+"번, 맨 끝 칸은 한쪽만). 연결문 가까이에서 창 너머를 쳐다보면 옆 칸에 서 있는 사람 수(붐빔)만 보이고, 빈자리와 낌새는 가 봐야 안다. 옮기면 지금 칸에서 본 것과 찜은 버리고, 막 들어간 칸에서는 잠깐("+TUNE.carBlindT+"초) 둘러보느라 낌새가 보이지 않는다. 연결 통로에는 손잡이가 없어 지나는 동안 덜컹하면 체력이 "+TUNE.carGangSta+" 빠지고, 캐리어나 뒤로 멘 백팩을 끌고 붐비는 칸을 지나면 민폐가 오른다. 화면 왼쪽 위의 10칸 띠에 내 칸(노랑)과 내릴 역 계단 앞 칸(▲)이 보인다. 계단에서 "+TUNE.carFarN+"칸 이상 먼 칸에서 내리면 계단까지 "+TUNE.carFarSec+"초쯤 더 걸어, 열차 여유를 다 쓴 날에는 그것만으로 지각이 된다."],
- ["외근",()=>"2주차부터 평일에 외근이 잡힌다(한 주에 많아야 "+TUNE.fieldTries+"번, 주간 일정에 보이고 회사 카드 “내일 외근”으로 생기기도 한다). 외근 날 출근은 회사가 아니라 집에서 거래처 역으로 바로 간다. 약속 시각이 있어 열차 여유는 "+TUNE.fieldSlack+"대뿐이다(알람 스킬·카드와 상관없음). 처음 가는 구간은 승객이 어디서 내릴지 감이 덜 와서, 승객 카드의 “내리는 범위”가 낯선 역에 걸치면 뜨지 않는다. 같은 거래처에 "+TUNE.fieldKnowN+"번째 갈 때부터 뜬다. 제시간에 닿으면 +"+TUNE.fieldPts+"P, 평소 통근보다 긴 구간이면 더 긴 정거장마다 +"+TUNE.fieldPtsPer+"P이고, 서서 간 정거장은 모두 피로로 센다. 거래처에 닿은 뒤 회사 카드로 오후가 정해진다: “현지 퇴근”이면 오후 4시 한산한 열차로 거래처에서 바로 집에 가고, “저녁 접대”면 포인트를 받는 대신 늦은 열차라 취객이 많다. 제시간에 닿은 날에는 “외근 성과”(+"+TUNE.fieldWinPts+"P)도 나올 수 있다. 지각하거나 역을 지나치면 외근 보너스도 받지 않는다."],
+ ["외근",()=>(FLD_ON?"1주차부터(튜토리얼을 하는 월요일은 빼고) 평일에 외근이 잡힌다(한 주에 "+FLD.minN+"~"+FLD.maxN+"번, 주간 일정에 보이고":"2주차부터 평일에 외근이 잡힌다(한 주에 많아야 "+TUNE.fieldTries+"번, 주간 일정에 보이고")+" 회사 카드 “내일 외근”으로 생기기도 한다). 외근 날 출근은 회사가 아니라 집에서 거래처 역으로 바로 간다. 약속 시각이 있어 열차 여유는 "+TUNE.fieldSlack+"대뿐이다(알람 스킬·카드와 상관없음). 처음 가는 구간은 승객이 어디서 내릴지 감이 덜 와서, 승객 카드의 “내리는 범위”가 낯선 역에 걸치면 뜨지 않는다. "+(FLD_ON?"외근 출근에서만 그렇고(현지 퇴근은 늘 뜬다), 익숙함은 거래처가 아니라 구간(2호선을 여덟으로 나눈 것)마다 센다. 같은 구간을 "+FLD.knowN+"번째 지날 때부터 뜬다":"같은 거래처에 "+TUNE.fieldKnowN+"번째 갈 때부터 뜬다")+". 제시간에 닿으면 +"+TUNE.fieldPts+"P, 평소 통근보다 긴 구간이면 더 긴 정거장마다 +"+TUNE.fieldPtsPer+"P이고, 서서 간 정거장은 모두 피로로 센다. 거래처에 닿은 뒤 회사 카드로 오후가 정해진다: “현지 퇴근”이면 오후 4시 한산한 열차로 거래처에서 바로 집에 가고, “저녁 접대”면 포인트를 받는 대신 늦은 열차라 취객이 많다. 제시간에 닿은 날에는 “외근 성과”(+"+TUNE.fieldWinPts+"P)도 나올 수 있다. 지각하거나 역을 지나치면 외근 보너스도 받지 않는다."],
  ["환승역","사당·교대 같은 환승역에서는 많은 사람이 한꺼번에 내리고 탄다. 문 앞에 서 있으면 하차 인파에 밀려 내릴 수 있다. 문 옆 기둥을 잡고 있으면 문턱에서 버틸 수 있지만, 내리는 사람을 막고 있어 체력이 빠지고 민폐가 오른다. 대신 환승역은 자리가 가장 많이 나는 역이기도 하다."],
  ["특수 승객","백팩은 돌 때 등 뒤를 친다. 넓게 앉은 승객 옆은 좁은 자리. 캐리어는 통로를 막고, 덜컹하면 굴러온다. 굴러오는 캐리어를 E로 잡아 주면 고마워한다. 큰 소리로 통화하는 승객의 양옆 자리는 쉬기 어렵다(이어폰이면 괜찮다). 퇴근길과 주말 밤에는 취객이 탄다. 가까이 서 있으면 지치고(체력 -0.5/초), 어깨가 들썩이면 곧 그쪽으로 쏠린다. 앉은 취객의 양옆 자리는 쉬기 어렵고, 취객은 종점까지 내리지 않는다."],
  ["공휴일과 행사일","달력의 공휴일에는 출근하지 않고 주말처럼 약속에 나가거나 쉰다. ★ 행사일에는 퇴근길의 행사 역(야구장, 공연장, 축제)에서 내리는 사람도 타는 사람도 두 배다. 주간 일정에서 미리 볼 수 있다. 비 오는 날 부딪히면 젖은 우산 때문에 민폐가 조금 더 오른다."],
@@ -7742,9 +7786,9 @@ function weekMap(sched){   // 주간 일정의 타원 노선도 (03 6장, 7단�
   return lineMap({w:440,h:140,pad:22,home:c.home,work:c.work,pins,extra});
 }
 function fieldSeenHTML(sched){   // v1.5 04-3 플래너의 "가 본 구간": 거래처마다 다녀온 횟수. 외근이 나오는 주차부터
-  const c=CH(),cl=fieldClients(c),seen=profile.fieldSeen&&profile.fieldSeen[c.k]||{},K=TUNE.fieldKnowN,wk=(sched||[]).some(o=>o.field);
-  if(!cl.length||run.week<Math.max(2,TUNE.fieldWk0)&&!Object.keys(seen).length)return "";
-  const list=FIELD_CL[c.k]==="all"?Object.keys(seen).filter(st=>seen[st]>0):cl,tag=st=>{const n=seen[st]||0;return `<span class="chip ${n>=K-1?"cfw":"cn"}">${st} ${n?n+"번":"아직"}${n>=K-1?" · 익숙함":""}</span>`;};
+  const c=CH(),cl=fieldClients(c),seen=(FLD_ON?fldS().cl[c.k]:profile.fieldSeen&&profile.fieldSeen[c.k])||{},K=TUNE.fieldKnowN,wk=(sched||[]).some(o=>o.field);   // v1.51 05-8: dev 전용 저장
+  if(!cl.length||run.week<(FLD_ON?FLD.wk0:Math.max(2,TUNE.fieldWk0))&&!Object.keys(seen).length)return "";
+  const list=FIELD_CL[c.k]==="all"?Object.keys(seen).filter(st=>seen[st]>0):cl,tag=st=>{const n=seen[st]||0,kn=FLD_ON?fldClientKnown(c,st):n>=K-1;return `<span class="chip ${kn?"cfw":"cn"}">${st} ${n?n+"번":"아직"}${kn?" · 익숙함":""}</span>`;};   // 익숙함: 다음에 가면 카드 범위가 보인다 (v1.51 05-8은 지나는 구간마다)
   return `<div class="fseen"><b>가 본 거래처</b>${list.length?list.map(tag).join(""):'<span class="chip cn">아직 없음</span>'}${FIELD_CL[c.k]==="all"?`<small>거래처 ${cl.length}곳 중</small>`:""}${wk?`<small>주황 점선: 이번 주 외근 구간</small>`:""}</div>`;}
 function weekReviewHTML(r,cur){   // 주간 돌아보기 한 장: 숫자는 남색 판, 관찰 메모는 J의 플래너 종이 (22)
   if(!r.legs&&cur)return `<p class="sub">아직 기록한 통근이 없습니다.</p>`;
@@ -8190,6 +8234,7 @@ function devStartScene(sc0){   // 이 상황으로 시작: 개발용 슬롯에 �
   else if(sc.skills==="profile")Object.assign(profile.skills,real.skills);
   else if(typeof sc.skills==="object")Object.assign(profile.skills,sc.skills);
   fixProfile();
+  if(FLD_ON){const S=fldS();S.cl={};S.zone={};fldSave();}   // v1.51 05-8: 개발용 슬롯의 외근 기록(dev 전용 저장)도 프로필처럼 상황마다 새로
   run=newRun();run.week=sc.week;run.day=sc.day;run.leg=sc.leg;run.tut=false;run.fatigue=sc.fat;run.weekShown=true;
   run.devSeed=sc.fix||0;   // 승객 배치 고정 (19 3-B): 이 개발용 런의 모든 통근에 건다
   {const w=sc.week,base={special:w>=2?1:0,event:w>=3?1:0,rival:w>=4?1:0};run.pressAdj={};run.extraPressWk=w;   // 칸에 보이는 겹 수가 그대로 들어간다: 주차 기본보다 많으면 더하고, 적으면 뺀다
@@ -8200,6 +8245,7 @@ function devStartScene(sc0){   // 이 상황으로 시작: 개발용 슬롯에 �
     if(sc.mod==="event"){const r=routeBetween(workSt(),homeSt()),evs=EVENTS.filter(e=>r.indexOf(e.st)>0&&r.indexOf(e.st)<r.length-1);o.event=evs.length?pick(evs):{st:r[Math.max(1,Math.floor((r.length-1)/2))],n:"행사"};}}   // 퇴근 구간에 행사 역이 없는 캐릭터는 구간 가운데 역에서
   if(sc.field){const c=CH(),cl=fieldClients(c),st=sc.field==="auto"?(cl.length?pick(cl):null):sc.field,o=run.sched[sc.day];   // v1.5 04 외근 통근으로 시작: 그날을 외근 날로, 방문 차례대로 가 본 횟수, 퇴근이면 고른 열차
     if(st){o.field={st,t:pick(FLD_T)};o.event=null;profile.fieldSeen={[c.k]:{[st]:Math.max(0,sc.fvisit-(sc.leg==="am"?1:0))}};
+      if(FLD_ON){const S=fldS(),n=Math.max(0,sc.fvisit-(sc.leg==="am"?1:0));S.cl={[c.k]:{[st]:n}};S.zone={[c.k]:Object.fromEntries(fldZones(c,st).map(z=>[z,n]))};fldSave();}   // v1.51 05-8: 방문 차례만큼 그 거래처와 지나는 구간을 가 본 것으로
       if(sc.leg==="pm"){const cd=cardDef(sc.fpm==="late"?"entertain":"fieldEarly");run.fx=Object.assign({},cd.fx);fieldPmSet(cd);}}}
   run.dev1={mod:sc.mod,sp:sc.sp,plan:sc.plan,door:sc.door};
   DEV.last=sc;devSave();saveProfile();
