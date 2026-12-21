@@ -523,6 +523,11 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 #dplan.pln .p-fail p:first-child{color:#6b7280}#dplan.pln .p-fail span{text-decoration:line-through}#dplan.pln .p-fail i,#dplan.pln .p-fail .l2{color:var(--bad)}#dplan.pln .p-fail .l2{font-weight:700}
 #dplan.pln .p-void{color:#6b7280}
 #dplan.pln .wn p{background:linear-gradient(transparent 18%,rgba(255,206,0,.5) 18% 88%,transparent 88%)}#dplan.pln .wn .l2{color:#7a5200}
+#dplan.pln .m-keep.nk i,#dplan.pln .m-keep.nk .l2{color:#5b6474}   /* 04-5 플랜 A만: 찜하기 전은 초록이 아님 */
+#dplan.pln .m-keep.fx .l2{color:var(--bad);font-weight:800}#dplan.pln .fl p{background:rgba(229,72,77,.28)}#dplan.pln .fl .l2{background:rgba(229,72,77,.18)}   /* 04-5 단단한 하체 "지금 손잡이" */
+#nq30{position:absolute;left:30%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--bad);display:none}   /* 04-5 조용한 통근: 민폐 게이지의 30 눈금 */
+#plnPt{position:absolute;left:14px;right:14px;bottom:5px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);display:none}#plnPt i{display:block;height:100%;border-radius:2px;background:#FFB547}#plnPt.ok i{background:#5BE39A}   /* 04-7 포인트 숫자 아래 목표까지의 막대 */
+.sheet.cc .plnGo{margin:8px 0 0;font:600 12.5px/1.4 var(--font);color:#5b6474}.sheet.cc .plnGo b{color:#1F2A44}.sheet.cc .plnGo small{display:block;color:var(--line-d);font-weight:700}.sheet.cc .plnGo.st{margin-right:112px}   /* 04-7 정산의 포인트 한 줄 (도장 왼쪽) */
 .plnT{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#6b7280;vertical-align:1px}.plnT.m-keep{color:#0a8a3e}
 .sub .plnC{font-size:12.5px}
 .sheet.cc .plnUp{width:max-content;max-width:calc(100% - 112px);margin:8px 112px 0 auto;padding:3px 10px;border-radius:6px;background:#fff;color:var(--bad);font:700 13px/1.3 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 0 2px rgba(214,40,40,.3);pointer-events:none}   /* 정산 표 아래, 도장(오른쪽 아래) 왼쪽 */
@@ -1562,6 +1567,7 @@ function dpSet(k,ok,why){   // 달성·실패는 확정되는 즉시 알린다
 }
 function dpFinal(){   // 종점 도착: 남은 계획을 판정한다
   const g=G;
+  if(PLN_ON&&g.plnFk&&g.plnFk.length){g.plnFk.length=0;dpSet("nofake",false,"페이크였다");}   // v1.51 04-5: 페이크를 찜한 채 종점에 닿음 (종점이라 붕괴는 쌓이지 않는다)
   for(const k of["nobump","quiet","firm","nofake","unseen","packfront","wtime","nosweep","fearly"])dpSet(k,true);
   dpSet("planA",g.claimN===1,g.claimN?"":"찜을 하지 않음");
   dpSet("sitarrive",!!(g.pl.seat&&!spSeat(g.pl.seat)),"서서 도착");dpSet("stamina",g.stamina>=50,"체력 50 미만");
@@ -2371,7 +2377,7 @@ function showPre(){   // 내일 출근길 계획 한 줄 미리 적기. 화면 �
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day-1]} 밤 · 집에서</span>
    <h2>내일 출근길 계획을 미리 적어 둘까요?</h2>${infoHtml()}
    <p class="sub">내일(${DAYS[run.day]}) 예보: <b>${o.fc?"☂ 비":"☀ 맑음"}</b> ${sure?"(날씨 앱으로 확인)":"(70%쯤 맞습니다)"}${o.quiet?' <span class="chip c0">한산</span>':""}${o.packed?' <span class="chip c2">만원</span>':""}<br>한 줄만 적을 수 있습니다. 미리 적은 줄은 내일 출근길 계획표에 적힌 채로 나오고, 그대로 지키면 그 계획의 보상이 <b>+${Math.round(PRE_BONUS*100)}%</b>입니다. 내일 지워도 벌칙은 없습니다.</p>
-   <div class="plans">${ks.map(k=>{const d=DP(k),f=planFit(d,c),on=!!(run.pre&&run.pre.k===k&&run.pre.day===run.day&&run.pre.week===run.week);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${f.why?` <span class="chip cn fit">${f.why}</span>`:""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${Math.round(d.p*(1+PRE_BONUS))}P</span></button>`;}).join("")}</div>
+   <div class="plans">${ks.map(k=>{const d=DP(k),f=planFit(d,c),on=!!(run.pre&&run.pre.k===k&&run.pre.day===run.day&&run.pre.week===run.week);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${f.why?` <span class="chip cn fit">${PLN_ON?plnFitWhy(d,c):f.why}</span>`:""}</b>${PLN_ON?plnDesc(d):dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${Math.round(d.p*(1+PRE_BONUS))}P</span></button>`;}).join("")}</div>
    <div class="btns"><button class="btn go" id="b1">적지 않고 자기</button></div>`);
   document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>{sfx("good");preDone(b.dataset.k);});
   $("b1").onclick=()=>{sfx("tick");preDone(null);};
@@ -3176,7 +3182,13 @@ const PLN={
   ico:{once:"○",keep:"━",arr:"⚑"},   // 승인: 판정 방식의 표시
   say:{once:"한 번만 해내면 됨",keep:"종점까지 어기지 않기",arr:"도착했을 때 봄"},   // 승인: 고르는 화면의 한마디
   keep:["firm","quiet","unseen","nobump","nofake","planA","stand","packfront","wshoes","wtime","nosweep","fearly"],   // 04 1장 표의 끝까지 지키기 8종 + 일정 전용 4종
-  arr:["sitarrive","stamina"]   // 도착할 때 판정. 나머지는 한 번 해내기
+  arr:["sitarrive","stamina"],   // 도착할 때 판정. 나머지는 한 번 해내기
+  /* 둘째 묶음 (04-4·04-5·04-7, 2026-12-21 승인): 어울리는 날 칩의 한마디 (계획.날). 구현 세션이 정한 글 */
+  fit:{"nobump.quiet":"사람이 적어 덜 부딪힘","early.quiet":"빈자리가 많음","end.quiet":"빈자리가 많음",
+    "firm.rain":"급정거에 더 밀림","quiet.rain":"젖은 우산에 부딪히면 민폐 +2",
+    "stamina.delay":"붐벼 체력이 빨리 닮","stamina.packed":"붐벼 체력이 빨리 닮","stand.delay":"붐벼 어차피 앉기 어려움","stand.packed":"어차피 앉기 어려움",
+    "giveway.packed":"길 터 줄 일이 많음","giveway.event":"행사 역에서 많이 내림","eye.event":"행사 역에서 많이 내림"},
+  flash:180         // 단단한 하체 "지금 손잡이"가 번쩍이는 주기 (ms)
 };
 const plnMode=k=>PLN.keep.includes(k)?"keep":PLN.arr.includes(k)?"arr":"once";
 const plnMul=c=>1+.1*Math.min(comboMax(),c==null?(run&&run.combo||0):c)+(c==null?planUp():0);   // dpReward의 배수 그대로 (미리 적은 줄의 +20%는 그 줄에만). c를 주면 다음 통근 기준(칼같은 하루 빼고)
@@ -3187,18 +3199,19 @@ function plnRow(g,d){   // {t: 진행도 줄 글, f: 여유(0~1, 셀 수 없으�
   const N=g.N,st=g.st,R=g.route,left=D=>Math.max(0,D-st);
   const to=(D,pre)=>{const r=left(D);return {t:(pre?pre+" · ":R[D]+(r?"까지 · ":" · "))+(r?"남은 "+r+"정거장":"이 역이 마지막"),f:D>0?r/D:0};};
   switch(d.k){
-    case "early":return to(Math.min(3,N));
+    case "early":{const D=Math.min(3,N);return to(D,R[D]+(D<N?" 떠나기 전":" 닿기 전"));}   // 04-4: 고르는 화면의 "낙성대(3번째 역)를 떠나기 전에 앉기"와 같은 말
     case "xfer":{const xs=[];for(let i=1;i<N;i++)if(XFER[R[i]])xs.push(i);const nx=xs.find(i=>i>st||(i===st&&g.phase!=="run"));if(nx==null)return {t:"환승역이 지남",f:0};
-      const r=nx-st,last=xs[xs.length-1];return {t:"환승역 "+R[nx]+" · "+(r?r+"정거장 뒤":"지금 정차 중"),f:last>0?(last-st)/last:0};}
+      const r=nx-st,last=xs[xs.length-1];return {t:R[nx]+"에 서 있는 동안 · "+(r?r+"정거장 뒤":"지금"),f:last>0?(last-st)/last:0};}   // 04-4: "사당에 서 있는 동안 빈자리에 앉기"
+    case "eye":{const c=g.claims.filter(c=>c.st>st||(c.st===st&&g.phase!=="run")).pop();if(c)return Object.assign(to(N),{t:"다음 역: "+R[c.st]});break;}   // 04-5: 찜하면 판정하는 역
     case "scan":return to(N,g.scanned.size+"/5명");
     case "payday2":return to(N,"‘계획대로’ "+(g.asPlanN||0)+"/2");
     case "quiet":return {t:"민폐 "+Math.floor(g.nuis)+" / 30",f:(30-g.nuis)/30};
     case "nobump":case "wshoes":return {t:"충돌 "+(g.bumps||0),f:null};
-    case "firm":return {t:"급정거 밀림 0",f:null};
-    case "unseen":return {t:"눈 마주침 0",f:null};
-    case "nofake":return {t:"페이크 찜 0",f:null};
-    case "planA":return {t:"찜 "+(g.claimN||0)+"번",f:null};
-    case "stand":{const D=standHalf();return {t:R[Math.min(D,N)]+"까지 · 남은 "+left(D)+"정거장",f:null};}
+    case "firm":{const w=g.phase==="run"&&!g.pl.seat&&g.jolts&&g.jolts.some(j=>!j.done&&j.warn&&!j.dep&&g.t>=j.at-j.warn);return w?{t:"지금 손잡이",f:null,fl:true}:{t:"급정거 밀림 0",f:null};}   // 04-5: 급정거 경고가 떠 있는 동안 (출발 흔들림은 판정하지 않으니 빼고)
+    case "unseen":return {t:"앉을 때까지 · 눈 마주침 0",f:null};
+    case "nofake":return {t:"페이크 찜 0",f:null};   // 04-5: 페이크를 찜해도 그 승객이 다시 앉을 때까지는 그대로 (찜하자마자 알려 주지 않는다)
+    case "planA":return g.claimN?{t:"찜 1번 씀. 바꾸면 실패",f:null}:{t:"아직 찜 안 함",f:null,nk:true};   // 04-5: 찜하기 전은 "지키는 중"이 아님 (그대로 종점에 닿으면 실패)
+    case "stand":{const D=standHalf();return {t:R[Math.min(D,N)]+" 닿을 때까지 · 남은 "+left(D)+"정거장",f:null};}
     case "packfront":{const b=g.packBack||0;return {t:"뒤로 멤 "+b.toFixed(1)+" / 3초",f:(3-b)/3};}
     case "wtime":case "fearly":return {t:"놓친 열차 "+(run&&run.trains||0),f:null};
     case "nosweep":return {t:"쓸려 내림 0",f:null};
@@ -3210,10 +3223,11 @@ function plnMark(d,ok,why){if(!PLN_ON||!G)return;d.plnAt=plnAt(G);d.plnWhy=why||
 function plnLine(g,d,now){   // 계획 한 줄의 HTML
   const s=d.status,m=plnMode(d.k),pend=s==="pending",r=pend?plnRow(g,d):null,wn=pend&&r.f!=null&&r.f<PLN.warn;
   const ico=s==="done"?"✔":s==="fail"?"✕":s==="void"?"–":PLN.ico[m];
-  const tag=s==="done"&&d.plnPt?`<em class="pt">+${d.plnPt}P</em>`:pend&&m==="keep"?`<em class="kp">지키는 중</em>`:"";
+  const tag=s==="done"&&d.plnPt?`<em class="pt">+${d.plnPt}P</em>`:pend&&m==="keep"&&!r.nk?`<em class="kp">지키는 중</em>`:"";
   const l2=pend?r.t:s==="fail"?[d.plnWhy||"도착까지 못 함",d.plnAt].filter(Boolean).join(" · "):"";
   const k=d.plnW&&now-d.plnW<PLN.shake*1000?(now-d.plnW)/(PLN.shake*1000):-1,tr=k>=0?` style="transform:translateX(${(Math.sin(k*38)*4*(1-k)).toFixed(1)}px)"`:"";
-  return `<div class="pr p-${s} m-${m}${wn?" wn":""}"${tr}><p><i>${ico}</i><span>${d.n}${d.pre?" ✎":""}</span>${tag}</p>${l2?`<p class="l2">${l2}</p>`:""}</div>`;}
+  const fl=pend&&r.fl&&Math.floor(now/PLN.flash)%2===0;   // 04-5 단단한 하체: 번쩍임 (innerHTML이 프레임마다 바뀌어 CSS 애니메이션 대신 시간으로)
+  return `<div class="pr p-${s} m-${m}${wn?" wn":""}${pend&&r.nk?" nk":""}${pend&&r.fl?" fx":""}${fl?" fl":""}"${tr}><p><i>${ico}</i><span>${d.n}${d.pre?" ✎":""}</span>${tag}</p>${l2?`<p class="l2">${l2}</p>`:""}</div>`;}
 function plnWarnTick(g,now){   // 여유가 warn 아래로 처음 줄 때 한 번: 흔들림과 독백 "(조용한 통근이 위험하다)"
   if(mode!=="play"||paused||g.ending!=null||g.st>=g.N)return;let w=null,wf=9;
   for(const d of g.dp){if(d.status!=="pending"||d.plnW)continue;const r=plnRow(g,d);if(r.f==null||r.f>=PLN.warn)continue;d.plnW=now;if(r.f<wf){wf=r.f;w=d;}}
@@ -3227,8 +3241,48 @@ function plnHud(g,fold){   // 통근 중 계획표의 HTML (hud의 #dplan)
 function plnPickHead(){   // 고르는 화면: 콤보를 배수로, 오르는 조건과 끊기는 조건 한 줄씩 (04-9)
   const c=run.combo||0,u=planUp();
   return `적은 계획을 지키면 보상을 받습니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${c}</b>${c>=GOLD_AT?" "+goldSticker():""} · 계획 보상 <b>${plnX(plnMul())}</b>${u?" (칼같은 하루 +"+(Math.round(u*10)/10).toFixed(1)+" 포함)":""}${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}
-   <br><span class="plnC">▲ 2개 이상 적어 모두 지키면 +1 (+20P)</span><br><span class="plnC">▼ 적은 것이 전부 틀어지면 0</span>`;}
-const plnPickTag=k=>{const m=plnMode(k);return ` <span class="plnT m-${m}">${PLN.ico[m]} ${PLN.say[m]}</span>`;};   // 고르는 화면: 판정 방식의 표시와 한마디 (04-2)
+   <br><span class="plnC">▲ 2개 이상 적어 모두 지키면 +1 (+20P)</span><br><span class="plnC">▼ 적은 것이 전부 틀어지면 0</span>
+   <br><span class="plnC">✕ 틀어진 계획 한 줄마다 붕괴 +1${lineB("plan",7)?" (통근마다 첫 한 줄은 봐줌)":""}</span>`;}   // 04-4: 못 지키면 생기는 일 (dpSet → addCollapse. 계획 계열 7단계는 통근당 한 번 봐줌)
+const plnPickTag=k=>{const m=plnMode(k),R=legRoute(),say=k==="stand"?R[Math.min(standHalf(),R.length-1)]+"까지 어기지 않기":k==="unseen"?"앉을 때까지 어기지 않기":PLN.say[m];return ` <span class="plnT m-${m}">${PLN.ico[m]} ${say}</span>`;};   // 고르는 화면: 판정 방식의 표시와 한마디 (04-2). 서서 가기·들키지 않기는 종점까지가 아니라서 (04-4)
+const plnJo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b);};   // 받침이 있으면 a ("을"), 없으면 b ("를")
+function plnDesc(d){   // 04-4 고르는 화면의 조건 글: 오늘의 구간으로 풀어 적는다 (판정 조건은 그대로)
+  const R=legRoute(),N=R.length-1,E=R[N];
+  switch(d.k){
+    case "early":{const D=Math.min(3,N);return D<N?plnJo(R[D],"을","를").replace(/(.)$/,"("+D+"번째 역)$1")+" 떠나기 전에 앉기":E+"(종점)에 닿기 전에 앉기";}   // 판정: 3번째 역을 떠날 때 실패 (그 역에 서 있는 동안 앉아도 됨)
+    case "xfer":{const x=legXfer();if(x.length>3)return "구간의 환승역 "+x.length+"곳 중 한 곳에 서 있는 동안 빈자리에 앉기";
+      return x.join("·")+"에 서 있는 동안(약 "+x.map(n=>Math.round(XG[XFER[n]].dwell)+"초").join("·")+") 빈자리에 앉기";}   // 정차 시간은 환승 등급(XG)
+    case "stand":return R[Math.min(standHalf(),N)]+"에 닿을 때까지 서 있기";   // 판정: 그 역에 닿으면 달성 (거기 서 있는 동안 앉아도 됨)
+    case "unseen":return "앉을 때까지 자세히 보다가 눈이 마주치지 않기 (못 앉으면 "+E+"까지)";
+    case "sitarrive":return E+"에 앉은 채로 도착 (배려석·노약자석 제외)";
+    case "stamina":return E+"에 체력 50 이상으로 도착";
+    case "yield":return d.d+". 끝까지 양보할 일이 없으면 무효(–)";
+  }
+  return dpDesc(d);}
+function plnFitWhy(d,c){   // 04-4 어울리는 날 칩: "한산: 빈자리가 많음". 아이템·출근길/퇴근길 꼬리표는 그대로
+  const f=planFit(d,c);if(!f.why||f.sp)return f.why;c=c||planCtx();
+  const u=((PLAN_FIT[d.k]||{}).up||[]).find(k=>k==="event"?c.event:c.k===k),t=u&&PLN.fit[d.k+"."+u];
+  return t&&f.why.startsWith(FIT_NAME[u])?FIT_NAME[u]+": "+t+f.why.slice(FIT_NAME[u].length):f.why;}
+function plnGoals(){   // 04-7 포인트가 가는 곳: 상점 진열의 가장 싼 것(안 산 것), 아직 안 산 스킬 가운데 가장 싼 것. 산 것 기준이라 개발용 "스킬 전부 켜기"와 상관없이 profile을 본다
+  const it=(profile.stock||[]).map(IT).filter(i=>i&&!profile.items.includes(i.k)).sort((a,b)=>a.p-b.p)[0];
+  let s=null;for(const o of SKILLS){const lv=profile.skills[o.k]||0;if(lv<o.cost.length&&(!s||o.cost[lv]<s.c))s={n:o.n+" "+(lv+1)+"단계",c:o.cost[lv]};}
+  return {shop:it?{n:it.n,c:it.p}:null,skill:s};}
+function plnGoLine(stamp){   // 정산 한 줄: "보유 132P · 상점의 이어폰(60P)을 살 수 있음 · 관찰력 1단계(40P)까지 12P"
+  const P=profile.points,o=plnGoals(),seg=(x,pre,can)=>pre+x.n+"("+x.c+"P)"+(x.c<=P?plnJo(x.n,"을","를").slice(x.n.length)+" "+can:"까지 "+(x.c-P)+"P");
+  const a=[o.shop&&seg(o.shop,"상점의 ","살 수 있음"),o.skill&&seg(o.skill,"","찍을 수 있음")].filter(Boolean);
+  const tip=(profile.runs||0)===1&&run&&run.legs===1?"<small>포인트는 퇴근 뒤 상점과, 런이 끝난 뒤 스킬에 씁니다</small>":"";   // 첫 런의 첫 정산에서 한 번
+  return `<div class="plnGo${stamp?" st":""}"><b>보유 ${P}P</b>${a.length?" · "+a.join(" · "):""}${tip}</div>`;}
+function plnHudGoal(g){   // 04-7 통근 중: 포인트 숫자 아래 목표까지의 막대 (아직 못 사는 것 가운데 싼 것, 다 살 수 있으면 가득)
+  let el=$("plnPt");if(!el){el=document.createElement("i");el.id="plnPt";el.innerHTML="<i></i>";$("ptplate").style.position="relative";$("ptplate").appendChild(el);}
+  const P=profile.points+g.pts,o=plnGoals(),ls=[o.shop,o.skill].filter(Boolean).sort((a,b)=>a.c-b.c),t=ls.find(x=>x.c>P)||ls[0];
+  if(!t){if(el.style.display!=="none")el.style.display="none";return;}
+  const w=Math.min(100,P/t.c*100).toFixed(1)+"%",ok=P>=t.c,tt=t.n+"("+t.c+"P)"+(ok?" 살 수 있음":"까지 "+(t.c-P)+"P");
+  if(el.style.display!=="block")el.style.display="block";if(el.firstChild.style.width!==w)el.firstChild.style.width=w;el.classList.toggle("ok",ok);if(el.title!==tt)el.title=tt;}
+function plnFakeAdd(g,p){if(dpGet("nofake")&&!(g.plnFk||(g.plnFk=[])).includes(p))g.plnFk.push(p);}   // 04-5 속지 않기: 페이크 동작 중인 승객을 찜함. 판정은 그 승객이 다시 앉을 때 (plnFakeTick)
+function plnFakeTick(g){   // 페이크를 그만두고 그대로 앉아 있으면(낌새가 사라짐) 실패. 정말 일어났으면 지운다. 눈이 마주쳐 낌새를 감춘 동안(hide)은 기다린다
+  for(let i=g.plnFk.length-1;i>=0;i--){const p=g.plnFk[i];
+    if(!g.ps.includes(p)||p.state!=="seated"){g.plnFk.splice(i,1);continue;}
+    if(p.hide>0||tellState(p,1)!==0)continue;
+    g.plnFk.length=0;dpSet("nofake",false,"페이크였다");return;}}
 const plnStampLine=g=>g.plnUp?`<div class="plnUp">콤보 ${g.plnUp[0]} → ${g.plnUp[1]} · 다음 계획 보상 ${plnX(plnMul(g.plnUp[1]))}</div>`:"";   // 정산: 도장 옆 (04-9)
 const TRIAL={hold:.65};   // 2026-12-18 시험판 2차 (기획자 승인): 손잡이가 내 밀림을 막는 비율 50% → 65%. 문 옆 기둥(85%)과 다른 승객은 그대로. 개발용 패널 "시험판 공통"
 const STK_NM={backpack:"백팩",drunk:"취객",vendor:"판매원",smell:"냄새나는 승객",loud:"큰 소리 승객"};
@@ -5126,7 +5180,7 @@ function endLeg(fail){
      </div></div>
      <div class="arrp"><h4>${we?"약속 길":am?"출근길":"퇴근길"} 정산</h4>
       <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}<div class="sum"><span>${total0[0]}</span><span>${total0[1]}</span></div></div>
-      ${allPlan&&!g.pen?`<div class="pstamp${g.gold?" gold":""}">계획대로!<small>${g.gold?"콤보 "+run.combo:g.planDone+"/"+g.planN}</small></div>`:""}${PLN_ON&&allPlan&&!g.pen?plnStampLine(g):""}
+      ${allPlan&&!g.pen?`<div class="pstamp${g.gold?" gold":""}">계획대로!<small>${g.gold?"콤보 "+run.combo:g.planDone+"/"+g.planN}</small></div>`:""}${PLN_ON&&allPlan&&!g.pen?plnStampLine(g):""}${PLN_ON?plnGoLine(allPlan&&!g.pen):""}
      </div></div>
    ${diaryHTML(lastDiary)}
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button>${devAgainBtn()}</div>`);
@@ -6010,7 +6064,7 @@ function togglePlan(s){
   if(i>=0){const ci=g.claims.findIndex(c=>c.pid===g.plans[i].pid);if(ci>=0)g.claims.splice(ci,1);g.plans.splice(i,1);dpSet("planA",false,"찜을 취소함");return;}
   const max=1+sk("plan");if(g.plans.length>=max)g.plans.shift();
   if(++g.claimN>1)dpSet("planA",false,"찜을 바꿈");
-  if(tellState(s.occ,1)===2){dpSet("nofake",false,"페이크였다");ev("fake",{arch:s.occ.arch});}
+  if(tellState(s.occ,1)===2){if(PLN_ON)plnFakeAdd(g,s.occ);else dpSet("nofake",false,"페이크였다");ev("fake",{arch:s.occ.arch});}   // v1.51 04-5: 찜하는 순간이 아니라 그 승객이 다시 앉을 때 실패 (plnFakeTick). 일기의 "fake"는 그대로 찜한 때
   g.claims.push({pid:s.occ.id,st:g.st+1});
   g.plans.push({seat:s,pid:s.occ.id,arch:s.occ.arch,early:tellState(s.occ,1)!==1,st0:g.st});sfx("tick");
 }
@@ -6383,6 +6437,7 @@ function update(rdt){
   if(g.stamina<=0){g.stamina=0;if(STA_ON&&!g.tut){staDownStart(g);return;}endLeg("exhaust");return;}   // v1.51 02-6: 체력 표현 시험판에서는 1.5초 연출 뒤 정산
     if(g.nuis>=100){g.nuis=100;endLeg("nuis");return;}
     if(g.nuis>30)dpSet("quiet",false,"민폐 30 초과");
+    if(PLN_ON&&g.plnFk&&g.plnFk.length)plnFakeTick(g);   // v1.51 04-5 속지 않기
   }
 }
 /* ========== 시야 ========== */
@@ -7032,6 +7087,9 @@ function hud(){
     else if(on&&fold)h="<b><span>"+(run?planName():"계획표")+(DAY_ON&&run?dayChip(11):"")+" ✔ "+nd+"/"+g.dp.length+"</span><kbd>Tab</kbd></b>";
     else if(on)h="<b><span>"+(run?planName():"계획표")+(DAY_ON&&run?dayChip(11):"")+(run&&run.combo?" · 콤보 "+run.combo+(run.combo>=GOLD_AT?" "+goldSticker():""):"")+"</span><kbd>Tab</kbd></b>"+g.dp.map(d=>`<div class="${d.status}"><i>${d.status==="done"?"✔":d.status==="fail"?"✕":d.status==="void"?"–":"☐"}</i><span>${d.n}${d.pre?" ✎":""}${d.k==="scan"&&d.status==="pending"?" ("+g.scanned.size+"/5)":""}</span></div>`).join("");
     if(el.innerHTML!==h)el.innerHTML=h;el.style.display=on?"block":"none";el.classList.toggle("fold",fold);if(PLN_ON)el.classList.add("pln");}
+    if(PLN_ON){let q=$("nq30");if(!q){q=document.createElement("b");q.id="nq30";const nb=$("nbar").parentNode;nb.style.position="relative";nb.appendChild(q);}   // 04-5 조용한 통근: 민폐 게이지의 30 눈금 (적은 동안)
+      const sq=mode==="play"&&g.dp.some(d=>d.k==="quiet"&&d.status==="pending")?"block":"none";if(q.style.display!==sq)q.style.display=sq;
+      if(run&&mode==="play")plnHudGoal(g);else if($("plnPt"))$("plnPt").style.display="none";}   // 04-7 포인트 숫자 아래 막대
   // 승객 카드
   let c=$("card"),p=mode==="play"&&!paused&&!eyesShut()&&focus&&focus.state!=="gone"&&!working()&&G.ps.includes(focus)&&(!GAZE||focus.state!=="seated"||stareCenter(focus))?focus:null;   // 곁눈질로는 차림새 카드가 뜨지 않는다
   if(CTL_ON){ctlHud(g);const lk=ctlLooking();g.ctlTag=CTL.tag&&p&&!lk&&focusT>=CTL.tagT?p:null;if(!lk)p=null;}   // 조작 개선 시험 01-2: 흘끗은 머리 위 이름표 한 줄(game3d.js), 카드 전체는 자세히 볼 때만
@@ -7340,7 +7398,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${run.week}주차 ${DAYS[run.day]} ${legName()} · ${planName()}</span>
    <h2>${planName().replace(" 계획표","")}에는 무엇을 지킬까요? (최대 ${planMax()}개)${DAY_ON?dayChip(14):""}</h2>${infoHtml()}
    <p class="sub">${PLN_ON?plnPickHead():`적은 계획을 지키면 보상을 받습니다. 2개 이상 적어 모두 지키면 +20P와 루틴 콤보 +1, 적은 계획이 전부 틀어지면 콤보가 끊깁니다. 적지 않아도 됩니다.<br>루틴 콤보 <b>${run.combo}</b>${run.combo>=GOLD_AT?" "+goldSticker():""} (계획 보상 +${run.combo*10+Math.round(planUp()*100)}%${planUp()?", 칼같은 하루 +"+Math.round(planUp()*100)+"% 포함":""})${run.collapseNext?" · 지난 통근의 계획이 모두 틀어졌습니다":""}`}</p>
-   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${isPre(k)?` <span class="chip fit pre">미리 적음 +${Math.round(PRE_BONUS*100)}%</span>`:""}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${planFit(d).why}</span>`:""}${PLN_ON?plnPickTag(k):""}</b>${dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
+   <div class="plans">${run.cand.map(k=>{const d=DP(k),on=run.picks.includes(k);return `<button class="pl${on?" on":""}" data-k="${k}"><span class="ck">${on?"✔":""}</span><span class="pn"><b>${d.n}${isPre(k)?` <span class="chip fit pre">미리 적음 +${Math.round(PRE_BONUS*100)}%</span>`:""}${planFit(d).why?` <span class="chip cn fit${planFit(d).sp?" sp":""}">${PLN_ON?plnFitWhy(d):planFit(d).why}</span>`:""}${PLN_ON?plnPickTag(k):""}</b>${PLN_ON?plnDesc(d):dpDesc(d)}</span><span class="st">${"★".repeat(d.star)}</span><span class="pp">${dpReward(d)}P</span></button>`;}).join("")}</div>
    ${run.reroll?`<p class="sub">${sk("routine")>=3?"칼각 루틴":"일정 조율"}: ${run.rerollOn?"<b>새로 뽑을 후보를 누르세요.</b>":"마음에 안 드는 후보 1개를 새로 뽑을 수 있습니다."}</p>`:""}
    <div class="btns"><button class="btn go" id="b1"${run.picks.length<minPlans()?" disabled":""}>${run.picks.length<minPlans()?"루틴 점검: 계획을 "+minPlans()+"개 이상 적으세요":run.picks.length?run.picks.length+"개 적고 승강장으로":"계획 없이 승강장으로"}</button><button class="btn ghost" id="bg">가이드</button><button class="btn ghost" id="bwk">주간 일정</button>${run.reroll?`<button class="btn ghost" id="b2">${run.rerollOn?"뽑기 취소":"후보 1개 새로 뽑기"}</button>`:""}</div>`);
   if(run.reroll)$("b2").onclick=()=>{run.rerollOn=!run.rerollOn;sfx("tick");showPlanner();};
