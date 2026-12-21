@@ -739,6 +739,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
   if(u.thb){const on=!!(p.thrBag&&p.thrHold&&p.state!=="seated");u.thb.visible=on;
     if(on){const w=!!p.thrWarn;u.thb.position.set(w?.12:.3,w?-.02:-.42,w?.28:.04);u.thb.rotation.set(0,w?.4:0,w?Math.sin(time*10)*.12:0);
       C.reach(p3.arms[1],V(w?.2:.3,w?.17:-.22,w?.26:.04));if(w)C.reach(p3.arms[-1],V(.02,.17,.28));}}
+  if(typeof STICK_ON!=="undefined"&&STICK_ON)s6Pose(p,p3,u,time);   // v1.51 2026-12-21 남은 여섯
   // 현장학습 단체: 어린이는 노란 모자, 선생님은 깃발을 든다
   if(p.kid&&!u.kcap){const c=C.sph(.145,"#ffd43b");c.scale.set(1,.55,1);c.position.y=.2;p3.neck.add(c);const v=C.box(.16,.014,.08,"#ffd43b");v.position.set(0,.165,.14);p3.neck.add(v);u.kcap=[c,v];
     for(const o of u.kcap)o.traverse(x=>{if(!x.isMesh)return;if(x.material===C.OM||x.material===C.OM2)u.outl.push(x);else if(!u.mats.includes(x.material))u.mats.push(x.material);});}
@@ -1060,6 +1061,24 @@ function dustPuffs(ctx,cx,cy,rx,ry,time,seed){   // 만화 먼지구름: 둘레�
 function star5(ctx,x,y,r,rot){ctx.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.closePath();ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=2;ctx.fill();ctx.stroke();}   // 노란 별
 function limb(ctx,x,y,a,len,wd,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=col;ctx.strokeStyle="#1f2a44";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(0,-wd/2,len,wd,wd/2);ctx.fill();ctx.stroke();ctx.fillStyle="#f3c9a4";ctx.beginPath();ctx.arc(len,0,wd*.62,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}   // 팔다리 (소매와 손)
 function proj(x,y,z){const v=R.v.set(x,y,z).project(R.cam);return v.z>1||v.z<-1?null:[(v.x*.5+.5)*W,(-v.y*.5+.5)*H];}
+/* v1.51 2026-12-21 남은 여섯: 자전거 (새 그림 없이 간단한 도형: 바퀴 둘, 몸체, 안장, 핸들, 페달) */
+function s6Pose(p,p3,u,time){   // v1.51 2026-12-21 남은 여섯의 몸짓 (새 모델 없이 팔·고개만)
+  if(p.bikeOwn&&p.state==="standing"){C.reach(p3.arms[1],V(.16,-.2,.36));C.reach(p3.arms[-1],V(-.16,-.2,.36));p3.neck.rotation.x+=.1;}   // 자전거 주인: 두 손으로 안장과 핸들을 잡고 선다
+  if(p.nail&&p.state==="seated"){const up=(p.nlUp||0)>0;p3.neck.rotation.x=.5;p3.torso.rotation.x+=.12;C.reach(p3.arms[1],up?V(.16,.02,.3):V(.08,-.3,.38));C.reach(p3.arms[-1],V(-.04,-.32,.4));}}   // 손발톱: 고개를 숙이고 무릎 앞에서 깎는다. 파편이 튈 때 손이 올라간다
+function bikeModel(){const g=new THREE.Group(),own=o=>o.traverse(x=>{if(x.isMesh)x.userData.fx=1;});
+  const wh=[];for(const x of[-.5,.5]){const w=C.mk(new THREE.TorusGeometry(.3,.035,8,26),"#2b2f36");w.position.set(x,.33,0);g.add(w);const hub=C.cyl(.03,.06,"#9aa3ad");hub.rotation.x=Math.PI/2;w.add(hub);
+    for(let i=0;i<3;i++){const sp=C.box(.56,.012,.012,"#c9ced4");sp.rotation.z=i*Math.PI/3;w.add(sp);}wh.push(w);}
+  const fr="#E5484D",bar=(x0,y0,x1,y1)=>{const b=C.box(Math.hypot(x1-x0,y1-y0),.045,.045,fr);b.position.set((x0+x1)/2,(y0+y1)/2,0);b.rotation.z=Math.atan2(y1-y0,x1-x0);g.add(b);};
+  bar(-.5,.33,-.12,.36);bar(-.12,.36,.4,.72);bar(-.16,.74,.4,.72);bar(-.12,.36,-.18,.76);bar(-.5,.33,-.17,.72);bar(.5,.33,.4,.72);   // 몸체 (빨강)
+  const st=C.box(.2,.05,.09,"#22262b");st.position.set(-.2,.8,0);g.add(st);const hb=C.box(.04,.04,.46,"#22262b");hb.position.set(.42,.86,0);g.add(hb);const hp=C.box(.04,.14,.04,"#9aa3ad");hp.position.set(.41,.79,0);g.add(hp);
+  for(const z of[-.08,.08]){const pd=C.box(.1,.025,.05,"#22262b");pd.position.set(-.12,.3,z);g.add(pd);}
+  own(g);g.userData.wh=wh;return g;}
+function s6Sync(g,time){const B=g.bike,on=!!(B&&B.stage!=="wait"&&B.p&&g.ps.includes(B.p));
+  if(!R.bk){if(!on)return;R.bk=bikeModel();R.scene.add(R.bk);}
+  R.bk.visible=on;if(!on)return;const bx=X(B.x),bz=Z(B.y);R.bk.position.set(bx,0,bz);R.bk.rotation.set(0,0,0);
+  if(B.gr&&B.gr.res==null){const sd=B.gr.sd||1;R.bk.rotation.z=-sd*.06*B.tilt+Math.sin(time*18)*.01*B.tilt;}   // 굴러오는 동안 살짝 기울어 흔들린다
+  for(const w of R.bk.userData.wh)w.rotation.z=-B.x*S/.3;   // 굴러간 만큼 바퀴가 돈다
+  if(B.stage==="in")R.bk.rotation.y=Math.PI/2;}   // 문에서 끌고 들어오는 동안은 세로로   // 끌고 들어오는 동안은 주인 앞쪽으로
 function overlay(g,time){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.textBaseline="middle";
   const P=g.pl,SM=typeof stkMarks==="function"?stkMarks(g):[];   // v1.51 특수 승객 시험판 (index.html stkMarks)
@@ -1234,6 +1253,10 @@ function overlay(g,time){
     const x=clamp(q[0],140,W-140),y=clamp(q[1],140,H-170)-u*22;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(x,y);ctx.rotate(-.1);ctx.scale(pop,pop);ctx.font="900 "+(sm?36:hit?60:52)+"px "+FONT;ctx.textAlign="center";ctx.lineJoin="round";
     ctx.lineWidth=9;ctx.strokeStyle="#1f2a44";ctx.strokeText(m.txt,0,0);ctx.fillStyle=hit?"#F2B705":"#fff";ctx.fillText(m.txt,0,0);
     if(hit&&!sm&&u<.45){ctx.lineWidth=5;ctx.lineCap="round";for(let i=0;i<6;i++){const an=i/6*TAU+.3,r=48+u*100;ctx.beginPath();ctx.moveTo(Math.cos(an)*r,Math.sin(an)*r);ctx.lineTo(Math.cos(an)*(r+18),Math.sin(an)*(r+18));ctx.stroke();}}ctx.restore();}
+  for(const m of SM){if(m.k==="glint"){const q=proj(X(m.x),m.h,Z(m.y));if(!q)continue;const k=.7+.5*Math.abs(Math.sin(time*9));ctx.save();ctx.globalAlpha=.95;star5(ctx,q[0],q[1]-4,12*k,time*3);ctx.restore();}   // v1.51 2026-12-21 자전거: 굴러오기 직전 바퀴가 반짝
+    else if(m.k==="frag"){const u=Math.min(1,m.t/.45),sd=m.from,x0=W/2+sd*W*.5,y0=H*.58,x1=W/2+sd*W*.08,y1=H*.26,x=lerp(x0,x1,u)+sd*Math.sin(u*Math.PI)*-30,y=lerp(y0,y1,u)-Math.sin(u*Math.PI)*40;   // 피한 파편·국물: 날아온 쪽에서 머리 옆으로 스쳐 지나감
+      ctx.save();ctx.globalAlpha=u<.8?1:(1-u)/.2;ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+sd*40,y+28);ctx.stroke();
+      ctx.fillStyle=m.kind==="soup"?"#F28C28":"#efe9da";ctx.strokeStyle="#1f2a44";ctx.lineWidth=2;ctx.beginPath();if(m.kind==="soup"){for(let i=0;i<3;i++){ctx.moveTo(x+i*9*sd+5,y+i*6);ctx.arc(x+i*9*sd,y+i*6,5-i,0,TAU);}}else{ctx.ellipse(x,y,8,3.5,-.5*sd,0,TAU);}ctx.fill();ctx.stroke();ctx.restore();}}
   for(const m of SM)if(m.k==="breath"){const x=W/2,y=H/2+72,w=110;ctx.save();ctx.fillStyle="rgba(20,24,28,.72)";ctx.beginPath();ctx.roundRect(x-w/2-34,y-11,w+46,22,11);ctx.fill();   // 2차 냄새나는 승객: 남은 숨 (작은 게이지)
     ctx.font="800 12px "+FONT;ctx.textAlign="left";ctx.fillStyle="#fff";ctx.fillText("숨",x-w/2-24,y+1);ctx.fillStyle="#3a4656";ctx.beginPath();ctx.roundRect(x-w/2,y-4,w,8,4);ctx.fill();
     ctx.fillStyle=m.cd?"#8a949e":m.f<.3?"#E5484D":"#4FC3F7";ctx.beginPath();ctx.roundRect(x-w/2,y-4,Math.max(0,w*m.f),8,4);ctx.fill();
@@ -1362,6 +1385,7 @@ window.draw3D=function(time){
   const alive=new Set();
   for(const p of g.ps){if(p.state==="gone")continue;alive.add(p.id);syncPerson(p,dt,time,R.camPos.x,R.camPos.z,cfx,cfz);}
   for(const [id,u] of[...R.units])if(!alive.has(id))release(id,u);
+  if(typeof STICK_ON!=="undefined"&&STICK_ON)s6Sync(g,time);   // v1.51 2026-12-21 남은 여섯: 자전거
   syncMe(g,dt,time);soMe(g,P,dt,time);   // v1.5 01-4 눈치 순간: 내 몸이 좌석 쪽으로 기운다
   for(const o of R.rings)if(o.moved&&o.held!==R.frame&&o!==R.me.ring)restStrap(o);   // 아무도 쥐지 않은 고리는 제자리로
   {const zm=zoneMode(g);R.zoneG.visible=zm>0;if(zm)R.zoneG.userData.m.opacity=ZONE_A[zm];}   // 손잡이 영역 (20, 7단계): 늘 옅게(일시정지 설정으로 끔), 손잡이 키를 누르는 동안·흔들림 예고·튜토리얼·개발용은 진하게
