@@ -1075,6 +1075,7 @@ function devRng(key){let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charC
 function devFixWrap(tag,fn){   // 시드를 정한 개발용 런이면, 승객을 만드는 일(p 승강장, s 통근 시작, d 출발, a 도착, t 열차 보내기)을 하는 동안 무작위를 시드로 정한 흐름으로 바꾼다. 그 안에서 불리는 모든 뽑기가 따라온다. 평소에는 false (아무것도 하지 않는다)
   if(DEV_FIX.inner===tag){DEV_FIX.inner=null;return false;}   // fn이 다시 부른 본문: 그대로 돈다
   if(!(DEBUG&&run&&run.devSeed))return false;
+  if(!DEV_FIX.inner)PID=Math.ceil(PID/3000)*3000;   // 2026-12-21 오류 수정: 승객 번호의 나머지(id%2·%3·%5)가 하는 일·차림을 정한다. 번호는 계속 늘어나므로, 고정 구역에 들어갈 때마다 3000의 배수로 맞춰 앞에서 몇 명을 만들었든 같은 승객이 나오게 한다
   const st=(tag==="a"||tag==="d")&&G?G.st:0,key=[run.devSeed,run.week,run.day,run.leg,tag==="p"?0:run.trains||0,tag,st].join("|");   // 일·역마다 따로: 한 역에서 달라진 것이 다음 역으로 번지지 않는다
   const saved=Math.random,outer=DEV_FIX.inner,outerKey=DEV_FIX.key;Math.random=devRng(key);DEV_FIX.inner=tag;DEV_FIX.key=key;
   try{fn();}finally{Math.random=saved;DEV_FIX.inner=outer;DEV_FIX.key=outerKey;}

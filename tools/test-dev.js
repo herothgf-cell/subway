@@ -315,7 +315,7 @@ test("fix_skip_train_and_again",()=>{   // 열차 한 대 보내기 뒤에도, �
   const viaSkip=skew=>{const c=load({search:"?dev=1&base=1",store:realStore()});run(c,"for(let i=0;i<"+skew+";i++)Math.random()");
     run(c,"devStartScene({week:3,day:2,leg:'pm',door:-1,fix:42});skipTrain();startLeg(1)");return run(c,FIX_SNAP);};
   const s1=viaSkip(0);eq(s1,viaSkip(37),"보낸 다음 열차도 같다");eq(s1!==run(fixStart(42,0),FIX_SNAP),true,"보낸 열차는 처음 열차와 다르다");
-  const c=fixStart(42,0),first=run(c,FIX_SNAP);run(c,"for(let i=0;i<50;i++)Math.random();devStartScene(DEV.last)");eq(run(c,FIX_SNAP),first,"같은 상황 다시");});
+  const c=fixStart(42,0),first=run(c,FIX_SNAP);for(let k=0;k<3;k++){run(c,"for(let i=0;i<50;i++)Math.random();PID+="+k+";devStartScene(DEV.last)");eq(run(c,FIX_SNAP),first,"같은 상황 다시 (앞에서 승객을 "+k+"명 더 만들었어도)");}   /* 2026-12-21: 승객 번호의 나머지가 달라도 같다 (날짜에 따라 앞 장면의 승객 수가 달라 실패하던 것) */});
 test("fix_random_restored",()=>{const c=load({search:"?dev=1&base=1",store:realStore()});   // 고정 구역을 나오면 원래 무작위로 돌아온다
   run(c,"var __o=Math.random;devStartScene({week:3,day:2,leg:'pm',door:1,fix:42})");eq(run(c,"Math.random===__o"),true,"시작 뒤");
   run(c,"for(let i=0;i<3000&&G.st<2&&mode==='play';i++)update(1/30)");eq(run(c,"Math.random===__o"),true,"출발·도착 뒤");
