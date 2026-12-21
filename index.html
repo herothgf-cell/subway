@@ -2980,7 +2980,20 @@ const STICK={
   msN:14,msT:4,     // 다툼 말리기(번갈아 누르기): 4초 안에 A와 D를 번갈아 열네 번 (같은 키를 연달아 누른 것은 세지 않음). 창이 떠 있는 동안 W·A·S·D로 움직이지 않음
   // 위 셋에서 하위 세션이 정한 값 (기획자 확인 전)
   btLead:.8,        // 박자: 창이 뜬 뒤 첫 표시가 겹치기까지 (초, 간격과 같게). 고리는 앞 박자(첫째는 창이 뜬 때)부터 줄어든다
-  mgPost:.4         // 결과가 난 뒤 놀이 창이 그 모습(성공 초록 테두리 / 실패 흐림)으로 남아 있는 초
+  mgPost:.4,        // 결과가 난 뒤 놀이 창이 그 모습(성공 초록 테두리 / 실패 흐림)으로 남아 있는 초
+  // 2026-12-21 다음 여섯의 값 (기획자 승인 "모두 추천대로", 93 문서 7장 "다음 여섯의 값"): 성공·실패의 결과는 그 유형의 것 그대로, 놀이만 얹음
+  mgPts:10,         // 놀이 성공 포인트 (그 유형에 성공 포인트가 이미 있으면 겹쳐 주지 않음: 토하는 취객은 등 두드리기 +5P 그대로)
+  blT:5,blIn:2,blW:.3, // 취객 균형 잡기(A·D): 기대 오면 흔들리는 바늘을 가운데 칸(너비 30%)에 합쳐서 2초. 제한 5초. 성공하면 취객이 반대쪽으로 넘어가 떠남, 실패는 기댈 때 받는 것 그대로
+  vbN:3,vbGap:.6,vbWin:.15, // 토하는 취객(박자 맞추기, Space): 예고 2초 동안 등을 두드림. 세 번, 간격 0.6초, 허용 ±0.15초. 성공하면 토하지 않음
+  vgOff:3,          // 통로 판매(시선 돌리기, 마우스): 내민 물건에서 가운데 점을 3초 이어서 떼면 다음 사람에게 넘어감 (큰 소리 승객과 같은 방식)
+  clN:3,clGap:.6,clPts:5, // 구경거리 승객(박수, Space): 지나갈 때 박자에 맞춰 세 번, 간격 0.6초. 성공 +5P, 안 해도 틀려도 불이익 없음
+  wpN:6,            // 이유 있는 빈자리(번갈아 누르기, A·D): 번갈아 여섯 번 눌러 닦음. 시간 제한 없음
+  btR:1.5,          // 덧붙임: 박자 창의 원을 1.5배로 (바닥에 누운 승객·토하는 취객·박수). 덧붙임 하나 더: 시간 제한이 있는 놀이 창 아래의 남은 시간 줄
+  // 위에서 하위 세션이 정한 값 (기획자 확인 전)
+  blV:.6,blK:1.5,blFlip:[1.2,2], // 취객 바늘: 흔들리는 빠르기(게이지 반 폭/초)와 A·D를 누르고 있을 때 미는 빠르기, 흔들리는 쪽이 바뀌는 간격(초). 바늘은 초록 칸 끝에서 기대는 쪽으로 출발
+  vbLead:.6,        // 토하는 취객 박자: 창이 뜬 뒤 첫 박자까지 (초, 간격과 같게. 셋째 박자의 끝이 예고 2초 안에 듦)
+  clLead:.6,clWin:.15, // 박수: 창이 뜬 뒤 첫 박자까지(간격과 같게), 허용 폭(다른 박자와 같게). 창은 둘째 박자에 구경거리 승객이 내 앞을 지나도록 뜬다
+  elEarly:0         // 호통치는 어르신: "너무 일찍 감음" = 들여다보는 순간(게이지 끝의 초록) 전에 누름 (여유 0초. 지금의 자는 척 판정과 같음)
 };
 const stickOn=g=>STICK_ON&&!!g&&!g.tut;
 const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON||MIX_ON||DAY_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
@@ -3085,19 +3098,19 @@ function stkEnd(g,why){const s=g.stick;if(!s)return;g.stick=null;const p=s.p,P=g
   p.stkOn=false;p.fixed=!!p.stkFix0;p.bpWarn=false;p.vomW=false;g.stkBrKey=false;
   if(why==="car"||why==="tut"||!g.ps.includes(p))return;
   if(s.k==="vendor"){const v=g.vend;if(v&&v.p===p){v.hits=Math.max(1,v.hits);v.noHurt=1;}   // 바로 지나간다: 가던 쪽으로 끝까지 걸어가되 나를 밀어 다치게 하지 않는다
-    if(p.state==="vend"&&(why==="time"||why==="away"||why==="lost")){say(p,"다음 분~");p.bt=1.6;}return;}
+    if(p.state==="vend"&&(why==="time"||why==="away"||why==="lost"||why==="look")){say(p,"다음 분~");p.bt=1.6;}return;}
   if(p.state!=="standing")return;   // 취객이 빈자리로 감
   const dx=p.x-P.x,dy=p.y-P.y,d=hyp(dx,dy)||1,r=why==="front"?d+STICK.push:Math.max(d,s.k==="smell"?STICK.smR+24:64),h={x:P.x+dx/d*r,y:P.y+dy/d*r};constrain(h);   // 곁을 떠난다: 앞으로 멨으면 반걸음, 그 밖에는 본편 백팩(34)·취객(58)의 범위 밖으로
   p.hx=h.x;p.hy=h.y;p.wt=rand(3,6);
   if(why==="time"&&s.k==="drunk"){say(p,"(비틀비틀 멀어진다)");p.bt=2;}}
 function stkAct(ch){   // 띠에서 고른 것
   const g=G,s=g&&g.stick;if(!s||!s.att)return;const P=g.pl,p=s.p,per=p.per||"norm";s.used[ch]=1;
-  if(ch==="move"){stkGoAway(g,p);if(!s.fol)stkFollow(g,s);else stkEnd(g,"away");return;}   // 비키기로 센다
+  if(ch==="move"){s.bl=null;stkGoAway(g,p);if(!s.fol)stkFollow(g,s);else stkEnd(g,"away");return;}   // 비키기로 센다
   if(ch==="brace"){s.brace=true;say(P,"(다리에 힘을 준다)");P.bt=1.6;return;}
   if(ch==="talk"){say(P,"저기, 가방 좀 앞으로…");P.bt=2;   // 소심함·양보형·보통·지침은 앞으로 멘다. 뻔뻔함은 무시
     if(per==="bold"){say(p,"(못 들은 척)");p.bt=2;const n=STICK.bold*(1-.2*sk("face"));g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"못 들은 척 · 민폐 +"+Math.round(n)});return;}
     p.bpFront=true;say(p,pick(["아, 죄송해요","앗, 죄송합니다"]));p.bt=2;dex("backpack").ok++;saveProfile();stkEnd(g,"front");return;}
-  if(ch==="pat"){if(!s.vw)return;s.vw=null;p.vomW=false;say(P,"(등을 토닥토닥)");P.bt=1.8;addPts(STICK.vomPts,"등을 두드려 줌");sfx("good");stkEnd(g,"pat");say(p,pick(["(꿀꺽)… 휴우, 고마워~","(꿀꺽)… 살았다~"]));p.bt=2.2;return;}   // 4차: 토하지 않고 가라앉음, 붙는 시간이 끝남 (취객은 물러남)
+  if(ch==="pat"){if(!s.vw)return;s.vb=null;vomPat(g,s);return;}   // 4차: 토하지 않고 가라앉음, 붙는 시간이 끝남 (취객은 물러남). 2026-12-21부터 띠에는 없고 박자 맞추기 성공이 이 결과
   if(ch==="acc"){say(P,"아, 네네… 그러셨구나");P.bt=2;say(p,"그치? 내 말이~ (흐뭇)");p.bt=2.2;addPts(STICK.drPts,"받아 줌");s.dur*=.5;return;}   // 붙는 시간이 절반
   if(ch==="buy"){if(g.pts<STICK.buyP)return;g.pts-=STICK.buyP;g.stamina=Math.min(maxSta(),g.stamina+STICK.buySta);say(P,"하나 주세요");P.bt=2;say(p,"감사합니다~");p.bt=2;
     g.fx.push({x:P.x,y:P.y-26,t:0,txt:"샀다 · -"+STICK.buyP+"P · 체력 +"+STICK.buySta});sfx("good");stkEnd(g,"buy");return;}
@@ -3115,7 +3128,7 @@ function stkOpts(g){   // 붙어 있는 동안의 띠 선택지 (쓴 것은 빠�
   if(s.k==="drunk"&&!u.acc)o.push({t:"받아 주기 (한마디)",fn:()=>stkAct("acc")});
   if(!u.brace)o.push({t:"버티기",fn:()=>stkAct("brace")});
   o.push({t:"옮기기",fn:()=>stkAct("move")});
-  if(s.vw)o.push({t:"등을 두드려 주기 (+"+STICK.vomPts+"P)",hot:1,fn:()=>stkAct("pat")});   // 4차: 토하는 예고 동안 맨 뒤 번호에 노랗게 더해짐 (다른 선택지 번호는 그대로)
+  // 4차의 "등을 두드려 주기"(예고 동안 노랗게 더해지던 선택지)는 2026-12-21부터 박자 맞추기 창(Space)으로 바뀜
   return o;}
 function stkBand(g){const s=g.stick,o=stkOpts(g);if(!o)return "";const r=Math.max(0,1-s.t/s.dur);return `<span class="t">${STK_HEAD[s.k]}</span>${cbHtml(o)}${s.k==="smell"?`<span class="en"><kbd>Space</kbd>누르고 있으면 숨 참기</span>`:""}<i class="bar"><i style="width:${Math.round(r*20)*5}%"></i></i>`;}
 function stickTick(g,rdt,dt){   // 매 프레임 (update, 띠를 그리기 전)
@@ -3143,13 +3156,16 @@ function stickTick(g,rdt,dt){   // 매 프레임 (update, 띠를 그리기 전)
   const mv=g.ps.filter(q=>q.state!=="seated"),d=hyp(P.x-p.x,P.y-p.y);
   if(s.k==="smell")stkSmell(g,s,dt,d);   // 2차: 둘레 두 칸 안 체력 초당 -1 (숨을 참으면 없음), 자리를 뜨는 앉은 승객
   if(s.stage==="warn"){s.wt-=dt;if(s.k!=="smell")p.face=Math.atan2(P.y-p.y,P.x-p.x);if(s.wt<=0){s.stage="come";s.ct=0;s.wEnd=s.it;}return;}   // 예고: 이쪽을 향해 선다 (냄새나는 승객은 무심하게)
-  if(s.vw){s.vw.t-=dt;s.vw.it+=rdt;p.face=Math.atan2(P.y-p.y,P.x-p.x);if(s.vw.t<=0)vomDo(g,s);return;}   // 4차 토하는 취객의 예고 2초: 그 자리에서 입을 막고 비틀거린다. 이 동안 비켜도 따라옴으로 세지 않는다
+  if(s.vw){s.vw.t-=dt;s.vw.it+=rdt;p.face=Math.atan2(P.y-p.y,P.x-p.x);
+    if(s.vb){const b=s.vb;b.t+=dt;if(d>STICK.away)s.vb=null;else if(mgBeatLate(b)){b.res="bad";mgPostSet(g,"beat",b);s.vb=null;sfx("tick");}}   // 2026-12-21 등 두드리기 박자: 비켜 멀어지면 창만 닫힘, 박자를 놓치면 실패 (예고는 그대로)
+    if(s.vw&&s.vw.t<=0)vomDo(g,s);return;}   // 4차 토하는 취객의 예고 2초: 그 자리에서 입을 막고 비틀거린다. 이 동안 비켜도 따라옴으로 세지 않는다
   if(s.att){s.t+=dt;if(s.t>=s.dur){stkEnd(g,"time");return;}}
-  if(s.att&&s.vom&&!s.vom.done&&s.t>=s.vom.at){s.vom.done=1;s.vw={t:STICK.vomWarn,it:0};p.vomW=true;say(p,"우욱…");p.bt=STICK.vomWarn;sfx("tick");return;}
+  if(s.att&&s.vom&&!s.vom.done&&!s.bl&&s.t>=s.vom.at){s.vom.done=1;s.vw={t:STICK.vomWarn,it:0};p.vomW=true;say(p,"우욱…");p.bt=STICK.vomWarn;sfx("tick");
+    if(d<=STICK.away){s.vb=mgBeatSt(STICK.vbN,STICK.vbGap,STICK.vbLead,STICK.vbWin,"등을 토닥토닥");mgTipSet(g,"beat",s.vb);}return;}   // 2026-12-21: 예고 동안 박자 맞추기 창 (균형 잡기 중이면 끝난 뒤에)
   if(s.k==="drunk"&&s.att&&(s.seatT=(s.seatT||0)-dt)<=0){s.seatT=.4;   // 붙어 있는 동안 둘레에 빈자리가 나면 취객이 먼저 앉으러 간다 → 끝
     let best=null,bd=STICK.drSeatR;for(const o of g.seats){if(!seatFree(o)||spSeat(o)||o.tut||(g.so&&g.so.s===o))continue;const e=hyp(p.x-o.fx,p.y-o.fy);if(e<bd){bd=e;best=o;}}
     if(best){stkEnd(g,"seat");commitSeat(p,best);say(p,pick(["(비틀비틀) 어, 자리다~","(빈자리로 휘청휘청)"]));p.bt=2.2;return;}}   // 눈치 보던 다른 승객보다 먼저 (commitSeat이 그들을 물린다)
-  if(s.stage==="come"){s.ct+=dt;
+  if(s.stage==="come"){s.ct+=dt;s.bl=null;   // 2026-12-21: 떨어져 다시 오는 동안 균형 잡기는 결과 없이 닫힘
     if(!s.an&&d<60&&!(s.my>0))s.an=stkAnchor(g,s);   // 가까이 오고 내가 멈춰 있으면 설 자리를 정한다 (그 전에는 내 쪽으로 따라온다)
     const a=s.an||stkAnchor(g,s);
     if(s.k==="vendor"&&s.an&&s.inRow&&!s.vp&&hyp(p.x-a.x,p.y-a.y)<40){s.vp=1;const h={x:P.x,y:a.y+(Math.sign(MID_Y-a.y)||1)*(STICK.near-2)};constrain(h);s.pg={x:h.x-P.x,y:h.y-P.y,t:.2};s.push=.8;say(P,pick(["윽","어어"]));stkHurt(g,STICK.vnDmg,"툭!",stkAt(P,p));}   // 판매원이 내 앞(좌석 쪽)에 서며 나는 통로 쪽으로 반걸음. 2차: 밀 때마다 -3
@@ -3170,10 +3186,12 @@ function stickTick(g,rdt,dt){   // 매 프레임 (update, 띠를 그리기 전)
         if(s.dodge>=STICK.dodge2){p.bpFront=true;say(p,pick(["아, 죄송해요","앗, 제 가방이…"]));p.bt=2;dex("backpack").ok++;saveProfile();stkEnd(g,"front");return;}}   // 두 번 피하면 알아채고 가방을 앞으로 멤
       else stkPush(g,s,"bp");}}   // 초록 칸 밖에서 눌렀거나 안 누름: 실패
   else if(s.k==="smell"){}   // 곁에 서 있기만 한다 (무심함)
+  else if(s.k==="drunk"&&s.bl){p.face=Math.atan2(P.y-p.y,P.x-p.x);balTick(g,s,rdt);}   // 2026-12-21 균형 잡기 동안은 말 걸기·기대기 차례가 멈춘다
   else{p.face=Math.atan2(P.y-p.y,P.x-p.x);s.act-=dt;
     if(s.k==="drunk"&&s.act<=0){s.act=rand(STICK.drAct[0],STICK.drAct[1]);s.n=(s.n||0)+1;
       if(s.n%2){say(p,pick(STK_TALK));p.bt=2.8;}   // 말을 거는 동안 말풍선이 앞을 가린다
-      else{say(p,pick(["(어깨에 기댄다)","(털썩 기댄다)"]));p.bt=1.6;stkPush(g,s,"lean");}}   // 기댈 때 밀림. 체력은 본편 취객 곁(초당 -0.5)만
+      else{say(p,pick(["(어깨에 기댄다)","(털썩 기댄다)"]));p.bt=1.6;const dr=pick([-1,1]);s.bl={t:0,v:dr*STICK.blW,dir:dr,ft:rand(STICK.blFlip[0],STICK.blFlip[1]),in:0,res:null};mgTipSet(g,"bal",s.bl);sfx("tick");}}   // 2026-12-21 기대 오면 균형 잡기(A·D). 실패하면 기댈 때 밀림(지금 그대로). 체력은 본편 취객 곁(초당 -0.5)만
+    else if(s.k==="vendor"&&s.att&&vendGaze(g,s,dt))return;   // 2026-12-21 시선 돌리기: 내민 물건에서 가운데 점을 3초 떼면 다음 사람에게
     else if(s.k==="vendor"&&s.act<=0){s.act=rand(3,4);say(p,pick(STK_OFFER));p.bt=2.4;}
     else if(s.k==="loud"&&s.act<=0){s.act=STICK.lTalk;say(p,pick(LOUD_TALK));p.bt=STICK.lTalk;}}   // 5차: 잔소리 (큰 말풍선은 game3d.js)
 }
@@ -3192,35 +3210,79 @@ function stkLeave(g,p){   // 냄새에 둘레의 앉은 승객이 못 참고 일
   let f=freeSpot(null);for(let i=0;i<6&&hyp(f.x-p.x,f.y-p.y)<160;i++)f=freeSpot(null);q.hx=f.x;q.hy=f.y;q.wt=99;q.cool=10;   // 냄새에서 먼 곳에 선다
   say(q,pick(["(못 참고 일어난다)","(코를 막고 자리를 뜬다)"]));q.bt=2;seatOpen(s);return true;}
 function stkSpace(g,down,rep){   // 2차: 타이밍 놀이·숨 참기가 떠 있는 동안의 Space (키 정리 2026-12-18: 시험판에서 Space는 손잡이가 아니라 타이밍과 숨 전용)
-  if(!stickOn(g)||g.nap||g.pl.seat)return false;const s=g.stick,t=g.thr,L=g.lie,F=g.flr;
+  if(!stickOn(g)||g.nap)return false;const s=g.stick,t=g.thr,L=g.lie,F=g.flr,C=g.show&&g.show.cl;
+  if(g.pl.seat){if(!C)return false;if(down&&!rep)showClap(g);return true;}   // 2026-12-21 박수는 앉아서도
   if(down&&!rep){
     if(L&&L.hr&&!L.hr.hold&&L.hr.res==null){L.hr.hold=true;L.used.coat=1;sfx("tick");return true;}   // 겉옷(누르다 떼기): 누르기 시작. 떼는 것은 stkSpaceUp. 이때부터 다시 쓸 수 없음
     if(F&&F.bt){flrBeat(g,F);return true;}   // 박자 맞추기: 고리가 원에 겹칠 때 누르면 한 발, 폭 밖이면 밟음
     if(s&&s.k==="backpack"&&s.stage==="on"&&s.nd&&s.nd.res==null){const u=s.nd.u;s.nd.res=u>=STICK.ndG[0]&&u<=STICK.ndG[1]?"ok":"bad";sfx("tick");return true;}   // 바늘: 초록 칸에서 누르면 피함, 밖에서 누르면 그 차례는 실패
-    if(t&&t.stage==="fly"&&t.blk&&t.ring&&t.ring.res==null){t.ring.res=t.ft/t.T>=1-STICK.rgWin?"ok":"bad";sfx("tick");return true;}}   // 원: 겹칠 때 누르면 쳐냄
-  if(L&&L.hr&&L.hr.hold||F&&F.bt)return true;   // 누르고 있는 동안의 키 되풀이는 삼킨다
+    if(t&&t.stage==="fly"&&t.blk&&t.ring&&t.ring.res==null){t.ring.res=t.ft/t.T>=1-STICK.rgWin?"ok":"bad";sfx("tick");return true;}   // 원: 겹칠 때 누르면 쳐냄
+    if(s&&s.vw&&s.vb){vomBeat(g,s);return true;}   // 2026-12-21 토하는 취객: 박자에 맞춰 등을 두드림
+    if(C){showClap(g);return true;}}   // 2026-12-21 구경거리 승객: 박수
+  if(L&&L.hr&&L.hr.hold||F&&F.bt||s&&s.vb||C)return true;   // 누르고 있는 동안의 키 되풀이는 삼킨다
   if(s&&s.k==="smell"&&s.stage!=="warn"){if(down&&!rep&&!(g.stkBr&&g.stkBr.cd>0))g.stkBrKey=true;return true;}   // 숨 참기 (뗄 때는 keyup)
   return false;}
 function stkSpaceUp(g){   // keyup·blur: 겉옷을 누르고 있었으면 뗀 그 높이로 결과 (초록 70~88%면 성공)
   const L=g&&g.lie,h=L&&L.hr;if(!STICK_ON||!h||!h.hold||h.res!=null)return;
   h.hold=false;h.res=h.v>=STICK.hrG[0]&&h.v<=STICK.hrG[1]?"ok":"bad";sfx("tick");lieResolve(g,"coat");}
 /* 놀이 창 (2026-12-18 미니게임 바꾸기 셋): 백팩 바늘과 같은 자리·같은 틀. 왼쪽 한 줄 글, 가운데 게이지, 오른쪽 키. 초록은 늘 "지금 하면 좋은 때" */
-const MG_TIP={hold:"Space를 누르고 있다가 초록에서 떼기",beat:"고리가 겹칠 때마다 Space",mash:"A와 D를 번갈아 빠르게"};
+const MG_TIP={hold:"Space를 누르고 있다가 초록에서 떼기",beat:"고리가 겹칠 때마다 Space",mash:"A와 D를 번갈아 빠르게",bal:"A·D를 누르고 있어 바늘을 초록 칸에",gaze:"마우스로 가운데 점을 물건에서 떼고 있기",shut:"초록이 되면 S를 누르고, 다 찰 때까지 떼지 않기"};   // 2026-12-21: 균형 잡기·시선 돌리기·눈 감고 버티기
 function mgTipSet(g,k,st){g.mgSeen=g.mgSeen||{};if(!g.mgSeen[k]){g.mgSeen[k]=1;st.tip=1;}}   // 처음 만나는 형태에는 창 위에 한 줄 안내 (통근에서 한 번)
 function mgPostSet(g,k,st){g.mgPost={k,st:Object.assign({},st),t:STICK.mgPost};}   // 결과가 난 뒤 잠깐 그 모습으로 남긴다
-function mgHtml(g,k,st,post){const pc=v=>(v*100).toFixed(1)+"%",res=st.res,cls=res==="bad"?" dim":res==="ok"?" go":"";let h="";
+/* 2026-12-21 다음 여섯 (기획자 승인): 취객 균형 잡기, 토하는 취객 박자, 통로 판매 시선 돌리기, 구경거리 승객 박수, 호통치는 어르신 눈 감고 버티기, 이유 있는 빈자리 번갈아 닦기 */
+const mgBeatSt=(n,gap,lead,win,ttl)=>({t:0,hit:0,res:null,n,gap,lead,win,ttl});   // 박자 놀이 (바닥에 누운 승객의 틀을 셋·간격을 바꿔 씀)
+function mgBeat(b){if(Math.abs(b.t-(b.lead+b.hit*b.gap))>b.win)return "bad";b.hit++;return b.hit>=b.n?"ok":"step";}   // Space: 겹치는 순간 앞뒤 허용 폭 안이면 한 박자
+const mgBeatLate=b=>b.t>b.lead+b.hit*b.gap+b.win;   // 지금 박자를 안 누르고 지나감
+function balTick(g,s,rdt){const b=s.bl,P=g.pl,p=s.p;b.t+=rdt;   // 취객 균형 잡기: 바늘이 기대는 쪽으로 흔들리고, A·D를 누르고 있으면 그쪽으로 민다. 가운데 칸에 있던 시간을 합쳐 2초면 성공
+  if((b.ft-=rdt)<=0){b.ft=rand(STICK.blFlip[0],STICK.blFlip[1]);b.dir=-b.dir;}
+  const u=(keys.KeyD?1:0)-(keys.KeyA?1:0);b.v=clamp(b.v+(b.dir*STICK.blV+u*STICK.blK)*rdt,-1,1);
+  if(Math.abs(b.v)<=STICK.blW)b.in+=rdt;
+  if(b.in>=STICK.blIn){b.res="ok";mgPostSet(g,"bal",b);s.bl=null;say(P,"(영차, 균형을 잡는다)");P.bt=1.6;say(p,pick(["어어~ (반대쪽으로 휘청)","어이쿠~ (비틀비틀 멀어진다)"]));p.bt=2.2;
+    stkWord(g,"휘청~",{x:p.x,y:p.y,h:1.3},"ok");addPts(STICK.mgPts,"균형 잡기");sfx("good");stkEnd(g,"bal");return;}   // 성공: 취객이 반대쪽으로 넘어가 떠남 (붙는 시간이 끝남)
+  if(b.t>=STICK.blT){b.res="bad";mgPostSet(g,"bal",b);s.bl=null;sfx("tick");stkPush(g,s,"lean");}}   // 실패: 기댈 때 받는 것 그대로 (버티기·손잡이면 버팀, 아니면 반걸음 밀리고 -4)
+const balNow=g=>STICK_ON&&!!g&&!!g.stick&&!!g.stick.bl;   // 균형 잡기 동안: W·A·S·D로 움직이지 않음 (A·D는 바늘을 민다)
+function vomBeat(g,s){const r=mgBeat(s.vb);sfx("tick");   // 토하는 취객: 예고 동안 박자에 맞춰 등을 두드림
+  if(r==="step")return;s.vb.res=r;mgPostSet(g,"beat",s.vb);s.vb=null;if(r==="ok")vomPat(g,s);}   // 틀리면 창만 닫히고 예고는 그대로 (끝나면 토함. 비키기는 그대로)
+function vomPat(g,s){const P=g.pl,p=s.p;s.vw=null;p.vomW=false;say(P,"(등을 토닥토닥)");P.bt=1.8;addPts(STICK.vomPts,"등을 두드려 줌");sfx("good");stkEnd(g,"pat");say(p,pick(["(꿀꺽)… 휴우, 고마워~","(꿀꺽)… 살았다~"]));p.bt=2.2;}   // 4차의 "등을 두드려 주기" 결과 그대로: 토하지 않고 가라앉음, +5P, 붙는 시간이 끝남
+function vendGaze(g,s,dt){const P=g.pl,p=s.p;   // 통로 판매 시선 돌리기: 가운데 점(시선)이 내민 물건(판매원 쪽)에서 큰 소리 승객의 얼굴 폭만큼 벗어난 채 3초
+  if(Math.abs(angDiff(Math.atan2(p.y-P.y,p.x-P.x),P.gaze))<STICK.lFaceA)s.vOff=0;else s.vOff=(s.vOff||0)+dt;
+  if(s.vOff<STICK.vgOff)return false;
+  mgPostSet(g,"gaze",{f:1,res:"ok"});say(P,"(눈을 돌린다)");P.bt=1.4;addPts(STICK.mgPts,"시선 돌리기");sfx("good");stkEnd(g,"look");return true;}   // 성공: 다음 사람에게 넘어감
+function showClap(g){const S=g.show,c=S.cl,r=mgBeat(c);sfx("tick");   // 구경거리 승객 박수
+  if(r==="step")return;c.res=r;mgPostSet(g,"beat",c);S.cl=null;S.clDone=1;
+  if(r==="ok"){const P=g.pl;say(P,"(짝짝짝!)");P.bt=1.4;stkWord(g,"짝짝짝!",{x:P.x,y:P.y,h:1.5},"ok");if(S.p){say(S.p,pick(["감사합니다~!","호응 감사요~!"]));S.p.bt=1.8;}addPts(STICK.clPts,"박수");sfx("good");}}   // 틀려도 불이익 없음
+function eldSUp(g,E){const f=E.fk;f.hold=false;g.fakeT=0;if(f.res==null&&E.stage==="front"){f.res="bad";mgPostSet(g,"shut",{f:E.f,res:"bad"});say(g.pl,"(앗, 눈을 떴다…)");g.pl.bt=1.4;}}   // 게이지가 다 차기 전에 뜸: 들킴 (호통 때 두 배, 지금의 자는 척 들킴 그대로)
+function stainMashKey(g,code,rep){   // 이유 있는 빈자리 닦기(번갈아 누르기): A·D를 번갈아 (같은 키를 연달아 누른 것은 세지 않음). W·S는 그만두기. 창이 떠 있는 동안 움직이지 않음
+  const w=g&&g.wipe,m=w&&w.ms;if(!STICK_ON||!m||g.pl.seat||!["KeyW","KeyA","KeyS","KeyD"].includes(code))return false;if(rep)return true;
+  if(code==="KeyW"||code==="KeyS"){g.wipe=null;sfx("tick");return true;}
+  if(code===m.last)return true;m.last=code;m.n++;sfx("tick");
+  if(m.n>=m.N){m.res="ok";mgPostSet(g,"mash",m);stainDone(g);}
+  return true;}
+function stainDone(g){const t=g.stain,s=t&&t.s,P=g.pl;g.wipe=null;if(!s)return;s.stain=false;s.yg=false;g.stain=null;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"닦았다 · 보통 자리"});addPts(STICK.mgPts,"얼룩 닦기");sfx("good");trySit(s,true);}   // 다 닦으면 그대로 앉는다 (지금 그대로) + 놀이 성공 포인트
+const stainPinNow=g=>STICK_ON&&!!g&&!!g.wipe&&!!g.wipe.ms;
+const eldShutOn=g=>{const E=g&&g.eld,P=g&&g.pl;return !!(STICK_ON&&E&&E.stage==="front"&&P.seat&&P.seat===E.s&&!g.so&&!g.se&&!(g.yieldEv&&g.yieldEv.active)&&(!E.used.fake||E.fk&&E.fk.hold&&E.fk.res==null));};   // 어르신 앞: 누르기 전과 누르고 있는 동안 창 (결과가 나면 0.4초 그 모습)
+function mgHtml(g,k,st,post){const pc=v=>(v*100).toFixed(1)+"%",res=st.res,cls=res==="bad"?" dim":res==="ok"?" go":"";let h="",tl=null;   // tl: 남은 시간 (0~1, 시간 제한이 있는 놀이만)
   if(k==="hold"){const [a,b]=STICK.hrG;   // 누르다 떼기: 파란 채움이 겉옷이 내려간 만큼, 흰 선이 지금 높이
-    h=`<span class="t">겉옷을 내린다</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(st.v)}"></i><i class="z2" style="left:${pc(a)};width:${pc(b-a)}"></i>${st.v>0?`<i class="nd" style="left:${pc(st.v)}"></i>`:""}</span><kbd>${st.hold?"Space 떼기":"Space"}</kbd>`;}
-  else if(k==="beat"){const n=STICK.btN,gap=STICK.btGap,r0=9,r1=17,W=34,cx=i=>r1+2+i*W;let c="";   // 박자: 원 둘. 지금 박자의 노란 고리가 줄어들어 원에 겹친다. 겹치는 폭 안이면 원이 초록
-    for(let i=0;i<n;i++){const due=STICK.btLead+i*gap,x=cx(i);
+    h=`<span class="t">겉옷을 내린다</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(st.v)}"></i><i class="z2" style="left:${pc(a)};width:${pc(b-a)}"></i>${st.v>0?`<i class="nd" style="left:${pc(st.v)}"></i>`:""}</span><kbd>${st.hold?"Space 떼기":"Space"}</kbd>`;
+    if(!st.hold&&st.res==null)tl=1-(st.w||0)/STICK.hrWait;}   // 2026-12-21 남은 시간 줄: 누르기 전 6초 기다림
+  else if(k==="beat"){const R=STICK.btR,n=st.n||STICK.btN,gap=st.gap||STICK.btGap,lead=st.lead!=null?st.lead:STICK.btLead,win=st.win||STICK.btWin,r0=9*R,r1=17*R,W=34*R,sw=(2.5*R).toFixed(2),cx=i=>r1+2+i*W;let c="";   // 박자: 지금 박자의 노란 고리가 줄어들어 원에 겹친다. 겹치는 폭 안이면 원이 초록. 2026-12-21 원을 1.5배로, 박자 수·간격은 놀이마다
+    for(let i=0;i<n;i++){const due=lead+i*gap,x=cx(i);
       if(i<st.hit)c+=`<circle cx="${x}" cy="${r1+1}" r="${r0}" fill="#fff"/>`;
-      else if(i===st.hit){const now=!post&&Math.abs(st.t-due)<=STICK.btWin,fill=post&&res==="bad"?"#E5484D":now?"#18b25a":"none";
-        c+=`<circle cx="${x}" cy="${r1+1}" r="${r0}" fill="${fill}" stroke="#fff" stroke-width="2.5"/>`;
-        if(!post){const k2=clamp((due-st.t)/gap,0,1);c+=`<circle cx="${x}" cy="${r1+1}" r="${(r0+(r1-r0)*k2).toFixed(1)}" fill="none" stroke="#F2B705" stroke-width="2.5"/>`;}}
-      else c+=`<circle cx="${x}" cy="${r1+1}" r="${r0}" fill="none" stroke="#fff" stroke-width="2.5" opacity=".5"/>`;}
-    const w=cx(n-1)+r1+2;h=`<span class="t">한 발, 또 한 발</span><svg class="bt${cls}" width="${w}" height="${2*r1+2}" viewBox="0 0 ${w} ${2*r1+2}">${c}</svg><kbd>Space</kbd>`;}
+      else if(i===st.hit){const now=!post&&Math.abs(st.t-due)<=win,fill=post&&res==="bad"?"#E5484D":now?"#18b25a":"none";
+        c+=`<circle cx="${x}" cy="${r1+1}" r="${r0}" fill="${fill}" stroke="#fff" stroke-width="${sw}"/>`;
+        if(!post){const k2=clamp((due-st.t)/gap,0,1);c+=`<circle cx="${x}" cy="${r1+1}" r="${(r0+(r1-r0)*k2).toFixed(1)}" fill="none" stroke="#F2B705" stroke-width="${sw}"/>`;}}
+      else c+=`<circle cx="${x}" cy="${r1+1}" r="${r0}" fill="none" stroke="#fff" stroke-width="${sw}" opacity=".5"/>`;}
+    const w=cx(n-1)+r1+2;h=`<span class="t">${st.ttl||"한 발, 또 한 발"}</span><svg class="bt${cls}" width="${w}" height="${2*r1+2}" viewBox="0 0 ${w} ${2*r1+2}">${c}</svg><kbd>Space</kbd>`;}
   else if(k==="mash"){const nx=st.last==="KeyA"?"KeyD":st.last==="KeyD"?"KeyA":null;   // 번갈아 누르기: 채운 만큼 파랗게. 다음에 누를 키가 노랗다
-    h=`<span class="t">둘을 떼어 놓는다</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(Math.min(1,st.n/STICK.msN))}"></i></span><kbd${!post&&nx==="KeyA"?' class="on"':""}>A</kbd><kbd${!post&&nx==="KeyD"?' class="on"':""}>D</kbd>`;}
+    h=`<span class="t">${st.ttl||"둘을 떼어 놓는다"}</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(Math.min(1,st.n/(st.N||STICK.msN)))}"></i></span><kbd${!post&&nx==="KeyA"?' class="on"':""}>A</kbd><kbd${!post&&nx==="KeyD"?' class="on"':""}>D</kbd>`;
+    if(st.lim)tl=1-st.t/st.lim;}   // 다툼 말리기 4초 (얼룩 닦기는 제한 없음)
+  else if(k==="bal"){const x=v=>(v+1)/2,w=STICK.blW,nx=st.v>w*.5?"KeyA":st.v<-w*.5?"KeyD":null;   // 2026-12-21 균형 잡기: 가운데 초록 칸, 흰 바늘. 아래 가는 파란 채움이 칸 안에 있던 시간(합쳐서 2초). 바늘을 가운데로 밀 키가 노랗다
+    h=`<span class="t">균형 잡기</span><span class="gz${cls}"><i class="z2" style="left:${pc(x(-w))};width:${pc(x(w)-x(-w))}"></i><i class="z5" style="left:0;top:auto;height:4px;width:${pc(Math.min(1,st.in/STICK.blIn))}"></i><i class="nd" style="left:${pc(x(st.v))}"></i></span><kbd${!post&&nx==="KeyA"?' class="on"':""}>A</kbd><kbd${!post&&nx==="KeyD"?' class="on"':""}>D</kbd>`;
+    tl=1-st.t/STICK.blT;}
+  else if(k==="gaze")h=`<span class="t">시선 돌리기</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(Math.min(1,st.f))}"></i></span><span class="en">가운데 점을 물건에서 ${STICK.vgOff}초 떼기</span>`;   // 2026-12-21 통로 판매: 얼마나 이어서 뗐는지 (큰 소리 승객 창과 같은 모양, 채움은 파랑)
+  else if(k==="shut"){const w=1-STICK.elWin;   // 2026-12-21 눈 감고 버티기: 파란 채움이 호통 게이지, 끝의 초록 칸이 들여다보는 순간 (그때 감기 시작해 다 찰 때까지 누르고 있기)
+    h=`<span class="t">눈 감고 버티기</span><span class="gz${cls}"><i class="z5" style="left:0;width:${pc(Math.min(1,st.f))}"></i><i class="z2" style="left:${pc(w)};width:${pc(1-w)}"></i><i class="nd" style="left:${pc(Math.min(1,st.f))}"></i></span><kbd>${st.hold?"S 떼지 않기":"S"}</kbd>`;}
+  if(tl!=null&&!post)h+=`<i class="tl"><i style="width:${pc(clamp(tl,0,1))}"></i></i>`;   // 2026-12-21 덧붙임: 창 아래 줄어드는 가는 줄
   if(st.tip&&!post)h+=`<span class="tip">${MG_TIP[k]}</span>`;
   return h;}
 let stkGLast="";
@@ -3232,7 +3294,13 @@ function stkGUI(g){   // 2차 백팩 바늘 게이지: 눈치 순간 게이지(#
   else if(on&&L&&L.hr)h=mgHtml(g,"hold",L.hr);
   else if(on&&F&&F.bt)h=mgHtml(g,"beat",F.bt);
   else if(on&&Bw&&Bw.stage==="fight"&&Bw.ms)h=mgHtml(g,"mash",Bw.ms);
-  else if(on&&g.mgPost)h=mgHtml(g,g.mgPost.k,g.mgPost.st,true);
+  else if(on&&s&&s.k==="drunk"&&s.bl)h=mgHtml(g,"bal",s.bl);   // 2026-12-21 다음 여섯
+  else if(on&&s&&s.vw&&s.vb)h=mgHtml(g,"beat",s.vb);
+  else if(on&&s&&s.k==="vendor"&&s.att&&s.stage==="on"){if(!s.vgTip){s.vgTip={};mgTipSet(g,"gaze",s.vgTip);}h=mgHtml(g,"gaze",{f:(s.vOff||0)/STICK.vgOff,res:null,tip:s.vgTip.tip});}
+  else if(on&&g.wipe&&g.wipe.ms)h=mgHtml(g,"mash",g.wipe.ms);
+  else if(g&&mode==="play"&&g.show&&g.show.cl)h=mgHtml(g,"beat",g.show.cl);   // 박수는 앉아서도
+  else if(g&&mode==="play"&&eldShutOn(g)){const E=g.eld;if(!E.shTip){E.shTip={};mgTipSet(g,"shut",E.shTip);}h=mgHtml(g,"shut",{f:E.f,hold:!!(E.fk&&E.fk.hold),res:null,tip:E.shTip.tip});}   // 앉아 있을 때
+  else if(g&&mode==="play"&&g.mgPost&&(on||g.pl.seat&&["beat","shut"].includes(g.mgPost.k)))h=mgHtml(g,g.mgPost.k,g.mgPost.st,true);
   if(!h&&g&&loudOn(g)&&mode==="play"){const s=g.stick,f=Math.min(1,(s.lOff||0)/STICK.loudOff);   // 5차: 얼마나 뗐는지
     h=`<span class="t">시선 돌리기</span><span class="gz"><i class="z2" style="left:0;width:${(f*100).toFixed(1)}%"></i></span><span class="en">가운데 점을 얼굴에서 ${STICK.loudOff}초 떼기${s.lFol<STICK.loudFollow?" · 얼굴이 따라옴 "+s.lFol+"/"+STICK.loudFollow:""}</span>`;}
   if(h===stkGLast)return;stkGLast=h;el.style.display=h?"flex":"none";if(h)el.innerHTML=h;}
@@ -3326,9 +3394,10 @@ function stainTick(g,rdt){const t=g.stain;if(!t)return;const s=t.s,P=g.pl;
     if(c.length){const q=pick(c);say(q,pick(["(흘끗… 외면)","(으…)","(저긴 좀…)"]));q.bt=2;q.face=Math.atan2(q.y-s.y,q.x-s.x);}}
   const w=g.wipe;if(!w)return;   // 닦기: 그 자리 앞에서 E를 누르고 있는 동안
   if(P.seat||g.so||hyp(P.x-s.fx,P.y-s.fy)>40){g.wipe=null;return;}
-  if(keys.KeyE){w.t+=rdt;if(w.t>=STICK.wipeT){g.wipe=null;s.stain=false;s.yg=false;g.stain=null;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"닦았다 · 보통 자리"});sfx("good");trySit(s,true);}return;}   // 다 닦으면 그대로 앉는다
-  g.wipe=null;if(w.t<STICK.wipeTap)trySit(s,true);}   // 짧게 눌렀다 뗌 = 앉기 (철퍽). 그 사이에 떼면 닦기만 그만둔다
-function stainE(){const g=G,t=g&&g.stain,P=g&&g.pl;if(!STICK_ON||!t||!t.s.stain||P.seat||g.so||g.wipe)return false;if(nearestFreeSeat()!==t.s)return false;g.wipe={t:0};return true;}   // E: 얼룩 자리면 길게 누르는지 본다
+  if(w.ms)return;   // 2026-12-21 번갈아 누르기 창이 떠 있다 (A·D는 stainMashKey)
+  if(keys.KeyE){w.t+=rdt;if(w.t>=STICK.wipeTap){w.ms={n:0,last:null,res:null,N:STICK.wpN,ttl:"얼룩을 닦는다"};mgTipSet(g,"mash",w.ms);g.stkGo=null;sfx("tick");}return;}   // 2026-12-21: E를 짧게 누르고 떼면 앉기(지금 그대로), 그보다 길게 누르면 번갈아 누르기 창 (E 길게 2초 대신)
+  g.wipe=null;if(w.t<STICK.wipeTap)trySit(s,true);}   // 짧게 눌렀다 뗌 = 앉기 (철퍽)
+function stainE(){const g=G,t=g&&g.stain,P=g&&g.pl;if(!STICK_ON||!t||!t.s.stain||P.seat||g.so)return false;if(g.wipe)return !!g.wipe.ms;if(nearestFreeSeat()!==t.s)return false;g.wipe={t:0};return true;}   // E: 얼룩 자리면 길게 누르는지 본다 (2026-12-21: 닦는 창이 떠 있는 동안의 E는 삼킨다)
 function stainSit(g,s){const P=g.pl,t=g.stain;   // 모르고 앉음: "철퍽", 체력 -8, 앉지 못하고 바로 일어남 (쉬는 효과 없음). 옷이 젖어 민폐 +5 한 번
   stkHurt(g,STICK.stainDmg,"철퍽!",{x:s.x,y:s.y,h:.75});say(P,pick(["으악, 젖었다!","엇, 축축해…!"]));P.bt=2;
   if(t&&!t.wet){t.wet=true;const n=STICK.stainNuis*(1-.2*sk("face"));g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"옷이 젖음 · 민폐 +"+Math.round(n)});}
@@ -3510,10 +3579,13 @@ function showTick(g,rdt,dt){const P=g.pl,S=g.show;if(!S)return;
     return;}
   if(S.stage!=="walk")return;const p=S.p;S.t+=dt;const f=Math.min(1,S.t/STICK.showT);
   p.x=p.hx=lerp(S.x0,S.x1,f);p.y=p.hy=MID_Y;p.face=S.dir>0?0:Math.PI;g.showLook={x:p.x,y:p.y,p};   // 승객들의 고개가 따라간다 (game3d.js)
+  if(S.cl){const c=S.cl;c.t+=rdt;if(mgBeatLate(c)){if(c.hit){c.res="bad";mgPostSet(g,"beat",c);}S.cl=null;S.clDone=1;}}   // 박수: 박자를 놓치면 창이 닫힘 (안 눌렀으면 결과 없이. 불이익 없음)
+  else if(!S.clDone&&!P.into&&!g.nap&&mode==="play"){const v=Math.abs(S.x1-S.x0)/STICK.showT,ah=(P.x-p.x)*S.dir;if(ah>0&&ah<=v*(STICK.clLead+STICK.clGap)){S.cl=mgBeatSt(STICK.clN,STICK.clGap,STICK.clLead,STICK.clWin,"박수!");mgTipSet(g,"beat",S.cl);sfx("tick");}}   // 2026-12-21: 둘째 박자에 내 앞을 지나도록 창이 뜬다 (통근에 한 번, 앉아 있어도)
   for(const q of g.ps){if(q===p||q.state!=="standing"||q.stkOn||q.slot||q.delay!=null||q.flrL)continue;if(Math.abs(q.x-p.x)<30&&Math.abs(q.y-MID_Y)<STICK.showNudge-2){const y=MID_Y+(q.y<MID_Y?-1:1)*STICK.showNudge;q.y+=(y-q.y)*Math.min(1,dt*8);q.hy=y;}}   // 길에 선 승객은 옆으로 비킨다
   if(!S.hit&&!P.seat&&!P.into&&Math.abs(P.y-MID_Y)<STICK.showLane&&Math.abs(P.x-p.x)<24){S.hit=1;const sd=P.y<MID_Y?-1:P.y>MID_Y?1:pick([-1,1]);g.showPg={x:0,y:sd*STICK.push,t:.2};   // 통로 가운데: 반걸음 밀림, 체력 -3
     stkHurt(g,STICK.showDmg,"퍽!",{x:(P.x+p.x)/2,y:(P.y+p.y)/2,h:1.3});say(P,pick(["어이쿠","(밀려난다)"]));P.bt=1.4;}
-  if(f>=1){S.stage="done";p.state="gone";g.showLook=null;}}   // 반대쪽 끝에서 옆 칸으로 사라진다
+  if(f>=1){S.stage="done";p.state="gone";g.showLook=null;S.cl=null;}}   // 반대쪽 끝에서 옆 칸으로 사라진다
+const clapNow=g=>STICK_ON&&!!g&&!!g.show&&!!g.show.cl;   // 2026-12-21 박수 창이 떠 있는 동안: 앉은 배속이 풀린다 (호통치는 어르신과 같게)
 const showFreeze=g=>STICK_ON&&!!g&&!!g.show&&g.show.stage==="walk";   // 지나가는 동안 시선 게이지가 그대로 (updateStare·ctlStare)
 /* v1.51 시험판 6차: 승객끼리 다툼 (칸 안에서 벌어지는 일) */
 const BR_ARG=["#@!","@#$!","#@%!","!#@?"];   // 말다툼 말풍선: 욕설 없이 기호만
@@ -3559,7 +3631,7 @@ function brOut(g,B){const P=g.pl,o={x:B.x+Math.cos(B.inFrom)*STICK.brOut,y:B.y+M
   say(P,pick(["아이고… (튕겨 나온다)","으윽… (튕겨 나온다)"]));P.bt=2;B.hitT=STICK.brEvery;}
 function brE(){const g=G,B=g&&g.brawl,P=g&&g.pl;if(!stickOn(g)||!brLive(B)||P.seat||g.so)return false;   // 6차 E: 다툼 곁에서 말리기, 칸 끝 비상 통화 장치에서 알리기 (다툼이 없으면 장치는 장식)
   if(B.inT>0||B.ms)return true;   // 휘말린 동안·말리는 동안의 E는 삼킨다
-  if(B.stage==="fight"&&!B.med&&hyp(P.x-B.x,P.y-B.y)<STICK.brNear){B.med=true;B.ms={n:0,last:null,t:0,res:null};mgTipSet(g,"mash",B.ms);g.stkGo=null;say(P,"그만하세요!");P.bt=1.6;sfx("tick");return true;}   // 말리기는 한 번만
+  if(B.stage==="fight"&&!B.med&&hyp(P.x-B.x,P.y-B.y)<STICK.brNear){B.med=true;B.ms={n:0,last:null,t:0,res:null,lim:STICK.msT};mgTipSet(g,"mash",B.ms);g.stkGo=null;say(P,"그만하세요!");P.bt=1.6;sfx("tick");return true;}   // 말리기는 한 번만
   if(!B.rep&&brCallAt(g)){B.rep=true;B.repSt=Math.min(g.N,g.st+1);for(const p of[B.a,B.b]){p.dest=B.repSt;assignHints(p);}
     say(P,"(비상 통화) 여기 싸움이 났어요!");P.bt=2.4;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"알림 · 다음 역에서 둘 다 내림"});sfx("tick");return true;}
   return false;}
@@ -3608,15 +3680,16 @@ function eldSpawn(g,near){   // 본편 어르신 모습. 내 쪽에서 가까운
 const eldNear=g=>STICK_ON&&!!g&&!!g.eld&&(g.eld.stage==="come"||g.eld.stage==="front");   // 어르신이 내 앞으로 오거나 서 있는 동안: 앉은 배속이 풀린다 (본편 양보 사건·옆자리 일과 같게)
 function eldSit(g,E,s){const p=E.p;p.stkOn=false;p.fixed=false;seatPerson(p,s);if(!(p.dest>g.st))p.dest=Math.min(g.N,g.st+2);assignHints(p);E.stage="sat";}   // 어르신이 그 자리에 앉음 (끝)
 function eldScold(g,E){const P=g.pl,p=E.p,fk=E.fk;   // 게이지가 다 참: 들여다보는 순간에 눈을 감고 있었으면 지나가고, 아니면 호통
-  if(fk&&fk.res==null){fk.res=fk.ok?"ok":"bad";
-    if(fk.ok){say(p,"에잉, 자는구먼… (지나간다)");p.bt=2.2;E.stage="walk";E.left=true;sfx("good");return;}}
+  if(fk&&fk.res==null){fk.res=fk.ok&&fk.hold?"ok":"bad";mgPostSet(g,"shut",{f:1,res:fk.res});   // 2026-12-21: 감기 시작이 초록 안이고 지금도 누르고 있으면 성공
+    if(fk.res==="ok"){say(p,"에잉, 자는구먼… (지나간다)");p.bt=2.2;E.stage="walk";E.left=true;addPts(STICK.mgPts,"눈 감고 버티기");sfx("good");return;}}
   const dbl=!!(fk&&fk.res==="bad"&&!fk.paid);if(dbl)fk.paid=1;   // 자는 척을 들킴: 이번 호통이 두 배
   const txt=dbl?"자는 척하는 거 다 보여!":pick(EL_SCOLD),n=(dbl?STICK.elCaught:STICK.elNuis)*(1-.2*sk("face"));
   E.n++;g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:(dbl?"자는 척을 들킴 · 호통 두 배 · 민폐 +":"호통 · 민폐 +")+Math.round(n)});
   stkHurt(g,STICK.elDmg,"버럭!",{x:p.x,y:p.y,h:1.6});E.yell={txt,t:0};p.bubble=null;g.shake=Math.max(g.shake,.4);sfx("bad");   // 체력 표현 틀, 화면이 흔들리는 큰 말풍선 (game3d.js. 흔들림 설정을 따름)
   if(E.n>=STICK.elMax){E.stage="walk";E.left=true;}}   // 세 번 호통친 뒤 떠남
 function eldS(){const g=G,E=g&&g.eld,P=g&&g.pl;if(!stickOn(g)||!E||E.stage!=="front"||!P.seat||P.seat!==E.s||E.used.fake||g.so||g.se||g.yieldEv&&g.yieldEv.active)return false;   // 6차 자는 척 (S, 한 번만): 지금 있는 자는 척 키
-  E.used.fake=1;E.fk={ok:E.f>=1-STICK.elWin,res:null};g.fakeT=STICK.elShut;say(P,"(눈을 감는다…)");P.bt=1.4;sfx("tick");return true;}
+  E.used.fake=1;E.fk={ok:E.f>=1-STICK.elWin-STICK.elEarly/STICK.elFill,res:null,hold:true};g.fakeT=Math.max(g.fakeT||0,.2);say(P,"(눈을 감는다…)");P.bt=1.4;sfx("tick");   // 2026-12-21 눈 감고 버티기: 누르고 있는 동안 눈을 감음 (elShut 2초 대신)
+  if(!E.fk.ok){E.fk.res="bad";mgPostSet(g,"shut",{f:E.f,res:"bad"});}return true;}   // 너무 일찍 감음: 들킴 (호통 때 두 배)
 function eldAct(ch){const g=G,E=g&&g.eld,P=g&&g.pl;if(!E||E.stage!=="front"||!P.seat||P.seat!==E.s)return;E.used[ch]=1;const p=E.p;   // 띠: 양보 / 버티기
   if(ch==="yield"){const s=P.seat;leanPass(s);s.occ=null;P.seat=null;P.x=s.fx+(s.fx<CAR.x+CAR.w/2?30:-30);P.y=s.fy;constrain(P);eldSit(g,E,s);
     addPts(STICK.elYieldPts,"양보");g.stamina=Math.min(maxSta(),g.stamina+STICK.elCandy);g.fx.push({x:P.x,y:P.y-46,t:0,txt:"사탕 · 체력 +"+STICK.elCandy});
@@ -3624,11 +3697,12 @@ function eldAct(ch){const g=G,E=g&&g.eld,P=g&&g.pl;if(!E||E.stage!=="front"||!P.
   if(ch==="hold"){E.hold=true;say(P,"(꿋꿋이 버틴다)");P.bt=1.6;}}
 function eldOpts(g){const E=g&&g.eld,P=g&&g.pl;if(!stickOn(g)||!E||E.stage!=="front"||!P.seat||P.seat!==E.s||g.so||g.se||g.yieldEv&&g.yieldEv.active||mode!=="play")return null;
   return [{t:"양보 (+"+STICK.elYieldPts+"P · 사탕)",fn:()=>eldAct("yield")}].concat(E.used.hold?[]:[{t:"버티기 (게이지 절반 빠르기)",fn:()=>eldAct("hold")}]);}
-function eldBand(g){const E=g.eld,o=eldOpts(g);if(!o)return "";return `<span class="t">호통치는 어르신이 앞에</span>${cbHtml(o)}${E.used.fake?"":`<span class="en"><kbd>S</kbd>자는 척 (초록에서)</span>`}`;}
+function eldBand(g){const E=g.eld,o=eldOpts(g);if(!o)return "";return `<span class="t">호통치는 어르신이 앞에</span>${cbHtml(o)}${E.used.fake?"":`<span class="en"><kbd>S</kbd>눈 감고 버티기 (초록에서 누르고 끝까지)</span>`}`;}
 function eldTick(g,rdt,dt){const P=g.pl;
   const pl=g.eldPlan;if(pl&&!pl.done&&g.phase==="run"&&g.st===pl.st&&g.t>=pl.at&&g.ending==null){pl.done=true;eldSpawn(g,false);}
   const E=g.eld;if(!E)return;const p=E.p;
   if(E.yell&&(E.yell.t+=rdt)>STICK.elYellT)E.yell=null;
+  if(E.fk&&E.fk.hold){if(keys.KeyS&&P.seat&&mode==="play")g.fakeT=Math.max(g.fakeT||0,.2);else eldSUp(g,E);}   // 2026-12-21: S를 떼면 눈을 뜸
   if(!g.ps.includes(p)||p.state==="gone"){g.eld=null;return;}
   if(E.stage==="sat")return;
   if(p.state!=="standing"||p.delay!=null)return;   // 내리는 중
@@ -3670,7 +3744,7 @@ function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레
     if(w)out.push({k:"warn",p:t.p,s:stkPop(t.it)});out.push({k:"tag",p:t.p,t:STK_TAG.thrower,a:Math.min(1,t.it/STICK.intro),f:null});}
   if(t&&t.stage==="fly"&&t.blk){const dx=t.p.x-P.x,dy=t.p.y-P.y,d=hyp(dx,dy)||1;out.push({k:"rg",x:P.x+dx/d*22,y:P.y+dy/d*22,h:1.25,f:Math.min(1,t.ft/t.T),res:t.ring&&t.ring.res});}
   if(g.stkWords)for(const w of g.stkWords)out.push(Object.assign({k:"word"},w));
-  const st=g.stain;if(st&&st.s.stain){const c=st.clear||st.seen;out.push({k:"stain",s:st.s,clear:c,wipe:g.wipe?Math.min(1,g.wipe.t/STICK.wipeT):null,hint:c&&!P.seat&&!g.wipe&&hyp(P.x-st.s.fx,P.y-st.s.fy)<=STICK.stainNear*SEAT_W});out.push({k:"smell",p:{x:st.s.fx,y:st.s.fy},r:34,a:c?.6:.3});}   // 3차 이유 있는 빈자리 (옅은 냄새 물결)
+  const st=g.stain;if(st&&st.s.stain){const c=st.clear||st.seen;out.push({k:"stain",s:st.s,clear:c,wipe:g.wipe&&g.wipe.ms?Math.min(1,g.wipe.ms.n/g.wipe.ms.N):null,hint:c&&!P.seat&&!g.wipe&&hyp(P.x-st.s.fx,P.y-st.s.fy)<=STICK.stainNear*SEAT_W});out.push({k:"smell",p:{x:st.s.fx,y:st.s.fy},r:34,a:c?.6:.3});}   // 3차 이유 있는 빈자리 (옅은 냄새 물결)
   for(const q of g.ps)if(q.blushT>0)out.push({k:"blush",p:q,a:Math.min(1,q.blushT)});   // 3차: 얼굴이 붉어짐
   const F=g.flr;if(F&&!P.seat&&!F.over&&!g.so&&flrSeg(F,P.x,P.y).d<STICK.flrHintR)out.push({k:"flrHint",x:F.x,y:F.y});   // 4차: 바닥에 누운 승객 곁에서 할 수 있는 일
   if(g.vomFx)out.push(Object.assign({k:"vdrop"},g.vomFx));
@@ -4113,6 +4187,7 @@ if(STICK_ON||STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=documen
     "#stkG .t{color:#F2B705;font-size:15px}#stkG kbd{background:#fff;color:var(--ink);border-radius:4px;padding:0 6px;font:800 12px var(--font)}"+
     "#stkG .gz{position:relative;display:inline-block;width:300px;height:18px;border-radius:9px;overflow:hidden;background:#333}#stkG .gz i{position:absolute;top:0;bottom:0}#stkG .gz .z2{background:#18b25a;box-shadow:inset 0 0 8px #7dffb0}#stkG .gz .nd{width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 5px #000}#stkG .gz.dim{opacity:.5}#stkG .gz.go{box-shadow:0 0 0 2px #2fe07a}"+
     "#stkG .gz .z5{background:#7FB7E8}#stkG svg.bt{display:block;overflow:visible}#stkG svg.bt.dim{opacity:.5}#stkG svg.bt.go{filter:drop-shadow(0 0 3px #2fe07a)}#stkG kbd.on{background:#F2B705}"+   // 2026-12-18 미니게임 바꾸기 셋: 채움(파랑), 박자의 원, 다음에 누를 키(노랑)
+    "#stkG .tl{position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}#stkG .tl i{position:absolute;left:0;top:0;bottom:0;background:#fff}"+   // 2026-12-21 남은 시간 줄 (창 아래쪽 안, 줄어듦. 창 바로 밑은 선택 띠가 붙어 있어 가려짐)
     "#stkG .tip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px);background:rgba(12,15,20,.86);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:7px;white-space:nowrap}"+   // 처음 만나는 형태의 한 줄 안내 (창 위)
     "#stkRed{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(229,72,77,0) 48%,rgba(229,72,77,.6) 100%)}#stkRed.on{animation:stkRd .5s ease-out}@keyframes stkRd{0%{opacity:1}100%{opacity:0}}"+
     ".meter.stkSh{animation:stkSh .36s linear}@keyframes stkSh{0%,100%{transform:translateX(0)}20%{transform:translateX(calc(var(--a,5px)*-1))}40%{transform:translateX(var(--a,5px))}60%{transform:translateX(calc(var(--a,5px)*-.7))}80%{transform:translateX(calc(var(--a,5px)*.5))}}"+
@@ -5769,7 +5844,7 @@ function update(rdt){
   if(STA_ON&&g.staDown){staDownTick(g,rdt);return;}   // v1.51 02-6 탈락하는 순간 (1.5초 동안 다른 것은 멈춘다)
   const s0=g.stamina,n0=g.nuis;   // 개발용(19 3-A): 수치 보기의 초당 변화와 체력 고정
   if(g.tut)tutTick(rdt);
-  const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g))?seatSpd():1)*(g.so?TUNE.soSlow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
+  const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g)&&!clapNow(g))?seatSpd():1)*(g.so?TUNE.soSlow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
   g.t+=dt;g.bumpCd-=rdt;g.excuseCd=Math.max(0,g.excuseCd-rdt);if(g.squeeze>0)g.squeeze-=rdt;g.shake=Math.max(0,g.shake-rdt);
   g.door+=((g.doorOpen?1:0)-g.door)*Math.min(1,rdt*6);
   if(g.phase==="run")g.scroll+=dt*clamp(Math.min(g.t,runT()-g.t)*1.2,0,1)*520;
@@ -5956,7 +6031,7 @@ function update(rdt){
       pl.brace=ok&&hr.hold;pl.grip=grip&&hr.hold;pl.phone=hr.phone;}   // 휴대용 손잡이 (10): 손잡이가 없는 곳에서 절반 효과. 손이 모자라면 손잡이나 휴대폰 중 하나가 꺼진다 (20)
     let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iy=(keys.KeyS?1:0)-(keys.KeyW?1:0);
     if(view==="q"){const fw=-iy,rt=ix,gc=Math.cos(pl.gaze),gs=Math.sin(pl.gaze);ix=gc*fw-gs*rt;iy=gs*fw+gc*rt;if(Math.abs(ix)<1e-6)ix=0;if(Math.abs(iy)<1e-6)iy=0;}   // 3D: W는 시선 방향으로
-    if(pl.brace||pl.grip||g.soWalk||brInNow(g)||brMashNow(g))ix=iy=0;   // v1.51 시험판 6차: 싸움에 휘말린 3초는 조작 불가. 말리기 창(번갈아 누르기)이 떠 있는 동안도 제자리
+    if(pl.brace||pl.grip||g.soWalk||brInNow(g)||brMashNow(g)||balNow(g)||stainPinNow(g))ix=iy=0;   // v1.51 시험판 6차: 싸움에 휘말린 3초는 조작 불가. 말리기 창(번갈아 누르기)이 떠 있는 동안도 제자리
     if(pl.turn){if(!keys.KeyA&&!keys.KeyD&&!keys.KeyW&&!keys.KeyS)pl.turnRel=true;
       if(!pl.turnRel)ix=iy=0;else if(ix||iy){pl.turn=null;pl.screen=null;}
       if(pl.turn&&!ix&&!iy){const s=pl.turn.s,k=Math.min(1,rdt*14);pl.x+=(pl.turn.x-pl.x)*k;pl.y+=(s.fy-pl.y)*k;}}   // 길 터 주기: 반걸음 옆으로 미끄러지듯 비켜 선다
@@ -7231,7 +7306,7 @@ function showItemShop(after){   // 상점: 진열 4개 (런이 끝날 때마다 
 function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
   if(v&&STICK_ON){const el=$("stkG");if(el){el.style.display="none";stkGLast="";}}   // v1.51 특수 승객 놀이 창이 일시정지 화면 위에 남지 않게 (풀면 다음 프레임에 다시 그림)
-  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기"+(TRIAL_ON?" (Space도)":"")+" · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"],["S","눈치 순간 물러서기 · 앉아서 자는 척"],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],...(STICK_ON?[["A·D 번갈아","v1.51 dev 다툼 말리기: A와 D를 번갈아 빠르게"]]:[]),...(TRIAL_ON?[["우클릭 / Shift","손잡이"],["Space","타이밍과 숨: 눈치 순간의 바늘, v1.51 dev의 바늘·원·박자·누르다 떼기·숨 놀이 · 눈 붙인 동안 눈 뜨기"]]:[["우클릭 / Shift·Space","손잡이"]]),["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
+  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기"+(TRIAL_ON?" (Space도)":"")+" · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"],["S","눈치 순간 물러서기 · 앉아서 자는 척"+(STICK_ON?" · v1.51 dev 호통치는 어르신 앞에서는 초록에서 누르고 끝까지":"")],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],...(STICK_ON?[["A·D 번갈아","v1.51 dev 다툼 말리기·얼룩 닦기: A와 D를 번갈아"],["A·D 누르고 있기","v1.51 dev 취객 균형 잡기: 바늘을 초록 칸에"]]:[]),...(TRIAL_ON?[["우클릭 / Shift","손잡이"],["Space","타이밍과 숨: 눈치 순간의 바늘, v1.51 dev의 바늘·원·박자·누르다 떼기·숨 놀이 · 눈 붙인 동안 눈 뜨기"]]:[["우클릭 / Shift·Space","손잡이"]]),["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
       <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label>
@@ -7665,7 +7740,7 @@ addEventListener("keydown",e=>{
   if(e.code==="Space"&&STICK_ON&&mode==="play"&&!paused&&G&&stkSpace(G,true,e.repeat))return;   // v1.51 특수 승객 시험판: 타이밍 놀이·숨 참기 (시험판에서 Space는 타이밍과 숨 전용)
   if(STA_ON&&e.code===BR.key&&!paused&&staBrKey(G,true,e.repeat))return;   // v1.51 02-10 멘붕 심호흡
   if(TRIAL_ON&&e.code==="Space"&&!e.repeat&&mode==="play"&&!paused&&G&&G.so&&G.so.stage==="run"&&!G.pl.seat){soResolve("press");return;}   // v1.51 키 정리: 눈치 순간의 바늘은 시험판에서 Space로도 (앉기를 고르는 키는 E·1, 물러서기는 S 그대로)
-  if(STICK_ON&&mode==="play"&&!paused&&G&&brMashKey(G,e.code,e.repeat))return;   // v1.51 특수 승객: 다툼 말리기의 A·D 번갈아 누르기 (이동·몸 돌리기로 쓰지 않음)
+  if(STICK_ON&&mode==="play"&&!paused&&G&&(brMashKey(G,e.code,e.repeat)||stainMashKey(G,e.code,e.repeat)))return;   // v1.51 특수 승객: 다툼 말리기의 A·D 번갈아 누르기 (이동·몸 돌리기로 쓰지 않음)
   if(e.repeat)return;keys[e.code]=true;
   if(mode==="play"&&!paused&&G&&G.nap&&NAP_KEYS.includes(e.code)){e.preventDefault();napWakeTry();return;}   // v1.5 03-2 눈 뜨기: E·Space
   if(mode==="play"&&!paused&&G&&G.nap&&/^(Digit|Numpad)[0-9]$/.test(e.code)){e.preventDefault();return;}   // 눈을 감은 동안 번호 키는 아무것도 하지 않는다

@@ -1147,10 +1147,10 @@ function overlay(g,time){
     ctx.fillStyle="#1f2a44";ctx.fillText(m.t,x,y+1);   // 이름표
     if(m.f!=null){const rx=x+w/2+18;ctx.lineWidth=5;ctx.strokeStyle="rgba(20,24,28,.55)";ctx.beginPath();ctx.arc(rx,y,12,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(rx,y,12,-Math.PI/2,-Math.PI/2+TAU*m.f);ctx.stroke();}   // 남은 시간 고리 (하늘색, 이름표 오른쪽)
     ctx.restore();}
-  for(const m of SM){if(m.k==="stain"){const q=proj(X(m.s.x),.62,Z(m.s.y));if(!q)continue;   // 3차 얼룩: 닦는 동안 진행 고리, 또렷하게 보이는 거리에서 "E 길게: 닦기"
+  for(const m of SM){if(m.k==="stain"){const q=proj(X(m.s.x),.62,Z(m.s.y));if(!q)continue;   // 3차 얼룩: 닦는 동안 진행 고리(2026-12-21부터 번갈아 누른 만큼), 또렷하게 보이는 거리에서 "E 길게 → A·D 번갈아: 닦기"
       if(m.wipe!=null){ctx.lineWidth=6;ctx.strokeStyle="rgba(20,24,28,.6)";ctx.beginPath();ctx.arc(q[0],q[1],28,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(q[0],q[1],28,-Math.PI/2,-Math.PI/2+TAU*m.wipe);ctx.stroke();   // 앉을 자리 "E" 표시(반지름 19) 바깥 둘레
         ctx.font="800 13px "+FONT;ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(20,24,28,.8)";ctx.strokeText("닦는 중",q[0],q[1]+44);ctx.fillStyle="#fff";ctx.fillText("닦는 중",q[0],q[1]+44);}
-      else if(m.hint){const t="E 길게: 닦기";ctx.font="800 13px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-46,w,24,12);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],q[1]-33);}}
+      else if(m.hint){const t="E 길게 → A·D 번갈아: 닦기";ctx.font="800 13px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+20;ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-46,w,24,12);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,q[0],q[1]-33);}}
     else if(m.k==="sick"){const fc=m.p.face||0,cx=R.cam.position.x-X(m.p.x),cz=R.cam.position.z-Z(m.p.y),cd=Math.hypot(cx,cz)||1;if((Math.cos(fc)*cx+Math.sin(fc)*cz)/cd<.55)continue;   // 얼굴이 카메라 쪽(약 ±57°)을 볼 때만
       const q=headQ(m.p,.1),q2=headQ(m.p,.3);if(!q||!q2)continue;   // 4차 토하는 예고: 얼굴에 만화식 초록빛, 이마의 세로줄, 부푼 볼 (얼굴이 이쪽을 볼 때만)
       if(!(R.fp>.5)&&R.me&&R.me.hold.visible&&R.me.p3){R.me.p3.neck.getWorldPosition(OLV);const a=proj(OLV.x,OLV.y+.15,OLV.z),b=proj(OLV.x,OLV.y+.4,OLV.z);if(a&&b&&Math.hypot(q[0]-a[0],q[1]-a[1])<Math.abs(a[1]-b[1])*1.1)continue;}   // 어깨 너머에서 내 머리에 가려 있으면 그리지 않는다 (내 뒤통수에 얼굴이 그려지지 않게)
