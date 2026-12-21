@@ -739,7 +739,6 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
   if(u.thb){const on=!!(p.thrBag&&p.thrHold&&p.state!=="seated");u.thb.visible=on;
     if(on){const w=!!p.thrWarn;u.thb.position.set(w?.12:.3,w?-.02:-.42,w?.28:.04);u.thb.rotation.set(0,w?.4:0,w?Math.sin(time*10)*.12:0);
       C.reach(p3.arms[1],V(w?.2:.3,w?.17:-.22,w?.26:.04));if(w)C.reach(p3.arms[-1],V(.02,.17,.28));}}
-  if(typeof STICK_ON!=="undefined"&&STICK_ON)s6Pose(p,p3,u,time);   // v1.51 2026-12-21 남은 여섯
   // 현장학습 단체: 어린이는 노란 모자, 선생님은 깃발을 든다
   if(p.kid&&!u.kcap){const c=C.sph(.145,"#ffd43b");c.scale.set(1,.55,1);c.position.y=.2;p3.neck.add(c);const v=C.box(.16,.014,.08,"#ffd43b");v.position.set(0,.165,.14);p3.neck.add(v);u.kcap=[c,v];
     for(const o of u.kcap)o.traverse(x=>{if(!x.isMesh)return;if(x.material===C.OM||x.material===C.OM2)u.outl.push(x);else if(!u.mats.includes(x.material))u.mats.push(x.material);});}
@@ -780,6 +779,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(ns){if(!R.spBag){R.spBag=C.box(.26,.24,.34,"#8a5a2c");R.scene.add(R.spBag);}
       R.spBag.position.set(X(p.seat.x+(ns.x-p.seat.x)*.66),.57,Z(p.seat.y)+(p.seat.side==="top"?.02:-.02));R.spBagT=time;}}
   errSync(p,p3,u,time);   // v1.5 02-2 오늘의 사정 소품
+  if(typeof STICK_ON!=="undefined"&&STICK_ON)s6Pose(p,p3,u,time);   // v1.51 2026-12-21 남은 여섯 (다른 몸짓 뒤에)
   if(p.sp==="sprawl"&&p.state==="seated"&&p.spv==="legs"){p3.legs[0].th.rotation.z=-.42;p3.legs[1].th.rotation.z=.42;}   // v1.5 02-3: 넓게 앉기의 겉모습 변형(다리를 벌려 옆자리를 좁힌다)
   if(R.soOppId===p.id)soBody(p,p3,u,time,h,camX,camZ);   // v1.5 01-4 눈치 순간의 맞수
   // 멀리 있는 사람은 외곽선을 끈다 (그리기 부담 줄이기)
@@ -1064,7 +1064,16 @@ function proj(x,y,z){const v=R.v.set(x,y,z).project(R.cam);return v.z>1||v.z<-1?
 /* v1.51 2026-12-21 남은 여섯: 자전거 (새 그림 없이 간단한 도형: 바퀴 둘, 몸체, 안장, 핸들, 페달) */
 function s6Pose(p,p3,u,time){   // v1.51 2026-12-21 남은 여섯의 몸짓 (새 모델 없이 팔·고개만)
   if(p.bikeOwn&&p.state==="standing"){C.reach(p3.arms[1],V(.16,-.2,.36));C.reach(p3.arms[-1],V(-.16,-.2,.36));p3.neck.rotation.x+=.1;}   // 자전거 주인: 두 손으로 안장과 핸들을 잡고 선다
+  if(p.hang&&p.state==="standing")s6Hang(p,p3,u,time);
+  if(p.food&&p.state==="seated"){if(!u.s6bag){const b=new THREE.Group(),bag=C.box(.18,.13,.12,"#F28C28");b.add(bag);const fd=C.box(.12,.05,.08,"#ffd9a0");fd.position.set(.02,.08,0);b.add(fd);p3.torso.add(b);u.s6bag=b;b.traverse(o=>{if(!o.isMesh)return;if(o.material===C.OM||o.material===C.OM2)u.outl.push(o);else if(!u.mats.includes(o.material))u.mats.push(o.material);});}
+    u.s6bag.position.set(0,-.12,.34);const bite=Math.max(0,Math.sin(time*2.2+(p.ph||0)));C.reach(p3.arms[-1],V(-.08,-.1,.34));C.reach(p3.arms[1],V(.06,-.02+.3*bite,.3-.05*bite));p3.neck.rotation.x=.25-.1*bite;}   // 음식: 무릎 위 봉지에서 집어 먹는다
+  if(u.s6bag)u.s6bag.visible=!!(p.food&&p.state==="seated");
   if(p.nail&&p.state==="seated"){const up=(p.nlUp||0)>0;p3.neck.rotation.x=.5;p3.torso.rotation.x+=.12;C.reach(p3.arms[1],up?V(.16,.02,.3):V(.08,-.3,.38));C.reach(p3.arms[-1],V(-.04,-.32,.4));}}   // 손발톱: 고개를 숙이고 무릎 앞에서 깎는다. 파편이 튈 때 손이 올라간다
+function s6Hang(p,p3,u,time){   // 턱걸이: 손잡이 봉(BAR_Y)에 두 손으로 매달려 몸이 오르내리고, 다리가 내 쪽으로 흔들린다
+  const sz=Math.sign(Z(p.y)),bz=sz*(HW-1.05),pull=.5+.5*Math.sin(time*2.6+(p.ph||0)),k=p.puKick||0;
+  u.hold.position.set(X(p.x),0,bz-sz*.13);p3.root.position.y+=.06+.32*pull*pull;   // 봉과 나란히 서서(머리는 봉 옆) 두 손을 앞뒤로 잡는다
+  p3.legs[0].th.rotation.x=-(.25+1.05*k)+Math.sin(time*2.6)*.08;p3.legs[1].th.rotation.x=-(.15+.95*k)-Math.sin(time*2.6)*.08;p3.torso.rotation.x=-.08*k;
+  u.hold.updateMatrixWorld(true);const fw=Math.cos(p.face||0);for(const sd of[1,-1]){const tg=p3.torso.worldToLocal(V(X(p.x)+fw*(sd>0?.1:-.06),BAR_Y-.02,bz));C.reach(p3.arms[sd],tg)}}
 function bikeModel(){const g=new THREE.Group(),own=o=>o.traverse(x=>{if(x.isMesh)x.userData.fx=1;});
   const wh=[];for(const x of[-.5,.5]){const w=C.mk(new THREE.TorusGeometry(.3,.035,8,26),"#2b2f36");w.position.set(x,.33,0);g.add(w);const hub=C.cyl(.03,.06,"#9aa3ad");hub.rotation.x=Math.PI/2;w.add(hub);
     for(let i=0;i<3;i++){const sp=C.box(.56,.012,.012,"#c9ced4");sp.rotation.z=i*Math.PI/3;w.add(sp);}wh.push(w);}
@@ -1160,7 +1169,7 @@ function overlay(g,time){
   for(const m of SM){   // v1.51 특수 승객 시험판: 냄새 물결 → 예고 "!"·이름표와 남은 시간 고리 → 가방 원 → 만화 글자 → 숨 게이지
     if(m.k==="smell"){const p=m.p,cy=visY(p.x,p.y);for(let i=0;i<3;i++){const ph=(time*.45+i/3)%1,r=m.r*(.35+.65*ph);ctx.beginPath();let on=false;   // 2차 냄새나는 승객: 둘레 두 칸에 옅은 물결
         for(let j=0;j<=28;j++){const a=j/28*TAU,w=1+.07*Math.sin(a*6+time*3+i),q=proj(X(p.x+Math.cos(a)*r*w),.06,Z(cy+Math.sin(a)*r*w));if(!q){on=false;continue;}if(on)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);on=true;}}
-        ctx.strokeStyle="rgba(150,175,70,"+(.45*(1-ph)*(m.a==null?1:m.a)).toFixed(3)+")";ctx.lineWidth=3;ctx.stroke();}}}
+        ctx.strokeStyle="rgba("+(m.col||"150,175,70")+","+(.45*(1-ph)*(m.a==null?1:m.a)).toFixed(3)+")";ctx.lineWidth=3;ctx.stroke();}}}
   for(const m of SM){if(m.k!=="tag"&&m.k!=="warn")continue;const p=m.p,q=headQ(p,.42)||proj(X(p.x),2.05,Z(visY(p.x,p.y)));if(!q)continue;const x=q[0],y=q[1];
     if(m.k==="warn"){ctx.save();ctx.translate(x,y-36);ctx.scale(m.s,m.s);ctx.fillStyle="#F2B705";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.stroke();
       ctx.fillStyle="#1f2a44";ctx.font="900 18px "+FONT;ctx.textAlign="center";ctx.fillText("!",0,1);ctx.restore();continue;}   // 예고: 크게 튀는 노란 "!" (2차 만남 연출)

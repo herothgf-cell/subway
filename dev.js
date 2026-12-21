@@ -269,7 +269,7 @@ function stickHtml(){
   return `<h4>특수 승객<small>v1.51 05-13·05-16 · 저장하지 않음</small></h4>
    ${num("dur","붙는 시간 (초)","1","다음에 붙을 때부터. 통로 판매는 길어야 "+STICK.vendDur+"초")}
    ${num("warn","예고 시간 (초)","0.5","다음에 붙을 때부터")}
-   <div class="dvrow">지금 붙이기 <select data-stkk="1">${[["backpack","백팩"],["drunk","취객"],["vendor","통로 판매"],["smell","냄새나는 승객"],["thrower","가방 던지는 승객"],["stain","이유 있는 빈자리"],["lie","좌석에 누운 승객"],["floor","통로 바닥에 누운 승객"],["vomit","토하는 취객"],["loud","큰 소리 승객"],["show","구경거리 승객"],["brawl","다투는 승객"],["elder","호통치는 어르신"],["bike","자전거 승객"],["nail","손발톱 깎는 승객"]].map(([v,n])=>`<option value="${v}"${STK_K===v?" selected":""}>${n}</option>`).join("")}</select> <button data-a="stick_${STK_K}"${on?"":" disabled"}>지금 붙이기</button></div>
+   <div class="dvrow">지금 붙이기 <select data-stkk="1">${[["backpack","백팩"],["drunk","취객"],["vendor","통로 판매"],["smell","냄새나는 승객"],["thrower","가방 던지는 승객"],["stain","이유 있는 빈자리"],["lie","좌석에 누운 승객"],["floor","통로 바닥에 누운 승객"],["vomit","토하는 취객"],["loud","큰 소리 승객"],["show","구경거리 승객"],["brawl","다투는 승객"],["elder","호통치는 어르신"],["bike","자전거 승객"],["nail","손발톱 깎는 승객"],["pullup","손잡이에서 운동하는 승객"],["food","음식 먹는 승객"]].map(([v,n])=>`<option value="${v}"${STK_K===v?" selected":""}>${n}</option>`).join("")}</select> <button data-a="stick_${STK_K}"${on?"":" disabled"}>지금 붙이기</button></div>
    <p class="dvnote">서 있을 때만. 통근마다 한 번 제한을 건너뜁니다. 가방 던지는 승객은 가방을 들릴 승객을 정하고, 내 둘레 세 칸의 앉은 승객 하나를 일으켜 빈자리를 냅니다. 이유 있는 빈자리·좌석에 누운 승객(3차)은 내 둘레 좌석에 바로 놓습니다. 통로 바닥에 누운 승객(4차)은 내 앞 통로 바닥에 눕히고, 토하는 취객은 취객을 붙이되 반드시 토하게 합니다(곁에 붙은 10~18초 사이). 2026-12-21 남은 여섯은 내 둘레에 바로 놓습니다(자전거는 문을 기다리지 않음).</p>`;}
 
 /* 조작 개선 시험 (v1.51 01-1~01-3, 01-5~01-8을 시험판에만): ?dev=1일 때(2차부터. ?dev=1&base=1이면 &ctl=1 또는 &crush=1로). 바로 들어가고 저장하지 않는다(새로고침하면 기본값). 일시정지 화면 설정과 슬롯 저장은 건드리지 않는다 */
