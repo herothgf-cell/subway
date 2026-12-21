@@ -227,6 +227,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
     if(t.dataset.trial){const k=t.dataset.trial,v=parseFloat(t.value);if(isFinite(v))TRIAL[k]=Math.min(1,Math.max(0,v));tabs.show(el);refresh();return;}   // 시험판 공통 (v1.51 2차): 저장하지 않음
     if(t.dataset.stk){const k=t.dataset.stk,v=parseFloat(t.value);if(isFinite(v))STICK[k]=Math.max(k==="warn"?0:1,v);tabs.show(el);refresh();return;}   // 특수 승객 시험 (v1.51 05-13): 저장하지 않음
     if(t.dataset.stkk){STK_K=t.value;tabs.show(el);refresh();return;}
+    if(t.dataset.crm){CRUSH.mode=t.value;tabs.show(el);refresh();return;}   // 만원 지하철 켜는 날: 다음에 시작하는 통근부터 (startLeg에서 g.cruDay를 정할 때 읽는다)
     if(t.dataset.cr){const k=t.dataset.cr,v=t.type==="checkbox"?(t.checked?1:0):parseFloat(t.value);if(isFinite(v))CRUSH[k]=Math.max(0,v);tabs.show(el);refresh();return;}   // 만원 지하철 시험판 (v1.51 90-1): 저장하지 않음
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다
     if(t.dataset.pv){profile.fpView=t.checked;saveProfile();tabs.show(el);refresh();return;}   // 1인칭 시점: 게임의 V 키와 같은 슬롯 설정
@@ -251,7 +252,9 @@ function crushHtml(){
   if(typeof CRUSH_ON==="undefined"||!CRUSH_ON)return "";
   for(const k in CRUSH)if(!(k in CRUSH_DEF))CRUSH_DEF[k]=CRUSH[k];
   const mk=k=>CRUSH[k]!==CRUSH_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"";
+  const md=[["day","그런 날에만"],["always","늘"],["off","끔"]];   // 2026-12-18 기획자 승인 "만원인 날에만": 켜는 날을 고르는 칸 (기본 그런 날에만)
   return `<h4>만원 지하철<small>v1.51 90-1 · 가정값 · 저장하지 않음</small></h4>
+   <div class="dvrow">${mk("mode")}켜는 날 <select data-crm="1">${md.map(([v,n])=>`<option value="${v}"${CRUSH.mode===v?" selected":""}>${n}</option>`).join("")}</select> <small style="font-weight:400">다음에 시작하는 통근부터 · 그런 날: “오늘은 이런 날”에 만원이 뜬 통근${typeof MIX_ON!=="undefined"&&MIX_ON?"":" (오늘의 변화가 꺼져 있어 지금은 늘과 같음)"} · 기본 그런 날에만${typeof G!=="undefined"&&G?" · 이번 통근: "+(crushOn(G)?"켜짐":"꺼짐"):""}</small></div>
    ${CRUSH_UI.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-cr="${k}" type="number" step="${st}" min="0" value="${CRUSH[k]}" style="width:72px"> <small style="font-weight:400">${w} · 기본 ${CRUSH_DEF[k]}</small></div>`).join("")}
    <label class="dvck"><input type="checkbox" data-cr="offboard"${CRUSH.offboard?" checked":""}> ${mk("offboard")}모든 역에서 승강장으로 내려짐<small>문턱까지 밀리면 내려진다. 끄면 S등급 환승역만 본편대로</small></label>`;}
 
