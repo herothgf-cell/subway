@@ -17,11 +17,11 @@
 
 <div class="tw"><table>
 <tr><th>의견</th><th>어떻게</th><th>상태</th></tr>
-<tr><td><b>특수한 상황을 알아보기 어렵다</b></td><td>나타날 때 그 승객을 보여 주고, 누구이며 무엇을 하면 되는지 알림. <a href="#c2">2장</a></td><td><span class="st in">만들 차례</span></td></tr>
-<tr><td><b>냄새나는 승객이 안 보이고 너무 쉽다</b></td><td>초록 안개, 범위 세 칸, 가까이는 체력 -2.5. <a href="#c3">3장</a></td><td><span class="st in">만들 차례</span></td></tr>
+<tr><td><b>특수한 상황을 알아보기 어렵다</b></td><td>나타날 때 그 승객을 보여 주고, 누구이며 무엇을 하면 되는지 알림. <a href="#c2">2장</a></td><td><span class="st in">만드는 중</span></td></tr>
+<tr><td><b>냄새나는 승객이 안 보이고 너무 쉽다</b></td><td>초록 안개, 범위 세 칸, 가까이는 체력 -2.5. <a href="#c3">3장</a></td><td><span class="st in">만드는 중</span></td></tr>
 <tr><td><b>맞수: E 앉기 선택지를 건너뛰고 바로 미니게임</b></td><td>도입 연출 뒤 셋 가운데 하나가 무작위로. <a href="#c4">4장</a></td><td><span class="st in">만들 차례</span></td></tr>
-<tr><td><b>1주차 승객을 아주 조금 덜</b></td><td>지금의 90%. <a href="#c5">5장</a></td><td><span class="st in">만들 차례</span></td></tr>
-<tr><td><b>잠시만요를 얻었을 때의 안내</b></td><td>큰 카드, 반짝이는 Q 칸, 처음 막혔을 때 한 번 써 보기. <a href="#c6">6장</a></td><td><span class="st in">만드는 중</span></td></tr>
+<tr><td><b>1주차 승객을 아주 조금 덜</b></td><td>지금의 90%. <a href="#c5">5장</a></td><td><span class="st in">만드는 중</span></td></tr>
+<tr><td><b>잠시만요를 얻었을 때의 안내</b></td><td>큰 카드, 반짝이는 Q 칸, 처음 막혔을 때 한 번 써 보기. <a href="#c6">6장</a></td><td><span class="st ok">dev에 있음</span></td></tr>
 <tr><td><b>"강남(회사)까지 8정거장" 문구 제거</b></td><td>말씀대로 없앰. 남은 역은 옆의 노선도로 보임</td><td><span class="st ok">dev에 있음</span></td></tr>
 <tr><td><b>졸고 있는데 통화 대사를 함</b></td><td>깨어 있는 승객만 통화하고, 전화를 귀에 댄 몸짓. 카드에도 통화 설명만</td><td><span class="st ok">dev에 있음</span></td></tr>
 </table></div>
@@ -104,19 +104,20 @@
 <li>만원, 한산 같은 그날의 변수는 이 수에 그대로 곱해짐</li>
 </ul>
 
-<h2 id="c6">6. 잠시만요를 얻었을 때의 안내</h2>
+<h2 id="c6">6. 잠시만요를 얻었을 때의 안내 <span class="st ok">dev에 있음</span></h2>
 <div class="sh2">
-<figure><img src="img/fb_exc_now1.jpg" alt="" loading="lazy"><figcaption><b>지금 dev</b>. 결과 화면 안의 작은 칸</figcaption></figure>
-<figure><img src="img/fb_exc_now2.jpg" alt="" loading="lazy"><figcaption><b>지금 dev</b>. 다음 판을 시작하면 글 상자 한 번. 다른 글과 겹쳐 뜸</figcaption></figure>
-<figure><img src="img/fb_exc1.jpg" alt="" loading="lazy"><figcaption><b>바꾸면: 처음 탈락한 결과 화면</b>. 정산보다 먼저 뜨는 카드</figcaption></figure>
-<figure><img src="img/fb_exc2.jpg" alt="" loading="lazy"><figcaption><b>바꾸면: 다음 판에서 처음 길이 막혔을 때</b>. 시간이 느려지고 Q를 알려 줌</figcaption></figure>
+<figure><img src="img/exc_card.jpg" alt="" loading="lazy"><figcaption><b>처음 탈락한 결과 화면</b>. 정산보다 먼저 뜨는 카드</figcaption></figure>
+<figure><img src="img/exc_blocked.jpg" alt="" loading="lazy"><figcaption><b>다음 판에서 처음 길이 막혔을 때</b>. 시간이 느려지고 Q를 알려 줌</figcaption></figure>
 </div>
 <div class="tw"><table>
-<tr><th>번호</th><th>무엇</th><th>지금 dev(07-38)</th><th>바꾸면</th></tr>
-<tr><td class="id">08-20</td><td><b>얻었을 때</b></td><td>결과 화면 안의 작은 칸 하나. 정산과 스킬 찍기 사이에 있어 지나치기 쉬움</td><td><ul><li>결과 화면 위에 카드가 먼저 뜸. "다음 판에 써 보기"를 누르면 닫힘</li><li>적는 것: 무엇을 하는지, 언제 쓰는지 셋(앞이 막혔을 때, 좌석 앞이 막혔을 때, 내릴 문이 막혔을 때), 12초마다 한 번</li></ul></td></tr>
-<tr><td class="id">08-21</td><td><b>다음 판 첫 통근</b></td><td>시작 1.5초 뒤 글 상자 한 번</td><td><ul><li>Q 칸이 노랗게 반짝임. 한 번 쓰면 멈춤</li><li>처음으로 앞이 막혔을 때 시간이 느려지며 "앞이 막혔을 때 Q"</li></ul></td></tr>
-<tr><td class="id">08-22</td><td><b>안 쓰고 지나갔을 때</b> <span class="st mk">덧붙임</span></td><td>해당 없음</td><td>다음 통근에 다시 알려 줌. 세 번까지</td></tr>
+<tr><th>번호</th><th>무엇</th><th>지금 dev</th></tr>
+<tr><td class="id">08-20</td><td><b>얻었을 때</b></td><td><ul><li>결과 화면 위에 카드가 먼저 뜸. "다음 판에 써 보기"나 Enter로 닫힘</li><li>적힌 것: 무엇을 하는지, 언제 쓰는지 셋, 12초마다 한 번</li></ul></td></tr>
+<tr><td class="id">08-21</td><td><b>다음 판 첫 통근</b></td><td><ul><li>Q 칸이 노랗게 반짝임. 한 번 쓰면 멈춤</li><li>앞이 0.4초 막히면 시간이 4분의 1로 느려지며 "앞이 막혔을 때 Q". Q를 누르거나 4초가 지나면 풀림</li><li>급정거 예고, 눈치 순간, 미니게임, 내릴 역에서는 안 뜨고 다음 기회로 넘김</li></ul></td></tr>
+<tr><td class="id">08-22</td><td><b>안 쓰고 지나갔을 때</b></td><td>다음 통근에 다시 알려 줌. 세 번까지</td></tr>
 </table></div>
+<ul>
+<li><b>남은 것</b>: 막혔을 때의 창이 드물게 뜸. 8장의 08-25</li>
+</ul>
 
 <h2>7. 함께 고칠 작은 것</h2>
 <ul>
@@ -127,12 +128,13 @@
 <div class="tw"><table>
 <tr><th>번호</th><th>무엇</th><th>지금은</th><th>바꾸면 (추천)</th></tr>
 <tr><td class="id">08-24</td><td>큰 소리 승객의 질문이 끊기는 것 <span class="st mk">덧붙임</span></td><td><ul><li>질문이 떠 있는데 급정거 예고나 정차가 오면 그 질문이 사라짐</li><li>한 만남에 평균 2번. 진 만남은 거의 이 때문</li></ul></td><td>다음 예고나 정차까지 대답할 시간이 남아 있을 때만 질문이 뜸</td></tr>
+<tr><td class="id">08-25</td><td>"앞이 막혔을 때" 창이 드물게 뜨는 것 <span class="st mk">덧붙임</span></td><td><ul><li>걸음이 거의 멈출 만큼 막혀야 뜸</li><li>통로에서는 승객이 밀려 비켜나 거의 안 막힘. 좌석 앞 24장면에서도 6번만 뜸</li></ul></td><td>걷다가 앞에 선 승객에게 처음 부딪혔을 때 바로 뜸. 완전히 막히지 않아도 됨</td></tr>
 </table></div>
 
 <h2>9. 만드는 차례</h2>
 <ul>
-<li><b>하나</b> <span class="st in">만드는 중</span>: 잠시만요 안내(08-20 ~ 08-22)</li>
-<li><b>둘</b>: 알림, 냄새, 1주차 승객 수, 작은 고침(08-1 ~ 08-11, 08-19, 08-23)</li>
+<li><b>하나</b> <span class="st ok">dev에 있음</span>: 잠시만요 안내(08-20 ~ 08-22)</li>
+<li><b>둘</b> <span class="st in">만드는 중</span>: 알림, 냄새, 1주차 승객 수, 작은 고침(08-1 ~ 08-11, 08-19, 08-23)</li>
 <li><b>셋</b>: 맞수의 미니게임(08-12 ~ 08-18)</li>
 <li>그 뒤에 05의 남은 것(퇴근 목적지 뒷부분부터)</li>
 </ul>
