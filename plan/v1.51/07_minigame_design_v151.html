@@ -28,7 +28,7 @@ td.c{text-align:center;white-space:nowrap}
 <body><div class="wrap">
 <header class="doc"><div class="line"><span class="num">07</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">2026-12-24 승인</span></div>
 <h1>특수 승객 미니게임 설계안</h1><p>선택지를 없애고 미니게임으로. 공통 틀, 백팩의 후보 다섯, 나머지 열여덟 유형, 만드는 차례</p></header>
-<p class="note"><span class="st ok">승인됨</span> 2026-12-24 기획자 "모두 추천대로". 네 묶음 가운데 <b>두 묶음(붙는 승객 모두)이 dev에 있고</b>, 나머지는 7장의 차례로 만듭니다. 해 보시고 정해 주실 것은 <a href="#c11">11장</a>. 지금 dev의 모습은 <a href="06_special_passengers_v151.html">06 문서</a>에 있습니다.</p>
+<p class="note"><span class="st ok">승인됨</span> 2026-12-24 기획자 "모두 추천대로". 네 묶음 가운데 <b>세 묶음(붙는 승객, 자리와 통로)이 dev에 있고</b>, 나머지는 7장의 차례로 만듭니다. 해 보시고 정해 주실 것은 <a href="#c11">11장</a>. 지금 dev의 모습은 <a href="06_special_passengers_v151.html">06 문서</a>에 있습니다.</p>
 <p class="note"><b>읽는 법</b> · <b>지금</b>: 이 설계안을 쓸 때 dev의 값(첫 묶음이 들어가기 전) · <b>새</b>: 이 문서가 제안하는 값(모두 가정값) · <span class="st re">기획자 말</span> 12월 24일에 기획자가 말한 것 · <span class="st mk">덧붙임</span> 기획자가 말하지 않았는데 이 문서가 더한 것</p>
 
 <h2>1. 한눈에 보는 결론</h2>
@@ -448,8 +448,8 @@ td.c{text-align:center;white-space:nowrap}
 <tr><th>묶음</th><th>내용</th><th>크기</th><th>고치는 곳</th></tr>
 <tr><td><b>1. 공통 틀과 백팩</b><br><span class="st ok">dev에 있음</span></td><td><ul><li>붙는 승객의 띠 없애기</li><li>정차 중 쉼, 눈치 순간 먼저, 끝까지 따라옴</li><li>끝의 네 가지와 "맞음 ●○○" 표시. 백팩은 25초 끝까지, 이기면 +10P</li><li>백팩 숙여서 피하기: 놀이 창 그림, 내 캐릭터가 숙이는 몸짓, 가방 테두리</li><li>붙은 백팩에 Q가 안 통함</li><li>통로 판매의 "사기" E 키(07-16)와 냄새나는 승객이 안 따라오는 것(07-23)은 띠를 없애면서 함께</li><li>(해 보고) 숙일 때 위쪽이 어두워지는 것(07-13), 가운데 점의 예고 고리(07-14): 개발용 패널에서 끌 수 있게</li></ul></td><td>큼</td><td><code>index.html</code>(붙는 승객의 진행, Space 처리, 놀이 창), <code>game3d.js</code>(몸짓과 테두리), <code>dev.js</code>(패널 값)</td></tr>
 <tr><td><b>2. 나머지 붙는 승객</b><br><span class="st ok">dev에 있음</span></td><td><ul><li>취객: 띠 없앰, 2.5초</li><li>통로 판매: E 사기, 따라 들어오기 한 번</li><li>냄새나는 승객: 안 따라옴, 붉은 번쩍</li><li>큰 소리 승객: 말끝 맞장구</li></ul></td><td>중간</td><td><code>index.html</code>, <code>game3d.js</code>(말풍선에 글자가 차오르는 것)</td></tr>
-<tr><td><b>3. 자리와 통로</b><br><span class="st in">만드는 중</span></td><td><ul><li>가방 던지는 승객: 눈치 순간</li><li>좌석에 누운 승객: 띠 없앰</li><li>통로 바닥에 누운 승객: 걷다 멈추기</li><li>호통치는 어르신: 일어나면 양보</li></ul></td><td>중간</td><td><code>index.html</code>, <code>game3d.js</code>(뒤척이는 몸짓)</td></tr>
-<tr><td><b>4. 마무리</b></td><td><ul><li>한 통근에 셋까지, 사이에 한 구간, 겹칠 때의 차례</li><li>포인트(07-7), 처음 만난 유형은 느리게</li><li>손발톱 세 번, 스피커 두 번, 문 앞의 Q 대기</li></ul></td><td>작음 ~ 중간</td><td><code>index.html</code>, <code>dev.js</code></td></tr>
+<tr><td><b>3. 자리와 통로</b><br><span class="st ok">dev에 있음</span></td><td><ul><li>가방 던지는 승객: 눈치 순간</li><li>좌석에 누운 승객: 띠 없앰</li><li>통로 바닥에 누운 승객: 걷다 멈추기</li><li>호통치는 어르신: 일어나면 양보</li></ul></td><td>중간</td><td><code>index.html</code>, <code>game3d.js</code>(뒤척이는 몸짓)</td></tr>
+<tr><td><b>4. 마무리</b><br><span class="st in">만드는 중</span></td><td><ul><li>한 통근에 셋까지, 사이에 한 구간, 겹칠 때의 차례</li><li>포인트(07-7), 처음 만난 유형은 느리게</li><li>손발톱 세 번, 스피커 두 번, 문 앞의 Q 대기</li></ul></td><td>작음 ~ 중간</td><td><code>index.html</code>, <code>dev.js</code></td></tr>
 </table></div>
 <ul>
 <li>같은 파일을 고치므로 묶음마다 하위 세션 하나, 차례로. 묶음 1이 끝나면 올려서 기획자가 백팩을 해 보고 차례 수, 예고 시간, 속임을 조정한 뒤 묶음 2로</li>
@@ -500,7 +500,8 @@ td.c{text-align:center;white-space:nowrap}
 </div>
 <div class="tw"><table>
 <tr><th>무엇</th><th>지금은</th><th>추천</th></tr>
-<tr><td><b>붙는 시간을 달릴 때만 세기</b><br>큰 소리 승객, 백팩<br><span class="st in">만드는 중</span></td><td><ul><li>붙는 시간(15초, 25초)은 정차와 급정거 예고 동안에도 흐르는데, 한마디와 가방은 달릴 때만 옴</li><li>큰 소리 승객: 한마디가 2번쯤만 나와, 초록을 <b>모두 맞춰도 9번 가운데 1번만 이김</b></li><li>백팩: 횟수 제한을 없앴지만 <b>아무것도 안 해도 8번 가운데 3번 이김</b></li></ul></td><td><ul><li><b>이대로 정함</b>: 정차와 급정거 예고 동안 남은 시간을 멈춤. 큰 소리 승객은 6번 이기고, 백팩은 가만히 있으면 못 이김(8번 가운데 0번)</li><li>실제로 붙어 있는 시간: 큰 소리 16 → 23초, 백팩 26 → 27초</li><li>큰 소리 승객은 말을 쉬는 동안 체력도 안 깎이고 민폐도 안 오름</li></ul></td></tr>
+<tr><td><b>가방이 놓인 자리의 안내</b> <span class="st mk">덧붙임</span></td><td>앞에서 E를 누르면 주인과 눈치 순간이 되는데, 알려 주는 것이 없음(전에는 선택지가 알려 줌)</td><td>놓인 가방 위에 "<b>E</b> 앉기"를 띄움. 바닥에 누운 승객 위의 "E 깨우기"와 같은 모양</td></tr>
+<tr><td><b>가방 주인에게서 물러서기</b> <span class="st mk">덧붙임</span></td><td>E로 눈치 순간을 띄운 뒤 S로 물러서면 본편 규칙대로 +8P. 겨루지 않고 포인트를 버는 길이 됨</td><td>이 눈치 순간에서만 물러서도 포인트 없음</td></tr>
 <tr><td><b>취객이 기대는 횟수</b></td><td>균형 잡기 5초가 다음 급정거 예고 전에 들어갈 때만 기댐. 그래서 25초에 한 번이거나 없음(8번 가운데 4번은 없음)</td><td><ul><li><b>그대로 두고 해 보고 정함</b></li><li>제한을 4초, 3.5초로 줄여도 횟수는 같음</li><li>취객도 달릴 때만 세면 한 번쯤은 기대지만, 붙어 있는 시간이 25 → 37초로 늘어 체력이 -32에서 -50으로 커짐</li></ul></td></tr>
 <tr><td><b>숙일 때 위쪽이 어두워짐</b>(07-13)</td><td>켜져 있음</td><td>해 보고 정함</td></tr>
 <tr><td><b>가운데 점의 예고 고리</b>(07-14)</td><td>켜져 있음</td><td>해 보고 정함</td></tr>
