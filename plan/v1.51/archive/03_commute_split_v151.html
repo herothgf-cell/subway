@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 출근과 퇴근 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="../style.css"></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">03</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">피드백 4</span><span class="tag">초안 2026-12-17</span></div>
+<h1>출근과 퇴근</h1><p>지금이 아침인지 저녁인지, 어디서 어디로 가는지가 늘 보이게 한다. 통근 사이의 장면, 그리고 출근과 퇴근의 할 일 차이</p></header>
+<p class="note"><b>옛 기록</b>: 2026-12-24까지 승인과 구현을 적어 온 문서를 그대로 옮긴 것. 지금 게임의 모습과 값은 <a href="../03_commute_split_v151.html">새 문서</a>에서 봄. 여기에 나오는 "시험판"은 지금의 dev와 같은 뜻</p>
+<p class="status"><b>dev에 반영: 03-1 ~ 03-9 모두</b>(<code>?dev=1</code>) · 피드백 4(<a href="00_diagnosis_v151.html">00</a>) · 항목 9개 · 모두 승인 대기 · 수치는 가정값</p>
+
+<h2>1. 지금 있는 것 (코드로 확인)</h2>
+<ul>
+<li>하루의 흐름: 계획표 → 승강장 → <b>출근</b> → 정산 → 회사 카드 → 계획표 → 승강장 → <b>퇴근</b> → 정산 → 집 카드 → (내일 계획 미리 적기)</li>
+<li>통근 사이의 화면 서너 장이 모두 같은 종이 모양. 회사와 집은 "카드 세 장"으로만 있음</li>
+<li>통근이 시작될 때의 구분: 알림 한 줄("목표: 강남역(회사)까지 8정거장…")과 계획표 이름("출근길 계획표" / "퇴근길 계획표")</li>
+<li>통근 안에서 다른 것
+ <ul><li>보이는 것: 창밖 시간대(아침·노을·밤). 지상 구간에서만 차 안에 비침. 한계획의 신림~강남 8정거장은 전부 지하</li>
+ <li>확률: 퇴근은 승객 +6명, 취객 40%. 출근은 기대어 잠든 승객, 뛰어 타는 승객 ×1.5</li></ul></li>
+<li>규칙은 거의 같음: 같은 구간을 거꾸로, 같은 계획표 후보, 지각 판정도 퇴근에 그대로(<code>g.late</code>. 퇴근에 지각하면 포인트만 줆)</li>
+</ul>
+
+<h2>2. 방향</h2>
+<div class="tw"><table>
+<tr><th>겹</th><th>뜻</th><th>항목</th></tr>
+<tr><td><b>신호</b></td><td>지금이 어느 쪽인지 화면 어디서나 보임. 싸고 빠름</td><td>03-1 ~ 03-4</td></tr>
+<tr><td><b>마디</b></td><td>통근 사이에 회사와 집이 "장소"로 보임. 테스터가 말한 업무 모습, 자는 모습</td><td>03-5, 03-6</td></tr>
+<tr><td><b>할 일</b></td><td>출근과 퇴근이 다른 문제가 됨. 신호와 마디만으로는 장식에 그침</td><td>03-7 ~ 03-9</td></tr>
+</table></div>
+<ul>
+<li>한 줄로: <b>출근은 맞춰 가는 길, 퇴근은 풀어 가는 길</b>
+ <ul><li>출근: 시한이 있음. 체력을 남겨 회사에 닿는 것이 목표(남은 체력이 회사 카드의 밑천)</li>
+ <li>퇴근: 시한이 없음. 열차를 보내도 되고, 들를 곳이 생기고(<a href="05_daily_surprise_v151.html">05</a>의 05-7), 사건이 많음</li></ul></li>
+<li>긴 컷을 끼우지 않음. 통근 사이가 길어지면 지금도 많은 화면 수가 더 늚 → 있는 화면(카드)에 장소를 입히는 쪽을 추천</li>
+</ul>
+
+<h2>3. 화면에서 읽히는 모습</h2>
+<figure class="mock">
+<svg viewBox="0 0 720 268" role="img" aria-label="하루의 띠: 집 아침, 출근 열차, 회사, 퇴근 열차, 집 밤. 회사와 집이 장소 화면이 되고 통근이 시작될 때 제목 카드가 뜬다">
+<rect x="20" y="20" width="340" height="10" rx="5" class="morn"/><rect x="360" y="20" width="340" height="10" rx="5" class="dusk"/>
+<text x="20" y="52" class="s">아침</text><text x="700" y="52" text-anchor="end" class="s">저녁 · 밤</text>
+<path d="M70 110 H650" class="ln" style="stroke-width:4"/>
+<circle cx="70" cy="110" r="26" class="card"/><circle cx="70" cy="110" r="26" class="ln"/><text x="70" y="115" text-anchor="middle" class="b">집</text>
+<rect x="165" y="88" width="100" height="44" rx="10" class="morn"/><text x="215" y="115" text-anchor="middle" class="k">출근</text>
+<circle cx="360" cy="110" r="26" class="card"/><circle cx="360" cy="110" r="26" class="ln"/><text x="360" y="115" text-anchor="middle" class="b">회사</text>
+<rect x="455" y="88" width="100" height="44" rx="10" class="dusk"/><text x="505" y="115" text-anchor="middle" class="k">퇴근</text>
+<circle cx="650" cy="110" r="26" class="card"/><circle cx="650" cy="110" r="26" class="ln"/><text x="650" y="115" text-anchor="middle" class="b">집</text>
+<text x="20" y="156" class="b">지금</text>
+<text x="70" y="178" text-anchor="middle" class="s">계획표</text><text x="215" y="178" text-anchor="middle" class="s">알림 한 줄</text><text x="360" y="178" text-anchor="middle" class="s">카드 3장</text><text x="505" y="178" text-anchor="middle" class="s">알림 한 줄</text><text x="650" y="178" text-anchor="middle" class="s">카드 3장</text>
+<path d="M20 192 H700" class="ln dash"/>
+<text x="20" y="214" class="b">v1.51</text>
+<text x="70" y="236" text-anchor="middle" class="s">알람 → 계획표</text><text x="215" y="236" text-anchor="middle" class="s">제목 카드 · 시한</text><text x="360" y="236" text-anchor="middle" class="s">사무실에서 고름</text><text x="505" y="236" text-anchor="middle" class="s">제목 카드 · 시한 없음</text><text x="650" y="236" text-anchor="middle" class="s">방에서 고름 → 잠</text>
+<text x="215" y="256" text-anchor="middle" class="s">차 안 빛: 차갑게</text><text x="505" y="256" text-anchor="middle" class="s">차 안 빛: 따뜻하게</text>
+</svg>
+<figcaption>하루의 띠. 회사와 집이 장소가 되고, 통근마다 제목 카드와 차 안의 빛이 아침·저녁을 알린다</figcaption>
+</figure>
+<figure class="mock">
+<svg viewBox="0 0 720 230" role="img" aria-label="왼쪽: 출근 제목 카드. 오른쪽: 사무실 배경의 회사 카드 화면에 내 캐릭터가 지친 자세로 앉아 있다">
+<rect x="8" y="8" width="330" height="214" rx="8" class="bg"/>
+<rect x="8" y="8" width="330" height="40" rx="8" class="morn"/><text x="24" y="34" class="k">☀ 화요일 아침 · 출근</text><text x="322" y="34" text-anchor="end" class="k">07:14</text>
+<text x="173" y="96" text-anchor="middle" class="b" style="font-size:22px">신림 → 강남</text>
+<text x="173" y="124" text-anchor="middle" class="s">8정거장 · 08:30까지 · 열차 여유 1대</text>
+<rect x="60" y="146" width="226" height="30" rx="15" class="card"/><text x="173" y="166" text-anchor="middle">오늘: ☂ 비 · 발표 날</text>
+<text x="173" y="204" text-anchor="middle" class="s">2초 뒤 또는 클릭으로 승강장에</text>
+<rect x="352" y="8" width="360" height="214" rx="8" class="bg"/>
+<rect x="352" y="8" width="360" height="92" rx="8" class="card"/>
+<rect x="376" y="24" width="66" height="44" rx="4" class="dusk" style="opacity:.6"/><text x="409" y="88" text-anchor="middle" class="s">창밖 노을</text>
+<rect x="470" y="70" width="120" height="8" rx="3" class="ink" style="opacity:.6"/><rect x="494" y="38" width="44" height="30" rx="3" class="ink" style="opacity:.35"/>
+<circle cx="566" cy="50" r="11" class="me"/><path d="M566 61 L552 74" class="sme" style="stroke-width:9;stroke-linecap:round"/>
+<text x="700" y="34" text-anchor="end" class="b">18:05 · 사무실</text><text x="700" y="56" text-anchor="end" class="s">체력 38 · 지침</text>
+<g><rect x="364" y="114" width="106" height="72" rx="8" class="card"/><rect x="364" y="114" width="106" height="72" rx="8" class="ln"/><text x="417" y="140" text-anchor="middle" class="b">야근</text><text x="417" y="160" text-anchor="middle" class="s">+25P · 승객 -35%</text><text x="417" y="176" text-anchor="middle" class="s">체력 -20</text></g>
+<g><rect x="479" y="114" width="106" height="72" rx="8" class="card"/><rect x="479" y="114" width="106" height="72" rx="8" class="ln"/><text x="532" y="140" text-anchor="middle" class="b">회식</text><text x="532" y="160" text-anchor="middle" class="s">+35P · 승객 -20%</text><text x="532" y="176" text-anchor="middle" class="s">체력 -12</text></g>
+<g><rect x="594" y="114" width="106" height="72" rx="8" class="card"/><rect x="594" y="114" width="106" height="72" rx="8" class="ln"/><text x="647" y="140" text-anchor="middle" class="b">칼퇴</text><text x="647" y="160" text-anchor="middle" class="s">그냥 퇴근</text><text x="647" y="176" text-anchor="middle" class="s">체력 -5</text></g>
+<text x="532" y="208" text-anchor="middle" class="s">고르면 시계가 퇴근 시각으로 감긴다</text>
+</svg>
+<figcaption>왼쪽: 통근이 시작될 때의 제목 카드(03-1). 오른쪽: 사무실에 입힌 회사 카드 화면(03-5). 내 캐릭터의 자세는 <a href="02_stamina_state_v151.html">02</a>의 체력 단계</figcaption>
+</figure>
+
+<h2>4. 항목</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>항목</th><th>내용</th><th>근거</th><th>개발 승인</th></tr>
+<tr><td class="id">03-1</td><td>통근 제목 카드</td><td><ul>
+<li>승강장에 서기 전 2초(클릭으로 넘김): 요일·때("화요일 아침 · 출근"), 구간, 정거장 수, 시한(출근은 "08:30까지 · 여유 1대", 퇴근은 "서두를 것 없음")</li>
+<li>아래에 오늘의 머리기사(<a href="05_daily_surprise_v151.html">05</a>의 05-3) 한 줄</li>
+<li>띠 색: 출근은 아침 하늘색, 퇴근은 노을색, 밤 열차는 남색</li>
+<li>지금의 알림 "목표: …역까지 N정거장"을 대신함</li>
+</ul></td><td><ul><li>피드백 4</li><li>시작의 구분이 알림 한 줄</li></ul></td><td><span class="st ok">dev에 반영</span><ul><li>커밋 76a06e3. 퇴근의 시한은 지금 규칙대로 적음</li><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-2</td><td>화면에 늘 보이는 때</td><td><ul>
+<li>통근 화면 위쪽 시계 옆에 칩: "☀ 출근" / "☾ 퇴근" (외근·약속은 그 이름)</li>
+<li>노선 띠의 끝 역에 "회사" / "집" 꼬리표</li>
+<li>계획표 제목 옆에도 같은 칩</li>
+</ul></td><td><ul><li>통근 도중에는 어느 쪽인지 알려 주는 것이 계획표 이름뿐</li></ul></td><td><span class="st ok">dev에 반영</span><ul><li>커밋 76a06e3. 끝 역 꼬리표는 본편에 있어 첫 역에만 채움</li><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-3</td><td>차 안의 빛</td><td><ul>
+<li>지하 구간에서도 차 안 조명의 색을 때에 맞춤: 아침은 차가운 흰빛, 저녁은 따뜻한 빛, 밤 열차는 조금 어둡게(밝기·색 ±6%, 가정)</li>
+<li>지금은 지상 구간에서만 창밖 빛이 차 안에 비침(v1.5 08-5)</li>
+<li>승강장·정산 화면의 바탕색도 같은 계열로</li>
+<li>설정 "창밖 풍경"을 꺼도 차 안 빛은 남음</li>
+</ul></td><td><ul><li>기본 캐릭터의 구간이 전부 지하라 시간대가 안 보임</li></ul></td><td><span class="st ok">dev에 반영</span><ul><li>커밋 76a06e3</li><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-4</td><td>아침 승객, 저녁 승객</td><td><ul>
+<li>이미 있는 비율을 때에 따라 나눔(새 모델 없이)</li>
+<li><b>아침</b>: 조는 승객 많음(앉은 행동의 졸기 14 → 24, 가정), 통화·한마디 적음, 다들 말이 없음</li>
+<li><b>저녁</b>: 통화·일행 한마디 많음(평균 9초 → 6초마다), 쇼핑백 같은 소품 많음, 서서 조는 사람</li>
+<li>취객(저녁)·뛰어 타는 승객(아침)은 지금대로</li>
+<li>읽기에 주는 영향: 아침은 낌새가 늦은 조는 승객이 많아 "잠에서 깸"을 읽어야 하고, 저녁은 한마디 단서가 많음</li>
+</ul></td><td><ul><li>출근과 퇴근의 차이가 확률 몇 개뿐</li></ul></td><td><span class="st ok">dev에 반영</span><br>커밋 3355a47<ul><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-5</td><td>회사와 집을 장소로</td><td><ul>
+<li><b>가안(추천)</b>: 카드 화면에 장소를 입힘. 화면 수는 그대로
+ <ul><li>회사 카드: 위쪽에 사무실 한 컷(책상, 모니터, 창밖 하늘, 시계)과 책상에 앉은 내 캐릭터</li>
+ <li>집 카드: 방 한 컷(침대, 스탠드, 창밖 밤)과 내 캐릭터</li>
+ <li>내 캐릭터의 자세는 도착한 체력 단계(<a href="02_stamina_state_v151.html">02</a>): 멀쩡함 / 처짐 / 엎드림</li>
+ <li>카드에 마우스를 올리면 그 카드의 모습으로 살짝 바뀜(야근: 창밖이 밤, 회식: 넥타이를 품)</li></ul></li>
+<li><b>나안</b>: 정산 뒤 2~3초짜리 컷을 따로 끼움(업무 모습, 자는 모습). 화면이 하나 늘고, 매번 같은 컷을 보게 됨</li>
+<li>그림은 인트로 컷과 같은 방식(HTML·CSS로 그린 2D). 외근 날은 거래처 회의실, 주말은 그리지 않음</li>
+</ul></td><td><ul><li>피드백 4 "출근 뒤 업무 모습, 퇴근 뒤 자는 모습"</li></ul></td><td><span class="st ok">dev에 반영</span><br>커밋 443e075<ul><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-6</td><td>하루의 끝과 시작</td><td><ul>
+<li>회사 카드를 고르면: 시계가 퇴근 시각으로 감기는 1초(야근이면 21시대, 반차면 14시대)</li>
+<li>집 카드를 고르면: 불이 꺼지고 → 알람 → 다음 날 요일("화요일 → 수요일") 1.5초</li>
+<li>금요일 퇴근 뒤에는 알람 대신 "주말"</li>
+<li>클릭으로 넘김. 설정 "카메라 연출: 줄임"(<a href="01_gaze_camera_v151.html">01</a>의 01-6)이면 글자만</li>
+</ul></td><td><ul><li>하루가 넘어가는 마디가 없음</li></ul></td><td><span class="st ok">dev에 반영</span><br>커밋 443e075<ul><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-7</td><td>퇴근에는 시한이 없다</td><td><ul>
+<li>지각은 "맞춰 가야 하는 길"에만: 출근, 외근 출근, 약속 가는 길</li>
+<li>집으로 가는 길(퇴근, 귀갓길)은 지각 없음. 열차를 보내거나 쓸려 내려도 포인트가 줄지 않음</li>
+<li>대신 늦게 들어간 값: 보낸 열차 한 대마다 그날 밤 집 기준 회복 -3(가정). 눈 붙이기로 역을 지나친 벌은 그대로</li>
+<li>뜻: 저녁에는 "붐비는 열차를 보내고 다음 열차"가 고를 만한 수가 됨</li>
+<li>규칙을 바꾸는 항목. 난이도가 조금 내려감(퇴근 지각이 사라짐)</li>
+</ul></td><td><ul><li>퇴근 지각은 이야기로도 어색함(집에 늦는다고 포인트가 깎임)</li><li>출근과 퇴근의 규칙이 같음</li></ul></td><td><span class="st ok">dev에 반영</span><br>커밋 3355a47<ul><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-8</td><td>계획표 후보를 때에 맞게</td><td><ul>
+<li>후보를 뽑을 때 어울리는 쪽을 3배 자주(지금 "그날의 변수에 어울리는 계획"과 같은 틀)</li>
+<li><b>출근에 어울림</b>(맞춰 가기): 일찍 앉기, 체력 관리, 단단한 하체, 조용한 통근, 계획대로 앉기, 플랜 A만</li>
+<li><b>퇴근에 어울림</b>(풀어 가기): 정확한 눈, 한 바퀴 훑기, 옆 칸의 도박, 끝자리, 양보 한 번, 서서 가기</li>
+<li>후보 칩에 까닭이 붙음("출근길", "퇴근길")</li>
+<li><a href="04_plan_clarity_v151.html">04</a>의 04-6(후보 수)과 함께 정함</li>
+</ul></td><td><ul><li>출근과 퇴근의 계획표가 이름만 다름</li></ul></td><td><span class="st ok">dev에 반영</span><br>커밋 3355a47<ul><li>본편은 승인 대기</li></ul></td></tr>
+<tr><td class="id">03-9</td><td>정산 화면의 구분</td><td><ul>
+<li>출근 정산: 머리에 "08:02 회사 도착"과 도장(정시 / 지각). 아래에 "회사에 들고 온 체력 38"</li>
+<li>퇴근 정산: 머리에 "19:20 집 도착". 아래에 오늘 하루 묶음(출근과 퇴근의 포인트·계획, 오늘의 머리기사)과 내일 한 줄(주간 일정에서)</li>
+<li>일기는 지금대로</li>
+</ul></td><td><ul><li>두 정산 화면이 같은 모양</li></ul></td><td><span class="st ok">dev에 반영</span><ul><li>커밋 76a06e3</li><li>본편은 승인 대기</li></ul></td></tr>
+</table></div>
+<h3>dev에 넣는 첫 묶음의 요소와 값 (기획자 승인 2026-12-18 "모두 추천대로")</h3>
+<div class="tw"><table>
+<tr><th>묶음</th><th>요소와 값</th></tr>
+<tr><td><b>통근을 시작할 때 제목 카드</b><br>(03-1)</td><td><ul>
+<li>승강장에 서기 전 2초(클릭으로 넘김): "화요일 아침 · 출근", 구간과 정거장 수, 시한("08:30까지 · 여유 1대")</li>
+<li>아래에 "오늘은 이런 날" 한 줄</li>
+<li>띠 색: 출근은 아침 하늘색, 퇴근은 노을색, 밤 열차는 남색</li>
+<li>지금의 알림 "목표: …역까지 N정거장"을 대신함</li>
+<li>퇴근의 시한은 지금 규칙대로 적음("서두를 것 없음"은 03-7을 넣을 때)</li>
+</ul></td></tr>
+<tr><td><b>화면에 늘 보이는 표시</b><br>(03-2)</td><td><ul>
+<li>화면 위쪽에 "☀ 출근" / "☾ 퇴근" 칩(외근과 약속은 그 이름)</li>
+<li>노선 띠의 끝 역에 "회사" / "집" 꼬리표</li>
+<li>계획표 제목 옆에도 같은 칩</li>
+</ul></td></tr>
+<tr><td><b>차 안의 빛</b><br>(03-3)</td><td><ul>
+<li>아침은 차가운 흰빛, 저녁은 따뜻한 빛, 밤 열차는 조금 어둡게(밝기와 색 ±6%)</li>
+<li>승강장과 정산 화면의 바탕색도 같은 계열로</li>
+</ul></td></tr>
+<tr><td><b>정산 화면의 구분</b><br>(03-9)</td><td><ul>
+<li>출근 정산: 머리에 "08:02 회사 도착"과 도장(정시 / 지각), 아래에 "회사에 들고 온 체력 38"</li>
+<li>퇴근 정산: 머리에 "19:20 집 도착", 아래에 오늘 하루 묶음과 내일 한 줄</li>
+</ul></td></tr>
+</table></div>
+<ul><li><code>?dev=1</code>에만. 다음 묶음으로 미룸: 03-4 아침 승객과 저녁 승객, 03-5 회사와 집의 그림, 03-6 하루의 끝과 시작, 03-7 퇴근에는 시한이 없다(규칙), 03-8 계획표 후보를 때에 맞게</li></ul>
+<h3>첫 묶음: dev에 반영됨 (76a06e3)</h3>
+<ul>
+<li><b>주소</b>: <a href="https://herothgf-cell.github.io/subway/?dev=1">?dev=1</a>. 이것만 보려면 <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1&amp;day=1&amp;mix=1">?dev=1&amp;base=1&amp;day=1&amp;mix=1</a></li>
+</ul>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:12px;margin:12px 0">
+<figure class="mock" style="margin:0"><img src="../img/day_card.jpg" alt="통근 제목 카드" loading="lazy" style="display:block;width:100%;height:auto;border-radius:6px"><figcaption><b>통근 제목 카드</b>(게임 화면): 퇴근은 노을색 띠. "☾ 화요일 저녁 · 퇴근 18:32", 구간, "8정거장 · 18:51까지 · 여유 1대", "오늘: 평소대로". 2초 뒤나 클릭으로 승강장에</figcaption></figure>
+<figure class="mock" style="margin:0"><img src="../img/day_chip.jpg" alt="통근 화면의 퇴근 칩과 끝 역 꼬리표" loading="lazy" style="display:block;width:100%;height:auto;border-radius:6px"><figcaption><b>늘 보이는 표시</b>(게임 화면): 왼쪽 위 요일 옆의 "☾ 퇴근" 칩, 노선 띠 양 끝의 "회사"·"집" 꼬리표. 차 안은 저녁의 따뜻한 빛</figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th>묶음</th><th>구현 세션이 정한 것 <span class="st wait">기획자 확인 전</span></th></tr>
+<tr><td><b>승인한 것과 달라진 것</b></td><td><ul>
+<li><b>시각은 계산한 값</b>: 본편에는 시계로 된 시한이 없고 "여유 N대"뿐이라, 시한을 출발 + 역마다 2분 + 여유 대수 × 150초로 셈해 적음. 그래서 "08:30까지"가 아니라 "07:33까지"처럼 나옴. 이 시한 안이면 본편의 "지각 아님"과 맞음</li>
+<li>외근 출근은 거래처 약속 시각을 적음("09:30 약속 · 여유 1대")</li>
+<li>화면 위는 "화요일 [☀ 출근]"처럼 칩이 통근 이름을 대신함(같은 말이 겹쳐서)</li>
+<li>"회사에 들고 온 체력"은 새 줄을 더하지 않고 기존 "도착 체력" 줄의 이름을 바꿈</li>
+<li>튜토리얼 통근에는 카드를 띄우지 않음</li>
+</ul></td></tr>
+<tr><td><b>값</b></td><td><ul>
+<li>"밤 열차": 야근·회식·접대 뒤의 퇴근, 늦은 현지 퇴근, 약속 귀갓길</li>
+<li>띠와 칩의 색: 아침 #86bde6, 저녁 #ea8a5a, 밤 #24305a, 낮 #5ea8e0</li>
+<li>차 안의 빛: 화면에 곱하는 색으로 아침은 빨강 -5%, 저녁은 파랑 -6%, 밤은 전체 -6%쯤. 붉은 가장자리나 만남 연출의 어두움과 겹치면 절반만</li>
+<li>도장: 정시는 초록, 지각은 빨강. 가는 길(출근, 외근, 약속 가는 길)에만</li>
+<li>퇴근 정산의 "오늘 하루" 줄은 저장하지 않고 기억만 함. 새로고침하면 퇴근만 나옴</li>
+</ul></td></tr>
+</table></div>
+<ul>
+<li><b>어설픈 곳</b>
+<ul>
+<li>야근한 날의 출발 시각이 18:32 그대로라 카드에 "밤 · 18:32"로 나옴(03-6을 넣을 때 함께 정함)</li>
+<li>통근 중 계획표의 칩이 제목 아래 줄로 내려감. 정산의 "회사에 들고 온 체력"이 두 줄로 접힘</li>
+<li>통근마다 카드가 한 장(2초) 늘어남. "오늘:" 한 줄은 카드와 탈 때의 알림에 두 번 보임</li>
+</ul></li>
+<li><b>확인</b>: 검사 73개·일기·배지 통과, 본편 같은 시드의 시뮬레이션 결과가 전과 같음(구현 세션). 기획 세션이 화면에서 본 것: 퇴근의 제목 카드와 노을색 띠, 통근 화면의 "☾ 퇴근" 칩과 끝 역 꼬리표, <code>base=1</code>에서 꺼짐, 콘솔 오류 없음. 출근·외근·밤 열차의 카드, 차 안 빛의 차이(색을 재서 확인), 정산의 머리는 구현 세션의 확인. 약속(주말) 통근과 지각 도장은 아무도 보지 못함</li>
+</ul>
+
+
+<h3>dev에 넣는 나머지의 요소와 값 (기획자 승인 2026-12-21 "03도 추천대로")</h3>
+<ul>
+<li>값은 위 항목 표 그대로. 둘로 나눠 차례로 만듦(같은 파일을 고치므로 한 번에 하나)</li>
+<li>모두 <code>?dev=1</code>에서만. <code>?dev=1&amp;base=1</code>과 본편은 그대로</li>
+</ul>
+<div class="tw"><table>
+<tr><th>차례</th><th>항목</th><th>넣는 것</th></tr>
+<tr><td rowspan="3"><b>먼저</b><br>규칙과 확률</td><td>03-4 아침 승객, 저녁 승객</td><td><ul>
+<li>아침: 앉은 승객의 졸기 14 → 24, 통화·한마디 적음</li>
+<li>저녁: 통화·일행 한마디가 평균 9초 → 6초마다, 쇼핑백 같은 소품 많음, 서서 조는 사람</li>
+<li>취객(저녁)·뛰어 타는 승객(아침)은 지금대로</li>
+</ul></td></tr>
+<tr><td>03-7 퇴근에는 지각이 없음</td><td><ul>
+<li>지각은 출근, 외근 출근, 약속 가는 길에만</li>
+<li>집으로 가는 길: 열차를 보내거나 쓸려 내려도 포인트가 줄지 않음</li>
+<li>대신 보낸 열차 한 대마다 그날 밤 집 기준 회복 -3</li>
+<li>눈 붙이기로 역을 지나친 벌은 그대로</li>
+<li>제목 카드의 퇴근 시한 자리는 "서두를 것 없음"</li>
+</ul></td></tr>
+<tr><td>03-8 계획표 후보를 때에 맞게</td><td><ul>
+<li>어울리는 계획을 3배 자주 뽑음</li>
+<li>출근: 일찍 앉기, 체력 관리, 단단한 하체, 조용한 통근, 계획대로 앉기, 플랜 A만</li>
+<li>퇴근: 정확한 눈, 한 바퀴 훑기, 옆 칸의 도박, 끝자리, 양보 한 번, 서서 가기</li>
+<li>후보에 "출근길" / "퇴근길" 꼬리표</li>
+<li>후보 수(04의 04-6)는 건드리지 않음</li>
+</ul></td></tr>
+<tr><td rowspan="2"><b>그다음</b><br>그림과 연출</td><td>03-5 회사와 집을 장소로</td><td><ul>
+<li>가안: 카드 화면 위쪽에 사무실 한 컷 / 방 한 컷과 내 캐릭터. 화면 수는 그대로</li>
+<li>내 캐릭터의 자세는 도착한 체력 단계: 멀쩡함 / 처짐 / 엎드림</li>
+<li>카드에 마우스를 올리면 그 카드의 모습으로 살짝 바뀜</li>
+<li>외근 날은 거래처 회의실, 주말은 그리지 않음</li>
+</ul></td></tr>
+<tr><td>03-6 하루의 끝과 시작</td><td><ul>
+<li>회사 카드를 고르면 시계가 퇴근 시각으로 감기는 1초</li>
+<li>집 카드를 고르면 불 꺼짐 → 알람 → 다음 날 요일 1.5초. 금요일 뒤에는 "주말"</li>
+<li>클릭으로 넘김. 카메라 연출을 줄였으면 글자만</li>
+</ul></td></tr>
+</table></div>
+<h3>둘째 묶음(03-4, 03-7, 03-8): dev에 반영됨 (3355a47)</h3>
+<div class="shots">
+<figure><img src="../img/day2_card.jpg" alt="" loading="lazy"><figcaption><b>퇴근의 제목 카드</b>(게임 화면): 시한 자리에 "8정거장 · 서두를 것 없음". 출근은 지금처럼 "07:33까지 · 여유 1대"</figcaption></figure>
+<figure><img src="../img/day2_platform.jpg" alt="" loading="lazy"><figcaption><b>퇴근 승강장</b>(게임 화면): 열차를 한 대 보낸 뒤 "서두를 것 없음 · 오늘 밤 회복 -3"</figcaption></figure>
+<figure><img src="../img/day2_home.jpg" alt="" loading="lazy"><figcaption><b>집 카드</b>(게임 화면): "늦게 들어옴 (열차 1대): 오늘 밤 회복 -3". 그냥 쉬기가 +35가 아니라 +32</figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th>항목</th><th>들어간 모습</th><th>기획 세션이 화면에서 확인한 것</th></tr>
+<tr><td><b>03-4</b><br>아침 승객, 저녁 승객</td><td><ul>
+<li>아침 칸(출근, 외근 출근): 졸기 14 → 24, 통화 8 → 6, 한마디 간격 9초 → 12초</li>
+<li>저녁 칸(퇴근, 야근 뒤, 귀갓길): 한마디 간격 9초 → 6초, 쇼핑백 승객 더 많이, 서서 조는 사람(고개가 떨어지고 눈을 감음)</li>
+<li>낮의 통근(약속 가는 길 등)과 튜토리얼은 본편 그대로</li>
+</ul></td><td><ul>
+<li>저녁 칸 한 번: 서 있는 53명 가운데 서서 조는 승객 5명, 쇼핑백 승객 103명 가운데 21명</li>
+<li>아침 칸 한 번: 서서 조는 승객 0명, 쇼핑백 승객 97명 가운데 9명</li>
+<li>졸기와 통화의 비율은 구현 세션이 2만 번 뽑아 확인(졸기 아침 19.2% / 저녁 11.9%, 통화 4.7% / 7.0%). 칸 한 번으로는 차이가 잘 안 보였음</li>
+</ul></td></tr>
+<tr><td><b>03-7</b><br>퇴근에는 지각이 없다</td><td><ul>
+<li>퇴근, 현지 퇴근, 귀갓길은 지각 판정 없음</li>
+<li>늦은 열차 한 대마다 그날 밤 집 기준 회복 -3</li>
+<li>문구: 제목 카드, 승강장의 여유 표시와 도움말, 먼 칸 경고, 집 카드의 "늦게 들어옴" 칩</li>
+</ul></td><td><ul>
+<li>퇴근에서 열차 한 대를 보내고 끝까지 탐: 지각 줄 없이 도착 +10, 합계 +29P</li>
+<li>집 카드: "늦게 들어옴 (열차 1대): 오늘 밤 회복 -3", 그냥 쉬기 +32</li>
+<li>출근: 제목 카드에 시한과 여유가 지금처럼 나옴</li>
+</ul></td></tr>
+<tr><td><b>03-8</b><br>계획표 후보를 때에 맞게</td><td><ul>
+<li>출근(외근 포함)과 퇴근(현지 퇴근 포함)에서 어울리는 계획 여섯을 3배 자주</li>
+<li>후보에 "출근길" / "퇴근길" 꼬리표</li>
+<li>이름 열두 개가 모두 코드의 계획과 맞았음</li>
+</ul></td><td><ul>
+<li>출근: 어울리는 여섯의 가중치 3과 "출근길", 나머지 1</li>
+<li>퇴근: 어울리는 여섯의 가중치 3과 "퇴근길", 나머지 1</li>
+<li>실제로 더 자주 뽑히는지는 구현 세션이 600번 뽑아 확인(출근에 어울리는 여섯 46~52%, 나머지 8~21%)</li>
+</ul></td></tr>
+</table></div>
+<ul>
+<li><b>승인한 값과 달라진 것</b>
+<ul>
+<li>퇴근 중 눈 붙이기로 역을 지나쳤을 때: 지나친 벌(회복 무효, 체력 -30, 포인트 70%)은 그대로. "지각이라 누적 피로 +8"은 지각이 없어져 걸리지 않고, 대신 늦은 한 대가 그날 밤 회복 -3</li>
+</ul></li>
+<li><b>구현 세션이 정한 것</b> <span class="st wait">기획자 확인 전</span>
+<ul>
+<li>아침 통화 8 → 6, 아침 한마디 간격 9초 → 12초(문서에는 "적음"만 있었음)</li>
+<li>저녁 쇼핑백 승객: 뽑는 바구니에 한 칸 더(11칸 가운데 1칸 → 12칸 가운데 2칸)</li>
+<li>서서 조는 사람: 10명에 1명꼴. 보이는 것만 바뀜</li>
+<li>회복 -3에는 상한 없음</li>
+<li>그날의 변수에도 어울리는 계획은 3배 그대로(9배로 곱하지 않음). 꼬리표는 "☂ 비 · 출근길"처럼 둘 다</li>
+<li>늦은 열차는 보낸 열차, 쓸려 내림, 눈 붙이기로 지나친 한 대를 모두 셈</li>
+<li>주말 약속 통근에는 03-8을 걸지 않음(꼬리표가 "출근길" / "퇴근길"뿐이라)</li>
+</ul></li>
+<li><b>어설픈 곳</b>
+<ul>
+<li>"두 번째 알람" 스킬의 퇴근 쪽 효과(여유 +1대)가 dev에서는 쓸모가 없어짐</li>
+<li>금요일 퇴근은 집 카드 없이 바로 주말이 되어 회복 -3이 걸리지 않음</li>
+<li>가이드의 "여유가 없어 지각이면…" 글은 본편 그대로</li>
+<li>퇴근 정산 화면에는 늦게 들어간 값을 적는 줄이 없음(승강장과 집 카드에서만 보임)</li>
+</ul></li>
+<li><b>확인</b>: 검사 73개 모두 통과, 일기·배지 검사 통과, <code>?dev=1&amp;base=1</code>에서 모두 꺼짐(계획 가중치도 1), 콘솔 오류 없음. 본편 같은 시드의 시뮬레이션(4런 1주) 결과가 앞 커밋 b81b708과 같음</li>
+<li><b>보지 못한 것</b>: 귀갓길의 회복 -3, 외근 현지 퇴근, 내일 계획을 미리 적는 화면의 꼬리표, 계획표 화면에 꼬리표가 그려진 모습(구현 세션은 봄)</li>
+</ul>
+<h3>셋째 묶음(03-5, 03-6): dev에 반영됨 (443e075)</h3>
+<div class="shots">
+<figure><img src="../img/day3_work.jpg" alt="" loading="lazy"><figcaption><b>회사 카드 화면</b>(게임 화면): 제목 왼쪽에 사무실 한 컷. 창밖 하늘, 벽시계, 책상에 앉은 내 캐릭터</figcaption></figure>
+<figure><img src="../img/day3_clock.jpg" alt="" loading="lazy"><figcaption><b>회사 카드를 고른 뒤</b>(게임 화면): 시계가 퇴근 시각으로 감김. "18:32 퇴근"</figcaption></figure>
+<figure><img src="../img/day3_home.jpg" alt="" loading="lazy"><figcaption><b>집 카드 화면</b>(게임 화면): 방 한 컷. 밤 창, 스탠드, 침대에 걸터앉아 처진 내 캐릭터(도착 체력 45)</figcaption></figure>
+<figure><img src="../img/day3_night.jpg" alt="" loading="lazy"><figcaption><b>집 카드를 고른 뒤</b>(게임 화면): 불이 꺼지는 방. 체력 18로 들어온 날이라 침대에 엎드린 모습. 이어서 알람과 다음 요일이 나옴</figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th>항목</th><th>들어간 모습</th><th>기획 세션이 화면에서 확인한 것</th></tr>
+<tr><td><b>03-5</b><br>회사와 집을 장소로</td><td><ul>
+<li>카드 화면의 제목과 "도착 체력" 줄 왼쪽에 한 컷(340×126). 제목과 체력 줄은 오른쪽으로</li>
+<li>그림 셋: 사무실, 외근 날의 거래처 회의실, 방. HTML과 CSS로 그림</li>
+<li>자세: 도착 체력 50 이상 멀쩡함 / 25~49 처짐 / 25 아래 엎드림</li>
+<li>마우스를 올리면: 회사 카드는 창밖과 벽시계가 그 카드의 퇴근 시각대로, 회식·접대는 넥타이를 풂, 집 카드는 일찍 자기(불 꺼짐)·야식(그릇)·드라마(화면 빛)</li>
+<li>내 캐릭터는 고른 캐릭터의 셔츠·머리·바지 색</li>
+</ul></td><td><ul>
+<li>출근을 끝까지 타고 회사 카드 화면: 사무실 한 컷과 카드 넷, 아래 단추가 한 화면에 들어옴</li>
+<li>퇴근을 끝까지 타고 집 카드 화면: 방 한 컷, 처진 자세(체력 45)</li>
+<li>밤 넘김 화면에서 엎드린 자세(체력 18)</li>
+</ul></td></tr>
+<tr><td><b>03-6</b><br>하루의 끝과 시작</td><td><ul>
+<li>회사 카드를 고르면 시계가 퇴근 시각으로 감기는 1초</li>
+<li>집 카드를 고르면 불 꺼짐 → 알람 → 다음 요일 1.5초. 그 주 마지막 퇴근 뒤에는 "주말"</li>
+<li>다음 화면을 먼저 그려 두고 그 위에 막을 덮는 방식이라 진행이 막을 기다리지 않음. 클릭이나 아무 키로 넘김</li>
+<li>"카메라 연출: 줄임"이면 글만</li>
+</ul></td><td><ul>
+<li>칼퇴 카드를 고르자 "18:32 퇴근" 시계 화면, 이어서 퇴근 계획표</li>
+<li>집 카드 → 미리 적기 화면 → "적지 않고 자기" → 불이 꺼지는 방, 이어서 화요일 출근 계획표</li>
+<li>미리 적기 화면의 후보에 "출근길" 꼬리표(03-8)가 붙은 것도 봄</li>
+</ul></td></tr>
+</table></div>
+<ul>
+<li><b>승인한 값과 달라진 것</b>
+<ul>
+<li>미리 적기 화면이 있는 날은 밤 넘김을 집 카드를 고른 직후가 아니라 그 화면을 넘긴 뒤에 띄움(미리 적기도 밤의 일이라)</li>
+<li>내 캐릭터의 색은 상점에서 산 옷이 아니라 캐릭터의 기본 색</li>
+<li>그날의 퇴근 시각을 통근 시계, 제목 카드, 정산, 일기의 출발 시각에도 씀. 야근한 날 제목 카드가 "밤 · 18:32"로 나오던 것이 풀림</li>
+</ul></li>
+<li><b>구현 세션이 정한 것</b> <span class="st wait">기획자 확인 전</span>
+<ul>
+<li>퇴근 시각: 칼퇴 18:32, 야근 21:32, 반차 14:32, 회식 22:12, 시차 퇴근 19:32(승인은 "21시대, 14시대"까지)</li>
+<li>연출 시간: 시계 바늘 0.85초. 밤 넘김 1.5초는 불 꺼짐 0.3초, 알람 0.6초, 글 0.85초</li>
+<li>한 컷 크기 340×126, 마우스를 올렸을 때 바뀌는 카드의 목록</li>
+<li>넥타이는 셔츠·정장 차림 캐릭터에만</li>
+<li>다음 날이 공휴일이면 알람 없이 "· 공휴일"</li>
+</ul></li>
+<li><b>어설픈 곳</b>
+<ul>
+<li>반차 날은 때가 "저녁" 그대로라 제목 카드가 "저녁 · 14:32"로 나옴(때를 "낮"으로 바꾸면 03-4의 저녁 승객이 빠져서 그대로 둠)</li>
+<li>카드 화면의 벽시계는 지금 시각이 아니라 칼퇴의 18:32를 가리킴</li>
+<li>"일찍 출근 알람" 카드를 골라도 알람 시각은 평소 기상 시각 그대로</li>
+<li>개발용 상황에서는 밤 넘김과 통근 제목 카드가 바로 이어져 합쳐 2초쯤(보통 플레이에서는 계획표 화면이 사이에 있음)</li>
+</ul></li>
+<li><b>확인</b>: 검사 73개 모두 통과, 일기·배지 검사 통과, <code>?dev=1&amp;base=1</code>에서 모두 꺼짐, 콘솔 오류 없음. 본편 같은 시드의 시뮬레이션(4런 1주) 결과가 앞 커밋 09b348f와 같음</li>
+<li><b>보지 못한 것</b>: 알람과 "월요일 → 화요일" 글이 나오는 순간(구현 세션은 봄), 마우스를 올렸을 때 바뀌는 모습, 외근 날의 회의실, "주말" 막, "줄임"에서 글만 나오는 것, 야근·반차 날의 시계</li>
+</ul>
+<h2>5. 다른 문서와의 연결</h2>
+<ul>
+<li><b>서프라이즈(<a href="05_daily_surprise_v151.html">05</a>)</b>: 퇴근 목적지(05-7)가 생기면 "퇴근은 들를 곳이 있는 길"이 실제 규칙이 됨. 나의 오늘의 사정(05-9)은 출근 결과가 회사 화면을 거쳐 퇴근 조건으로 이어짐</li>
+<li><b>체력 표현(<a href="02_stamina_state_v151.html">02</a>)</b>: 회사·집 화면의 내 캐릭터 자세</li>
+<li><b>계획표(<a href="04_plan_clarity_v151.html">04</a>)</b>: 03-8과 04-6</li>
+</ul>
+
+<h2>6. v1·v1.5를 바꾸는 곳</h2>
+<ul><li><a href="00_diagnosis_v151.html">00</a>의 6장 표: v1 04 도착 시한(03-7), v1 17 카드 화면(03-5), v1.5 08 시간대의 빛(03-3), v1 12 계획표(03-8)</li></ul>
+
+<h2>7. 미결 사항</h2>
+<ul>
+<li>03-5의 가안과 나안. 그림의 품. 인트로 컷은 HTML·CSS로 그린 그림이고, 알람 컷(<code>introCut</code>의 c1)은 03-6의 아침에 다시 쓸 수 있음</li>
+<li>03-7을 넣을지. 넣으면 퇴근의 "열차 여유" 표시와 두 번째 알람 스킬의 퇴근 쪽 뜻을 정리해야 함</li>
+<li>제목 카드와 하루 끝 컷이 통근 사이를 얼마나 늘리는지(합쳐서 약 4초, 클릭으로 넘김)</li>
+<li>주말 약속 통근의 때 표시(낮 13:05 출발)</li>
+</ul>
+
+<nav class="foot"><a href="02_stamina_state_v151.html">← 02 체력과 상태 표현</a><a href="index.html">목록</a><a href="04_plan_clarity_v151.html">04 계획표의 이해 →</a></nav>
+</div></body></html>

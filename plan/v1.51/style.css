@@ -65,3 +65,13 @@ svg text.r{fill:#E5484D;font-weight:700}
 .shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
 .shots img,.shots svg{display:block;width:100%;height:auto;border-radius:6px}
 .shots figcaption{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.5}
+/* 2026-12-24 정리 */
+.k{display:inline-block;border:1px solid var(--line);border-radius:5px;background:var(--code);padding:0 6px;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.bar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px;min-width:90px}.bar i{display:block;height:100%;background:var(--g)}
+.tp{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;scroll-margin-top:12px}
+.tp img{display:block;width:100%;height:auto;border-radius:6px}
+.tp h4{margin:0 0 2px;font-size:16.5px}.tp h4 .st{font-size:11.5px}.tp p{margin:0 0 8px;color:var(--sub);font-size:14.5px}
+.tp dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14.5px;line-height:1.55}.tp dt{color:var(--sub);white-space:nowrap}.tp dd{margin:0}
+.tp dd.g{color:var(--g)}.tp dd.r{color:#d0393e}
+@media (prefers-color-scheme:dark){.tp dd.r{color:#ff8a8e}.tp dd.g{color:#4fd08a}}
+@media (max-width:720px){.tp{grid-template-columns:1fr}.shots{grid-template-columns:1fr!important}}

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>94 시안: 체력이 떨어질 때 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<title>94 시안: 체력이 떨어질 때 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="../style.css">
 <style>
 #stage{background:#10151c;border-radius:12px;padding:10px;margin:12px 0}
 #cv{display:block;width:100%;height:auto;border-radius:8px;background:#F4EBD8}
@@ -22,6 +22,7 @@
 <body><div class="wrap">
 <header class="doc"><div class="line"><span class="num">94</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">시안</span><span class="tag">2026-12-18</span></div>
 <h1>시안: 체력이 떨어질 때</h1><p>체력이 게이지뿐이라 모르고 게임 오버가 된다는 피드백. 몸, 화면 가장자리, 독백, 게이지가 함께 알려 주는 모습을 체력을 직접 내려 보며 확인하는 시안</p></header>
+<p class="note"><b>옛 기록</b>: 2026-12-24까지 승인과 구현을 적어 온 문서를 그대로 옮긴 것. 지금 게임의 모습과 값은 <a href="../02_stamina_state_v151.html">새 문서</a>에서 봄. 여기에 나오는 "시험판"은 지금의 dev와 같은 뜻</p>
 <p class="status">움직이는 시안(게임 화면이 아니라 따로 그린 그림) · 게임 코드는 바꾸지 않음 · 문턱과 시간은 가정값 · 소리(02-3)는 이 시안에 없음 · <a href="index.html">목록</a> · 관련: <a href="02_stamina_state_v151.html">02</a>의 02-1 ~ 02-8, 밀렸을 때의 연출(02-9)은 <a href="91_push_fx_mockup.html">91</a></p>
 <ul>
 <li>기획자 2026-12-18: 02는 추천대로 하되, 실제 연출 시안을 한 번 보고 최종 결정</li>
@@ -35,12 +36,12 @@
 <li>직접 보기: <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1&amp;sta=1">?dev=1&amp;base=1&amp;sta=1</a>에서 개발툴 시험 버튼 "체력 50 / 25 / 10"</li>
 </ul>
 <div class="shots">
-<figure><img src="img/sta50.jpg" alt="50 아래" loading="lazy"><figcaption><b>50 아래</b>: 주인공의 독백 "하… 벌써 다리가 무겁다."와 화면 가운데 아래의 작은 체력 막대</figcaption></figure>
-<figure><img src="img/sta25.jpg" alt="25 아래" loading="lazy"><figcaption><b>25 아래</b>: 화면 가장자리가 붉게 번지고, 상황에 맞는 독백 "(문 옆에 기대기라도 하자)". 게이지가 붉어지고 테두리가 깜박임</figcaption></figure>
-<figure><img src="img/sta10.jpg" alt="10 아래" loading="lazy"><figcaption><b>10 아래</b>: 화면 위 알림 "체력이 바닥납니다. 0이 되면 이번 주 통근이 끝납니다", 붉은 가장자리가 진해지고 화면 색이 빠짐</figcaption></figure>
-<figure><img src="img/sta_fall.jpg" alt="0이 된 순간" loading="lazy"><figcaption><b>0이 된 순간</b>: 주인공이 주저앉으며 화면이 어두워지기 시작(1.5초 연출의 앞부분)</figcaption></figure>
-<figure><img src="img/sta_over.jpg" alt="탈락 화면" loading="lazy"><figcaption><b>탈락 화면</b>: "이번 통근에서 체력이 빠진 곳" 두 줄과 "다음에는:" 한마디. 그 아래에 본편의 "다음엔" 줄이 함께 보임</figcaption></figure>
-<figure><img src="img/nuis90.jpg" alt="민폐 90 위" loading="lazy"><figcaption><b>민폐 90 위</b>: 화면 가장자리의 눈 표시와 독백 "(다들 나를 본다. 가만히 있자)"</figcaption></figure>
+<figure><img src="../img/sta50.jpg" alt="50 아래" loading="lazy"><figcaption><b>50 아래</b>: 주인공의 독백 "하… 벌써 다리가 무겁다."와 화면 가운데 아래의 작은 체력 막대</figcaption></figure>
+<figure><img src="../img/sta25.jpg" alt="25 아래" loading="lazy"><figcaption><b>25 아래</b>: 화면 가장자리가 붉게 번지고, 상황에 맞는 독백 "(문 옆에 기대기라도 하자)". 게이지가 붉어지고 테두리가 깜박임</figcaption></figure>
+<figure><img src="../img/sta10.jpg" alt="10 아래" loading="lazy"><figcaption><b>10 아래</b>: 화면 위 알림 "체력이 바닥납니다. 0이 되면 이번 주 통근이 끝납니다", 붉은 가장자리가 진해지고 화면 색이 빠짐</figcaption></figure>
+<figure><img src="../img/sta_fall.jpg" alt="0이 된 순간" loading="lazy"><figcaption><b>0이 된 순간</b>: 주인공이 주저앉으며 화면이 어두워지기 시작(1.5초 연출의 앞부분)</figcaption></figure>
+<figure><img src="../img/sta_over.jpg" alt="탈락 화면" loading="lazy"><figcaption><b>탈락 화면</b>: "이번 통근에서 체력이 빠진 곳" 두 줄과 "다음에는:" 한마디. 그 아래에 본편의 "다음엔" 줄이 함께 보임</figcaption></figure>
+<figure><img src="../img/nuis90.jpg" alt="민폐 90 위" loading="lazy"><figcaption><b>민폐 90 위</b>: 화면 가장자리의 눈 표시와 독백 "(다들 나를 본다. 가만히 있자)"</figcaption></figure>
 </div>
 <ul>
 <li>화면의 "[개발] 손잡이 영역" 글자와 오른쪽 위의 "개발용" 단추는 개발툴 표시. 실제 판에는 없음</li>

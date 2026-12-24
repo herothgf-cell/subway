@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>00 진단과 범위 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css"></head>
+<title>00 진단과 범위 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="../style.css"></head>
 <body><div class="wrap">
 <header class="doc"><div class="line"><span class="num">00</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">초안 2026-12-17</span></div>
 <h1>진단과 범위</h1><p>외부 테스터의 플레이 피드백 여섯 가지와 기획자의 해석, 코드로 확인한 근거, 뿌리 문제, 우선순위, v1·v1.5를 바꾸는 곳</p></header>
-<p class="status">피드백 여섯 가지를 게임 코드(<code>index.html</code>, <code>game3d.js</code>)와 측정 기록(<a href="../v1.5/91_balance_measure_v15.html">v1.5 91</a>)으로 확인 · 2026-12-17 배포본 <code>c97cf65</code> 기준 · 계산값은 식으로 셈한 것이며 실제 플레이에서 잰 값이 아님</p>
+<p class="note"><b>옛 기록</b>: 2026-12-24까지 승인과 구현을 적어 온 문서를 그대로 옮긴 것. 지금 게임의 모습과 값은 <a href="../index.html">새 문서</a>에서 봄. 여기에 나오는 "시험판"은 지금의 dev와 같은 뜻</p>
+<p class="status">피드백 여섯 가지를 게임 코드(<code>index.html</code>, <code>game3d.js</code>)와 측정 기록(<a href="../../v1.5/91_balance_measure_v15.html">v1.5 91</a>)으로 확인 · 2026-12-17 배포본 <code>c97cf65</code> 기준 · 계산값은 식으로 셈한 것이며 실제 플레이에서 잰 값이 아님</p>
 
 <h2>1. 출발점</h2>
 <ul>
@@ -119,15 +120,15 @@
 </ul>
 
 <h2>6. v1·v1.5를 바꾸는 v1.51 항목</h2>
-<p class="note">지금은 모두 기획 초안이다. 구현하면 <a href="../../PLAN.md">PLAN.md</a>의 해당 절을 지금 값으로 고치고, 이 표의 상태 칸을 채운다. v1·v1.5 문서의 본문은 고치지 않는다(v1.5의 "지금 값"과 91의 "측정 뒤 바뀐 것"은 수치가 바뀔 때 한 줄 더함).</p>
+<p class="note">지금은 모두 기획 초안이다. 구현하면 <a href="../../../PLAN.md">PLAN.md</a>의 해당 절을 지금 값으로 고치고, 이 표의 상태 칸을 채운다. v1·v1.5 문서의 본문은 고치지 않는다(v1.5의 "지금 값"과 91의 "측정 뒤 바뀐 것"은 수치가 바뀔 때 한 줄 더함).</p>
 <div class="tw"><table>
 <tr><th>v1.51 문서</th><th>바꾸는 문서와 장</th><th>바뀌는 내용</th><th>상태</th></tr>
 <tr><td><a href="01_gaze_camera_v151.html">01</a> 시선과 카메라</td><td><ul>
-<li>v1 <a href="../v1/07_gaze_v1.html">07</a> 시선 눈치</li>
-<li>v1 <a href="../v1/18_tutorial_v1.html">18</a>·v1.5 <a href="../v1.5/09_tutorial_v15.html">09</a> 튜토리얼</li>
-<li>v1 <a href="../v1/12_daily_plan_v1.html">12</a> 계획표("들키지 않기", "한 바퀴 훑기")</li>
-<li>v1.5 <a href="../v1.5/01_seat_rivalry_v15.html">01</a> 눈치 순간의 카메라</li>
-<li>v1.5 <a href="../v1.5/03_seated_events_v15.html">03</a> 옆자리 사건의 고개 돌림, R 보는 척</li>
+<li>v1 <a href="../../v1/07_gaze_v1.html">07</a> 시선 눈치</li>
+<li>v1 <a href="../../v1/18_tutorial_v1.html">18</a>·v1.5 <a href="../../v1.5/09_tutorial_v15.html">09</a> 튜토리얼</li>
+<li>v1 <a href="../../v1/12_daily_plan_v1.html">12</a> 계획표("들키지 않기", "한 바퀴 훑기")</li>
+<li>v1.5 <a href="../../v1.5/01_seat_rivalry_v15.html">01</a> 눈치 순간의 카메라</li>
+<li>v1.5 <a href="../../v1.5/03_seated_events_v15.html">03</a> 옆자리 사건의 고개 돌림, R 보는 척</li>
 <li>PLAN.md 4장 "시점과 시야"·"시선 눈치", 8장 조작</li>
 </ul></td><td><ul>
 <li>누구에게나 같던 시선 게이지 → 승객이 하는 행동에 따라 다름. 눈 마주침의 벌은 자세히 볼 때만</li>
@@ -136,16 +137,16 @@
 <li>게임이 바꾸는 시점의 빠르기</li>
 </ul></td><td><span class="st wait">결정 전</span></td></tr>
 <tr><td><a href="02_stamina_state_v151.html">02</a> 체력과 상태 표현</td><td><ul>
-<li>v1 <a href="../v1/16_difficulty_fatigue_v1.html">16</a> 누적 피로 표시</li>
+<li>v1 <a href="../../v1/16_difficulty_fatigue_v1.html">16</a> 누적 피로 표시</li>
 <li>PLAN.md 4장 "체력", "목표와 실패"</li>
 </ul></td><td><ul>
 <li>규칙은 그대로, 표현만 더함(자세, 화면, 소리, 독백)</li>
 <li>탈락하는 순간의 연출과 탈락 화면의 원인 요약</li>
 </ul></td><td><span class="st wait">결정 전</span></td></tr>
 <tr><td><a href="03_commute_split_v151.html">03</a> 출근과 퇴근</td><td><ul>
-<li>v1 <a href="../v1/04_schedule_v1.html">04</a> 도착 시한</li>
-<li>v1 <a href="../v1/17_card_choice_v1.html">17</a> 회사·집 카드 화면</li>
-<li>v1.5 <a href="../v1.5/08_window_view_v15.html">08</a> 시간대의 빛</li>
+<li>v1 <a href="../../v1/04_schedule_v1.html">04</a> 도착 시한</li>
+<li>v1 <a href="../../v1/17_card_choice_v1.html">17</a> 회사·집 카드 화면</li>
+<li>v1.5 <a href="../../v1.5/08_window_view_v15.html">08</a> 시간대의 빛</li>
 <li>PLAN.md 3장 코어 루프, 4장 "일정과 주말"</li>
 </ul></td><td><ul>
 <li>퇴근의 지각을 없앨지(03-7)</li>
@@ -153,7 +154,7 @@
 <li>지하 구간에서도 아침·저녁의 차 안 빛</li>
 </ul></td><td><span class="st wait">결정 전</span></td></tr>
 <tr><td><a href="04_plan_clarity_v151.html">04</a> 계획표의 이해</td><td><ul>
-<li>v1 <a href="../v1/12_daily_plan_v1.html">12</a> 계획표</li>
+<li>v1 <a href="../../v1/12_daily_plan_v1.html">12</a> 계획표</li>
 <li>PLAN.md 4장 "오늘의 계획표", 5장 포인트</li>
 </ul></td><td><ul>
 <li>통근 중 진행도 줄</li>
@@ -162,12 +163,12 @@
 <li>달성 직후의 보상(04-8, 선택)</li>
 </ul></td><td><span class="st wait">결정 전</span></td></tr>
 <tr><td><a href="05_daily_surprise_v151.html">05</a> 하루하루의 서프라이즈</td><td><ul>
-<li>v1 <a href="../v1/04_schedule_v1.html">04</a> 일정(그날의 변수, 1주차 월요일)</li>
-<li>v1 <a href="../v1/06_special_passenger_v1.html">06</a> 특수 승객의 등장(<code>spMul</code>)</li>
-<li>v1.5 <a href="../v1.5/04_field_work_v15.html">04</a> 외근(2주차부터, 낯선 구간)</li>
-<li>v1.5 <a href="../v1.5/05_car_commotion_v15.html">05</a> 칸 안 소동(승인 대기 항목을 재료로)</li>
-<li>v1.5 <a href="../v1.5/03_seated_events_v15.html">03</a> 옆자리 사건의 빈도</li>
-<li>v2 <a href="../v2/02_passenger_variety_v2.html">02</a>의 단골 승객(가져올지)</li>
+<li>v1 <a href="../../v1/04_schedule_v1.html">04</a> 일정(그날의 변수, 1주차 월요일)</li>
+<li>v1 <a href="../../v1/06_special_passenger_v1.html">06</a> 특수 승객의 등장(<code>spMul</code>)</li>
+<li>v1.5 <a href="../../v1.5/04_field_work_v15.html">04</a> 외근(2주차부터, 낯선 구간)</li>
+<li>v1.5 <a href="../../v1.5/05_car_commotion_v15.html">05</a> 칸 안 소동(승인 대기 항목을 재료로)</li>
+<li>v1.5 <a href="../../v1.5/03_seated_events_v15.html">03</a> 옆자리 사건의 빈도</li>
+<li>v2 <a href="../../v2/02_passenger_variety_v2.html">02</a>의 단골 승객(가져올지)</li>
 <li>PLAN.md 4장 "일정과 주말"·"외근"·"특수 승객", 7장 난이도 곡선</li>
 </ul></td><td><ul>
 <li>1주차 월요일의 고정 규칙(두 번째 런부터 풂)</li>

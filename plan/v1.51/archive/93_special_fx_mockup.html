@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>93 시안: 특수 승객을 만났을 때 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<title>93 시안: 특수 승객을 만났을 때 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="../style.css">
 <style>
 #stage{background:#10151c;border-radius:12px;padding:10px;margin:12px 0}
 #cv{display:block;width:100%;height:auto;border-radius:8px;background:#F4EBD8}
@@ -22,6 +22,7 @@
 <body><div class="wrap">
 <header class="doc"><div class="line"><span class="num">93</span><span>계획대로, 2호선 · 추가 기획서</span><span class="tag v">v1.51</span><span class="tag">시안</span><span class="tag">2026-12-18</span></div>
 <h1>시안: 특수 승객을 만났을 때</h1><p>특수 승객이 나에게 붙는 순간을 "일이 났다"로 보이게 하고, 선택지만 고르던 대응에 짧은 타이밍 놀이를 얹는 안</p></header>
+<p class="note"><b>옛 기록</b>: 2026-12-24까지 승인과 구현을 적어 온 문서를 그대로 옮긴 것. 지금 게임의 모습과 값은 <a href="../06_special_passengers_v151.html">새 문서</a>에서 봄. 여기에 나오는 "시험판"은 지금의 dev와 같은 뜻</p>
 <p class="status">움직이는 시안(게임 화면이 아니라 따로 그린 그림) · 만남 연출 나안과 타이밍 놀이 둘(백팩, 가방 던지는 승객)은 시험판에 구현됨(f057ba8) · 4~6장은 유형별 상호 작용·효과·연출(2026-12-18 더함) · 글자, 시간, 체력 값은 가정값 · <a href="index.html">목록</a> · 관련: <a href="05_daily_surprise_v151.html">05</a>의 05-13·05-16과 9장, <a href="91_push_fx_mockup.html">91 밀렸을 때의 연출</a></p>
 <ul>
 <li>기획자 2026-12-18(시험판을 해 보고): 특수 승객과 상호 작용이 생겼을 때 카메라나 연출을 강조해서 특수 상황이 생겼다는 것을 알려 줘야 함. 선택지만 나오니 너무 밋밋함</li>
@@ -34,11 +35,11 @@
 <li>직접 보기: <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1&amp;stick=1&amp;sta=1&amp;ctl=1">이 주소</a>에서 개발툴 "지금 붙이기"</li>
 </ul>
 <div class="shots">
-<figure><img src="img/bp_warn.jpg" alt="예고" loading="lazy"><figcaption><b>예고</b>: 백팩 승객이 다가오기 전 주인공의 독백 "…백팩이 이쪽으로 온다"</figcaption></figure>
-<figure><img src="img/bp_needle.jpg" alt="바늘 멈추기" loading="lazy"><figcaption><b>바늘 멈추기</b>(백팩): 이름표 "백팩 승객"과 남은 시간 고리, "가방이 돈다!" 바늘 게이지, 그 아래 선택 띠(말 걸기 / 버티기 / 옮기기)</figcaption></figure>
-<figure><img src="img/bp_hit.jpg" alt="당한 순간" loading="lazy"><figcaption><b>당한 순간</b>: 만화 글자 "퍽!", 체력 게이지 곁의 "-6", 화면 가장자리의 붉은 번쩍</figcaption></figure>
-<figure><img src="img/smell.jpg" alt="누르고 버티기" loading="lazy"><figcaption><b>누르고 버티기</b>(냄새나는 승객): 이름표, 화면 가운데의 숨 게이지, 띠의 "Space 누르고 있으면 숨 참기"</figcaption></figure>
-<figure><img src="img/brawl.jpg" alt="승객끼리 다툼" loading="lazy"><figcaption><b>승객끼리 다툼</b>: 만화 먼지구름과 별, "!#@?" 말풍선</figcaption></figure>
+<figure><img src="../img/bp_warn.jpg" alt="예고" loading="lazy"><figcaption><b>예고</b>: 백팩 승객이 다가오기 전 주인공의 독백 "…백팩이 이쪽으로 온다"</figcaption></figure>
+<figure><img src="../img/bp_needle.jpg" alt="바늘 멈추기" loading="lazy"><figcaption><b>바늘 멈추기</b>(백팩): 이름표 "백팩 승객"과 남은 시간 고리, "가방이 돈다!" 바늘 게이지, 그 아래 선택 띠(말 걸기 / 버티기 / 옮기기)</figcaption></figure>
+<figure><img src="../img/bp_hit.jpg" alt="당한 순간" loading="lazy"><figcaption><b>당한 순간</b>: 만화 글자 "퍽!", 체력 게이지 곁의 "-6", 화면 가장자리의 붉은 번쩍</figcaption></figure>
+<figure><img src="../img/smell.jpg" alt="누르고 버티기" loading="lazy"><figcaption><b>누르고 버티기</b>(냄새나는 승객): 이름표, 화면 가운데의 숨 게이지, 띠의 "Space 누르고 있으면 숨 참기"</figcaption></figure>
+<figure><img src="../img/brawl.jpg" alt="승객끼리 다툼" loading="lazy"><figcaption><b>승객끼리 다툼</b>: 만화 먼지구름과 별, "!#@?" 말풍선</figcaption></figure>
 </div>
 <ul>
 <li>찍지 못한 것: 만남 연출의 어두워지는 순간(0.5초라 잡기 어려움), 가방 던지는 승객의 줄어드는 원, 큰 소리 승객이 붙었을 때의 큰 얼굴, 구경거리 승객, 호통치는 어르신</li>
@@ -50,13 +51,13 @@
 <li>아직 만들지 않음. 승인 대기</li>
 </ul>
 <div class="shots">
-<figure><svg viewBox="0 0 960 540" role="img" aria-label="취객이 기대 올 때의 좌우로 균형 잡기"><image href="img/base.jpg" width="960" height="540"/>
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="취객이 기대 올 때의 좌우로 균형 잡기"><image href="../img/base.jpg" width="960" height="540"/>
 <g font-family="inherit" font-weight="800"><rect x="625.0" y="157" width="50" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="650" y="175" font-size="14" text-anchor="middle" fill="#1f2a44">취객</text><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">기대 온다!</text><rect x="386" y="401" width="200" height="14" rx="7" fill="#333"/><rect x="456" y="401" width="60" height="14" fill="#00A84D"/><rect x="468" y="395" width="5" height="26" fill="#fff"/><rect x="596" y="397" width="28" height="22" rx="5" fill="#F2B705"/><text x="610.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">A</text><rect x="630" y="397" width="28" height="22" rx="5" fill="#fff"/><text x="644.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">D</text><rect x="262" y="434" width="436" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="278" y="459" font-size="14" fill="#F2B705">취객이 붙었다</text><rect x="392" y="441" width="96" height="26" rx="13" fill="#fff"/><circle cx="406" cy="454" r="9" fill="#1f2a44"/><text x="406" y="459" font-size="11" text-anchor="middle" fill="#fff">1</text><text x="420" y="459" font-size="13" fill="#1f2a44">받아 주기</text><rect x="494" y="441" width="84" height="26" rx="13" fill="#fff"/><circle cx="508" cy="454" r="9" fill="#1f2a44"/><text x="508" y="459" font-size="11" text-anchor="middle" fill="#fff">2</text><text x="522" y="459" font-size="13" fill="#1f2a44">버티기</text><rect x="584" y="441" width="84" height="26" rx="13" fill="#fff"/><circle cx="598" cy="454" r="9" fill="#1f2a44"/><text x="598" y="459" font-size="11" text-anchor="middle" fill="#fff">3</text><text x="612" y="459" font-size="13" fill="#1f2a44">옮기기</text></g></svg><figcaption><b>좌우로 균형 잡기</b>(취객): 흔들리는 바늘을 A·D로 가운데 초록 칸에 2초 유지. 지금은 놀이 없이 띠만 있음</figcaption></figure>
-<figure><svg viewBox="0 0 960 540" role="img" aria-label="등을 두드리는 박자 맞추기"><image href="img/base.jpg" width="960" height="540"/>
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="등을 두드리는 박자 맞추기"><image href="../img/base.jpg" width="960" height="540"/>
 <g font-family="inherit" font-weight="800"><rect x="625.0" y="157" width="50" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="650" y="175" font-size="14" text-anchor="middle" fill="#1f2a44">취객</text><text x="650" y="150" font-size="20" text-anchor="middle" fill="#1f2a44" stroke="#fff" stroke-width="4" paint-order="stroke">우욱…</text><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">등을 두드린다</text><circle cx="440" cy="408" r="10" fill="#00A84D"/><circle cx="482" cy="408" r="10" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="482" cy="408" r="16" fill="none" stroke="#F2B705" stroke-width="2.5"/><circle cx="524" cy="408" r="10" fill="none" stroke="#fff" stroke-width="2.5" opacity=".5"/><rect x="604" y="397" width="56" height="22" rx="5" fill="#F2B705"/><text x="632.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">Space</text></g></svg><figcaption><b>박자 맞추기</b>(토하는 취객, 바닥에 누운 승객, 구경거리 승객, 손잡이 운동): 노란 고리가 흰 원에 겹칠 때마다 Space. 두세 번</figcaption></figure>
-<figure><svg viewBox="0 0 960 540" role="img" aria-label="다투는 둘을 떼어 놓는 번갈아 누르기"><image href="img/base.jpg" width="960" height="540"/>
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="다투는 둘을 떼어 놓는 번갈아 누르기"><image href="../img/base.jpg" width="960" height="540"/>
 <g font-family="inherit" font-weight="800"><g transform="translate(700,250)"><path d="M-80 30 q-40 -14 -24 -52 q-10 -40 32 -40 q18 -34 56 -14 q40 -18 54 18 q38 14 16 50 q14 38 -30 40 q-22 26 -54 8 q-34 16 -50 -10z" fill="#ece7dc" stroke="#1f2a44" stroke-width="3"/><text x="-10" y="-6" font-size="26" text-anchor="middle" fill="#E5484D">#@!</text></g><rect x="649.0" y="137" width="102" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="700" y="155" font-size="14" text-anchor="middle" fill="#1f2a44">다투는 승객</text><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">둘을 떼어 놓는다</text><rect x="424" y="401" width="160" height="14" rx="7" fill="#333"/><rect x="424" y="401" width="98" height="14" rx="7" fill="#00A84D"/><rect x="596" y="397" width="28" height="22" rx="5" fill="#fff"/><text x="610.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">A</text><rect x="630" y="397" width="28" height="22" rx="5" fill="#F2B705"/><text x="644.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">D</text></g></svg><figcaption><b>번갈아 누르기</b>(다툼 말리기, 얼룩 닦기, 문 앞 비집고 나가기): A와 D를 번갈아 빨리 눌러 게이지를 채움. 지금 다툼은 바늘 멈추기</figcaption></figure>
-<figure><svg viewBox="0 0 960 540" role="img" aria-label="겉옷을 알맞은 높이에서 놓는 누르다 떼기"><image href="img/base.jpg" width="960" height="540"/>
+<figure><svg viewBox="0 0 960 540" role="img" aria-label="겉옷을 알맞은 높이에서 놓는 누르다 떼기"><image href="../img/base.jpg" width="960" height="540"/>
 <g font-family="inherit" font-weight="800"><rect x="159.5" y="137" width="141" height="26" rx="13" fill="#F2B705" stroke="#1f2a44" stroke-width="2"/><text x="230" y="155" font-size="14" text-anchor="middle" fill="#1f2a44">좌석에 누운 승객</text><rect x="150" y="262" width="150" height="26" rx="10" fill="#6C8FD6" stroke="#1f2a44" stroke-width="3" opacity=".9"/><path d="M160 228 h130 l14 22 h-158z" fill="#8a6fc7" stroke="#1f2a44" stroke-width="3"/><rect x="290" y="388" width="380" height="40" rx="12" fill="rgba(20,24,28,.92)" stroke="#F2B705" stroke-width="2.5"/><text x="304" y="413" font-size="14" fill="#fff">겉옷을 내린다</text><rect x="412" y="401" width="170" height="14" rx="7" fill="#333"/><rect x="412" y="401" width="118" height="14" rx="7" fill="#7FB7E8"/><rect x="528" y="401" width="30" height="14" fill="#00A84D"/><rect x="594" y="397" width="68" height="22" rx="5" fill="#F2B705"/><text x="628.0" y="413" font-size="13" text-anchor="middle" fill="#1f2a44">Space 떼기</text></g></svg><figcaption><b>누르다 떼기</b>(좌석에 누운 승객): Space를 누르는 동안 겉옷이 내려가고, 초록 높이에서 떼면 덮임. 멘붕 심호흡과 같은 틀. 지금은 바늘 멈추기</figcaption></figure>
 </div>
 
@@ -265,9 +266,9 @@
 <ul><li>놀이가 없던 넷(취객, 토하는 취객, 통로 판매, 구경거리 승객)과 어르신·이유 있는 빈자리는 그다음에 값을 확인</li></ul>
 <h3>먼저 바꾸는 셋: dev에 반영됨 (04faa74)</h3>
 <div class="shots">
-<figure><img src="img/mg_hold.jpg" alt="" loading="lazy"><figcaption><b>누르다 떼기</b>(좌석에 누운 승객, 게임 화면): "겉옷을 내린다" 창. Space를 누르는 동안 파란 채움이 차고, 초록 구간에서 떼면 성공</figcaption></figure>
-<figure><img src="img/mg_beat.jpg" alt="" loading="lazy"><figcaption><b>박자 맞추기</b>(통로 바닥에 누운 승객, 게임 화면): "한 발, 또 한 발" 창과 "E 깨우기 · Space 넘기" 안내. 고리가 원에 겹칠 때마다 Space</figcaption></figure>
-<figure><img src="img/mg_alt.jpg" alt="" loading="lazy"><figcaption><b>번갈아 누르기</b>(다툼 말리기, 게임 화면): "둘을 떼어 놓는다" 창과 "A와 D를 번갈아 빠르게" 안내</figcaption></figure>
+<figure><img src="../img/mg_hold.jpg" alt="" loading="lazy"><figcaption><b>누르다 떼기</b>(좌석에 누운 승객, 게임 화면): "겉옷을 내린다" 창. Space를 누르는 동안 파란 채움이 차고, 초록 구간에서 떼면 성공</figcaption></figure>
+<figure><img src="../img/mg_beat.jpg" alt="" loading="lazy"><figcaption><b>박자 맞추기</b>(통로 바닥에 누운 승객, 게임 화면): "한 발, 또 한 발" 창과 "E 깨우기 · Space 넘기" 안내. 고리가 원에 겹칠 때마다 Space</figcaption></figure>
+<figure><img src="../img/mg_alt.jpg" alt="" loading="lazy"><figcaption><b>번갈아 누르기</b>(다툼 말리기, 게임 화면): "둘을 떼어 놓는다" 창과 "A와 D를 번갈아 빠르게" 안내</figcaption></figure>
 </div>
 <div class="tw"><table>
 <tr><th>묶음</th><th>구현 세션이 정한 것 <span class="st wait">기획자 확인 전</span></th></tr>
@@ -346,9 +347,9 @@
 </ul>
 <h3>다음 여섯: dev에 반영됨 (9c84c7b)</h3>
 <div class="shots">
-<figure><img src="img/mg_bal.jpg" alt="" loading="lazy"><figcaption><b>좌우로 균형 잡기</b>(취객, 게임 화면): "균형 잡기" 창과 그 아래 줄어드는 남은 시간 줄. 선택 띠는 그대로 남음</figcaption></figure>
-<figure><img src="img/mg_gaze.jpg" alt="" loading="lazy"><figcaption><b>시선 돌리기</b>(통로 판매, 게임 화면, ef57d8a 뒤): "가운데 점을 물건에서 3초 떼기 · 물건이 따라옴 1/2". 개발용 안내 글이 창 위에 겹쳐 보임</figcaption></figure>
-<figure><img src="img/mg_wipe.jpg" alt="" loading="lazy"><figcaption><b>번갈아 누르기</b>(이유 있는 빈자리, 게임 화면): E를 길게 누르면 뜨는 "얼룩을 닦는다" 창</figcaption></figure>
+<figure><img src="../img/mg_bal.jpg" alt="" loading="lazy"><figcaption><b>좌우로 균형 잡기</b>(취객, 게임 화면): "균형 잡기" 창과 그 아래 줄어드는 남은 시간 줄. 선택 띠는 그대로 남음</figcaption></figure>
+<figure><img src="../img/mg_gaze.jpg" alt="" loading="lazy"><figcaption><b>시선 돌리기</b>(통로 판매, 게임 화면, ef57d8a 뒤): "가운데 점을 물건에서 3초 떼기 · 물건이 따라옴 1/2". 개발용 안내 글이 창 위에 겹쳐 보임</figcaption></figure>
+<figure><img src="../img/mg_wipe.jpg" alt="" loading="lazy"><figcaption><b>번갈아 누르기</b>(이유 있는 빈자리, 게임 화면): E를 길게 누르면 뜨는 "얼룩을 닦는다" 창</figcaption></figure>
 </div>
 <div class="tw"><table>
 <tr><th>유형</th><th>들어간 모습</th><th>기획 세션이 화면에서 눌러 본 결과</th></tr>
@@ -464,8 +465,8 @@
 </ul>
 <h3>남은 여섯 유형: dev에 반영됨 (97727a7, bbeeec3, a5a4dbd)</h3>
 <div class="shots">
-<figure><img src="img/s6_door.jpg" alt="" loading="lazy"><figcaption><b>문 앞에서 안 비키는 승객</b>(게임 화면, fe9e973 뒤): 내릴 역에 닿기 전 그 승객 위에 "막힘"과 "(폰만 본다)", 아래에 "비집고 나간다" 창(개발용 안내 글이 창 위에 겹쳐 보임)</figcaption></figure>
-<figure><img src="img/s6_bike.jpg" alt="" loading="lazy"><figcaption><b>자전거를 끌고 탄 승객</b>(게임 화면): 통로에 세운 빨간 자전거. 급정거 때 굴러오면 "핸들을 잡는다 · E 누르고 있기" 창이 뜸</figcaption></figure>
+<figure><img src="../img/s6_door.jpg" alt="" loading="lazy"><figcaption><b>문 앞에서 안 비키는 승객</b>(게임 화면, fe9e973 뒤): 내릴 역에 닿기 전 그 승객 위에 "막힘"과 "(폰만 본다)", 아래에 "비집고 나간다" 창(개발용 안내 글이 창 위에 겹쳐 보임)</figcaption></figure>
+<figure><img src="../img/s6_bike.jpg" alt="" loading="lazy"><figcaption><b>자전거를 끌고 탄 승객</b>(게임 화면): 통로에 세운 빨간 자전거. 급정거 때 굴러오면 "핸들을 잡는다 · E 누르고 있기" 창이 뜸</figcaption></figure>
 </div>
 <ul>
 <li>개발툴에서 바로 부르기: <code>stick_bike</code>, <code>stick_nail</code>, <code>stick_pullup</code>, <code>stick_food</code>, <code>stick_speaker</code>, <code>stick_door</code></li>
