@@ -68,9 +68,9 @@
 <dl><dt>그냥 두면</dt><dd>바닥 자국이 끝까지 남음. 밟고 서면 초당 -0.5</dd><dt>미니게임</dt><dd><b>박자 맞추기</b> · Space 세 번</dd><dt>성공</dt><dd class="g"><b>+5P</b>, 안 토하고 떠남</dd><dt>실패</dt><dd class="r">체력 -12</dd><dt>다른 방법</dt><dd>2초 안에 비키기</dd></dl></div></section>
 <section class="tp" id="t4"><img src="img/mg_gaze.jpg" alt="" loading="lazy"><div><h4>4. 통로 판매 <span class="st ok">dev에 있음</span></h4><p>앞을 막고 물건을 내밂. 8초</p>
 <dl><dt>그냥 두면</dt><dd>정면이 가려지고, 밀 때마다 체력 -5</dd><dt>미니게임</dt><dd><b>시선 돌리기</b> · 마우스 2.5초. 물건이 한 번 따라 들어옴</dd><dt>성공</dt><dd class="g"><b>+10P</b>, "다음 분~"</dd><dt>실패</dt><dd class="r">8초 내내 막힘</dd><dt>다른 방법</dt><dd>E로 사기(10P 내고 체력 +8) / 앉기 / 옆 칸</dd></dl></div></section>
-<section class="tp" id="t5"><img src="img/smell_burst.jpg" alt="" loading="lazy"><div><h4>5. 냄새나는 승객 <span class="st ok">dev에 있음</span></h4><p>초록 물결. 둘레 승객이 코를 막음. 내릴 때까지 냄새가 남게 고치는 중(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</p>
+<section class="tp" id="t5"><img src="img/smell_burst.jpg" alt="" loading="lazy"><div><h4>5. 냄새나는 승객 <span class="st ok">dev에 있음</span></h4><p>초록 물결. 둘레 승객이 코를 막음. 나를 따라다니는 것은 25초, 냄새는 <b>그 승객이 내릴 때까지</b> 남음</p>
 <dl><dt>그냥 두면</dt><dd>두 칸 안에서 체력 초당 -1.5</dd><dt>미니게임</dt><dd><b>숨 참기</b> · Space 누르고 있기</dd><dt>성공</dt><dd class="g">참는 동안 피해 없음(최대 4초)</dd><dt>실패</dt><dd class="r">4초를 넘기면 숨이 터져 체력 -8, "푸하!"와 붉은 번쩍</dd><dt>다른 방법</dt><dd>두 칸 밖으로 걸어 나가기. 곁 승객이 떠나 자리가 나기도 함</dd></dl></div></section>
-<section class="tp" id="t6"><img src="img/mg_talk.jpg" alt="" loading="lazy"><div><h4>6. 큰 소리 승객 <span class="st ok">dev에 있음</span></h4><p>고함치며 승객 얼굴을 들여다봄. 눈이 1초 마주치면 붙음. 미니게임은 "네, 아니요"로 바꿀 차례(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</p>
+<section class="tp" id="t6"><img src="img/mg_talk.jpg" alt="" loading="lazy"><div><h4>6. 큰 소리 승객 <span class="st ok">dev에 있음</span></h4><p>고함치며 승객 얼굴을 들여다봄. 눈이 1초 마주치면 붙음. 미니게임은 "네, 아니요"로 바꾸는 중(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</p>
 <dl><dt>그냥 두면</dt><dd>15초 동안 체력 초당 -0.8, 민폐 초당 +0.8. 안내방송이 안 들림</dd><dt>미니게임</dt><dd><b>말끝 맞장구</b> · 한마디(2.2~3초)가 끝나 초록일 때 Space</dd><dt>성공</dt><dd class="g">모두 합쳐 세 번이면 "역시 말이 통하네!" <b>+10P</b>, 떠남</dd><dt>실패</dt><dd class="r">말하는 도중에 누르면 민폐 +5. 못 맞추면 15초 내내 받음</dd><dt>다른 방법</dt><dd>눈을 안 마주치기 / 앉기 / 옆 칸</dd></dl></div></section>
 <h3>자리와 통로에 있는 승객</h3>
 <section class="tp" id="t7"><img src="img/mg_thrower.jpg" alt="" loading="lazy"><div><h4>7. 가방 던지는 승객 <span class="st ok">dev에 있음</span></h4><p>빈자리에 가방을 던져 자리를 맡음</p>
@@ -107,9 +107,10 @@
 </table></div>
 <h2>5. 한 통근에 나오는 수</h2>
 <ul>
-<li><b>셋까지</b>: 긴 것 하나(백팩, 취객, 냄새, 큰 소리) + 짧은 것 둘(나머지). 넘치는 것은 그 통근에서 안 나옴</li>
+<li><b>셋까지</b>: 긴 것 하나(백팩, 취객, 냄새, 큰 소리) + 짧은 것 둘(나머지). 통근을 시작할 때 정함</li>
+<li><b>긴 것</b>은 열 통근에 일곱 번꼴, 넷 가운데 같은 확률. <b>짧은 것</b>은 뽑힌 것 가운데 무작위로 둘, 아직 못 만난 유형 먼저</li>
 <li>한 만남이 끝나고 20초(한 구간쯤)가 지나야 다음 만남이 시작</li>
-<li>재 보니 평균 3.5 → 2.6, 가장 많을 때 5 → 3</li>
+<li>재 보니 평균 2.4, 가장 많을 때 3(<a href="07_minigame_design_v151.html#c11">유형마다 나온 수</a>)</li>
 <li><b>겹치면 놀이 창은 하나만</b>: 눈치 순간 → 도착 직전의 문 앞 → 짧은 것 → 붙는 승객. 뒤로 밀린 것은 멈춰서 기다림</li>
 <li><b>처음 만난 유형</b>은 첫 차례의 예고가 1.5배로 느림(예: 백팩 1.4 → 2.1초)</li>
 <li>포인트는 한 승객에게서 한 번만</li>
@@ -120,7 +121,8 @@
 <li>붐비는 칸에서는 자전거와 앉은 승객이 사람에 가려짐(이름표는 보임)</li>
 <li>큰 소리 승객은 정차가 낀 구간에서 끝까지 못 맞추면 실제로 40초 가까이 붙어 있음</li>
 <li>놓인 가방이 서 있는 승객에게 가려 "E 앉기"만 떠 보일 때가 많음</li>
-<li>가방 던지는 승객과 냄새나는 승객이 너무 자주 나오고, 백팩은 40통근에 한 번. 고치는 중(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</li>
+<li>냄새나는 승객이 25초 뒤 사람에 막혀 두 칸 둘레에 서는 일이 많음</li>
+<li>칸에 없던 백팩과 취객은 마지막 구간에 정해지면 안 나옴(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</li>
 <li>취객은 한 번도 안 기대는 만남이 절반쯤(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</li>
 <li>못 내리는 결과는 없음. 도착하면 통근이 끝나는 게임이라 2초 늦는 것으로 대신함</li>
 <li>소리와 실제 키보드·마우스의 손맛은 아직 확인하지 못함</li>

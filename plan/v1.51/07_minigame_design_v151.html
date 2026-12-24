@@ -384,7 +384,7 @@ td.c{text-align:center;white-space:nowrap}
 <rect class="kb" x="806" y="570" width="76" height="34" rx="8"/><text class="kk" x="844" y="594" text-anchor="middle">Space</text>
 <rect class="ntb" x="640" y="300" width="436" height="44" rx="10"/><text class="nt" x="656" y="331">한마디가 끝날 때 Space: "네네…"</text>
 <rect class="ntb" x="640" y="356" width="436" height="44" rx="10"/><text class="nt" x="656" y="387">세 번이면 "말이 통하네!" 하고 떠남</text>
-</svg><figcaption><b>큰 소리 승객: 말끝 맞장구</b>(그림). <a href="#c11">"네, 아니요"로 바꿀 차례</a>. 말풍선에 글자가 차오르고, 끝의 초록에서 Space</figcaption></figure>
+</svg><figcaption><b>큰 소리 승객: 말끝 맞장구</b>(그림). <a href="#c11">"네, 아니요"로 바꾸는 중</a>. 말풍선에 글자가 차오르고, 끝의 초록에서 Space</figcaption></figure>
 <figure><svg class="gm" viewBox="190 150 900 506" role="img" aria-label="통로 바닥에 누운 승객 시안"><image href="img/mgd_floor.jpg" width="1280" height="720"/>
 <ellipse cx="668" cy="420" rx="76" ry="72" fill="none" stroke="#ff5a4d" stroke-width="6"/><rect x="748" y="338" width="204" height="44" rx="12" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><text class="kk" x="764" y="368" style="font-size:23px">으음… (뒤척)</text>
 <rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="594">살금살금</text>
@@ -490,37 +490,43 @@ td.c{text-align:center;white-space:nowrap}
 <li><b>못 한 것</b>: 해 보기의 "승객 단서 보기"는 게임의 시선 조작(마우스로 고개 돌리기)을 흉내 내지 못함. 눈이 위아래로 오가는 것만 흉내 냄</li>
 </ul>
 <h2 id="c11">11. 해 보고 정해 주실 것</h2>
-<h3>가. 고르게 나오게 하기, 냄새 유지, 작은 것 둘 <span class="st in">만드는 중</span></h3>
+<h3>가. 고르게 나오게 하기, 냄새 유지, 작은 것 둘 <span class="st ok">dev에 있음</span></h3>
+<ul>
+<li><b>통근을 시작할 때 그 통근의 만남을 정함.</b> 먼저 온 유형이 자리를 차지하지 않음</li>
+<li><b>긴 것</b>(07-30): 열 통근에 일곱 번꼴로 백팩, 냄새, 큰 소리, 취객(퇴근길) 가운데 하나를 같은 확률로. 칸에 없으면 다음 역에서 탐</li>
+<li><b>짧은 것</b>(07-29): 뽑힌 것 가운데 무작위로 둘. 아직 못 만난 유형 먼저. 가방 던지는 승객(07-28)은 열 통근에 네 번만 후보</li>
+<li><b>냄새나는 승객</b>: 물결, 두 칸 안 체력 초당 -1.5, 숨 참기가 내릴 때까지 남음. 나를 따라다니는 것만 25초</li>
+<li><b>누운 승객</b>(07-31): 붙은 승객이 있는 동안에는 놀이 창이 안 뜸</li>
+<li><b>문 앞 승객</b>(07-32): 창의 A·D 옆에 Q 칸. 쓸 수 있으면 밝게, 대기 중이면 흐리게</li>
+</ul>
 <div class="tw"><table>
-<tr><th>번호</th><th>무엇</th><th>지금은</th><th>바꾸면</th></tr>
-<tr><td class="id">07-28</td><td>가방 던지는 승객을 줄임</td><td>거의 모든 통근</td><td>열 통근에 네 번꼴</td></tr>
-<tr><td class="id">07-29</td><td>짧은 것 둘을 고르는 법</td><td>먼저 온 둘</td><td>그 통근에 뽑힌 것 가운데 무작위로 둘. 아직 못 만난 유형 먼저</td></tr>
-<tr><td class="id">07-30</td><td>긴 것을 고르는 법</td><td>칸에 있는 유형 가운데 하나. 냄새나는 승객은 늘 후보</td><td>백팩, 냄새, 큰 소리, 취객(퇴근길) 가운데 같은 확률. 칸에 없으면 다음 역에서 탐</td></tr>
-<tr><td class="id">07-31</td><td>붙은 승객이 있을 때 누운 승객의 놀이 창</td><td>누운 승객 앞에 서 있기만 해도 백팩이 멈춤</td><td>붙은 승객이 있는 동안에는 안 뜸. 떠난 뒤에 뜸</td></tr>
-<tr><td class="id">07-32</td><td>문 앞 승객 놀이 창의 Q</td><td>Q "잠시만요"가 되는지 창에 안 보임</td><td>A·D 옆에 Q 칸. 쓸 수 있으면 밝게, 대기 중이면 흐리게</td></tr>
-<tr><td class="id">냄새</td><td>냄새가 끝까지 남음 <span class="st re">기획자 말</span></td><td>붙는 25초가 지나면 물결이 사라지고 보통 승객이 됨</td><td><ul><li>물결, 두 칸 안 체력 초당 -1.5, 숨 참기는 <b>그 승객이 내릴 때까지</b></li><li>나를 따라다니는 것만 25초</li></ul></td></tr>
+<tr><th>40통근에 나온 수</th><th>고치기 전</th><th>지금 dev</th></tr>
+<tr><td>가방 던지는 승객</td><td class="c">27</td><td class="c"><b>9</b></td></tr>
+<tr><td>이유 있는 빈자리</td><td class="c">14</td><td class="c"><b>6</b></td></tr>
+<tr><td>좌석에 누운 승객</td><td class="c">9</td><td class="c"><b>9</b></td></tr>
+<tr><td>스피커로 영상 보는 승객</td><td class="c">4</td><td class="c"><b>8</b></td></tr>
+<tr><td>음식 먹는 승객</td><td class="c">4</td><td class="c"><b>6</b></td></tr>
+<tr><td>통로 바닥에 누운 승객</td><td class="c">4</td><td class="c"><b>6</b></td></tr>
+<tr><td>구경거리 승객</td><td class="c">3</td><td class="c"><b>5</b></td></tr>
+<tr><td>자전거</td><td class="c">5</td><td class="c"><b>5</b></td></tr>
+<tr><td>호통치는 어르신</td><td class="c">3</td><td class="c"><b>5</b></td></tr>
+<tr><td>손발톱 깎는 승객</td><td class="c">2</td><td class="c"><b>5</b></td></tr>
+<tr><td>승객끼리 다툼</td><td class="c">0</td><td class="c"><b>3</b></td></tr>
+<tr><td>통로 판매</td><td class="c">0</td><td class="c"><b>3</b></td></tr>
+<tr><td>손잡이에서 운동하는 승객</td><td class="c">0</td><td class="c"><b>2</b></td></tr>
+<tr><td>문 앞 승객 (만원인 날에만)</td><td class="c">1</td><td class="c"><b>0</b></td></tr>
+<tr><td>냄새나는 승객 (긴 것)</td><td class="c">17</td><td class="c"><b>8</b></td></tr>
+<tr><td>백팩 (긴 것)</td><td class="c">1</td><td class="c"><b>6</b></td></tr>
+<tr><td>큰 소리 승객 (긴 것)</td><td class="c">9</td><td class="c"><b>6</b></td></tr>
+<tr><td>취객 (긴 것, 퇴근길에만)</td><td class="c">0</td><td class="c"><b>5</b></td></tr>
 </table></div>
-<p>40통근에 나온 수(통로에 서 있기만 한 것으로 잼. "바꾸면"은 그 기록으로 어림한 것)</p>
+<p>통로에 서 있기만 한 것으로 잼. 한 통근 평균 2.6 → 2.4, 가장 많을 때 3</p>
+<h4>남은 것 하나 <span class="st wait">정해 주실 것</span></h4>
 <div class="tw"><table>
-<tr><th>유형</th><th>셋까지로 줄이기 전</th><th>지금 dev</th><th>바꾸면</th></tr>
-<tr><td>가방 던지는 승객</td><td class="c">37</td><td class="c"><b>27</b></td><td class="c">10</td></tr>
-<tr><td>이유 있는 빈자리</td><td class="c">14</td><td class="c">14</td><td class="c">9</td></tr>
-<tr><td>구경거리 승객</td><td class="c">13</td><td class="c"><b>3</b></td><td class="c">9</td></tr>
-<tr><td>음식 먹는 승객</td><td class="c">9</td><td class="c">4</td><td class="c">7</td></tr>
-<tr><td>좌석에 누운 승객</td><td class="c">9</td><td class="c">9</td><td class="c">7</td></tr>
-<tr><td>자전거</td><td class="c">6</td><td class="c">5</td><td class="c">5</td></tr>
-<tr><td>손잡이에서 운동하는 승객</td><td class="c">6</td><td class="c"><b>0</b></td><td class="c">4</td></tr>
-<tr><td>호통치는 어르신</td><td class="c">6</td><td class="c">3</td><td class="c">4</td></tr>
-<tr><td>손발톱 깎는 승객</td><td class="c">5</td><td class="c">2</td><td class="c">4</td></tr>
-<tr><td>스피커로 영상 보는 승객</td><td class="c">5</td><td class="c">4</td><td class="c">4</td></tr>
-<tr><td>통로 바닥에 누운 승객</td><td class="c">4</td><td class="c">4</td><td class="c">3</td></tr>
-<tr><td>승객끼리 다툼</td><td class="c">3</td><td class="c"><b>0</b></td><td class="c">2</td></tr>
-<tr><td>냄새나는 승객 (긴 것)</td><td class="c">6</td><td class="c"><b>17</b></td><td class="c">8</td></tr>
-<tr><td>큰 소리 승객 (긴 것)</td><td class="c">12</td><td class="c">9</td><td class="c">8</td></tr>
-<tr><td>백팩 (긴 것)</td><td class="c">2</td><td class="c"><b>1</b></td><td class="c">8</td></tr>
-<tr><td>취객 (긴 것, 퇴근길에만)</td><td class="c">0</td><td class="c"><b>0</b></td><td class="c">3</td></tr>
+<tr><th>번호</th><th>정할 것</th><th>지금은</th><th>바꾸면(추천)</th></tr>
+<tr><td class="id">07-40</td><td>긴 것이 나오는 때 <span class="st mk">덧붙임</span></td><td>마지막 구간에 정해지기도 함. 칸에 없던 백팩이나 취객은 탈 역이 없어 안 나옴(정한 29통근 가운데 3통근)</td><td>자전거, 문 앞 승객처럼 마지막 구간 앞에서만 정함</td></tr>
 </table></div>
-<h3>나. 큰 소리 승객의 새 미니게임: 네, 아니요 <span class="st in">만들 차례</span></h3>
+<h3>나. 큰 소리 승객의 새 미니게임: 네, 아니요 <span class="st in">만드는 중</span></h3>
 <figure class="shot1"><a href="95_loud_minigame_mockup.html#play"><img src="img/lm_yes.jpg" alt="" loading="lazy" style="display:block;width:100%;border-radius:6px"></a><figcaption>시안. <a href="95_loud_minigame_mockup.html#play">95에서 해 볼 수 있음</a></figcaption></figure>
 <div class="tw"><table>
 <tr><th>번호</th><th>무엇</th><th>지금은</th><th>바꾸면</th></tr>
@@ -556,6 +562,7 @@ td.c{text-align:center;white-space:nowrap}
 <div class="tw"><table>
 <tr><th>무엇</th><th>지금은</th><th>추천</th></tr>
 <tr><td><b>취객이 기대는 횟수</b></td><td>균형 잡기 5초가 다음 급정거 예고 전에 들어갈 때만 기댐. 그래서 25초에 한 번이거나 없음(8번 가운데 4번은 없음)</td><td><ul><li><b>그대로 두고 해 보고 정함</b></li><li>제한을 4초, 3.5초로 줄여도 횟수는 같음</li><li>취객도 달릴 때만 세면 한 번쯤은 기대지만, 붙어 있는 시간이 25 → 37초로 늘어 체력이 -32에서 -50으로 커짐</li></ul></td></tr>
+<tr><td><b>떠난 뒤의 냄새</b></td><td>25초 뒤 사람에 막혀 두 칸 둘레에 서는 일이 많음. 가만히 있으면 계속 깎일 수 있고, 걸어서 벗어나면 됨</td><td>해 보고 정함. 너무 세면 떠난 뒤에는 초당 -0.8로</td></tr>
 <tr><td><b>숙일 때 위쪽이 어두워짐</b>(07-13)</td><td>켜져 있음</td><td>해 보고 정함</td></tr>
 <tr><td><b>가운데 점의 예고 고리</b>(07-14)</td><td>켜져 있음</td><td>해 보고 정함</td></tr>
 <tr><td><b>사람에 막혀 못 따라올 때</b></td><td>내가 멈춰 선 채 8초가 지나면 끝. 포인트 없음</td><td>그대로(정함)</td></tr>
