@@ -2869,7 +2869,8 @@ function seatSpdStep(d){const cur=seatSpd();let i=SEAT_SPDS.findIndex(v=>v>=cur-
 /* 실험 (2026-12-08 기획자 요청, 8단계): 1주차 하드 곡선. 월요일은 튜토리얼처럼 비어 있다가 목·금은 매일 앉기 어려울 만큼 붐빈다. 2주차는 80명에서 다시 오른다.
    상한은 하드 곡선에서 170명(만원 +30): 칸에 실제로 서는 수는 190명 안팎에서 차고, 판정 계산이 1프레임 3~4ms가 된다. 조정값 hardCurve·hardCap (기본 꺼짐) */
 const HARD_W1=[[30,40],[55,65],[75,85],[95,105],[110,120]];   // 1주차 월~금 [출근, 퇴근] 서 있는 승객
-function crowdTarget(L,am){
+function crowdTarget(L,am){const v=crowdTarget0(L,am);return FB_ON&&!!run&&run.week===1?v*FB.w1Crowd:v;}   // v1.51 08-19 1주차는 90% (그날의 변수·만원인 날은 이 수에 곱해짐. 튜토리얼 12명과 2주차부터는 그대로)
+function crowdTarget0(L,am){
   if(!TUNE.hardCurve)return TUNE.crowdBase+TUNE.crowdLv*L+(am?0:TUNE.crowdPm);
   if(run.week===1&&run.leg!=="we")return HARD_W1[Math.min(4,run.day)][am?0:1];
   return 80+TUNE.crowdLv*Math.max(0,L-4)+(am?0:TUNE.crowdPm);}
@@ -3044,7 +3045,7 @@ const FLD_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fld=1(&|$)/.test(location.
 const EVE_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]eve=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 2차 퇴근 목적지 05-7 앞부분: 저녁 약속, 회식 장소 (아래 EVE). ?dev=1이면 켜짐, ?dev=1&base=1이면 &eve=1로
 const WK_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]wk=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 주간 일정 화면 정리 (2026-12-24 기획자 승인 "시안대로", 05 2장 "먼저: 주간 일정 화면 정리"): 오늘 노선도만, 일곱 칸을 고르게, 칸 아래 작은 글 뺌 (showWeek). ?dev=1이면 켜짐, ?dev=1&base=1이면 &wk=1로
 const EXC_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]exc=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 07-35~07-39 Q "잠시만요"를 처음 탈락한 뒤에 얻기 (아래 EXC). ?dev=1이면 켜짐, ?dev=1&base=1이면 &exc=1로
-const FB_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fb=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 08 둘째 묶음: 특수한 상황 알림(08-1~08-7), 냄새(08-8~08-11) (아래 FB). ?dev=1이면 켜짐, ?dev=1&base=1이면 &fb=1로
+const FB_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fb=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 08 둘째 묶음: 특수한 상황 알림(08-1~08-7), 냄새(08-8~08-11), 1주차 승객 수(08-19), 끄덕임(08-23) (아래 FB). ?dev=1이면 켜짐, ?dev=1&base=1이면 &fb=1로
 /* ========== v1.51 07-35 ~ 07-39 Q "잠시만요"를 처음 탈락한 뒤에 얻기 (?dev=1. ?dev=1&base=1이면 &exc=1로) ==========
    기획자 승인 2026-12-24 (plan/v1.51/07_minigame_design_v151.html 11장 "다"). 꺼져 있으면 본편 그대로(스킬 찍기의 "잠시만요", 1·2단계 값).
    07-35 처음 탈락(체력 방전 또는 민폐 100)하면 얻고 그 슬롯에서 계속 가진다. 지각·계획 실패·스스로 그만두기·튜토리얼 통근은 세지 않는다.
@@ -3815,13 +3816,15 @@ function ynTick(g,s,dt){const Y=s.yn;if(!Y)return;const q=Y.q,p=s.p;   // 곁에
   if(!stkRunOk(g)||g.ending!=null){ynDrop(s);return;}   // 정차 중·급정거 예고 동안은 말을 쉬고, 다음 질문까지도 세지 않는다
   if(q){q.t+=dt;if(q.t>=q.T){Y.q=null;Y.tip=0;Y.cd=STICK.ynLate;say(p,"왜 대답이 없어!");p.bt=STICK.ynLate;sfx("tick");}return;}   // 늦음: 민폐 없음
   if((Y.cd-=dt)>0)return;
-  const e=Y.list[Y.i++%Y.list.length];let T=Math.max(STICK.ynMin,STICK.ynT0-STICK.ynDec*Y.n);if(Y.n===0){T*=Y.f1||1;mgMark("loud");}   // 07-9 처음 만났으면 첫 질문만 ×mgSlow, 첫 질문이 뜨면 "만났음"
+  let T=Math.max(STICK.ynMin,STICK.ynT0-STICK.ynDec*Y.n);if(Y.n===0)T*=Y.f1||1;   // 07-9 처음 만났으면 첫 질문만 ×mgSlow
+  if(FB_ON&&bpRoom(g)<T)return;   // v1.51 08-24 다음 급정거 예고나 정차까지 대답할 시간(그 질문의 대답 시간 전부)이 남아 있을 때만 묻는다. 모자라면 쉬었다가 그 일이 지나간 뒤에
+  const e=Y.list[Y.i++%Y.list.length];if(Y.n===0)mgMark("loud");   // 첫 질문이 뜨면 "만났음"
   Y.n++;Y.q={txt:e[0],a:e[1],t:0,T};p.bubble=null;sfx("tick");}
 function ynAsk(g){const s=g&&g.stick;return STICK_ON&&s&&s.k==="loud"&&s.att&&s.stage==="on"&&s.yn&&s.yn.q&&!g.pl.seat&&!mgWait(g,MG_R.stick)?s:null;}   // 지금 대답을 받는 질문 (07-34: 이때만 A·D가 걷기로 안 쓰임)
 function ynKey(g,code,rep){if(code!=="KeyA"&&code!=="KeyD"||!stickOn(g)||g.nap)return false;const s=ynAsk(g);if(!s)return false;if(!rep)ynPress(g,s,code);return true;}   // keydown: 새로 누른 것만 대답 (질문이 뜨기 전부터 누르고 있던 키의 되풀이는 삼킴)
 function ynSt(g,s,res){const Y=s.yn,q=Y&&Y.q;return {stop:g.phase==="dwell",hit:Y?Y.hit:0,t:s.t,dur:s.dur,q:!!q,f:q?Math.max(0,1-q.t/q.T):null,res:res||null,tip:Y&&Y.tip&&!res?1:0};}   // 놀이 창에 그릴 것 (mgHtml "yesno")
 function ynPress(g,s,code){const Y=s.yn,q=Y.q,P=g.pl,p=s.p,ok=code===q.a;Y.q=null;Y.tip=0;Y.cd=STICK.ynGap;g.ynBob={k:code==="KeyA"?"y":"n",t:0};   // 끄덕·절레 몸짓 (game3d.js)
-  if(ok){Y.hit++;say(P,code==="KeyA"?"(끄덕끄덕)":"(절레절레)");P.bt=1.2;
+  if(ok){Y.hit++;say(P,code==="KeyA"?"(끄덕끄덕)":"(절레절레)");P.bt=FB_ON?FB.nodT:1.2;
     if(Y.hit>=STICK.ynN){mgPostSet(g,"yesno",ynSt(g,s,"ok"));say(p,"역시 말이 통하네!");p.bt=2.2;mgPay(g,p,"loud",STICK.mgPts,"네, 아니요");sfx("good");stkEnd(g,"nod");return;}   // 떠남 (그 승객은 다시 통로를 걷고 이번 통근에는 다시 붙지 않음)
     say(p,pick(["그렇지!","암, 그렇고말고!","뭘 좀 아는구먼!"]));p.bt=.7;sfx("tick");return;}
   const n=STICK.ynNuis*(1-.2*sk("face"));g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"민폐 +"+Math.round(n)});say(p,pick(["뭐라고?!","아니, 이 사람이!"]));p.bt=1.1;sfx("bad");}   // 틀림: 민폐 (다른 특수 승객의 민폐처럼 철면피 스킬만큼 덜). 맞춘 수는 줄지 않음
@@ -4761,8 +4764,9 @@ function stickDev(k){   // 개발용 패널 "지금 붙이기": 통근마다 한
    08-5 일이 벌어지는 동안 이름표·노란 테두리·화면 밖이면 가장자리 화살표 (fbMarks → game3d.js). 08-6 자리에 있는 유형은 약 4m(이름표가 뜨는 거리 230px) 안에 들면, 문 앞 승객은 내릴 역에서 창보다 먼저
    08-7 본편 특수 승객의 "처음 보는 승객" 글 상자(spMeet)를 작은 칸으로 (독백은 그대로).
    겹치면 한 번에 하나: 눈치 순간·앞선 놀이 창·급정거 예고·눈 붙이기·휴대폰 보는 척(그 밖에 칸 이동, 잠시만요 막힘 창)이 끝날 때까지 기다리고, 그 승객이 아직 있으면 보여 줌. 이어지면 0.3초 사이를 두고 차례로
-   08-8~08-11 냄새: 범위 세 칸(102), 한 칸 반(51) 안 초당 -2.5·바깥 -1.5, 초록 안개·화면 가장자리·체력 밑 글(game3d.js·#fbSm), 둘레 서 있는 승객이 반걸음 물러남. */
-const FB={introT:2.7,skipT:.5,cardT:1.6,gap:.3,near:230,tier:.5,smR:102,smNear:51,smIn:2.5,smOut:1.5,smBack:16,meetFx:false};   // meetFx: 소개 장면이 나온 만남에도 지금의 만남 연출(둘레 어두움·큰 "!"·카메라 당김)을 둘지 (false = 뺌. 일곱 유형의 작은 칸 만남은 그대로)
+   08-8~08-11 냄새: 범위 세 칸(102), 한 칸 반(51) 안 초당 -2.5·바깥 -1.5, 초록 안개·화면 가장자리·체력 밑 글(game3d.js·#fbSm), 둘레 서 있는 승객이 반걸음 물러남.
+   08-19 1주차 승객 수 ×0.9 (crowdTarget). 08-23 큰 소리 승객에게 답한 뒤 내 말풍선 0.6초 */
+const FB={introT:2.7,skipT:.5,cardT:1.6,gap:.3,near:230,tier:.5,smR:102,smNear:51,smIn:2.5,smOut:1.5,smBack:16,w1Crowd:.9,nodT:.6,meetFx:false};   // meetFx: 소개 장면이 나온 만남에도 지금의 만남 연출(둘레 어두움·큰 "!"·카메라 당김)을 둘지 (false = 뺌. 일곱 유형의 작은 칸 만남은 그대로)
 if(FB_ON)STICK.smR=FB.smR;   // 08-8 냄새가 닿는 범위 68 → 102 (세 칸). 숨 게이지·코 막기·걸어 나가기·물러서는 자리가 모두 이 값을 따른다
 const FB_T={   // 08-1·08-2 글 (06 문서의 이름과 미니게임 설명에서): n 이름(게임 안 이름표와 같게), s 무슨 일인지 한 줄, r 소개 장면의 두 줄 [키, 할 일], c 작은 칸의 "키: 할 일"
   backpack:{n:"백팩 승객",s:"큰 가방을 뒤로 메고 곁에 선다. 몸을 돌릴 때마다 가방이 온다",r:[["Space","누르고 있으면 숙여서 피함. 25초 버티면 +10P"],["벗어나기","자리에 앉거나 옆 칸으로"]],c:["Space","누르고 있기: 숙여서 피하기"]},
