@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>95 시안: 큰 소리 승객의 새 미니게임 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<style>
+.play{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.play canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;outline:none;cursor:pointer}
+.bar2{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:10px;font-size:14.5px}
+.bar2 label{cursor:pointer}.bar2 button{margin-left:auto;background:var(--g);color:#fff;border:0;border-radius:8px;padding:7px 18px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.play p{margin:8px 2px 0;font-size:14px;color:var(--sub)}
+.sh3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.sh3 figure{margin:0}.sh3 img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}.sh3 figcaption{font-size:13px;color:var(--sub);margin-top:4px}
+@media (max-width:640px){.sh3{grid-template-columns:1fr}}
+td.c{white-space:nowrap}
+</style></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">95</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">시안</span><span class="tag">2026-12-24</span></div>
+<h1>큰 소리 승객의 새 미니게임</h1><p>후보 셋을 직접 해 보고 고르는 시안. 바탕은 실제 게임 화면</p></header>
+<p class="note"><b>기획자 말</b>(2026-12-24): "미니게임 재미가 없어서 다른 것으로 변경 요청". 여기서 고른 것을 dev에 만듭니다. 아직 게임에는 없습니다.</p>
+
+<h2>1. 지금 것이 왜 심심한가</h2>
+<ul>
+<li>지금 "말끝 맞장구": 말풍선이 다 찰 때까지 2~3초 기다렸다가 Space 한 번. 이것을 세 번</li>
+<li>하는 일의 거의 전부가 <b>기다림</b>이고, 그 승객이 무슨 말을 하는지는 상관이 없음</li>
+<li>"때를 맞춰 Space"는 이미 여섯 유형에 있음</li>
+</ul>
+
+<h2 id="play">2. 해 보기</h2>
+<div class="play">
+<div class="bar2">
+<label><input type="radio" name="lm" value="yes" checked> 가. 네, 아니요 (추천)</label>
+<label><input type="radio" name="lm" value="pass"> 나. 떠넘기기</label>
+<label><input type="radio" name="lm" value="copy"> 다. 따라 하기</label>
+<button type="button" id="lmgo">시작</button>
+</div>
+<canvas id="lmc" width="1280" height="720" tabindex="0" aria-label="큰 소리 승객 미니게임 해 보기"></canvas>
+<p id="lmres">시작 단추나 그림을 누르면 15초가 시작됩니다. Enter로 다시 합니다.</p>
+</div>
+
+<h2>3. 후보 셋</h2>
+<div class="sh3">
+<figure><img src="img/lm_yes.jpg" alt="" loading="lazy"><figcaption><b>가. 네, 아니요</b></figcaption></figure>
+<figure><img src="img/lm_pass.jpg" alt="" loading="lazy"><figcaption><b>나. 떠넘기기</b></figcaption></figure>
+<figure><img src="img/lm_copy.jpg" alt="" loading="lazy"><figcaption><b>다. 따라 하기</b></figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th></th><th>가. 네, 아니요 <span class="st pick">추천</span></th><th>나. 떠넘기기</th><th>다. 따라 하기</th></tr>
+<tr><td class="c"><b>하는 일</b></td><td><ul><li>묻는 말에 <b>듣고 싶어 하는 대답</b>을 함</li><li>"내 말이 틀려?" → 아니요</li><li>"나 젊어 보이지?" → 네</li></ul></td><td><ul><li>둘레에서 <b>고개를 끄덕이는 승객</b>을 찾아 가운데 점을 1초 맞춤</li><li>큰 소리 승객이 그쪽으로 감</li></ul></td><td><ul><li>외친 동작의 <b>순서를 외웠다가</b> 그대로 따라 함</li><li>왼손, 오른손, 만세</li></ul></td></tr>
+<tr><td class="c"><b>키</b></td><td><span class="k">A</span> 끄덕(네) · <span class="k">D</span> 절레절레(아니요)</td><td>마우스만</td><td><span class="k">A</span> 왼손 · <span class="k">D</span> 오른손 · <span class="k">W</span> 만세</td></tr>
+<tr><td class="c"><b>이기기</b></td><td>다섯 번 맞춤</td><td>한 번 떠넘김</td><td>두 개, 세 개, 네 개를 차례로 맞춤</td></tr>
+<tr><td class="c"><b>틀리면</b></td><td>민폐 +5, "뭐라고?!"<br>대답이 늦으면 "왜 대답이 없어!"(민폐 없음)</td><td>엉뚱한 승객을 1초 보면 민폐 +5, "왜, 왜요?"</td><td>민폐 +5, "틀렸잖아! 다시!"</td></tr>
+<tr><td class="c"><b>점점 어렵게</b></td><td>대답할 시간이 3초에서 1.6초까지 줄어듦</td><td>졸면서 고개를 떨구는 승객이 섞여 있음</td><td>외울 것이 하나씩 늘어남</td></tr>
+<tr><td class="c"><b>좋은 점</b></td><td><ul><li>말의 내용이 곧 놀이. 만날 때마다 질문이 다름</li><li>다른 유형에 없는 "읽고 답하기"</li><li>고개를 끄덕이고 젓는 것이 화면에 보임</li></ul></td><td><ul><li>이 게임의 핵심인 "승객 살펴보기"를 그대로 씀</li><li>떠넘긴 승객이 대신 붙잡히는 모습이 웃김</li></ul></td><td><ul><li>온 칸이 보는 앞에서 만세를 하는 웃음</li><li>다른 유형에 없는 "외우기"</li></ul></td></tr>
+<tr><td class="c"><b>걱정</b></td><td><ul><li>질문이 적으면 외워짐 → 24개로 시작</li><li>글을 읽는 동안 다른 승객을 못 봄</li></ul></td><td><ul><li>붐비면 끄덕이는 승객이 가려질 수 있음</li><li>통로 판매와 스피커도 마우스로 함</li></ul></td><td><ul><li>외우는 동안 다른 것을 전혀 못 봄</li><li>처음 보면 셋 가운데 가장 어려움</li></ul></td></tr>
+<tr><td class="c"><b>만드는 크기</b></td><td>작음</td><td>중간(끄덕임, 졸기 몸짓)</td><td>중간(손 드는 몸짓 셋)</td></tr>
+</table></div>
+
+<h2>4. 셋 다 그대로인 것</h2>
+<ul>
+<li>눈이 1초 마주치면 붙음. 붙는 시간 15초(달릴 때만 셈)</li>
+<li>붙어 있는 동안 체력 초당 -0.8, 민폐 초당 +0.8. 안내방송이 안 들림</li>
+<li>이기면 "역시 말이 통하네!" <b>+10P</b>, 떠남</li>
+<li>정차와 급정거 예고 동안은 말을 쉼</li>
+<li>앉거나 옆 칸으로 가면 벗어남</li>
+</ul>
+
+<h2>5. 생각했지만 뺀 것</h2>
+<ul>
+<li>날아오는 고함 글자를 좌우로 피하기: 손발톱, 음식과 겹침</li>
+<li>연타로 목소리 줄이기: 이유 있는 빈자리, 다툼과 겹침</li>
+<li>안 볼 때 슬금슬금 멀어지기: 통로 바닥에 누운 승객과 겹침</li>
+</ul>
+
+<h2 id="ask">6. 정해 주실 것</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>정할 것</th><th>추천</th></tr>
+<tr><td class="id">07-33</td><td>가, 나, 다 가운데 무엇으로</td><td><b>가. 네, 아니요</b></td></tr>
+<tr><td class="id">07-34</td><td>대답하는 동안(한 번에 3초까지) A·D로 걷지 않음 <span class="st mk">덧붙임</span></td><td>예(가안일 때만)</td></tr>
+</table></div>
+<h3>가안의 질문 24개</h3>
+<div class="tw"><table>
+<tr><th>"네"가 맞는 질문</th><th>"아니요"가 맞는 질문</th></tr>
+<tr><td><ul id="qy"></ul></td><td><ul id="qn"></ul></td></tr>
+</table></div>
+<nav class="foot"><a href="07_minigame_design_v151.html#c11">← 07의 11장</a><a href="index.html">목록</a><a href="06_special_passengers_v151.html">06 특수 승객 →</a></nav>
+</div>
+<script>
+/* 이 문서 안에서만 도는 시안. 게임 코드와 상관없음. 값은 모두 가정값 */
+(function(){
+'use strict';
+const cv=document.getElementById('lmc'),c=cv.getContext('2d'),W=1280,H=720,T=15,FONT='"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+const out=document.getElementById('lmres'),btn=document.getElementById('lmgo');
+const NAME={yes:'가. 네, 아니요',pass:'나. 떠넘기기',copy:'다. 따라 하기'};
+const YES=['내 말이 맞지?','나 젊어 보이지?','내 말 듣고 있지?','왕년에 내가 잘나갔겠지?','자네도 그렇게 생각하지?','더 듣고 싶지?','내가 목소리 하나는 좋지?','요즘 세상이 문제지?','인사는 젊은 사람이 먼저지?','나 같은 사람 드물지?','이 얘기 처음 듣지?','내 말 재미있지?'];
+const NO=['내 말이 틀려?','내가 늙어 보여?','내 목소리가 커?','듣기 싫어?','벌써 가려고?','지금 하품했어?','내가 뭘 잘못했어?','내 말이 길어?','아까 한 얘기야?','내가 화난 것 같아?','딴생각했어?','이어폰 끼려고?'];
+document.getElementById('qy').innerHTML=YES.map(t=>'<li>'+t+'</li>').join('');document.getElementById('qn').innerHTML=NO.map(t=>'<li>'+t+'</li>').join('');
+const BG=['img/loud_bg1.jpg','img/loud_bg2.jpg'].map(u=>{const i=new Image();i.src=u;return i;});
+const HD=[[124,429,58,'sit'],[571,312,44],[653,311,48],[771,286,60],[896,294,52],[1111,446,60,'sit']];   // 나: 승객 머리의 자리와 크기
+const MV={KeyA:['왼손!','A'],KeyD:['오른손!','D'],KeyW:['만세!','W']};
+const mNow=()=>document.querySelector('input[name=lm]:checked').value;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let S=null,last=0,mx=640,my=470,hot=[];
+const base=()=>({m:mNow(),t:0,hp:74,nu:14,fx:[],end:null,endT:0,say:'어이! 거기, 내 말 좀 들어 봐!',sayT:1.4,mood:0,bob:null,bad:0,ok:0});
+function start(){const m=mNow();S=base();
+  if(m==='yes'){const a=YES.map(t=>[t,'KeyA']).concat(NO.map(t=>[t,'KeyD']));a.sort(()=>Math.random()-.5);Object.assign(S,{q:null,cd:1.3,n:0,list:a});}
+  else if(m==='pass'){Object.assign(S,{nod:null,cd:1.4,f:0,wf:0,on:-1,prev:-1,doz:pick([0,1,5]),wcd:0});}
+  else Object.assign(S,{rd:0,ph:'wait',cd:1.3,seq:[],i:0,pt:0,up:null});
+  btn.textContent='다시 하기';out.textContent=NAME[m]+' · 하는 중…';try{cv.focus({preventScroll:true});}catch(e){}}
+const fx=(txt,col,x,y)=>S.fx.push({txt,col,t:0,x:x||900,y:y||330});
+const speak=(t,d,mood)=>{S.say=t;S.sayT=d;S.mood=mood||0;};
+function bad(t){S.bad++;S.nu=Math.min(100,S.nu+5);fx('민폐 +5','#ff5a4d');speak(t,1.1,2);}
+function fin(k){S.end=k;S.endT=0;if(k==='win')speak(S.m==='pass'?'오! 거기 자네!':'역시 말이 통하네!',9,1);
+  out.textContent=NAME[S.m]+' · '+(k==='win'?'이김(+10P)':'15초가 지남')+' · '+S.t.toFixed(1)+'초 · 틀림 '+S.bad+' · 체력 '+Math.round(S.hp)+' · 민폐 '+Math.round(S.nu);}
+function upd(dt){const s=S;for(let i=s.fx.length-1;i>=0;i--)if((s.fx[i].t+=dt)>1)s.fx.splice(i,1);if(s.bob&&(s.bob.t+=dt)>.55)s.bob=null;
+  if(s.end){s.endT+=dt;return;}
+  s.t+=dt;s.hp-=.8*dt;s.nu+=.8*dt;if(s.sayT>0)s.sayT-=dt;
+  if(s.m==='yes'){
+    if(s.q){s.q.t+=dt;if(s.q.t>=s.q.T){s.q=null;s.cd=.9;speak('왜 대답이 없어!',.9,2);}}
+    else if((s.cd-=dt)<=0){const L=s.list[s.n%s.list.length];s.q={txt:L[0],a:L[1],t:0,T:Math.max(1.6,3-.25*s.n)};s.n++;speak(L[0],9);}}
+  else if(s.m==='pass'){if(s.sayT<=0)speak(pick(['요즘 사람들은 말이야…','아니 글쎄, 내 말이 틀려?','세상이 어떻게 되려고 이래','거참, 사람 말 안 듣네!']),2.2);
+    if(s.nod){s.nod.t+=dt;if(s.nod.t>2.8&&s.on!==s.nod.i){s.prev=s.nod.i;s.nod=null;s.cd=.7;}}
+    else if((s.cd-=dt)<=0){let i;do i=Math.random()*HD.length|0;while(i===s.prev||i===s.doz);s.nod={i,t:0};}
+    s.on=-1;HD.forEach((h,i)=>{if(Math.hypot(mx-h[0],my-h[1])<h[2]*.95&&(s.on<0||Math.hypot(mx-h[0],my-h[1])<Math.hypot(mx-HD[s.on][0],my-HD[s.on][1])))s.on=i;});
+    if(s.wcd>0)s.wcd-=dt;
+    if(s.nod&&s.on===s.nod.i){s.f+=dt;s.wf=0;if(s.f>=1){s.ok=1;fin('win');}}
+    else{s.f=Math.max(0,s.f-dt*2);if(s.on>=0&&s.wcd<=0){s.wf+=dt;if(s.wf>=1){s.wf=0;s.wcd=1;s.bad++;s.nu+=5;const h=HD[s.on];fx('민폐 +5','#ff5a4d',h[0],h[1]-70);s.why={i:s.on,t:1.1};}}else s.wf=0;}
+    if(s.why&&(s.why.t-=dt)<=0)s.why=null;}
+  else{
+    if(s.ph==='wait'){if((s.cd-=dt)<=0){const ks=Object.keys(MV);s.seq=Array.from({length:s.rd+2},()=>pick(ks));for(let i=2;i<s.seq.length;i++)if(s.seq[i]===s.seq[i-1]&&s.seq[i]===s.seq[i-2])s.seq[i]=ks.find(k=>k!==s.seq[i]);s.ph='show';s.pt=0;s.i=0;}}
+    else if(s.ph==='show'){s.pt+=dt;const i=Math.floor(s.pt/.6);if(i>=s.seq.length){s.ph='do';s.pt=0;s.lim=.7*s.seq.length+1.3;speak('자, 따라 해 봐!',9);}else if(s.say!==MV[s.seq[i]][0]||s.pt%.6<dt)speak(MV[s.seq[i]][0],.5);}
+    else if(s.ph==='do'){s.pt+=dt;if(s.pt>s.lim)miss('왜 가만히 있어! 다시!');}
+    if(s.up&&(s.up.t+=dt)>.5)s.up=null;}
+  if(s.t>=T&&!s.end)fin('time');}
+function miss(t){bad(t);S.ph='wait';S.cd=.9;}
+function press(code){const s=S;if(!s||s.end)return;
+  if(s.m==='yes'){if(!s.q||(code!=='KeyA'&&code!=='KeyD'))return;const ok=code===s.q.a;s.bob={k:code==='KeyA'?'y':'n',t:0};s.q=null;s.cd=.75;
+    if(ok){s.ok++;fx(code==='KeyA'?'(끄덕끄덕)':'(절레절레)','#ffffff');speak(pick(['그렇지!','암, 그렇고말고!','뭘 좀 아는구먼!']),.7,1);if(s.ok>=5)fin('win');}else bad(pick(['뭐라고?!','아니, 이 사람이!']));}
+  else if(s.m==='copy'){if(s.ph!=='do'||!MV[code])return;s.up={k:code,t:0};
+    if(code===s.seq[s.i]){s.i++;if(s.i>=s.seq.length){s.rd++;s.ok++;fx('착!','#2fe07a');if(s.rd>=3)fin('win');else{speak('좋아! 더 크게!',.8,1);s.ph='wait';s.cd=.8;}}}else miss('틀렸잖아! 다시!');}}
+
+const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();};
+const tx=(s,x,y,sz,col,al,wt)=>{c.font=(wt||700)+' '+sz+'px '+FONT;c.fillStyle=col;c.textAlign=al||'left';c.fillText(s,x,y);};
+const otx=(s,x,y,sz,col)=>{c.font='900 '+sz+'px '+FONT;c.textAlign='center';c.lineJoin='round';c.lineWidth=sz/5;c.strokeStyle='#1f2a44';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y);};
+const kb=(s,x,y,w,code,on,dim)=>{c.globalAlpha=dim?.4:1;c.fillStyle=on?'#F2B705':'#fff';rr(x,y,w,30,6);c.fill();tx(s,x+w/2,y+21,16,'#1d2320','center',800);c.globalAlpha=1;if(code)hot.push([x-8,y-8,w+16,46,code]);};
+const dots=(x,y,n,k)=>{for(let i=0;i<n;i++){c.beginPath();c.arc(x+i*18,y,6,0,7);if(i<k){c.fillStyle='#18b25a';c.fill();}else{c.lineWidth=2;c.strokeStyle='#fff';c.stroke();}}};
+function head(i,dy){const h=HD[i],r=h[2]*1.18;c.save();c.beginPath();c.ellipse(h[0],h[1]-h[2]*.12,r,r*.98,0,0,7);c.clip();c.drawImage(BG[1],0,dy);c.restore();}
+function bubble(x,y,txt,mood,tail){const sh=S&&!S.end&&S.sayT>0&&!mood?1.5:0,a=(S?S.t:0)*40,sz=30;c.save();c.translate(sh*Math.sin(a),sh*Math.cos(a*1.3));c.font='900 '+sz+'px '+FONT;const w=c.measureText(txt).width+52;
+  c.fillStyle='#fff';c.strokeStyle=mood===2?'#e5484d':mood===1?'#18b25a':'#1f2a44';c.lineWidth=5;c.beginPath();c.moveTo(x+4,y+40);c.lineTo(tail[0],tail[1]);c.lineTo(x+34,y+58);c.closePath();c.fill();c.stroke();rr(x,y,w,64,18);c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(x+6,y+38,26,17);tx(txt,x+w/2,y+43,sz,'#1d2320','center',900);c.restore();}
+function mouth(x,y,s){const t=S?S.t:0,open=S&&!S.end&&S.sayT>0;const k=open?.55+.45*Math.abs(Math.sin(t*11)):.25;c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.ellipse(0,0,23,4+19*k,0,0,7);c.fillStyle='#8e2f2f';c.fill();c.lineWidth=5;c.strokeStyle='#1f2a44';c.stroke();if(k>.5){c.beginPath();c.ellipse(0,9*k,12,6*k,0,0,7);c.fillStyle='#d9676b';c.fill();}c.restore();}
+function hand(x,k,fl){const y=760-430*k;c.save();c.translate(x,y);c.scale(fl,1);c.lineWidth=7;c.strokeStyle='#1f2a44';c.fillStyle='#a9cdf0';rr(-44,54,88,420,26);c.fill();c.stroke();c.fillStyle='#f6e3cc';c.beginPath();c.ellipse(0,14,46,50,0,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(-38,24,15,22,.5,0,7);c.fill();c.stroke();c.restore();}
+function draw(){const s=S||base(),m=s.m,bg=m==='pass'?BG[1]:BG[0];hot=[];c.setTransform(1,0,0,1,0,0);
+  let ox=0,oy=0;if(s.bob){const k=Math.sin(s.bob.t/.55*Math.PI*4)*(1-s.bob.t/.55);if(s.bob.k==='y')oy=26*Math.abs(k);else ox=30*k;}
+  c.fillStyle='#dfe3dd';c.fillRect(0,0,W,H);
+  if(bg.complete&&bg.naturalWidth){if(ox||oy){c.save();c.translate(ox,oy);c.drawImage(bg,-24,-16,W+48,H+32);mouth(515+ox*.1,380,1);c.restore();c.save();c.beginPath();c.rect(0,0,W,132);c.rect(0,668,W,52);c.clip();c.drawImage(bg,0,0);c.restore();}
+    else c.drawImage(bg,0,0);}
+  if(m==='pass'){   // 끄덕이는 승객, 조는 승객
+    if(S){const u=(s.t*.55)%1;head(s.doz,16*(u<.75?u/.75:1-(u-.75)/.25));const dh=HD[s.doz];if(!s.end)tx('z',dh[0]+dh[2]*.8,dh[1]-dh[2]*(.7+.3*u),20,'#1f2a44','center',900);}
+    if(s.nod){const h=HD[s.nod.i];head(s.nod.i,13*Math.pow(Math.sin(s.nod.t*8.5),2));if(!s.end)otx('끄덕',h[0]+h[2]*1.05,h[1]-h[2]*.95-3*Math.sin(s.nod.t*8.5),18,'#ffffff');}
+    mouth(383,357,.95);
+    if(s.why){const h=HD[s.why.i];c.fillStyle='#fff';rr(h[0]-58,h[1]-h[2]-62,116,36,12);c.fill();c.lineWidth=3;c.strokeStyle='#1f2a44';c.stroke();tx('왜, 왜요?',h[0],h[1]-h[2]-37,18,'#1d2320','center',800);}
+    if(s.sayT>0||s.end||!S)bubble(500,146,s.say,s.mood,[470,238]);}
+  else{if(!s.bob)mouth(515,380,1);if(s.sayT>0||s.end||!S)bubble(792,196,s.say,s.mood,[748,300]);}
+  if(m==='copy'){const U=s.up,k=U?Math.sin(Math.min(1,U.t/.5)*Math.PI):0;if(U){c.save();c.beginPath();c.rect(0,132,W,536);c.clip();if(U.k!=='KeyD')hand(300,k,1);if(U.k!=='KeyA')hand(980,k,-1);c.restore();}
+    if(s.ph==='show'){const i=Math.floor(s.pt/.6),q=s.seq[i];if(q){const a=Math.min(1,(s.pt%.6)/.12);if(q!=='KeyD')otx('✋',300,330,90*a+1,'#fff');if(q!=='KeyA')otx('✋',760,470,90*a+1,'#fff');}}}
+  // 위 게이지: 체력, 민폐
+  const bar=(y,v,col)=>{c.fillStyle='#3a4452';rr(912,y,182,11,5);c.fill();c.fillStyle=col;rr(912,y,Math.max(10,182*cl(v,0,100)/100),11,5);c.fill();c.fillStyle='#1f2a3c';c.fillRect(1098,y-7,38,25);tx(String(Math.round(v)),1132,y+12,17,'#fff','right',700);};
+  bar(43,s.hp,'#18b25a');bar(95,s.nu,'#e5484d');
+  if(S&&!s.end)win(s,m);
+  if(m==='pass'&&S&&!s.end){c.beginPath();c.arc(mx,my,5,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=2.5;c.strokeStyle='#1f2a44';c.stroke();if(s.f>0){c.beginPath();c.arc(mx,my,22,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,s.f));c.lineWidth=7;c.strokeStyle='#18b25a';c.stroke();}else if(s.wf>.25){c.beginPath();c.arc(mx,my,22,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,s.wf));c.lineWidth=6;c.strokeStyle='#e5484d';c.stroke();}}
+  for(const f of s.fx){c.globalAlpha=cl(1-f.t,0,1);otx(f.txt,f.x,f.y-46*f.t,34,f.col);c.globalAlpha=1;}
+  if(S&&S.end){c.fillStyle='rgba(20,26,34,.95)';rr(400,436,480,190,16);c.fill();c.lineWidth=3;c.strokeStyle='#F2B705';c.stroke();tx(S.end==='win'?'이김! +10P':'15초가 지났다',640,488,30,S.end==='win'?'#2fe07a':'#F2B705','center',900);
+    tx(S.end==='win'?(m==='pass'?'큰 소리 승객이 그쪽으로 갔다':'만족해서 떠났다'):'할 말을 다 하고 떠났다. 포인트 없음',640,522,17,'#fff','center',600);tx(S.t.toFixed(1)+'초 · 틀림 '+S.bad+' · 체력 '+Math.round(S.hp)+' · 민폐 '+Math.round(S.nu),640,556,16,'#c9d2da','center',600);tx('Enter 또는 그림을 누르면 다시',640,596,15,'#c9d2da','center',600);}
+  else if(!S){c.fillStyle='rgba(20,26,34,.95)';rr(350,440,580,186,16);c.fill();c.lineWidth=3;c.strokeStyle='#F2B705';c.stroke();tx(NAME[m],640,488,28,'#F2B705','center',900);
+    tx({yes:'그 승객이 듣고 싶어 하는 대답을 하기',pass:'고개를 끄덕이는 승객에게 점을 1초 맞추기',copy:'외친 순서를 외웠다가 그대로 따라 하기'}[m],640,526,18,'#fff','center',700);
+    tx({yes:'A 끄덕(네) · D 절레절레(아니요)',pass:'마우스만. 조는 승객에게 속지 않기',copy:'A 왼손 · D 오른손 · W 만세'}[m],640,556,16,'#c9d2da','center',600);tx('그림을 누르거나 Enter: 시작',640,600,16,'#c9d2da','center',600);}}
+function win(s,m){const X=370,Y=556,w=540,h=74;c.fillStyle='rgba(20,26,34,.96)';rr(X,Y,w,h,12);c.fill();c.lineWidth=3;c.strokeStyle='#F2B705';c.stroke();
+  c.fillStyle='rgba(255,255,255,.25)';c.fillRect(X+14,Y+h-9,w-28,4);c.fillStyle='#fff';c.fillRect(X+14,Y+h-9,(w-28)*cl(1-s.t/T,0,1),4);
+  tx({yes:'뭐라고 할까?',pass:'떠넘기기',copy:'따라 하기'}[m],X+18,Y+30,20,'#F2B705','left',800);
+  if(m==='yes'){dots(X+25,Y+48,5,s.ok);const q=s.q;kb('A',X+190,Y+16,34,'KeyA',0,!q);tx('네 (끄덕)',X+232,Y+38,17,q?'#fff':'#7d8894','left',700);kb('D',X+344,Y+16,34,'KeyD',0,!q);tx('아니요 (절레)',X+386,Y+38,17,q?'#fff':'#7d8894','left',700);
+    if(q){const f=1-q.t/q.T;c.fillStyle='#3a4452';rr(X+190,Y+52,320,7,3);c.fill();c.fillStyle=f<.35?'#e5484d':'#F2B705';c.fillRect(X+190,Y+52,320*f,7);}}
+  else if(m==='pass'){tx('끄덕이는 승객 찾기',X+18,Y+53,14,'#c9d2da','left',600);c.fillStyle='#3a4452';rr(X+190,Y+26,230,14,7);c.fill();if(s.f>.02){c.fillStyle='#18b25a';rr(X+190,Y+26,Math.max(14,230*Math.min(1,s.f)),14,7);c.fill();}tx('마우스 1초',X+436,Y+39,16,'#fff','left',700);}
+  else{dots(X+25,Y+48,3,s.rd);const n=s.seq.length||2,sh=s.ph==='show'?Math.floor(s.pt/.6):-1;for(let i=0;i<n&&s.ph!=='wait';i++){const x=X+170+i*48,q=s.seq[i],see=s.ph==='show'?i===sh:i<s.i;c.fillStyle=see?(s.ph==='show'?'#F2B705':'#18b25a'):'#3a4452';rr(x,Y+14,40,38,8);c.fill();tx(see?MV[q][1]:'?',x+20,Y+40,19,see?(s.ph==='show'?'#1d2320':'#fff'):'#9aa5b1','center',800);}
+    kb('A',X+376,Y+18,32,'KeyA',0,s.ph!=='do');kb('W',X+416,Y+18,32,'KeyW',0,s.ph!=='do');kb('D',X+456,Y+18,32,'KeyD',0,s.ph!=='do');}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;if(S&&!window.lmPlay.hold)upd(dt);draw();}
+const inView=()=>{const r=cv.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;},pos=e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*W/r.width;my=(e.clientY-r.top)*H/r.height;};
+addEventListener('keydown',e=>{if(e.code==='Enter'){if((!S||S.end)&&inView()&&document.activeElement!==btn){e.preventDefault();start();}return;}
+  if(!S||S.end||!MV[e.code]||e.ctrlKey||e.metaKey)return;e.preventDefault();if(!e.repeat)press(e.code);});
+cv.addEventListener('pointermove',pos);
+cv.addEventListener('pointerdown',e=>{e.preventDefault();pos(e);if(!S||S.end&&S.endT>.4){start();return;}for(const k of hot)if(mx>=k[0]&&mx<=k[0]+k[2]&&my>=k[1]&&my<=k[1]+k[3]){press(k[4]);break;}});
+btn.addEventListener('click',start);
+document.querySelectorAll('input[name=lm]').forEach(r=>r.addEventListener('change',()=>{S=null;btn.textContent='시작';out.textContent=NAME[mNow()]+' · 시작 단추나 그림을 누르면 15초가 시작됩니다.';}));
+window.lmPlay={state:()=>S,start,press,hold:false,step:dt=>{if(S)upd(dt);},draw,aim:(x,y)=>{mx=x;my=y;},HD};   // 확인용
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
