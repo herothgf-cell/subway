@@ -276,6 +276,7 @@ function stickHtml(){
    ${attHtml()}
    ${mgDevHtml()}
    <div class="dvrow">지금 붙이기 <select data-stkk="1">${[["backpack","백팩"],["drunk","취객"],["vendor","통로 판매"],["smell","냄새나는 승객"],["thrower","가방 던지는 승객"],["stain","이유 있는 빈자리"],["lie","좌석에 누운 승객"],["floor","통로 바닥에 누운 승객"],["vomit","토하는 취객"],["loud","큰 소리 승객"],["show","구경거리 승객"],["brawl","다투는 승객"],["elder","호통치는 어르신"],["bike","자전거 승객"],["nail","손발톱 깎는 승객"],["pullup","손잡이에서 운동하는 승객"],["food","음식 먹는 승객"],["speaker","스피커로 영상 보는 승객"],["door","문 앞에서 안 비키는 승객"]].map(([v,n])=>`<option value="${v}"${STK_K===v?" selected":""}>${n}</option>`).join("")}</select> <button data-a="stick_${STK_K}"${on?"":" disabled"}>지금 붙이기</button></div>
+   ${typeof FB_ON!=="undefined"&&FB_ON?`<div class="dvrow">소개 장면 기록: <b>${Object.keys(fbS().seen).length}유형 봄</b> <button data-a="fb_clear">소개 장면 기록 지우기</button> <small style="font-weight:400">v1.51 08-1 · 처음 만난 유형은 시간이 멈추고 소개 장면, 그 뒤로는 작은 칸 · 이 슬롯의 dev 전용 저장</small></div>`:""}
    <p class="dvnote">서 있을 때만. 통근마다 한 번 제한을 건너뜁니다. 가방 던지는 승객은 가방을 들릴 승객을 정하고, 내 둘레 세 칸의 앉은 승객 하나를 일으켜 빈자리를 냅니다. 이유 있는 빈자리·좌석에 누운 승객(3차)은 내 둘레 좌석에 바로 놓습니다. 통로 바닥에 누운 승객(4차)은 내 앞 통로 바닥에 눕히고, 토하는 취객은 취객을 붙이되 반드시 토하게 합니다(곁에 붙은 10~18초 사이). 2026-12-21 남은 여섯은 내 둘레에 바로 놓습니다(자전거는 문을 기다리지 않음).</p>`;}
 
 /* 백팩 "숙여서 피하기" (v1.51 2026-12-24 07 문서 4장, 기획자가 해 보며 조정): 차례 수·예고 시간·초록·숙임 길이·속임과 연달아·해 보고 정할 둘. 바로 들어가고(다음 차례부터) 저장하지 않는다 */

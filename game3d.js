@@ -1239,7 +1239,7 @@ function overlay(g,time){
       ctx.fillStyle="#1f2a44";ctx.fillText(m.txt,x-w/2+15,y+1);ctx.restore();}
     else if(m.k==="spark"){for(let i=0;i<7;i++){const a=i/7*TAU+time*1.3,hh=.5+((i*37)%10)/10*1.3,q=proj(X(m.p.x)+Math.cos(a)*.42,hh,Z(visY(m.p.x,m.p.y))+Math.sin(a)*.42);if(!q)continue;   // 반짝이
         const k=.5+.5*Math.sin(time*9+i*1.7),r=4+6*k;ctx.save();ctx.globalAlpha=.4+.6*k;ctx.fillStyle=i%2?"#fff6a8":"#ffffff";ctx.beginPath();ctx.moveTo(q[0],q[1]-r);ctx.lineTo(q[0]+r*.28,q[1]-r*.28);ctx.lineTo(q[0]+r,q[1]);ctx.lineTo(q[0]+r*.28,q[1]+r*.28);ctx.lineTo(q[0],q[1]+r);ctx.lineTo(q[0]-r*.28,q[1]+r*.28);ctx.lineTo(q[0]-r,q[1]);ctx.lineTo(q[0]-r*.28,q[1]-r*.28);ctx.closePath();ctx.fill();ctx.restore();}}
-    else if(m.k==="showTop"){const t="모두 저쪽을 본다";ctx.save();ctx.font="800 16px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+60,x=W/2,y=H*.24;   // 화면 위 한 줄과 남은 시간 고리
+    else if(m.k==="showTop"){const t=typeof FB_ON!=="undefined"&&FB_ON?"모두 구경 중 · 지금은 눈이 안 마주침":"모두 저쪽을 본다";ctx.save();ctx.font="800 16px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+60,x=W/2,y=H*.24;   // 화면 위 한 줄과 남은 시간 고리
       ctx.fillStyle="rgba(20,24,28,.82)";ctx.beginPath();ctx.roundRect(x-w/2,y-17,w,34,17);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,x-12,y+6);
       const rx=x+w/2-22;ctx.lineWidth=4;ctx.strokeStyle="rgba(255,255,255,.25)";ctx.beginPath();ctx.arc(rx,y,9,0,TAU);ctx.stroke();ctx.strokeStyle="#4FC3F7";ctx.beginPath();ctx.arc(rx,y,9,-Math.PI/2,-Math.PI/2+TAU*m.f);ctx.stroke();ctx.restore();}}
   for(const m of SM){   // v1.51 시험판 6차: 다툼("#@!" 말풍선, 먼지구름, 휘말림, 안내)과 호통치는 어르신(이름표와 호통 게이지, 큰 말풍선)
@@ -1293,6 +1293,7 @@ function overlay(g,time){
     ctx.font="800 12px "+FONT;ctx.textAlign="left";ctx.fillStyle="#fff";ctx.fillText("숨",x-w/2-24,y+1);ctx.fillStyle="#3a4656";ctx.beginPath();ctx.roundRect(x-w/2,y-4,w,8,4);ctx.fill();
     ctx.fillStyle=m.cd?"#8a949e":m.f<.3?"#E5484D":"#4FC3F7";ctx.beginPath();ctx.roundRect(x-w/2,y-4,Math.max(0,w*m.f),8,4);ctx.fill();
     if(m.hold){ctx.strokeStyle="#4FC3F7";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2-34,y-11,w+46,22,11);ctx.stroke();}ctx.restore();}
+  if(typeof FB_ON!=="undefined"&&FB_ON&&typeof STICK_ON!=="undefined"&&STICK_ON)fbOverlay(g,time);   // v1.51 08-5 이름표·화면 밖 화살표
   // 앉을 수 있는 자리
   const can=!P.seat?nearestFreeSeat():null;
   if(can){const q=proj(X(can.x),.62,Z(can.y));if(q){ctx.fillStyle="#00A84D";ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],19,0,TAU);ctx.fill();ctx.stroke();
@@ -1361,6 +1362,91 @@ function soPasses(g){const r=R.renderer,F=R.soFx;R.pRect=null;if(!F||R.soHi<=.01
     r.getClearColor(F.col);const ca=r.getClearAlpha();r.setScissorTest(true);r.setScissor(x,H-ty-ph,pw,ph);r.setViewport(x,H-ty-ph,pw,ph);r.setClearColor(F.pbg,1);r.clear(true,true,false);
     r.render(R.scene,pc);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(F.col,ca);R.pRect={x,y:ty,w:pw,h:ph,k};}
   r.autoClear=true;R.scene.background=bg;}
+/* ---------- v1.51 08 둘째 묶음 (index.html FB, ?dev=1) ----------
+   08-1·08-2 소개 장면·작은 칸의 그 승객: 그 승객(들)만 레이어 3으로 켜 따로 둔 카메라로 그린 뒤 2D 캔버스에 옮긴다(맞수 얼굴 칸 soPasses와 같은 방법).
+   본 장면을 그리기 전에 그려 옮기므로 화면에는 남지 않는다. 멀리 있어 생략된 작은 부분(lod)·가림 처리는 그리는 동안만 되돌린다. 카메라는 돌리지 않는다.
+   이유 있는 빈자리는 승객이 없어 그 좌석 앞에서 본 장면. 소개 장면은 시간이 멈춰 있어 처음 한 번만 그리고, 작은 칸은 프레임마다.
+   그림은 HUD 위에 따로 둔 캔버스(#fbcv)에. 08-5 이름표·가장자리 화살표(#cv)와 노란 테두리(OL 방법, 맞수·백팩 테두리와 같은 그리기) */
+const FBY="#e8a800",FBI_W=440,FBI_H=450,FBINK="#1f2a44",FBYEL="#F2B705";
+const fbEo=u=>1-Math.pow(1-Math.max(0,Math.min(1,u)),3);
+function fbShot(c,w,h,intro){   // 그 승객의 모습을 캔버스로 (없으면 null)
+  const r=R.renderer,F=R.fbF||(R.fbF={cam:new THREE.PerspectiveCamera(30,1,.05,30),col:new THREE.Color(),bg:new THREE.Color("#2b3340"),bgS:new THREE.Color("#3d4a1c"),y:new THREE.Color(FBY),lit:0});
+  const pc=F.cam,ps=c.ps||(c.p?[c.p]:[]),us=[];for(const p of ps){const u=p&&p.id>=0&&R.units.get(p.id);if(u&&u.hold.parent)us.push(u);}
+  const stain=c.k==="stain"&&c.seat?c.seat:null;if(!stain&&!us.length)return null;if(stain&&!(R.stainM&&R.stainM.g.visible))return null;   // 얼룩 모델은 overlay에서 만들어지므로 다음 프레임에 다시
+  if(stain){const sz=Math.sign(Z(stain.y))||1;pc.layers.set(0);pc.position.set(X(stain.x),1.45,Z(stain.y)-sz*(intro?1.9:1.6));pc.lookAt(X(stain.x),.5,Z(stain.y));}   // 좌석 앞(통로 쪽)에서 비스듬히 내려다봄
+  else{const hd=new THREE.Vector3();for(const u of us){u.p3.neck.getWorldPosition(OLV);hd.add(OLV);}hd.multiplyScalar(1/us.length);
+    const p0=ps[0],u0=us[0],ry=u0.hold.rotation.y,two=us.length>1,lying=!!(p0.flrL||p0.lie);let fx=Math.sin(ry),fz=Math.cos(ry);
+    if(c.k==="backpack"){fx=-fx;fz=-fz;}   // 백팩은 등(가방) 쪽에서
+    if(two){us[1].p3.neck.getWorldPosition(OLV);const ax=OLV.x-hd.x,az=OLV.z-hd.z,al=Math.hypot(ax,az)||1;fx=-az/al;fz=ax/al;if(fx*(R.camPos.x-hd.x)+fz*(R.camPos.z-hd.z)<0){fx=-fx;fz=-fz;}}   // 다툼: 둘을 잇는 선에 수직, 카메라 쪽
+    const cx=R.camPos.x-hd.x,cz=R.camPos.z-hd.z,sd=fx*cz-fz*cx>0?1:-1,a=two?0:.6*sd,ca=Math.cos(a),sa=Math.sin(a),dx=fx*ca-fz*sa,dz=fx*sa+fz*ca;   // 얼굴 쪽에서 카메라 쪽으로 35도 돌린 비스듬한 앞
+    const dist=(intro?2.6:1.75)*(two?1.5:1);   // 소개 장면: 머리부터 허리까지 띠 안에, 작은 칸: 머리와 어깨
+    if(lying){u0.hold.getWorldPosition(OLV);const tx=(hd.x+OLV.x)/2,ty=Math.max(.2,(hd.y+OLV.y)/2),tz=(hd.z+OLV.z)/2,k=intro?1.9:1.3;   // 누운 승객: 머리와 몸 가운데를 비스듬히 위에서
+      pc.position.set(tx+dx*k,ty+k*.85,tz+dz*k);pc.lookAt(tx,ty,tz);}
+    else{pc.position.set(hd.x+dx*dist,hd.y+(intro?-.04:.02),hd.z+dz*dist);pc.lookAt(hd.x,hd.y-(intro?(p0.state==="seated"?.2:.08):.18),hd.z);}   // 앉은 승객은 무릎(음식 봉지·손발톱)까지
+    pc.layers.set(3);}
+  pc.aspect=w/h;pc.updateProjectionMatrix();
+  if(!F.lit){F.lit=1;R.scene.traverse(o=>{if(o.isLight)o.layers.enable(3);});}
+  const keep=[];for(const u of us){keep.push([u,!!u.ghOn,u.hold.visible]);if(u.ghOn)ghost(u,0);u.hold.visible=true;for(const o of u.d1)o.visible=true;for(const o of u.d2)o.visible=true;for(const o of u.outl)o.visible=true;u.hold.traverse(o=>o.layers.enable(3));}   // 가까운 모델로
+  const bk=c.k==="bike"&&R.bk;if(bk)bk.traverse(o=>o.layers.enable(3));
+  const hideU=[],stOp=[];if(stain){const sit=new Set();for(const q of G.ps)if(q.state==="seated")sit.add(q.id);for(const [id,u] of R.units)if(u.hold.visible&&!sit.has(id)){u.hold.visible=false;hideU.push(u.hold);}if(R.me&&R.me.hold&&R.me.hold.visible){R.me.hold.visible=false;hideU.push(R.me.hold);}   // 빈자리: 앞에 선 승객과 나는 잠깐 숨긴다 (앉은 양옆 승객은 그대로)
+    if(R.stainM)for(const m of R.stainM.mats){stOp.push([m,m.opacity]);m.opacity=.85;}}   // 얼룩은 찍는 동안만 또렷하게
+  const bg=R.scene.background;if(!stain)R.scene.background=null;r.getClearColor(F.col);const ca=r.getClearAlpha();
+  r.setScissorTest(true);r.setScissor(0,H-h,w,h);r.setViewport(0,H-h,w,h);r.setClearColor(intro?F.y:c.k==="smell"?F.bgS:F.bg,1);r.clear(true,true,true);
+  r.render(R.scene,pc);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(F.col,ca);R.scene.background=bg;
+  for(const [u,gh,vis] of keep){u.hold.traverse(o=>o.layers.disable(3));u.hold.visible=vis;if(u.lod>=1)for(const o of u.d1)o.visible=false;if(u.lod>=2)for(const o of u.d2)o.visible=false;if(u.far)for(const o of u.outl)o.visible=false;if(gh){u.ghOn=false;ghost(u,1);}}
+  if(bk)bk.traverse(o=>o.layers.disable(3));for(const h of hideU)h.visible=true;for(const [m,o] of stOp)m.opacity=o;
+  const pr=r.getPixelRatio(),out=document.createElement("canvas");out.width=Math.round(w*pr);out.height=Math.round(h*pr);const x=out.getContext("2d");x.drawImage(r.domElement,0,0,out.width,out.height,0,0,out.width,out.height);   // 그린 직후에 옮긴다 (본 장면이 덮기 전)
+  if(intro&&!stain){try{const im=x.getImageData(0,0,out.width,out.height),d=im.data,kr=d[0],kg=d[1],kb=d[2];for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-kr)+Math.abs(d[i+1]-kg)+Math.abs(d[i+2]-kb)<14)d[i+3]=0;x.putImageData(im,0,0);}catch(e){}}   // 소개 장면: 노란 바탕을 빼서 뒤의 빛줄기가 보이게
+  return out;}
+function fbPortrait(g){const c=g&&g.fbCur;if(!c||mode!=="play"){R.fbCard=null;return;}   // index.html FB: 본 장면을 그리기 바로 앞
+  if(c.intro){if(!c.pimg){const im=fbShot(c,FBI_W,FBI_H,true);if(im)c.pimg=im;else if((c.ptry=(c.ptry||0)+1)>4)c.pimg="none";}}   // 못 그리면 몇 프레임 다시 해 보고 실루엣
+  else{const n=performance.now();if(!R.fbCard||R.fbCardC!==c||n-(R.fbCardT||0)>32){R.fbCard=fbShot(c,300,230,false);R.fbCardC=c;R.fbCardT=n;}}}   // 작은 칸은 30fps쯤으로
+function fbOutline(g){const M=typeof fbMarks==="function"?fbMarks(g):[];if(!M.length||mode!=="play")return;   // 08-5 노란 테두리: 앞사람에 가려도 비쳐 보임 (s6Outline과 같은 그리기)
+  if(!OL)olInit();const r=R.renderer;OL.mO.color.setHex(0xF2B705);OL.mO.opacity=.22;OL.mB.color.setHex(0xF2B705);r.getDrawingBufferSize(OL.v);OL.U.uRes.value.copy(OL.v);OL.U.uPx.value=3.5*OL.v.y/H;
+  for(const m of M)for(const p of m.ol){const u=R.units.get(p.id);if(!u||!u.hold.visible||!u.hold.parent)continue;
+    const par=u.hold.parent,hid=[];u.hold.traverse(o=>{if(o!==u.hold&&o.visible&&(o.isSprite||o.isLine||o.isPoints||o.userData&&o.userData.fx)){o.visible=false;hid.push(o);}});
+    OL.sc.add(u.hold);r.autoClear=false;r.clearStencil();for(const mt of[OL.mV,OL.mO,OL.mB]){OL.sc.overrideMaterial=mt;r.render(OL.sc,R.cam);}OL.sc.overrideMaterial=null;par.add(u.hold);r.autoClear=true;for(const o of hid)o.visible=true;}}
+function fbPill(x,t,cx,cy,sz){x.font="800 "+(sz||15)+"px "+FONT;x.textAlign="center";x.textBaseline="middle";const w=x.measureText(t).width+26;x.fillStyle=FBYEL;x.strokeStyle=FBINK;x.lineWidth=2;x.beginPath();x.roundRect(cx-w/2,cy-13,w,26,13);x.fill();x.stroke();x.fillStyle=FBINK;x.fillText(t,cx,cy+1);return w;}
+function fbOverlay(g,time){const M=typeof fbMarks==="function"?fbMarks(g):[];if(!M.length)return;let nl=0,nr=0;   // 08-5 이름표(지금 없는 유형만)와 화면 밖이면 그쪽 가장자리에 화살표와 이름
+  for(const m of M){const p=m.p,wx=m.seat?X(m.seat.x):X(p.x),wz=m.seat?Z(m.seat.y):Z(visY(p.x,p.y)),q=m.seat?proj(wx,1.05,wz):headQ(p,.42)||proj(wx,2.05,wz);
+    if(q&&q[0]>=10&&q[0]<=W-10&&q[1]>=10&&q[1]<=H-10){if(m.tag)fbPill(ctx,m.nm,q[0],clamp(q[1],150,H-170));continue;}   // 위 노선·게이지 판과 아래 놀이 창에 가리지 않게
+    const v=R.v.set(wx,1.5,wz).applyMatrix4(R.cam.matrixWorldInverse),sd=q&&v.z<0?(q[0]<W/2?-1:1):v.x<0?-1:1,y=H*.49+(sd<0?nl++:nr++)*64,ax=sd<0?30:W-30,j=Math.sin(time*9)*5*sd;
+    ctx.save();ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(ax+sd*14+j,y);ctx.lineTo(ax-sd*12+j,y-20);ctx.lineTo(ax-sd*12+j,y+20);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.font="800 15px "+FONT;const w=ctx.measureText(m.nm).width+26;fbPill(ctx,m.nm,ax-sd*(w/2+24),y);ctx.restore();}}
+let FBC=null;
+function fbBox(x,X0,Y0,w,h,r,f,s,lw){x.beginPath();x.roundRect(X0,Y0,w,h,r);if(f){x.fillStyle=f;x.fill();}if(s){x.lineWidth=lw||3;x.strokeStyle=s;x.stroke();}}
+function fbFit(x,t,maxW,sz,wt){let s=sz;x.font=(wt||700)+" "+s+"px "+FONT;while(s>12&&x.measureText(t).width>maxW){s--;x.font=(wt||700)+" "+s+"px "+FONT;}return s;}   // 넘치면 글씨를 줄인다
+function fbWrap(x,t,maxW){const out=[];let cur="";for(const wd of t.split(" ")){const n=cur?cur+" "+wd:wd;if(cur&&x.measureText(n).width>maxW){out.push(cur);cur=wd;}else cur=n;}if(cur)out.push(cur);return out;}
+function fbKey(x,k,X0,Y0,dark){x.font="800 16px "+FONT;const kw=Math.max(62,x.measureText(k).width+24);fbBox(x,X0,Y0,kw,30,6,dark?"#3a4766":"#fff");x.fillStyle=dark?"#fff":"#1d2320";x.textAlign="center";x.textBaseline="alphabetic";x.fillText(k,X0+kw/2,Y0+21);return kw;}
+function fbIntroDraw(x,c){const T=FB_T[c.k],t=c.t,a=fbEo(t/.25)*(1-(t>FB.introT-.2?fbEo((t-FB.introT+.2)/.2):0));if(a<=0||!T)return;   // 08-1 소개 장면 (08 문서 시안 intro 그대로: 비스듬한 띠, 왼쪽 노란 바탕에 그 승객의 상반신, 오른쪽에 글)
+  x.fillStyle="rgba(12,16,24,"+(.62*a).toFixed(3)+")";x.fillRect(0,0,W,H);
+  x.save();const h=330*a,y0=360-h/2;x.beginPath();x.moveTo(0,y0+22);x.lineTo(W,y0-22);x.lineTo(W,y0+h-22);x.lineTo(0,y0+h+22);x.closePath();x.save();x.clip();
+  x.fillStyle="#27324a";x.fillRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.045)";for(let i=-3;i<20;i++){x.beginPath();x.moveTo(i*90,H);x.lineTo(i*90+45,H);x.lineTo(i*90+330,0);x.lineTo(i*90+285,0);x.closePath();x.fill();}
+  const yp=()=>{x.beginPath();x.moveTo(0,150);x.lineTo(470,150);x.lineTo(380,600);x.lineTo(0,600);x.closePath();};
+  x.save();yp();x.clip();x.fillStyle=FBY;x.fillRect(0,150,470,450);x.fillStyle="rgba(255,255,255,.22)";for(let i=0;i<9;i++){x.beginPath();x.moveTo(210,340);x.lineTo(210+620*Math.cos(i*.7),340+620*Math.sin(i*.7));x.lineTo(210+620*Math.cos(i*.7+.22),340+620*Math.sin(i*.7+.22));x.closePath();x.fill();}
+  const im=c.pimg;if(im&&im!=="none")x.drawImage(im,-260*(1-a),150,FBI_W,FBI_H);else{x.fillStyle="rgba(31,42,68,.55)";x.beginPath();x.arc(215-260*(1-a),330,62,0,TAU);x.fill();x.beginPath();x.roundRect(115-260*(1-a),405,200,220,60);x.fill();}   // 그 승객 (그릴 수 없으면 실루엣)
+  x.restore();
+  const X0=520+120*(1-a);x.textBaseline="alphabetic";fbBox(x,X0,226,150,30,15,"#fff");x.font="800 16px "+FONT;x.textAlign="center";x.fillStyle=FBINK;x.fillText("처음 보는 승객",X0+75,247);
+  x.textAlign="left";const nz=fbFit(x,T.n,W-X0-40,50,900);x.fillStyle="#fff";x.fillText(T.n,X0-2,312);void nz;
+  fbFit(x,T.s,W-X0-40,19,600);x.fillStyle="#d5dce6";x.fillText(T.s,X0,346);
+  T.r.forEach((rw,i)=>{const y=372+i*42,kw=fbKey(x,rw[0],X0,y,i>0);fbFit(x,rw[1],W-X0-kw-54,18,700);x.fillStyle="#fff";x.textAlign="left";x.fillText(rw[1],X0+kw+14,y+21);});
+  x.restore();x.lineWidth=6;x.strokeStyle=FBYEL;x.beginPath();x.moveTo(0,y0+22);x.lineTo(W,y0-22);x.moveTo(0,y0+h+22);x.lineTo(W,y0+h-22);x.stroke();x.restore();
+  if(a>.9){x.font="700 16px "+FONT;x.textAlign="center";x.fillStyle="#fff";x.fillText(t<FB.skipT?"시간이 멈춰 있음":"시간이 멈춰 있음 · 아무 키나 누르면 넘어감",640,590);x.fillStyle="rgba(255,255,255,.22)";x.fillRect(500,604,280,4);x.fillStyle=FBYEL;x.fillRect(500,604,280*Math.max(0,1-t/FB.introT),4);}}
+function fbCardDraw(x,c){const T=FB_T[c.k],t=c.t,D=FB.cardT,u=t<.25?fbEo(t/.25):t>D-.2?1-fbEo((t-D+.2)/.2):1;if(u<=0)return;   // 08-2 작은 칸 (맞수 얼굴 칸과 같은 자리·크기): 오른쪽에서 밀려 들어와 1.6초. 이름과 "키: 할 일" 한 줄
+  const w=300,h=230,X0=Math.round(W-332*u),Y0=196,nm=T?T.n:c.nm||"";
+  x.save();x.beginPath();x.roundRect(X0,Y0,w,h,4);x.clip();x.fillStyle=c.k==="smell"?"#3d4a1c":"#2b3340";x.fillRect(X0,Y0,w,h);
+  if(R.fbCard&&R.fbCardC===c)x.drawImage(R.fbCard,X0,Y0,w,h);else{x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.arc(X0+w/2,Y0+92,40,0,TAU);x.fill();x.beginPath();x.roundRect(X0+w/2-70,Y0+140,140,120,40);x.fill();}
+  x.fillStyle="rgba(255,255,255,.05)";for(let i=-4;i<12;i++){x.beginPath();x.moveTo(X0+i*44,Y0+h);x.lineTo(X0+i*44+22,Y0+h);x.lineTo(X0+i*44+140,Y0);x.lineTo(X0+i*44+118,Y0);x.closePath();x.fill();}
+  x.restore();x.lineWidth=5;x.strokeStyle=FBYEL;x.strokeRect(X0,Y0,w,h);
+  x.font="900 18px "+FONT;const lw=Math.min(w,x.measureText(nm).width+28);x.fillStyle=FBYEL;x.fillRect(X0-2,Y0+h-30,lw,32);x.fillStyle=FBINK;x.textAlign="center";x.textBaseline="alphabetic";fbFit(x,nm,lw-12,18,900);x.fillText(nm,X0-2+lw/2,Y0+h-8);
+  if(T){x.font="700 16px "+FONT;const kwm=Math.max(62,(x.font="800 16px "+FONT,x.measureText(T.c[0]).width+24));x.font="700 16px "+FONT;const L=fbWrap(x,T.c[1],w-kwm-40),bh=Math.max(44,22+L.length*20);   // 키 칸과 할 일 (넘치면 두 줄)
+    fbBox(x,X0,Y0+h+8,w,bh,8,"rgba(20,26,34,.95)",FBYEL,2.5);fbKey(x,T.c[0],X0+14,Y0+h+8+(bh-30)/2);x.font="700 16px "+FONT;x.fillStyle="#fff";x.textAlign="left";L.forEach((s,i)=>x.fillText(s,X0+kwm+26,Y0+h+8+bh/2+6+(i-(L.length-1)/2)*20));}
+  else{x.font="600 15px "+FONT;const L=fbWrap(x,c.line||"",w-28),bh=36+L.length*20;   // 08-7 본편 특수 승객: "처음 보는 승객"과 설명
+    fbBox(x,X0,Y0+h+8,w,bh,8,"rgba(20,26,34,.95)",FBYEL,2.5);x.textAlign="left";x.textBaseline="alphabetic";x.font="800 13px "+FONT;x.fillStyle=FBYEL;x.fillText("처음 보는 승객",X0+14,Y0+h+8+22);x.font="600 15px "+FONT;x.fillStyle="#fff";L.forEach((s,i)=>x.fillText(s,X0+14,Y0+h+8+44+i*20));}}
+function fbDraw(g){   // HUD 위 캔버스 (#fbcv, z-index 8): 소개 장면·작은 칸
+  if(!FBC){const fr=document.getElementById("frame");if(!fr)return;const cv2=document.createElement("canvas");cv2.id="fbcv";cv2.width=W;cv2.height=H;cv2.style.zIndex="8";cv2.style.pointerEvents="none";fr.appendChild(cv2);FBC={x:cv2.getContext("2d"),on:false};}
+  const x=FBC.x,c=g&&g.fbCur,show=!!c&&mode==="play"&&!paused;if(!show&&!FBC.on)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);FBC.on=show;if(!show)return;
+  if(c.intro)fbIntroDraw(x,c);else fbCardDraw(x,c);}
 /* ---------- 한 프레임 ---------- */
 let lastT=0;
 window.__r3=()=>R;
@@ -1426,11 +1512,13 @@ window.draw3D=function(time){
   {const fovT=(P.phone?54:R.soState&&!CTred()?(R.soState.intro?64:70):CT()&&!CTred()&&ctlLooking()&&!P.seat?CTL.lookFov:74)*(typeof stkZoom==="function"&&!CTred()?stkZoom(G):1);if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다   // 조작 개선 시험 01-3: 자세히 보는 동안 조금 당겨 본다(서 있을 때, 줄임이면 안 함). 01-6 줄임이면 눈치 순간에도 그대로
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   reflSync(g);   // v1.5 08-7 창문 반사 시선
+  if(typeof FB_ON!=="undefined"&&FB_ON)fbPortrait(g);   // v1.51 08-1·08-2 소개 장면·작은 칸의 그 승객 (본 장면보다 먼저 그려 옮긴다)
   R.renderer.render(R.scene,R.cam);
   if(CT()&&CTL.pick)ctlPickNow(g);else if(g.ctlPick)g.ctlPick=null;   // 조작 개선 시험: 가운데 점 아래의 승객 (방금 그린 위치로)
   focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
-  if(typeof STICK_ON!=="undefined"&&STICK_ON){s6Outline(g);bpOutline(g);}   // v1.51 2026-12-21 문 앞 승객: 내릴 역이 가까우면 붉은 테두리. 2026-12-24 백팩 예고: 가방 테두리
+  if(typeof STICK_ON!=="undefined"&&STICK_ON){s6Outline(g);bpOutline(g);if(typeof FB_ON!=="undefined"&&FB_ON)fbOutline(g);}   // v1.51 08-5 노란 테두리   // v1.51 2026-12-21 문 앞 승객: 내릴 역이 가까우면 붉은 테두리. 2026-12-24 백팩 예고: 가방 테두리
   soPasses(g);   // v1.5 01-4: 어둡게 덮은 위에 맞수·빈자리 빛·나를 다시, 도입이면 맞수 얼굴 컷
   overlay(g,time);
+  if(typeof FB_ON!=="undefined"&&FB_ON)fbDraw(g);   // v1.51 08-1·08-2 소개 장면·작은 칸 (HUD 위)
 };
 })();
