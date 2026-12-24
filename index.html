@@ -3126,7 +3126,7 @@ const eveWord=t=>typeof t==="string"&&EVE_ON&&!!run&&run.leg==="pm"&&!!eveAppt()
 if(EVE_ON)WORK_CARDS.push({k:"eveAsk",n:"오늘 저녁 어때?",ax:"pts",chain:true,eve:1,sta:-5,fat:3,when:()=>!!eveAskNow(),   // 갑자기 생기는 저녁 약속: 이어지는 카드처럼 한 자리에 들어간다. 고르면 받고, 다른 카드를 고르면 거절. 체력·피로는 칼퇴와 같음
   d:()=>{const e=eveAskNow();return e?e.st+"에서 "+e.t+" 저녁 약속 (회사에서 "+eveLen(e.st)+"정거장). 늦지 않으면 +"+EVE.pts+"P":"";},bad:"약속 시각이 있어 늦으면 지각. 귀가는 건너뛴다"});
 const STICK={
-  dur:25,           // 승인: 붙는 시간 (초). 개발용 패널
+  dur:25,           // 승인: 붙는 시간 (초). 개발용 패널. 2026-12-24부터 백팩은 달리는 동안(정차·급정거 예고 빼고)만 셈
   warn:2,           // 승인: 다가오기 전 예고 (초). 개발용 패널
   vendDur:8,        // 승인: 통로 판매는 길어야 8초 (남은 시간 고리도 이 기준)
   drPts:3,          // 승인: 취객 받아 주기 +3P (붙는 시간이 절반)
@@ -3218,7 +3218,7 @@ const STICK={
   // 2026-12-18 시험판 5차 (기획자 승인, 05 문서 9장 "시험판 5차에 넣는 요소와 값"): 눈 마주치면 안 되는 승객(화면 이름 "큰 소리 승객"), 구경거리 승객
   loudP:.3,         // 눈 마주치면 안 되는 승객: 통근마다 0.3, 한 칸에 한 명 (튜토리얼 없음). 칸 끝에서 나타나 큰 소리로 통로를 걷는다
   loudMatch:1,      // 그 승객이 나를 볼 때 내가 가운데 점으로 1초 이어서 보면 붙음 (통근마다 한 번 제한과 따로)
-  loudDur:15,       // 붙는 시간 (초)
+  loudDur:15,       // 붙는 시간 (초). 2026-12-24부터 달리는 동안(정차·급정거 예고 빼고)만 셈
   loudSta:.8,loudNuis:.8, // 붙어 있는 동안 체력 초당 -0.8, 민폐 초당 +0.8. 2026-12-21 기획자 승인: 실패 효과 1.5배 (전 값 -0.5, +0.5)
   // (2026-12-24 07-18: 시선 돌리기 loudOff 3초·얼굴이 따라 들어오기 loudFollow 2번은 말끝 맞장구로 바꾸며 없앰. 아래 ln…)
   showP:.2,         // 구경거리 승객: 통근마다 0.2. 달리는 중에 통로 한쪽 끝에서 반대쪽 끝까지 (튜토리얼 없음)
@@ -3662,7 +3662,7 @@ function stickTick(g,rdt,dt){   // 매 프레임 (update, 띠를 그리기 전)
   if(s.vw){s.vw.t-=dt;s.vw.it+=rdt;p.face=Math.atan2(P.y-p.y,P.x-p.x);
     if(s.vb){const b=s.vb;b.t+=dt;if(d>STICK.away)s.vb=null;else if(mgBeatLate(b)){b.res="bad";mgPostSet(g,"beat",b);s.vb=null;sfx("tick");}}   // 2026-12-21 등 두드리기 박자: 비켜 멀어지면 창만 닫힘, 박자를 놓치면 실패 (예고는 그대로)
     if(s.vw&&s.vw.t<=0)vomDo(g,s);return;}   // 4차 토하는 취객의 예고 2초: 그 자리에서 입을 막고 비틀거린다. 이 동안 비켜도 따라옴으로 세지 않는다
-  if(s.att&&s.stage==="on"){s.t+=dt;if(s.t>=s.dur){if(s.k==="backpack")bpWin(g,s);else stkEnd(g,"time");return;}}   // 2026-12-24 07-4: 떨어져 있는(따라오는) 동안은 남은 시간이 멈춘다. 정차 중에는 흐름(07-2). 백팩은 세 번 맞기 전에 다 버티면 이김
+  if(s.att&&s.stage==="on"){if(!((s.k==="loud"||s.k==="backpack")&&!stkRunOk(g)))s.t+=dt;if(s.t>=s.dur){if(s.k==="backpack")bpWin(g,s);else stkEnd(g,"time");return;}}   // 2026-12-24 07-4: 떨어져 있는(따라오는) 동안은 남은 시간이 멈춘다. 정차 중에는 흐름(07-2). 백팩은 세 번 맞기 전에 다 버티면 이김. 2026-12-24 기획자 승인(07 문서 11장 "붙는 시간을 달릴 때만 세기", 추천대로): 큰 소리 승객과 백팩은 정차와 급정거 예고 동안 남은 시간이 멈춤 (놀이 창의 남은 시간 줄·이름표 고리도 함께). 취객·통로 판매·냄새나는 승객은 그대로
   if(s.att&&s.vom&&!s.vom.done&&!s.bl&&s.t>=s.vom.at){s.vom.done=1;s.vw={t:STICK.vomWarn,it:0};p.vomW=true;say(p,"우욱…");p.bt=STICK.vomWarn;sfx("tick");
     if(d<=STICK.away){s.vb=mgBeatSt(STICK.vbN,STICK.vbGap,STICK.vbLead,STICK.vbWin,"등을 토닥토닥");mgTipSet(g,"beat",s.vb);}return;}   // 2026-12-21: 예고 동안 박자 맞추기 창 (균형 잡기 중이면 끝난 뒤에)
   if(s.k==="drunk"&&s.att&&(s.seatT=(s.seatT||0)-dt)<=0){s.seatT=.4;   // 붙어 있는 동안 둘레에 빈자리가 나면 취객이 먼저 앉으러 간다 → 끝
@@ -4073,7 +4073,7 @@ function loudTick(g,rdt,dt){const P=g.pl;
   const pl=g.loudPlan;if(pl&&!pl.done&&g.phase==="run"&&g.st===pl.st&&g.t>=pl.at){pl.done=true;loudSpawn(g,false);}
   const p=g.loudP;if(!p)return;if(!g.ps.includes(p)||p.state==="gone"){g.loudP=null;return;}
   const s=g.stick;
-  if(s&&s.p===p){if(!s.att||g.so)return;   // 붙어 있는 동안 (2026-12-24 눈치 순간 동안은 멈춤, 07-3)
+  if(s&&s.p===p){if(!s.att||g.so||!stkRunOk(g))return;   // 붙어 있는 동안 (2026-12-24 눈치 순간 동안은 멈춤, 07-3. 2026-12-24 기획자 승인: 말을 쉬는 정차와 급정거 예고 동안도 체력·민폐가 멈춤)
     g.stamina-=STICK.loudSta*dt;staCnt(g,"near:loud",STICK.loudSta*dt);g.nuis+=STICK.loudNuis*dt;   // 2026-12-24 07-18: 시선 돌리기(얼굴이 가운데로 따라 들어옴, 3초 떼면 떨어짐)는 없앰. 놀이는 말끝 맞장구(lnTick)
     return;}
   if(p.state!=="standing"||p.delay!=null)return;   // 내리는 중
