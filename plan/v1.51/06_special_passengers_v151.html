@@ -5,12 +5,12 @@
 <header class="doc"><div class="line"><span class="num">06</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">2026-12-24 정리</span></div>
 <h1>특수 승객</h1><p>칸에서 만나는 빌런과 별난 승객 열아홉. 설명, 미니게임, 성공과 실패, 게임 화면</p></header>
 <p class="note"><span class="st ok">dev에 있음</span> 승인한 열아홉 유형 모두 · <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1&amp;stick=1&amp;sta=1">이것만 켜고 보기</a> · 개발용 패널(` 키) 표시 탭의 "지금 붙이기"로 유형을 바로 부를 수 있음</p>
-<p class="note"><b>방향 바뀜</b>(기획자 2026-12-24): 선택지로 푸는 것을 없애고 <b>미니게임 위주</b>로. 일정 시간 계속 방해받는 동안 미니게임으로 버티거나, 물리치거나, 이김. 설계는 <a href="07_minigame_design_v151.html">07 문서</a>(승인됨, 만들 차례)이고, 아래는 <b>지금</b> dev의 모습</p>
+<p class="note"><b>방향 바뀜</b>(기획자 2026-12-24): 선택지로 푸는 것을 없애고 <b>미니게임 위주</b>로. 일정 시간 계속 방해받는 동안 미니게임으로 버티거나, 물리치거나, 이김. 설계는 <a href="07_minigame_design_v151.html">07 문서</a>. 네 묶음 가운데 첫 묶음(붙는 승객의 선택지 없앰, 백팩)이 dev에 들어갔고, 아래는 <b>지금</b> dev의 모습</p>
 <h2>1. 한눈에</h2>
 <p class="note">열아홉 유형이 <b>모두 dev에 들어가 있고</b>, 유형마다 미니게임이 하나씩 있습니다. 유형 이름을 누르면 아래 설명으로 갑니다.</p>
 <div class="tw"><table>
 <tr><th>유형</th><th>미니게임</th><th>성공하면</th><th>실패하면</th></tr>
-<tr><td><b><a href="#t1">백팩</a></b></td><td>바늘 멈추기 <span class="k">Space</span></td><td>피함. 두 번이면 가방을 앞으로 메고 끝</td><td>체력 -9, 반걸음 밀림(통틀어 -27까지)</td></tr>
+<tr><td><b><a href="#t1">백팩</a></b></td><td>숙여서 피하기 <span class="k">Space 누르고 있기</span></td><td>25초를 버티면 <b>+10P</b>, 가방을 앞으로 멤</td><td>맞을 때마다 체력 -9, 반걸음 밀림. 세 번이면 끝</td></tr>
 <tr><td><b><a href="#t2">취객</a></b></td><td>균형 잡기 <span class="k">A·D</span></td><td><b>+10P</b>, 반대쪽으로 떠남</td><td>체력 -6, 밀림</td></tr>
 <tr><td><b><a href="#t3">토하는 취객</a></b></td><td>박자 맞추기 <span class="k">Space 세 번</span></td><td><b>+5P</b>, 안 토하고 떠남</td><td>체력 -12</td></tr>
 <tr><td><b><a href="#t4">통로 판매</a></b></td><td>시선 돌리기 <span class="k">마우스 3초</span></td><td><b>+10P</b>, "다음 분~"</td><td>8초 내내 막힘</td></tr>
@@ -33,7 +33,7 @@
 <h3>미니게임의 종류</h3>
 <div class="tw"><table>
 <tr><th>종류</th><th>하는 일</th><th>쓰는 유형</th></tr>
-<tr><td><b>바늘 멈추기</b></td><td>움직이는 바늘이 초록에 올 때 누름</td><td>백팩</td></tr>
+<tr><td><b>숙여서 피하기</b></td><td>가방이 지나갈 때 누르고 있기(한 번에 1.2초까지)</td><td>백팩</td></tr>
 <tr><td><b>균형 잡기</b></td><td>흔들리는 바늘을 가운데에 2초(제한 5초)</td><td>취객</td></tr>
 <tr><td><b>박자 맞추기</b></td><td>고리가 원에 겹칠 때마다 누름</td><td>토하는 취객, 통로 바닥에 누운 승객, 구경거리 승객, 손잡이에서 운동하는 승객</td></tr>
 <tr><td><b>시선 돌리기</b></td><td>가운데 점을 상대에게서 떼고 있기. 두 번 따라 들어옴</td><td>통로 판매, 큰 소리 승객</td></tr>
@@ -52,23 +52,23 @@
 <tr><td><b>나타날 때</b></td><td><ul><li>주인공의 독백과 머리 위 "!" 2초</li><li>둘레가 어두워지고 그 승객에게 빛과 이름표, 카메라가 조금 당겨짐</li></ul></td></tr>
 <tr><td><b>놀이 창</b></td><td><ul><li>늘 화면 아래 가운데, 같은 모양. 초록은 "지금 하면 좋은 때"</li><li>처음 만나는 놀이에는 한 줄 안내. 제한이 있으면 남은 시간 줄</li></ul></td></tr>
 <tr><td><b>당했을 때</b></td><td>화면 가장자리가 붉게 번쩍, 체력 게이지가 흔들리고 깎인 숫자, 만화 글자 "퍽!"</td></tr>
-<tr><td><b>붙는 시간</b></td><td>25초(통로 판매 8초, 큰 소리 승객 15초). 비키면 한 번 따라오고, 두 번째에는 떨어짐</td></tr>
+<tr><td><b>붙는 시간</b></td><td><ul><li>25초(통로 판매 8초, 큰 소리 승객 15초). 구간의 10~35%에서 붙음</li><li>방해는 달리는 동안에만. 정차 중에는 쉼</li><li>걸어서 떨어지면 끝까지 따라오고, 그동안 남은 시간이 멈춤. 냄새나는 승객만 안 따라옴</li><li>벗어나는 길은 앉기와 옆 칸. 눈치 순간이 뜨면 그쪽이 먼저</li></ul></td></tr>
 <tr><td><b>나오는 횟수</b></td><td><ul><li>백팩·취객·통로 판매·냄새와 마지막 여섯 유형은 한 통근에 이 가운데 하나. 못 본 것부터</li><li>빈자리 40%, 누운 승객 30%, 바닥 30%, 큰 소리 30%, 구경거리·다툼·어르신 20%씩 따로 뽑음</li></ul></td></tr>
 </table></div>
 <h2>3. 유형별</h2>
 <h3>나에게 붙는 승객</h3>
-<section class="tp" id="t1"><img src="img/bp_needle.jpg" alt="" loading="lazy"><div><h4>1. 백팩 <span class="st ok">dev에 있음</span></h4><p>큰 가방을 뒤로 메고 옆에 섬. 2.5~4초마다 몸을 돌림</p>
-<dl><dt>그냥 두면</dt><dd>25초 동안 돌 때마다 맞음</dd><dt>미니게임</dt><dd><b>바늘 멈추기</b> · Space</dd><dt>성공</dt><dd class="g">피함. 두 번이면 가방을 앞으로 메고 끝</dd><dt>실패</dt><dd class="r">체력 -9, 반걸음 밀림(통틀어 -27까지)</dd><dt>다른 방법</dt><dd>말 걸기 / 버티기 / 옮기기 / Q "잠시만요"</dd></dl></div></section>
+<section class="tp" id="t1"><img src="img/bp_duck_g.jpg" alt="" loading="lazy"><div><h4>1. 백팩 <span class="st ok">dev에 있음</span></h4><p>큰 가방을 뒤로 메고 옆에 섬. 달리는 동안 몸을 돌림</p>
+<dl><dt>그냥 두면</dt><dd>돌 때마다 맞음</dd><dt>미니게임</dt><dd><b>숙여서 피하기</b> · Space 누르고 있기</dd><dt>성공</dt><dd class="g">세 번 맞기 전에 25초를 버티면 <b>+10P</b>, 가방을 앞으로 메고 떠남</dd><dt>실패</dt><dd class="r">맞을 때마다 체력 -9, 반걸음 밀림. 세 번이면 사과하고 떠남</dd><dt>다른 방법</dt><dd>앉기 / 옆 칸. Q "잠시만요"는 안 통함</dd></dl></div></section>
 <section class="tp" id="t2"><img src="img/mg_bal.jpg" alt="" loading="lazy"><div><h4>2. 취객 <span class="st ok">dev에 있음</span></h4><p>비틀거리며 다가와 기댐. 퇴근길과 주말 밤에만</p>
-<dl><dt>그냥 두면</dt><dd>체력 초당 -0.5, 말풍선이 앞을 가림</dd><dt>미니게임</dt><dd><b>균형 잡기</b> · A·D</dd><dt>성공</dt><dd class="g"><b>+10P</b>, 반대쪽으로 떠남</dd><dt>실패</dt><dd class="r">체력 -6, 밀림</dd><dt>다른 방법</dt><dd>받아 주기(+3P, 시간 절반) / 버티기 / 옮기기</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>체력 초당 -0.5, 말풍선이 앞을 가림</dd><dt>미니게임</dt><dd><b>균형 잡기</b> · A·D</dd><dt>성공</dt><dd class="g"><b>+10P</b>, 반대쪽으로 떠남</dd><dt>실패</dt><dd class="r">체력 -6, 밀림</dd><dt>다른 방법</dt><dd>앉기 / 옆 칸</dd></dl></div></section>
 <section class="tp" id="t3"><img src="img/sp_vomit.jpg" alt="" loading="lazy"><div><h4>3. 토하는 취객 <span class="st ok">dev에 있음</span></h4><p>취객 셋 가운데 하나. "우욱…" 2초 뒤 토함</p>
 <dl><dt>그냥 두면</dt><dd>바닥 자국이 끝까지 남음. 밟고 서면 초당 -0.5</dd><dt>미니게임</dt><dd><b>박자 맞추기</b> · Space 세 번</dd><dt>성공</dt><dd class="g"><b>+5P</b>, 안 토하고 떠남</dd><dt>실패</dt><dd class="r">체력 -12</dd><dt>다른 방법</dt><dd>2초 안에 비키기</dd></dl></div></section>
 <section class="tp" id="t4"><img src="img/mg_gaze.jpg" alt="" loading="lazy"><div><h4>4. 통로 판매 <span class="st ok">dev에 있음</span></h4><p>앞을 막고 물건을 내밂. 8초</p>
-<dl><dt>그냥 두면</dt><dd>정면이 가려지고, 밀 때마다 체력 -5</dd><dt>미니게임</dt><dd><b>시선 돌리기</b> · 마우스 3초</dd><dt>성공</dt><dd class="g"><b>+10P</b>, "다음 분~"</dd><dt>실패</dt><dd class="r">8초 내내 막힘</dd><dt>다른 방법</dt><dd>사기(10P 내고 체력 +8) / 거절 / 고개 돌리기</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>정면이 가려지고, 밀 때마다 체력 -5</dd><dt>미니게임</dt><dd><b>시선 돌리기</b> · 마우스 3초</dd><dt>성공</dt><dd class="g"><b>+10P</b>, "다음 분~"</dd><dt>실패</dt><dd class="r">8초 내내 막힘</dd><dt>다른 방법</dt><dd>E로 사기(10P 내고 체력 +8) / 앉기 / 옆 칸</dd></dl></div></section>
 <section class="tp" id="t5"><img src="img/smell.jpg" alt="" loading="lazy"><div><h4>5. 냄새나는 승객 <span class="st ok">dev에 있음</span></h4><p>초록 물결. 둘레 승객이 코를 막음</p>
-<dl><dt>그냥 두면</dt><dd>두 칸 안에서 체력 초당 -1.5</dd><dt>미니게임</dt><dd><b>숨 참기</b> · Space 누르고 있기</dd><dt>성공</dt><dd class="g">참는 동안 피해 없음(최대 4초)</dd><dt>실패</dt><dd class="r">4초를 넘기면 체력 -8</dd><dt>다른 방법</dt><dd>옮기기. 곁 승객이 떠나 자리가 나기도 함</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>두 칸 안에서 체력 초당 -1.5</dd><dt>미니게임</dt><dd><b>숨 참기</b> · Space 누르고 있기</dd><dt>성공</dt><dd class="g">참는 동안 피해 없음(최대 4초)</dd><dt>실패</dt><dd class="r">4초를 넘기면 체력 -8</dd><dt>다른 방법</dt><dd>두 칸 밖으로 걸어 나가기. 곁 승객이 떠나 자리가 나기도 함</dd></dl></div></section>
 <section class="tp" id="t6"><img src="img/sp_loud.jpg" alt="" loading="lazy"><div><h4>6. 큰 소리 승객 <span class="st ok">dev에 있음</span></h4><p>고함치며 승객 얼굴을 들여다봄. 눈이 1초 마주치면 붙음</p>
-<dl><dt>그냥 두면</dt><dd>15초 동안 체력 초당 -0.8, 민폐 초당 +0.8. 안내방송이 안 들림</dd><dt>미니게임</dt><dd><b>시선 돌리기</b> · 마우스 3초</dd><dt>성공</dt><dd class="g">떨어짐</dd><dt>실패</dt><dd class="r">15초 내내 받음</dd><dt>다른 방법</dt><dd>눈을 안 마주치기 / 맞장구(시간 절반) / 옮기기</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>15초 동안 체력 초당 -0.8, 민폐 초당 +0.8. 안내방송이 안 들림</dd><dt>미니게임</dt><dd><b>시선 돌리기</b> · 마우스 3초</dd><dt>성공</dt><dd class="g">떨어짐</dd><dt>실패</dt><dd class="r">15초 내내 받음</dd><dt>다른 방법</dt><dd>눈을 안 마주치기 / 앉기 / 옆 칸</dd></dl></div></section>
 <h3>자리와 통로에 있는 승객</h3>
 <section class="tp" id="t7"><img src="img/sp_thrower.jpg" alt="" loading="lazy"><div><h4>7. 가방 던지는 승객 <span class="st ok">dev에 있음</span></h4><p>빈자리에 가방을 던져 자리를 맡음</p>
 <dl><dt>그냥 두면</dt><dd>자리를 빼앗김</dd><dt>미니게임</dt><dd><b>원 맞추기</b> · Space</dd><dt>성공</dt><dd class="g">가방을 쳐냄. 그 자리가 4초 동안 내 것</dd><dt>실패</dt><dd class="r">체력 -9</dd><dt>다른 방법</dt><dd>가방을 건네고 앉기 / 양보</dd></dl></div></section>

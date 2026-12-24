@@ -28,8 +28,8 @@ td.c{text-align:center;white-space:nowrap}
 <body><div class="wrap">
 <header class="doc"><div class="line"><span class="num">07</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">2026-12-24 승인</span></div>
 <h1>특수 승객 미니게임 설계안</h1><p>선택지를 없애고 미니게임으로. 공통 틀, 백팩의 후보 다섯, 나머지 열여덟 유형, 만드는 차례</p></header>
-<p class="note"><span class="st ok">승인됨</span> 2026-12-24 기획자 "모두 추천대로". <b>게임에는 아직 안 들어갔고</b>, 7장의 차례로 만듭니다. 지금 dev의 모습은 <a href="06_special_passengers_v151.html">06 문서</a>에 있습니다.</p>
-<p class="note"><b>읽는 법</b> · <b>지금</b>: dev에 들어가 있는 값(커밋 56e59e8의 코드에서 확인) · <b>새</b>: 이 문서가 제안하는 값(모두 가정값) · <span class="st re">기획자 말</span> 12월 24일에 기획자가 말한 것 · <span class="st mk">덧붙임</span> 기획자가 말하지 않았는데 이 문서가 더한 것</p>
+<p class="note"><span class="st ok">승인됨</span> 2026-12-24 기획자 "모두 추천대로". 네 묶음 가운데 <b>첫 묶음(공통 틀과 백팩)이 dev에 있고</b>, 나머지는 7장의 차례로 만듭니다. 해 보시고 정해 주실 것은 <a href="#c11">11장</a>. 지금 dev의 모습은 <a href="06_special_passengers_v151.html">06 문서</a>에 있습니다.</p>
+<p class="note"><b>읽는 법</b> · <b>지금</b>: 이 설계안을 쓸 때 dev의 값(첫 묶음이 들어가기 전) · <b>새</b>: 이 문서가 제안하는 값(모두 가정값) · <span class="st re">기획자 말</span> 12월 24일에 기획자가 말한 것 · <span class="st mk">덧붙임</span> 기획자가 말하지 않았는데 이 문서가 더한 것</p>
 
 <h2>1. 한눈에 보는 결론</h2>
 <ul>
@@ -43,14 +43,8 @@ td.c{text-align:center;white-space:nowrap}
 <li><b>승인한 것은 스물일곱 가지</b>(2장). 기획자의 말과 다른 제안 여섯 가지는 <a href="#c9">9장</a>에 따로 모음</li>
 </ul>
 <div class="shots">
-<figure><img src="img/bp_needle.jpg" alt="" loading="lazy"><figcaption><b>지금</b>: 아래에 선택지 띠(말 걸기 / 버티기 / 옮기기), 그 위에 가끔 뜨는 놀이 창</figcaption></figure>
-<figure><svg class="gm" viewBox="240 300 800 420" role="img" aria-label="바꾼 뒤의 화면"><image href="img/mgd_bp_run.jpg" width="1280" height="720"/>
-<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="584">가방이 온다!</text><text class="sm" x="310" y="612">맞음</text><circle cx="386" cy="605" r="8" fill="#ff5a4d"/><circle cx="408" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="430" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
-<path d="M478 592H740" stroke="#fff" stroke-opacity=".22" stroke-width="4"/><circle cx="604" cy="604" r="16" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><circle cx="598" cy="602" r="2.2" fill="#1f2a44"/><circle cx="610" cy="602" r="2.2" fill="#1f2a44"/><path d="M596 574l8 7 8-7M596 564l8 7 8-7" stroke="#fff" stroke-width="3" fill="none"/>
-<rect x="664" y="570" width="38" height="42" rx="9" fill="#18b25a" stroke="#fff" stroke-width="3"/><path d="M710 580h16M710 592h24M710 604h14" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
-<rect class="kb" x="756" y="570" width="76" height="34" rx="8"/><text class="kk" x="794" y="594" text-anchor="middle">Space</text><text class="sm" x="842" y="594">누르고 있기</text>
-<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="455" height="4" rx="2" fill="#fff"/>
-</svg><figcaption><b>바꾼 뒤</b>(그림): 띠가 없어지고 놀이 창 하나. 백팩 추천안 "숙여서 피하기"</figcaption></figure>
+<figure><img src="img/bp_needle.jpg" alt="" loading="lazy"><figcaption><b>전에는</b>: 아래에 선택지 띠(말 걸기 / 버티기 / 옮기기), 그 위에 가끔 뜨는 놀이 창</figcaption></figure>
+<figure><img src="img/bp_duck_g.jpg" alt="" loading="lazy"><figcaption><b>지금</b>(dev): 띠가 없어지고 놀이 창 하나. 백팩 "숙여서 피하기"</figcaption></figure>
 </div>
 
 <h2>2. 승인한 것</h2>
@@ -452,7 +446,7 @@ td.c{text-align:center;white-space:nowrap}
 <h2>7. 만드는 차례</h2>
 <div class="tw"><table>
 <tr><th>묶음</th><th>내용</th><th>크기</th><th>고치는 곳</th></tr>
-<tr><td><b>1. 공통 틀과 백팩</b><br>먼저 만들어 손맛을 봄</td><td><ul><li>붙는 승객의 띠 없애기</li><li>정차 중 쉼, 눈치 순간 먼저, 끝까지 따라옴</li><li>끝의 네 가지와 "맞음 ●○○" 표시. 백팩은 25초 끝까지, 이기면 +10P</li><li>백팩 숙여서 피하기: 놀이 창 그림, 내 캐릭터가 숙이는 몸짓, 가방 테두리</li><li>붙은 백팩에 Q가 안 통함</li><li>통로 판매의 "사기" E 키(07-16)와 냄새나는 승객이 안 따라오는 것(07-23)은 띠를 없애면서 함께</li><li>(해 보고) 숙일 때 위쪽이 어두워지는 것(07-13), 가운데 점의 예고 고리(07-14): 개발용 패널에서 끌 수 있게</li></ul></td><td>큼</td><td><code>index.html</code>(붙는 승객의 진행, Space 처리, 놀이 창), <code>game3d.js</code>(몸짓과 테두리), <code>dev.js</code>(패널 값)</td></tr>
+<tr><td><b>1. 공통 틀과 백팩</b><br><span class="st ok">dev에 있음</span></td><td><ul><li>붙는 승객의 띠 없애기</li><li>정차 중 쉼, 눈치 순간 먼저, 끝까지 따라옴</li><li>끝의 네 가지와 "맞음 ●○○" 표시. 백팩은 25초 끝까지, 이기면 +10P</li><li>백팩 숙여서 피하기: 놀이 창 그림, 내 캐릭터가 숙이는 몸짓, 가방 테두리</li><li>붙은 백팩에 Q가 안 통함</li><li>통로 판매의 "사기" E 키(07-16)와 냄새나는 승객이 안 따라오는 것(07-23)은 띠를 없애면서 함께</li><li>(해 보고) 숙일 때 위쪽이 어두워지는 것(07-13), 가운데 점의 예고 고리(07-14): 개발용 패널에서 끌 수 있게</li></ul></td><td>큼</td><td><code>index.html</code>(붙는 승객의 진행, Space 처리, 놀이 창), <code>game3d.js</code>(몸짓과 테두리), <code>dev.js</code>(패널 값)</td></tr>
 <tr><td><b>2. 나머지 붙는 승객</b></td><td><ul><li>취객: 띠 없앰, 2.5초</li><li>통로 판매: E 사기, 따라 들어오기 한 번</li><li>냄새나는 승객: 안 따라옴, 붉은 번쩍</li><li>큰 소리 승객: 말끝 맞장구</li></ul></td><td>중간</td><td><code>index.html</code>, <code>game3d.js</code>(말풍선에 글자가 차오르는 것)</td></tr>
 <tr><td><b>3. 자리와 통로</b></td><td><ul><li>가방 던지는 승객: 눈치 순간</li><li>좌석에 누운 승객: 띠 없앰</li><li>통로 바닥에 누운 승객: 걷다 멈추기</li><li>호통치는 어르신: 일어나면 양보</li></ul></td><td>중간</td><td><code>index.html</code>, <code>game3d.js</code>(뒤척이는 몸짓)</td></tr>
 <tr><td><b>4. 마무리</b></td><td><ul><li>한 통근에 셋까지, 사이에 한 구간, 겹칠 때의 차례</li><li>포인트(07-7), 처음 만난 유형은 느리게</li><li>손발톱 세 번, 스피커 두 번, 문 앞의 Q 대기</li></ul></td><td>작음 ~ 중간</td><td><code>index.html</code>, <code>dev.js</code></td></tr>
@@ -495,6 +489,23 @@ td.c{text-align:center;white-space:nowrap}
 <li><b>못 한 것</b>: 제안한 미니게임의 손맛은 4장의 해 보기(백팩 세 안)뿐. 큰 소리 승객, 통로 바닥에 누운 승객, 통로 판매의 바꾼 안은 그림뿐이고 해 보지 못함</li>
 <li><b>못 한 것</b>: 해 보기의 "승객 단서 보기"는 게임의 시선 조작(마우스로 고개 돌리기)을 흉내 내지 못함. 눈이 위아래로 오가는 것만 흉내 냄</li>
 </ul>
+<h2 id="c11">11. 첫 묶음을 해 보고 정해 주실 것</h2>
+<ul>
+<li>해 보는 곳: <a href="https://herothgf-cell.github.io/subway/?dev=1">?dev=1</a> → 통근 중에 개발용 패널(` 키) → 표시 탭 → 특수 승객 → 백팩 "지금 붙이기"</li>
+<li>차례 수, 예고 시간, 초록, 숙임 길이는 그 아래 "백팩 숙여서 피하기"에서 바로 바꿔 볼 수 있음</li>
+</ul>
+<div class="shots">
+<figure><img src="img/bp_duck_y.jpg" alt="" loading="lazy"><figcaption>예고(노랑): 가방이 다가옴</figcaption></figure>
+<figure><img src="img/bp_duck_g.jpg" alt="" loading="lazy"><figcaption>초록: 숙이기 좋은 때. 숙이면 위쪽이 어두워짐</figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th>무엇</th><th>지금은</th><th>추천</th></tr>
+<tr><td><b>차례를 더 촘촘하게</b></td><td><ul><li>한 만남에 가방이 2~3번만 옴(설계는 다섯 번)</li><li>정차 앞 2번·뒤 3번까지, 사이 1.5~2초</li><li>그래서 <b>아무것도 안 해도 이기는 만남이 절반쯤</b>(11번 가운데 5번)</li></ul></td><td><ul><li>횟수 제한을 없애고 사이를 1~1.3초로</li><li>3~5번 옴. 아무것도 안 하면 거의 못 이김(12번 가운데 1번)</li><li>패널에서 미리 해 보기: 정차 앞 9, 정차 뒤 9, 차례 사이 1</li></ul></td></tr>
+<tr><td><b>숙일 때 위쪽이 어두워짐</b>(07-13)</td><td>켜져 있음</td><td>해 보고 정함</td></tr>
+<tr><td><b>가운데 점의 예고 고리</b>(07-14)</td><td>켜져 있음</td><td>해 보고 정함</td></tr>
+<tr><td><b>사람에 막혀 못 따라올 때</b></td><td>내가 멈춰 선 채 8초가 지나면 끝. 포인트 없음(구현하면서 정함)</td><td>그대로</td></tr>
+<tr><td><b>만원인 날의 체력</b></td><td>25초 서 있는 것만으로 -27쯤, 세 번 맞으면 -27 더</td><td>해 보고 정함. 너무 세면 만원인 날만 맞을 때 -6으로</td></tr>
+</table></div>
 <p class="status">지금의 모습: <a href="06_special_passengers_v151.html">06 특수 승객</a> · 승인 과정: <a href="DECISIONS.md">결정 기록</a> · 예전 시안: <a href="archive/93_special_fx_mockup.html">특수 승객 시안과 옛 표</a></p>
 <nav class="foot"><a href="06_special_passengers_v151.html">← 06 특수 승객</a><a href="index.html">목록</a><a href="90_packed_variant_v151.html">90 만원 지하철 →</a></nav>
 </div>
