@@ -3949,10 +3949,13 @@ function thrTick(g,rdt,dt){const P=g.pl;
     t.ht+=dt;
     if(hyp(p.x-s.fx,p.y-s.fy)<30||t.ht>12){s.yg=false;s.bagBy=null;t.bag=null;p.stkOn=false;p.fixed=!!p.thFix0;p.thrBag=false;p.thrHold=false;npcSit(p,s);g.thr=null;return;}
     stkWalk(p,{x:s.fx,y:s.fy},STICK.thWalk,dt,g.ps.filter(q=>q.state!=="seated"));}}
-function thrE(){   // 2026-12-24 07-20: 가방이 놓인 자리 앞(전의 띠와 같은 44px)에서 E(앉기)면 가방 주인과 눈치 순간 (본편 자리 다툼 그대로: 뻔뻔한 주인은 바늘이 빠름, 고르는 단계의 S 물러서기도 그대로). 양보하려면 E를 안 누르면 됨
-  const g=G,t=g&&g.thr,P=g&&g.pl;if(!stickOn(g)||!t||t.stage!=="held"||t.so||P.seat||P.into||g.so||g.soWalk||g.ending!=null||mode!=="play")return false;const s=t.s,p=t.p;
+function thrEOk(g){   // 가방이 놓인 자리 앞에서 E가 가방 주인과의 눈치 순간을 띄우는 때 (E와 "E 앉기" 안내가 같이 씀). 주인이 이겨 걸어오는 동안(t.so "lost"), 눈치 순간 동안, 더 가까운 빈자리가 있을 때는 아님
+  const t=g&&g.thr,P=g&&g.pl;if(!stickOn(g)||!t||t.stage!=="held"||t.so||P.seat||P.into||g.so||g.soWalk||g.ending!=null||mode!=="play")return false;const s=t.s,p=t.p;
   const d=hyp(P.x-s.fx,P.y-s.fy);if(d>44||s.occ||!g.ps.includes(p)||p.state!=="standing")return false;
   const f=nearestFreeSeat();if(f&&hyp(P.x-f.fx,P.y-f.fy)<d)return false;   // 더 가까운 빈자리가 있으면 그냥 앉는다
+  return true;}
+function thrE(){   // 2026-12-24 07-20: 가방이 놓인 자리 앞(전의 띠와 같은 44px)에서 E(앉기)면 가방 주인과 눈치 순간 (본편 자리 다툼 그대로: 뻔뻔한 주인은 바늘이 빠름). 양보하려면 E를 안 누르면 됨. 2026-12-24 기획자 승인(11장 "추천대로"): 이 눈치 순간에서는 S로 물러서도 포인트 없음 (soResolve)
+  const g=G,t=g&&g.thr;if(!thrEOk(g))return false;const s=t.s,p=t.p;
   p.contend=s;p.ct=null;t.so="on";soStart(s,p,playerSlot()===s,"open");return true;}   // 주인을 맞수로 (본편 움직임에서 빠져 있어 contend는 눈치 순간의 맞수 표시로만 쓰임)
 /* ===== v1.51 시험판 3차 (2026-12-18 기획자 승인): 이유 있는 빈자리, 좌석에 누운 승객. 나에게 붙지 않고 놓이는 유형 ===== */
 function stkStandN(g){let n=0;for(const q of g.ps)if(q.state==="standing")n++;return n;}
@@ -4509,6 +4512,7 @@ function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레
   const st=g.stain;if(st&&st.s.stain){const c=st.clear||st.seen;out.push({k:"stain",s:st.s,clear:c,wipe:g.wipe&&g.wipe.ms?Math.min(1,g.wipe.ms.n/g.wipe.ms.N):null,hint:c&&!P.seat&&!g.wipe&&hyp(P.x-st.s.fx,P.y-st.s.fy)<=STICK.stainNear*SEAT_W});out.push({k:"smell",p:{x:st.s.fx,y:st.s.fy},r:34,a:c?.6:.3});}   // 3차 이유 있는 빈자리 (옅은 냄새 물결)
   for(const q of g.ps)if(q.blushT>0)out.push({k:"blush",p:q,a:Math.min(1,q.blushT)});   // 3차: 얼굴이 붉어짐
   const F=g.flr;if(F&&!P.seat&&!flrOn(F)&&!g.so&&flrSeg(F,P.x,P.y).d<STICK.flrHintR)out.push({k:"flrHint",x:F.x,y:F.y});   // 4차: 바닥에 누운 승객 곁에서 할 수 있는 일
+  if(thrEOk(g))out.push({k:"thrHint",x:t.s.x,y:t.s.y,h:.56});   // 2026-12-24 기획자 승인(07 문서 11장, 추천대로): 놓인 가방 위에 "E 앉기" (바닥에 누운 승객의 안내와 같은 모양). E가 실제로 통하는 때에만
   if(g.vomFx)out.push(Object.assign({k:"vdrop"},g.vomFx));
   {const p=g.loudP;if(p&&g.ps.includes(p)&&!(s&&s.p===p)&&p.loudLook)out.push({k:"leye",p,x:p.loudLook.x,y:p.loudLook.y,me:p.loudLook.me});   // 5차: 머리 위 붉은 눈 (보는 쪽)
     if(g.loudFlash)out.push({k:"lflash",p:g.loudFlash.p,f:g.loudFlash.t/.45});   // 눈이 마주친 순간 두 눈 사이에 번쩍이는 선
@@ -6043,7 +6047,7 @@ function soResolve(ch,zone){   // ch: "press"(E·1, zone은 시뮬레이션 봇�
     else if(z==="tooEarly"){const n=TUNE.soEarlyNuis;g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"너무 일렀다 · 민폐 +"+Math.round(n)});say(o,"(어이쿠)");res("너무 일렀다","bad");sfx("bonk");ev("soEarly",{arch:o.arch});oppSits();}
     else{say(o,"(먼저 엉덩이를 붙인다)");res("놓쳤다","bad");sfx("bad");ev("soLost",{arch:o.arch});oppSits();}
     return;}
-  if(ch==="back"){oppSits();say(o,weary(o)?"고마워요":"(꾸벅)");addPts(TUNE.soBackPts,"물러서기");res("물러섰다","mid");ev("soBack",{arch:o.arch});
+  if(ch==="back"){oppSits();say(o,weary(o)?"고마워요":"(꾸벅)");if(!(STICK_ON&&g.thr&&g.thr.so==="on"&&g.thr.s===s&&g.thr.p===o))addPts(TUNE.soBackPts,"물러서기");res("물러섰다","mid");ev("soBack",{arch:o.arch});   // v1.51 2026-12-24 기획자 승인(07 문서 11장, 추천대로): 가방 던지는 승객의 주인과의 눈치 순간에서만 물러서도 포인트(와 그 글) 없음. 본편의 다른 눈치 순간은 그대로
     const sd=Math.sign(P.x-s.fx)||1;P.vx+=sd*60;return;}   // 반 걸음 물러난다
   if(ch==="hesi"){oppSits();say(o,"(먼저 앉는다)");res("머뭇거리는 사이 자리를 내줬다","mid");return;}   // 고르는 시간 안에 아무것도 고르지 않음: 포인트도 민폐도 없다
   oppSits();   // "away": 자리를 두고 떠났다
