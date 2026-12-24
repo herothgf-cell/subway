@@ -226,7 +226,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
     if(t.dataset.ctl){const k=t.dataset.ctl;let v=t.type==="checkbox"?(t.checked?1:0):t.value;if(k!=="camFx"&&k!=="pickMode"&&t.type!=="checkbox"){v=parseFloat(v);if(!isFinite(v))return;if(k==="sensK")v=Math.min(2,Math.max(.5,v));else v=Math.max(0,v);}CTL[k]=v;tabs.show(el);refresh();return;}   // 조작 개선 시험 (v1.51 01): 저장하지 않음
     if(t.dataset.trial){const k=t.dataset.trial,v=parseFloat(t.value);if(isFinite(v))TRIAL[k]=Math.min(1,Math.max(0,v));tabs.show(el);refresh();return;}   // 시험판 공통 (v1.51 2차): 저장하지 않음
     if(t.dataset.stk){const k=t.dataset.stk,v=parseFloat(t.value);if(isFinite(v))STICK[k]=Math.max(k==="warn"?0:1,v);tabs.show(el);refresh();return;}   // 특수 승객 시험 (v1.51 05-13): 저장하지 않음
-    if(t.dataset.stb){const k=t.dataset.stb,v=parseFloat(t.value);if(isFinite(v))STICK[k]=["bpPre","bpPost","vgFol","mgLong","mgShort"].includes(k)?Math.max(0,Math.round(v)):k==="lnN"||k==="nlWin"?Math.max(1,Math.round(v)):k==="fwT"?Math.max(.1,v):k==="mgSlow"?Math.max(1,v):k==="thrP"||k==="mgLongP"?Math.min(1,Math.max(0,v)):Math.max(0,v);tabs.show(el);refresh();return;}   // 백팩 숙여서 피하기·나머지 붙는 승객 (v1.51 07): 저장하지 않음. 2026-12-24 07-28·07-30 비율은 0~1
+    if(t.dataset.stb){const k=t.dataset.stb,v=parseFloat(t.value);if(isFinite(v))STICK[k]=["bpPre","bpPost","vgFol","mgLong","mgShort"].includes(k)?Math.max(0,Math.round(v)):k==="ynN"||k==="nlWin"?Math.max(1,Math.round(v)):k==="fwT"?Math.max(.1,v):k==="mgSlow"?Math.max(1,v):k==="thrP"||k==="mgLongP"?Math.min(1,Math.max(0,v)):Math.max(0,v);tabs.show(el);refresh();return;}   // 백팩 숙여서 피하기·나머지 붙는 승객 (v1.51 07): 저장하지 않음. 2026-12-24 07-28·07-30 비율은 0~1
     if(t.dataset.stbc){STICK[t.dataset.stbc]=t.checked?1:0;tabs.show(el);refresh();return;}
     if(t.dataset.stkk){STK_K=t.value;tabs.show(el);refresh();return;}
     if(t.dataset.crm){CRUSH.mode=t.value;tabs.show(el);refresh();return;}   // 만원 지하철 켜는 날: 다음에 시작하는 통근부터 (startLeg에서 g.cruDay를 정할 때 읽는다)
@@ -289,8 +289,8 @@ function bpHtml(){
    ${BP_UI.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-stb="${k}" type="number" step="${st}" min="0" value="${STICK[k]}" style="width:72px"> <small style="font-weight:400">${w?w+" · ":""}기본 ${STK_DEF[k]}</small></div>`).join("")}
    ${BP_CK.map(([k,n])=>`<label class="dvck"><input type="checkbox" data-stbc="${k}"${STICK[k]?" checked":""}> ${mk(k)}${n}</label>`).join("")}`;}
 
-/* 나머지 붙는 승객 (v1.51 2026-12-24 07 문서 둘째 묶음, 기획자가 해 보며 조정): 큰 소리 승객 말끝 맞장구, 통로 판매 시선 돌리기, 취객 균형 잡기. 셋째 묶음의 통로 바닥에 누운 승객 걷다 멈추기도 여기에. 바로 들어가고(다음 한마디·다음 판·다음 뒤척임부터) 저장하지 않는다 */
-const ATT_UI=[["큰 소리 승객 말끝 맞장구",[["lnMin","한마디 길이: 짧게 (초)","이 사이에서 무작위",.1],["lnMax","한마디 길이: 길게 (초)","",.1],["lnGreen","초록 (초)","한마디 끝의 이만큼",.05],["lnN","맞춰야 할 수","모두 합쳐 · 1 이상",1]]],
+/* 나머지 붙는 승객 (v1.51 2026-12-24 07 문서 둘째 묶음, 기획자가 해 보며 조정): 큰 소리 승객 "네, 아니요"(07-33, 말끝 맞장구를 갈아 끼움), 통로 판매 시선 돌리기, 취객 균형 잡기. 셋째 묶음의 통로 바닥에 누운 승객 걷다 멈추기도 여기에. 바로 들어가고(다음 질문·다음 판·다음 뒤척임부터) 저장하지 않는다 */
+const ATT_UI=[["큰 소리 승객 네, 아니요",[["ynT0","대답할 시간: 첫 질문 (초)","처음 만난 유형이면 ×처음 만남 배수",.05],["ynDec","질문마다 줄어드는 폭 (초)","",.05],["ynMin","대답할 시간: 가장 짧게 (초)","",.05],["ynGap","다음 질문까지 (초)","답한 뒤 · 늦은 뒤는 "+(typeof STICK!=="undefined"?STICK.ynLate:.9)+"초",.05],["ynN","맞출 수","모두 합쳐 · 1 이상",1]]],
   ["통로 판매 시선 돌리기",[["vgFol","물건이 따라 들어오는 횟수","",1],["vgOff","이어서 떼는 시간 (초)","",.1]]],
   ["취객 균형 잡기",[["blIn","가운데에 머물 시간 (초)","합쳐서 · 제한 "+(typeof STICK!=="undefined"?STICK.blT:5)+"초",.1]]],
   ["통로 바닥에 누운 승객 걷다 멈추기",[["fwMin","뒤척이는 간격: 짧게 (초)","노랑이 뜨는 때와 때 사이 · 이 사이에서 무작위",.1],["fwMax","뒤척이는 간격: 길게 (초)","",.1],["fwY","노랑 (초)","“으음…” · 걸어도 됨",.05],["fwR","빨강 (초)","걷고 있으면 밟음",.05],["fwT","파란 줄이 차는 시간 (초)","걷기만 하면",.1]]]];   // 2026-12-24 07-19 (셋째 묶음)

@@ -607,6 +607,8 @@ function soFxInit(){if(R.soFx)return;
   R.soFx={dim,seatG,ring,gm,pcam,col:new THREE.Color(),pbg:new THREE.Color("#2b3340")};}
 const CT=()=>typeof CTL_ON!=="undefined"&&CTL_ON,CTred=()=>CT()&&CTL.camFx==="reduce";   // 조작 개선 시험 (index.html CTL, ?dev=1&ctl=1 또는 crush=1). 꺼져 있으면 아래 분기는 모두 건너뛴다
 const angTo=(a,b)=>{let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d;};
+const ynBobK=g=>{const b=typeof STICK_ON!=="undefined"&&STICK_ON&&g&&g.ynBob;if(!b)return null;const u=Math.min(1,b.t/STICK.ynBob),y=b.k==="y";   // v1.51 2026-12-24 07-33 끄덕·절레 몸짓의 지금 크기: 끄덕은 아래로 두 번(0~1), 절레는 좌우로 두 번(-1~1). 끝으로 갈수록 작아짐
+  return {y,v:(y?Math.abs(Math.sin(u*Math.PI*2)):Math.sin(u*Math.PI*4))*(1-u)};};
 function soPrep(g,P,dt,time){soFxInit();const F=R.soFx,so=g.so&&!P.seat?g.so:null;
   const L=g.soLast;if(L&&L!==R.soLastSeen){R.soLastSeen=L;R.soAfter={id:L.id,z:L.z,per:L.per,t0:time,vis:R.soVis&&R.soVis.id===L.id?R.soVis:null};}
   if(R.soAfter&&time-R.soAfter.t0>(CT()?Math.max(1.6,CTL.soBack+.1):1.6))R.soAfter=null;const A=R.soAfter;
@@ -1058,6 +1060,7 @@ function syncMe(g,dt,time){
   {const fo=typeof STICK_ON!=="undefined"&&STICK_ON&&g.flr&&g.flr.cr;if(fo&&fo.c>0){const f=Math.min(1,fo.c),sn=Math.sin(f*Math.PI);p3.root.position.y+=.12*sn;legs(p3,f*Math.PI*4,1.8);p3.torso.rotation.x+=.12*sn;}}   // v1.51 시험판 4차: 조심히 넘을 때 다리를 크게 들며 살짝 떠오른다. 2026-12-24 07-19 걷다 멈추기: 걸은 만큼(파란 줄) 다리가 움직이고 멈추면 그 자세로 선다   // 루틴 콤보 (12의 4장): 콤보가 높을수록 걸음이 가볍다 (통통 튀는 걸음, 연출만)
   if(typeof STICK_ON!=="undefined"&&STICK_ON&&g.bpDk&&g.bpDk.v>.001){const v=g.bpDk.v,e=v*v*(3-2*v);   // v1.51 2026-12-24 백팩 "숙여서 피하기": Space를 누르고 있는 동안 무릎을 굽히고 상체와 고개를 숙인다 (내 몸만. 카메라는 움직이지 않음, 피드백 1)
     for(const l of p3.legs){l.th.rotation.x-=.7*e;l.shn.rotation.x+=1.25*e;}p3.root.position.y-=.17*e;p3.torso.rotation.x+=.62*e;p3.neck.rotation.x+=.3*e;}
+  {const k=ynBobK(g);if(k)p3.neck.rotation[k.y?"x":"y"]+=STICK.ynHead*k.v;}   // v1.51 2026-12-24 07-33 큰 소리 승객 "네, 아니요": A 끄덕(고개를 아래로 두 번)·D 절레절레(좌우로 두 번), 0.55초 (내 몸만. 1인칭은 아래 카메라)
   if(typeof STA_ON!=="undefined"&&STA_ON){const v=g.stamina,w=v<25&&k<.12?1:0;me.staK=(me.staK||0)+(w-(me.staK||0))*Math.min(1,dt*4);const q=me.staK;   // v1.51 02 체력 표현: 25 아래 멈춰 서면 무릎을 짚음(손잡이를 잡고 있으면 팔에 매달린 자세), 10 아래 휘청임 (그림만, 앉으면 풀림)
     if(q>.01){if(on){p3.torso.rotation.x+=.22*q;p3.neck.rotation.x+=.3*q;p3.root.position.y-=.06*q;}
       else{p3.torso.rotation.x+=.7*q;p3.neck.rotation.x-=.3*q;p3.root.position.y-=.1*q;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.17,lerp(-.04,-.5,q),lerp(.04,.32,q)));}}
@@ -1225,13 +1228,15 @@ function overlay(g,time){
     else if(m.k==="lflash"){const q=headQ(m.p,.1);if(!q)continue;ctx.save();ctx.globalAlpha=Math.max(0,1-m.f);ctx.shadowColor="#F2B705";ctx.shadowBlur=14;ctx.lineJoin="round";ctx.beginPath();
       for(let i=0;i<=8;i++){const u=i/8,j=i>0&&i<8?(i%2?1:-1):0,x=lerp(q[0],W/2,u)+j*11,y=lerp(q[1],H/2,u)-j*7;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
       ctx.strokeStyle="#fff";ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle="#F2B705";ctx.lineWidth=3;ctx.stroke();ctx.restore();}   // 두 눈 사이 (그 승객 눈 → 내 눈 = 화면 가운데)
-    else if(m.k==="lbub"){const q=headQ(m.p,.42)||proj(X(m.p.x),2.1,Z(visY(m.p.x,m.p.y)));if(!q)continue;   // 2026-12-24 07-18 큰 소리 승객의 한마디 (머리 위): 글자가 차오르고, 끝의 초록 때 말풍선이 초록. 크기는 다 찬 글에 맞춰 두고 글은 왼쪽부터 (얼굴이 화면 가운데를 가리던 것은 없앰)
-      ctx.save();ctx.font="800 17px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";const w=Math.max(70,ctx.measureText(m.full).width+30),hh=36,x=clamp(q[0],w/2+12,W-w/2-12),y=clamp(q[1]-34,160,H-300),tx=clamp(q[0],x-w/2+20,x+w/2-20);   // 위 끝을 화면 위 노선·게이지 판(약 132px) 아래에, 아래 끝을 놀이 창(화면 아래 가운데)과 그 위 한 줄 안내보다 위에. 머리가 화면 위쪽이면 이름표 위에 겹쳐 그린다
-      ctx.fillStyle=m.g?"#18b25a":"#fff";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.lineJoin="round";
+    else if(m.k==="lbub"){let q=headQ(m.p,.42)||proj(X(m.p.x),2.1,Z(visY(m.p.x,m.p.y)));   // 2026-12-24 07-33 큰 소리 승객의 말(머리 위): 떠 있는 질문과 그 승객의 말. 크기는 글에 맞추고 글은 왼쪽부터 (07-18 말끝 맞장구의 차오르는 글자·초록은 없앰)
+      if(!q&&m.ask){const v=R.v.set(X(m.p.x),2.1,Z(visY(m.p.x,m.p.y))).applyMatrix4(R.cam.matrixWorldInverse);q=[v.x<0?0:W,H*.35];}if(!q)continue;   // 질문인데 그 승객이 카메라 뒤에 있으면 그쪽 화면 가장자리에 (대답할 글이 안 보이지 않게)
+      ctx.save();ctx.font="800 17px "+FONT;ctx.textAlign="left";ctx.textBaseline="middle";const w=Math.max(70,ctx.measureText(m.full).width+30),hh=36,y=clamp(q[1]-34,160,H-300);let x=clamp(q[0],w/2+12,W-w/2-12);   // 위 끝을 화면 위 노선·게이지 판(약 132px) 아래에, 아래 끝을 놀이 창(화면 아래 가운데)과 그 위 한 줄 안내보다 위에. 머리가 화면 위쪽이면 이름표 위에 겹쳐 그린다
+      {const dp=document.getElementById("dplan"),fr=document.getElementById("frame");if(dp&&fr&&dp.offsetParent){const a=dp.getBoundingClientRect(),b=fr.getBoundingClientRect(),k=W/(b.width||W),r=(a.right-b.left)*k;if(a.width>0&&y+hh/2>(a.top-b.top)*k&&y-hh/2<(a.bottom-b.top)*k&&x-w/2<r+8)x=Math.min(W-w/2-12,r+8+w/2);}}   // 2026-12-24 07-33: 왼쪽 위 계획표 판(HTML)에 가리지 않게 그 오른쪽으로 (1인칭에서 곁의 그 승객 머리가 화면 왼쪽 끝으로 가면 질문이 판 밑에 숨었다)
+      const tx=clamp(q[0],x-w/2+20,x+w/2-20);
+      ctx.fillStyle="#fff";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.lineJoin="round";
       ctx.beginPath();ctx.moveTo(tx-9,y+hh/2-1);ctx.lineTo(tx,y+hh/2+11);ctx.lineTo(tx+9,y+hh/2-1);ctx.closePath();ctx.fill();ctx.stroke();   // 꼬리 (그 승객 쪽)
       ctx.beginPath();ctx.roundRect(x-w/2,y-hh/2,w,hh,14);ctx.fill();ctx.stroke();ctx.fillRect(tx-7.5,y+hh/2-4,15,5);   // 꼬리와 이음매의 선을 덮는다
-      if(m.g){ctx.shadowColor="#2fe07a";ctx.shadowBlur=14;ctx.strokeStyle="#2fe07a";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2-3,y-hh/2-3,w+6,hh+6,16);ctx.stroke();ctx.shadowBlur=0;}
-      ctx.fillStyle=m.g?"#fff":"#1f2a44";ctx.fillText(m.txt,x-w/2+15,y+1);ctx.restore();}
+      ctx.fillStyle="#1f2a44";ctx.fillText(m.txt,x-w/2+15,y+1);ctx.restore();}
     else if(m.k==="spark"){for(let i=0;i<7;i++){const a=i/7*TAU+time*1.3,hh=.5+((i*37)%10)/10*1.3,q=proj(X(m.p.x)+Math.cos(a)*.42,hh,Z(visY(m.p.x,m.p.y))+Math.sin(a)*.42);if(!q)continue;   // 반짝이
         const k=.5+.5*Math.sin(time*9+i*1.7),r=4+6*k;ctx.save();ctx.globalAlpha=.4+.6*k;ctx.fillStyle=i%2?"#fff6a8":"#ffffff";ctx.beginPath();ctx.moveTo(q[0],q[1]-r);ctx.lineTo(q[0]+r*.28,q[1]-r*.28);ctx.lineTo(q[0]+r,q[1]);ctx.lineTo(q[0]+r*.28,q[1]+r*.28);ctx.lineTo(q[0],q[1]+r);ctx.lineTo(q[0]-r*.28,q[1]+r*.28);ctx.lineTo(q[0]-r,q[1]);ctx.lineTo(q[0]-r*.28,q[1]-r*.28);ctx.closePath();ctx.fill();ctx.restore();}}
     else if(m.k==="showTop"){const t="모두 저쪽을 본다";ctx.save();ctx.font="800 16px "+FONT;ctx.textAlign="center";const w=ctx.measureText(t).width+60,x=W/2,y=H*.24;   // 화면 위 한 줄과 남은 시간 고리
@@ -1386,7 +1391,8 @@ window.draw3D=function(time){
     const fpv=typeof fpView==="function"&&fpView();   // V 키 1인칭 시점 (2026-12-10 정식 조작, 슬롯에 기억): 서 있을 때도 늘 1인칭
     {let fw=room<.42||fpv;if(CT()){fw=room<CTL.fpRoom||fpv;if(fw!==R.fpW){if(R.fpW==null||fpv||time-(R.fpWT||-9)>=CTL.fpHold){R.fpW=fw;R.fpWT=time;}else fw=R.fpW;}}   // 조작 개선 시험 01-7: 1인칭으로 바뀌는 문턱을 좁히고(그 사이는 카메라만 당김) 한번 바뀌면 fpHold초 유지
       R.fp+=((fw?1:0)-R.fp)*.2;}
-    if(R.fp>.5){cx=px+fx*.1;cy=1.6;cz=pz+fz*.1;tx=px+fx*2;ty=1.45-pt*2.4;tz=pz+fz*2;}
+    if(R.fp>.5){cx=px+fx*.1;cy=1.6;cz=pz+fz*.1;tx=px+fx*2;ty=1.45-pt*2.4;tz=pz+fz*2;
+      const k=ynBobK(g);if(k&&!(CT()&&(CTred()||+CTL.shake===0))){const o=1.9*STICK.ynCam*k.v;if(k.y)ty-=o;else{tx+=rx*o;tz+=rz*o;}}}   // v1.51 2026-12-24 07-33 "네, 아니요" 1인칭: 시점이 짧고 작게 끄덕·절레 (보는 곳 1.9m 앞을 ynCam rad만큼). 카메라 연출 "줄임"이나 화면 흔들림 끔이면 움직이지 않음
     else{cx=px+(cx-px)*room;cz=pz+(cz-pz)*room;cy=lerp(1.8,cy,room);}}
   // v1.5 01-4 눈치 순간 (2026-12-14, 두 번째 플레이 의견으로 고침): 겨루는 동안 내내 내 어깨·빈자리·맞수가 한 화면에 들어오게, 둘의 가운데를 보는 어깨 너머 자리로 옮긴다(맞수가 뒤에 있으면 그쪽으로 돈다). 1인칭이면 그쪽을 보고 바늘에 맞춰 좌석 쪽으로 다가간다
   soPrep(g,P,dt,time);
