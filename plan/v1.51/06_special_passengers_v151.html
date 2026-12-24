@@ -5,7 +5,7 @@
 <header class="doc"><div class="line"><span class="num">06</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">2026-12-24 정리</span></div>
 <h1>특수 승객</h1><p>칸에서 만나는 빌런과 별난 승객 열아홉. 설명, 미니게임, 성공과 실패, 게임 화면</p></header>
 <p class="note"><span class="st ok">dev에 있음</span> 승인한 열아홉 유형 모두 · <a href="https://herothgf-cell.github.io/subway/?dev=1&amp;base=1&amp;stick=1&amp;sta=1">이것만 켜고 보기</a> · 개발용 패널(` 키) 표시 탭의 "지금 붙이기"로 유형을 바로 부를 수 있음</p>
-<p class="note"><b>방향 바뀜</b>(기획자 2026-12-24): 선택지로 푸는 것을 없애고 <b>미니게임 위주</b>로. 일정 시간 계속 방해받는 동안 미니게임으로 버티거나, 물리치거나, 이김. 설계는 <a href="07_minigame_design_v151.html">07 문서</a>. 네 묶음 가운데 세 묶음(붙는 승객, 자리와 통로)이 dev에 들어갔고, 아래는 <b>지금</b> dev의 모습</p>
+<p class="note"><b>방향 바뀜</b>(기획자 2026-12-24): 선택지로 푸는 것을 없애고 <b>미니게임 위주</b>로. 일정 시간 계속 방해받는 동안 미니게임으로 버티거나, 물리치거나, 이김. 설계는 <a href="07_minigame_design_v151.html">07 문서</a>. 네 묶음이 모두 dev에 들어갔고, 아래는 <b>지금</b> dev의 모습</p>
 <h2>1. 한눈에</h2>
 <p class="note">열아홉 유형이 <b>모두 dev에 들어가 있고</b>, 유형마다 미니게임이 하나씩 있습니다. 유형 이름을 누르면 아래 설명으로 갑니다.</p>
 <div class="tw"><table>
@@ -16,7 +16,7 @@
 <tr><td><b><a href="#t4">통로 판매</a></b></td><td>시선 돌리기 <span class="k">마우스 2.5초</span></td><td><b>+10P</b>, "다음 분~"</td><td>8초 내내 막힘</td></tr>
 <tr><td><b><a href="#t5">냄새나는 승객</a></b></td><td>숨 참기 <span class="k">Space 누르고 있기</span></td><td>참는 동안 피해 없음(최대 4초)</td><td>4초를 넘기면 체력 -8</td></tr>
 <tr><td><b><a href="#t6">큰 소리 승객</a></b></td><td>말끝 맞장구 <span class="k">Space</span></td><td>세 번 맞추면 <b>+10P</b>, 떠남</td><td>말하는 도중에 누르면 민폐 +5. 못 맞추면 15초 내내 받음</td></tr>
-<tr><td><b><a href="#t7">가방 던지는 승객</a></b></td><td>원 맞추기 <span class="k">Space</span>, 가방이 놓이면 눈치 순간 <span class="k">E</span></td><td>가방을 쳐냄. 그 자리가 4초 동안 내 것<br>눈치 순간을 이기면 가방을 건네고 앉음</td><td>체력 -9<br>지면 주인이 앉음</td></tr>
+<tr><td><b><a href="#t7">가방 던지는 승객</a></b></td><td>원 맞추기 <span class="k">Space</span>, 가방이 놓이면 눈치 순간 <span class="k">E</span></td><td>가방을 쳐냄. <b>+5P</b>, 그 자리가 4초 동안 내 것<br>눈치 순간을 이기면 가방을 건네고 앉음</td><td>체력 -9<br>지면 주인이 앉음</td></tr>
 <tr><td><b><a href="#t8">이유 있는 빈자리</a></b></td><td>번갈아 누르기 <span class="k">E 길게 → A·D 여섯 번</span></td><td><b>+10P</b>, 닦고 앉음</td><td>없음(시간 제한 없음)</td></tr>
 <tr><td><b><a href="#t9">좌석에 누운 승객</a></b></td><td>누르다 떼기 <span class="k">Space</span></td><td><b>+10P</b>, 세 칸이 빔</td><td>민폐 +8. 다시 못 함</td></tr>
 <tr><td><b><a href="#t10">통로 바닥에 누운 승객</a></b></td><td>걷다 멈추기 <span class="k">W</span></td><td><b>+5P</b>, 넘어감</td><td>민폐 +12, 체력 -6. 일어나 취객으로 붙음</td></tr>
@@ -24,11 +24,11 @@
 <tr><td><b><a href="#t12">승객끼리 다툼</a></b></td><td>번갈아 누르기 <span class="k">A·D 열네 번(4초)</span></td><td><b>+10P</b>, 둘 다 흩어짐</td><td>3초 휘말림. 체력 -15, 민폐 +15</td></tr>
 <tr><td><b><a href="#t13">호통치는 어르신</a></b></td><td>눈 감고 버티기 <span class="k">S 누르고 있기</span></td><td><b>+10P</b>, "자는구먼…"</td><td>들킴: 민폐 +18, 체력 -5</td></tr>
 <tr><td><b><a href="#t14">자전거를 끌고 탄 승객</a></b></td><td>누르고 버티기 <span class="k">E 2초</span></td><td><b>+10P</b></td><td>체력 -8, 밀림</td></tr>
-<tr><td><b><a href="#t15">손발톱 깎는 승객</a></b></td><td>방향 피하기 <span class="k">A 또는 D</span></td><td>안 맞음</td><td>체력 -3, 회복이 2초 끊김</td></tr>
-<tr><td><b><a href="#t16">손잡이에서 운동하는 승객</a></b></td><td>박자 맞추기 <span class="k">Space 세 번</span></td><td>안 밀림</td><td>체력 -3, 반걸음 밀림</td></tr>
-<tr><td><b><a href="#t17">음식 먹는 승객</a></b></td><td>방향 피하기 <span class="k">A 또는 D</span></td><td>국물을 안 맞음</td><td>체력 -5</td></tr>
-<tr><td><b><a href="#t18">스피커로 영상 보는 승객</a></b></td><td>노려보기 <span class="k">마우스 3초</span></td><td>소심하면 소리를 끔</td><td>뻔뻔하면 소리를 더 키움</td></tr>
-<tr><td><b><a href="#t19">문 앞에서 안 비키는 승객</a></b></td><td>번갈아 누르기 <span class="k">A·D 여섯 번</span></td><td>제때 내림</td><td>민폐 +8, 체력 -3</td></tr>
+<tr><td><b><a href="#t15">손발톱 깎는 승객</a></b></td><td>방향 피하기 <span class="k">A 또는 D</span></td><td>이어서 세 번 피하면 <b>+10P</b>, 그만 깎음</td><td>체력 -3, 회복이 2초 끊김. 처음부터 다시 셈</td></tr>
+<tr><td><b><a href="#t16">손잡이에서 운동하는 승객</a></b></td><td>박자 맞추기 <span class="k">Space 세 번</span></td><td><b>+5P</b>, 안 밀림</td><td>체력 -3, 반걸음 밀림</td></tr>
+<tr><td><b><a href="#t17">음식 먹는 승객</a></b></td><td>방향 피하기 <span class="k">A 또는 D</span></td><td><b>+5P</b>, 국물을 안 맞음</td><td>체력 -5</td></tr>
+<tr><td><b><a href="#t18">스피커로 영상 보는 승객</a></b></td><td>노려보기 <span class="k">마우스 3초</span></td><td><b>+10P</b>, 소리를 끔</td><td>뻔뻔하면 소리를 더 키움. 한 번 더 노려보면 끔</td></tr>
+<tr><td><b><a href="#t19">문 앞에서 안 비키는 승객</a></b></td><td>번갈아 누르기 <span class="k">A·D 여섯 번</span></td><td><b>+5P</b>, 제때 내림</td><td>민폐 +8, 체력 -3</td></tr>
 </table></div>
 <h3>미니게임의 종류</h3>
 <div class="tw"><table>
@@ -73,8 +73,8 @@
 <section class="tp" id="t6"><img src="img/mg_talk.jpg" alt="" loading="lazy"><div><h4>6. 큰 소리 승객 <span class="st ok">dev에 있음</span></h4><p>고함치며 승객 얼굴을 들여다봄. 눈이 1초 마주치면 붙음</p>
 <dl><dt>그냥 두면</dt><dd>15초 동안 체력 초당 -0.8, 민폐 초당 +0.8. 안내방송이 안 들림</dd><dt>미니게임</dt><dd><b>말끝 맞장구</b> · 한마디(2.2~3초)가 끝나 초록일 때 Space</dd><dt>성공</dt><dd class="g">모두 합쳐 세 번이면 "역시 말이 통하네!" <b>+10P</b>, 떠남</dd><dt>실패</dt><dd class="r">말하는 도중에 누르면 민폐 +5. 못 맞추면 15초 내내 받음</dd><dt>다른 방법</dt><dd>눈을 안 마주치기 / 앉기 / 옆 칸</dd></dl></div></section>
 <h3>자리와 통로에 있는 승객</h3>
-<section class="tp" id="t7"><img src="img/sp_thrower.jpg" alt="" loading="lazy"><div><h4>7. 가방 던지는 승객 <span class="st ok">dev에 있음</span></h4><p>빈자리에 가방을 던져 자리를 맡음</p>
-<dl><dt>그냥 두면</dt><dd>자리를 빼앗김</dd><dt>미니게임</dt><dd><b>원 맞추기</b> · 던지는 길에 있으면 Space<br><b>눈치 순간</b> · 가방이 놓인 자리 앞에서 E</dd><dt>성공</dt><dd class="g">가방을 쳐냄. 그 자리가 4초 동안 내 것<br>눈치 순간을 이기면 가방을 건네고 앉음</dd><dt>실패</dt><dd class="r">체력 -9<br>눈치 순간에서 지면 주인이 앉음. 뻔뻔한 주인은 바늘이 빠름</dd><dt>다른 방법</dt><dd>E를 안 누르면 양보</dd></dl></div></section>
+<section class="tp" id="t7"><img src="img/mg_thrower.jpg" alt="" loading="lazy"><div><h4>7. 가방 던지는 승객 <span class="st ok">dev에 있음</span></h4><p>빈자리에 가방을 던져 자리를 맡음</p>
+<dl><dt>그냥 두면</dt><dd>자리를 빼앗김</dd><dt>미니게임</dt><dd><b>원 맞추기</b> · 던지는 길에 있으면 Space<br><b>눈치 순간</b> · 가방이 놓인 자리 앞에서 E(가방 위에 "E 앉기"가 뜸)</dd><dt>성공</dt><dd class="g">가방을 쳐냄. <b>+5P</b>, 그 자리가 4초 동안 내 것<br>눈치 순간을 이기면 가방을 건네고 앉음</dd><dt>실패</dt><dd class="r">체력 -9<br>눈치 순간에서 지면 주인이 앉음. 뻔뻔한 주인은 바늘이 빠름</dd><dt>다른 방법</dt><dd>E를 안 누르거나 눈치 순간에서 S로 물러서면 양보(포인트 없음)</dd></dl></div></section>
 <section class="tp" id="t8"><img src="img/mg_wipe.jpg" alt="" loading="lazy"><div><h4>8. 이유 있는 빈자리 <span class="st ok">dev에 있음</span></h4><p>붐비는데 비어 있음. 좌석에 얼룩</p>
 <dl><dt>그냥 두면</dt><dd>모르고 앉으면 체력 -12, 민폐 +8</dd><dt>미니게임</dt><dd><b>번갈아 누르기</b> · E 길게 → A·D 여섯 번</dd><dt>성공</dt><dd class="g"><b>+10P</b>, 닦고 앉음</dd><dt>실패</dt><dd class="r">없음(시간 제한 없음)</dd><dt>다른 방법</dt><dd>자세히 보고 알아채면 +3P</dd></dl></div></section>
 <section class="tp" id="t9"><img src="img/mg_lie.jpg" alt="" loading="lazy"><div><h4>9. 좌석에 누운 승객 <span class="st ok">dev에 있음</span></h4><p>좌석 세 칸에 누워 폰을 봄</p>
@@ -89,33 +89,38 @@
 <dl><dt>그냥 두면</dt><dd>8초마다 민폐 +9, 체력 -5. 세 번까지</dd><dt>미니게임</dt><dd><b>눈 감고 버티기</b> · S 누르고 있기</dd><dt>성공</dt><dd class="g"><b>+10P</b>, "자는구먼…"</dd><dt>실패</dt><dd class="r">들킴: 민폐 +18, 체력 -5</dd><dt>다른 방법</dt><dd>들여다보기 전에 E로 일어나면 양보(+8P, 사탕 체력 +2)</dd></dl></div></section>
 <section class="tp" id="t14"><img src="img/sp_bike.jpg" alt="" loading="lazy"><div><h4>14. 자전거를 끌고 탄 승객 <span class="st ok">dev에 있음</span></h4><p>통로에 자전거를 세움</p>
 <dl><dt>그냥 두면</dt><dd>통로 한 칸 반이 막힘</dd><dt>미니게임</dt><dd><b>누르고 버티기</b> · E 2초</dd><dt>성공</dt><dd class="g"><b>+10P</b></dd><dt>실패</dt><dd class="r">체력 -8, 밀림</dd><dt>다른 방법</dt><dd>떨어져 서기</dd></dl></div></section>
-<section class="tp" id="t15"><img src="img/sp_nail.jpg" alt="" loading="lazy"><div><h4>15. 손발톱 깎는 승객 <span class="st ok">dev에 있음</span></h4><p>옆자리가 비어 있음. "딱, 딱"</p>
-<dl><dt>그냥 두면</dt><dd>옆에 앉으면 3~5초마다 파편</dd><dt>미니게임</dt><dd><b>방향 피하기</b> · A 또는 D</dd><dt>성공</dt><dd class="g">안 맞음</dd><dt>실패</dt><dd class="r">체력 -3, 회복이 2초 끊김</dd><dt>다른 방법</dt><dd>다른 자리로</dd></dl></div></section>
+<section class="tp" id="t15"><img src="img/mg_nail.jpg" alt="" loading="lazy"><div><h4>15. 손발톱 깎는 승객 <span class="st ok">dev에 있음</span></h4><p>옆자리가 비어 있음. "딱, 딱"</p>
+<dl><dt>그냥 두면</dt><dd>옆에 앉으면 3~5초마다 파편</dd><dt>미니게임</dt><dd><b>방향 피하기</b> · A 또는 D</dd><dt>성공</dt><dd class="g">이어서 세 번 피하면 "아, 죄송해요…" <b>+10P</b>, 그만 깎음</dd><dt>실패</dt><dd class="r">체력 -3, 회복이 2초 끊김. 피한 수를 처음부터 다시 셈</dd><dt>다른 방법</dt><dd>다른 자리로</dd></dl></div></section>
 <section class="tp" id="t16"><img src="img/sp_pullup.jpg" alt="" loading="lazy"><div><h4>16. 손잡이에서 운동하는 승객 <span class="st ok">dev에 있음</span></h4><p>손잡이 봉에 매달려 턱걸이</p>
-<dl><dt>그냥 두면</dt><dd>그 줄의 손잡이를 못 잡음. 급정거에 떨어지면 바로 아래에서 -9</dd><dt>미니게임</dt><dd><b>박자 맞추기</b> · Space 세 번</dd><dt>성공</dt><dd class="g">안 밀림</dd><dt>실패</dt><dd class="r">체력 -3, 반걸음 밀림</dd><dt>다른 방법</dt><dd>다른 줄로</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>그 줄의 손잡이를 못 잡음. 급정거에 떨어지면 바로 아래에서 -9</dd><dt>미니게임</dt><dd><b>박자 맞추기</b> · Space 세 번</dd><dt>성공</dt><dd class="g"><b>+5P</b>, 안 밀림</dd><dt>실패</dt><dd class="r">체력 -3, 반걸음 밀림</dd><dt>다른 방법</dt><dd>다른 줄로</dd></dl></div></section>
 <section class="tp" id="t17"><img src="img/sp_food.jpg" alt="" loading="lazy"><div><h4>17. 음식 먹는 승객 <span class="st ok">dev에 있음</span></h4><p>봉지 소리와 주황 냄새</p>
-<dl><dt>그냥 두면</dt><dd>두 칸 안이면 회복 절반, 체력 초당 -0.3</dd><dt>미니게임</dt><dd><b>방향 피하기</b> · A 또는 D</dd><dt>성공</dt><dd class="g">국물을 안 맞음</dd><dt>실패</dt><dd class="r">체력 -5</dd><dt>다른 방법</dt><dd>드물게 하나 나눠 줌(체력 +5)</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>두 칸 안이면 회복 절반, 체력 초당 -0.3</dd><dt>미니게임</dt><dd><b>방향 피하기</b> · A 또는 D</dd><dt>성공</dt><dd class="g"><b>+5P</b>, 국물을 안 맞음</dd><dt>실패</dt><dd class="r">체력 -5</dd><dt>다른 방법</dt><dd>드물게 하나 나눠 줌(체력 +5)</dd></dl></div></section>
 <section class="tp" id="t18"><img src="img/sp_speaker.jpg" alt="" loading="lazy"><div><h4>18. 스피커로 영상 보는 승객 <span class="st ok">dev에 있음</span></h4><p>"♪♬"가 떠다님</p>
-<dl><dt>그냥 두면</dt><dd>두 칸 안에서 한마디와 안내방송이 "♪♬"로 가려짐</dd><dt>미니게임</dt><dd><b>노려보기</b> · 마우스 3초</dd><dt>성공</dt><dd class="g">소심하면 소리를 끔</dd><dt>실패</dt><dd class="r">뻔뻔하면 소리를 더 키움</dd><dt>다른 방법</dt><dd>떨어져 서기</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>두 칸 안에서 한마디와 안내방송이 "♪♬"로 가려짐</dd><dt>미니게임</dt><dd><b>노려보기</b> · 마우스 3초</dd><dt>성공</dt><dd class="g">소리를 끔. <b>+10P</b></dd><dt>실패</dt><dd class="r">뻔뻔한 승객은 처음에 소리를 더 키움. 한 번 더 노려보면 끔</dd><dt>다른 방법</dt><dd>떨어져 서기</dd></dl></div></section>
 <section class="tp" id="t19"><img src="img/s6_door.jpg" alt="" loading="lazy"><div><h4>19. 문 앞에서 안 비키는 승객 <span class="st ok">dev에 있음</span></h4><p>내릴 문을 막고 폰을 봄. <b>만원인 날에만</b></p>
-<dl><dt>그냥 두면</dt><dd>도착이 2초 늦고 밀고 나감</dd><dt>미니게임</dt><dd><b>번갈아 누르기</b> · A·D 여섯 번</dd><dt>성공</dt><dd class="g">제때 내림</dd><dt>실패</dt><dd class="r">민폐 +8, 체력 -3</dd><dt>다른 방법</dt><dd>Q "잠시만요" / 다른 문으로</dd></dl></div></section>
+<dl><dt>그냥 두면</dt><dd>도착이 2초 늦고 밀고 나감</dd><dt>미니게임</dt><dd><b>번갈아 누르기</b> · A·D 여섯 번</dd><dt>성공</dt><dd class="g">제때 내림. <b>+5P</b></dd><dt>실패</dt><dd class="r">민폐 +8, 체력 -3</dd><dt>다른 방법</dt><dd>Q "잠시만요"(대기 중이면 안 됨, 포인트 없음) / 다른 문으로</dd></dl></div></section>
 <h2>4. 만들지 않은 유형</h2>
 <div class="tw"><table>
 <tr><th>유형</th><th>상태</th></tr>
 <tr><td><b>직장 상사와 같은 칸</b></td><td><span class="st wait">보류</span> 인사는 바늘 멈추기로 안을 잡아 둠</td></tr>
 <tr><td><b>나서 주는 승객, 길 묻는 승객, 안내가 안 되는 칸, 문을 붙잡는 승객, 담배 피우는 승객</b></td><td><span class="st no">안 만듦</span></td></tr>
 </table></div>
-<h2>5. 바꾸기로 한 것</h2>
-<p class="note"><a href="07_minigame_design_v151.html">07 설계안</a>의 07-7에서 정함. 넷째 묶음에서 만듦</p>
+<h2>5. 한 통근에 나오는 수</h2>
 <ul>
-<li>성공해도 포인트가 없는 유형이 열 가지. 조금이라도 줄지</li>
+<li><b>셋까지</b>: 긴 것 하나(백팩, 취객, 냄새, 큰 소리) + 짧은 것 둘(나머지). 넘치는 것은 그 통근에서 안 나옴</li>
+<li>한 만남이 끝나고 20초(한 구간쯤)가 지나야 다음 만남이 시작</li>
+<li>재 보니 평균 3.5 → 2.6, 가장 많을 때 5 → 3</li>
+<li><b>겹치면 놀이 창은 하나만</b>: 눈치 순간 → 도착 직전의 문 앞 → 짧은 것 → 붙는 승객. 뒤로 밀린 것은 멈춰서 기다림</li>
+<li><b>처음 만난 유형</b>은 첫 차례의 예고가 1.5배로 느림(예: 백팩 1.4 → 2.1초)</li>
+<li>포인트는 한 승객에게서 한 번만</li>
 </ul>
 <h2>6. 알려진 어설픈 곳</h2>
 <ul>
 <li>턱걸이하는 승객은 팔이 짧아 봉을 잡은 것처럼 안 보임</li>
 <li>붐비는 칸에서는 자전거와 앉은 승객이 사람에 가려짐(이름표는 보임)</li>
 <li>큰 소리 승객은 정차가 낀 구간에서 끝까지 못 맞추면 실제로 40초 가까이 붙어 있음</li>
-<li>가방이 놓인 자리 앞에서 E를 누르면 눈치 순간이 된다는 안내가 화면에 없음(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</li>
+<li>놓인 가방이 서 있는 승객에게 가려 "E 앉기"만 떠 보일 때가 많음</li>
+<li>가방 던지는 승객과 냄새나는 승객이 너무 자주 나오고, 백팩은 40통근에 한 번(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</li>
 <li>취객은 한 번도 안 기대는 만남이 절반쯤(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</li>
 <li>못 내리는 결과는 없음. 도착하면 통근이 끝나는 게임이라 2초 늦는 것으로 대신함</li>
 <li>소리와 실제 키보드·마우스의 손맛은 아직 확인하지 못함</li>
