@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 특수 승객 미니게임 설계안 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<style>
+/* 이 문서에서만 쓰는 것 */
+.shot1{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin:12px 0}
+.shot1 svg,.shots svg{display:block;width:100%;height:auto;border-radius:6px}
+.shot1 figcaption{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.5}
+/* 게임 화면 위에 얹는 그림: 놀이 창은 게임의 색, 분홍 테두리 글은 이 문서의 설명 */
+svg.gm text{fill:#fff;font-size:27px;font-weight:700}
+svg.gm text.y{fill:#F2B705;font-weight:800}
+svg.gm text.kk{fill:#1d2320;font-weight:800;font-size:20px}
+svg.gm text.sm{font-size:21px;font-weight:600;fill:#c9d2da}
+svg.gm text.nt{fill:#1d2320;font-size:24px;font-weight:700}
+svg.gm .win{fill:#141a22;fill-opacity:.95;stroke:#F2B705;stroke-width:3}
+svg.gm .kb{fill:#fff}
+svg.gm .ntb{fill:#fff;stroke:#E86A9A;stroke-width:3}
+svg.gm .ntl{stroke:#E86A9A;stroke-width:3;fill:none}
+svg.tl text.g{fill:var(--g);font-weight:700}
+.play{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0}
+.play .bar2{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14.5px;margin-bottom:8px}
+.play label{white-space:nowrap;cursor:pointer}
+.play button{font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--g);color:#fff;padding:5px 16px;cursor:pointer;margin-left:auto}
+.play canvas{display:block;width:100%;height:auto;border-radius:8px;background:#e9ebe4;outline:0;touch-action:none}
+.play p{margin:8px 2px 0;font-size:14.5px}
+td.c{text-align:center;white-space:nowrap}
+</style></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">07</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">2026-12-24 검토안</span></div>
+<h1>특수 승객 미니게임 설계안</h1><p>선택지를 없애고 미니게임으로. 공통 틀, 백팩의 후보 다섯, 나머지 열여덟 유형, 만드는 차례</p></header>
+<p class="note"><span class="st wait">승인 전</span> 기획자가 항목마다 정하는 검토안입니다. <b>게임 코드는 바뀌지 않았습니다.</b> 지금 dev의 모습은 <a href="06_special_passengers_v151.html">06 문서</a>에 있습니다.</p>
+<p class="note"><b>읽는 법</b> · <b>지금</b>: dev에 들어가 있는 값(커밋 56e59e8의 코드에서 확인) · <b>새</b>: 이 문서가 제안하는 값(모두 가정값) · <span class="st re">기획자 말</span> 12월 24일에 기획자가 말한 것 · <span class="st mk">덧붙임</span> 기획자가 말하지 않았는데 이 문서가 더한 것</p>
+
+<h2>1. 한눈에 보는 결론</h2>
+<ul>
+<li><b>선택지 띠는 열아홉 유형 모두에서 없앰.</b> 고르던 일은 누르는 일로 옮김(예: 어르신에게 양보 = 일어나기). 통로 판매의 "사기"만 E 키 하나로 남기기를 추천</li>
+<li><b>붙는 승객과의 한 번은 정차 앞 → 정차 중 → 정차 뒤.</b> 달리는 동안에만 방해하고, 문이 열려 있는 동안은 쉼. 붙는 시간 25초는 그대로: 역 하나(달림 14초 + 정차 7.5초)보다 조금 길어서 정차가 꼭 한 번 낌</li>
+<li><b>미니게임은 한 손가락으로.</b> 걷기, 시선, 자리 찜, 앉기는 그대로 됨. 자리가 나는 정차 중에는 방해가 쉬고, <b>앉으면 벗어남</b> → 읽고 앉기와 같은 쪽을 봄</li>
+<li><b>걸어서는 못 벗어남</b>(끝까지 따라옴). 벗어나는 길은 앉기와 옆 칸</li>
+<li><b>백팩은 "숙여서 피하기"를 추천.</b> Space를 누르고 있는 동안 숙임. 좁은 초록 칸을 겨냥하지 않아 승객을 보면서 할 수 있음. <a href="#play">4장에서 직접 해 볼 수 있음</a>(바늘 멈추기와 견줘 볼 수 있음)</li>
+<li><b>나머지 열여덟 유형</b>: 그대로 7, 고침 9, 바꿈 2(큰 소리 승객 → 말끝 맞장구, 통로 바닥에 누운 승객 → 걷다 멈추기)</li>
+<li><b>만드는 차례</b>: 네 묶음. 첫 묶음(공통 틀과 백팩)을 만들어 손맛부터 봄</li>
+<li><b>정해 주실 것은 스물일곱 가지</b>(2장). 기획자의 말과 다른 제안 여섯 가지는 <a href="#c9">9장</a>에 따로 모음</li>
+</ul>
+<div class="shots">
+<figure><img src="img/bp_needle.jpg" alt="" loading="lazy"><figcaption><b>지금</b>: 아래에 선택지 띠(말 걸기 / 버티기 / 옮기기), 그 위에 가끔 뜨는 놀이 창</figcaption></figure>
+<figure><svg class="gm" viewBox="240 300 800 420" role="img" aria-label="바꾼 뒤의 화면"><image href="img/mgd_bp_run.jpg" width="1280" height="720"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="584">가방이 온다!</text><text class="sm" x="310" y="612">이어서</text><circle cx="386" cy="605" r="8" fill="#18b25a"/><circle cx="408" cy="605" r="8" fill="#18b25a"/><circle cx="430" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M478 592H740" stroke="#fff" stroke-opacity=".22" stroke-width="4"/><circle cx="604" cy="604" r="16" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><circle cx="598" cy="602" r="2.2" fill="#1f2a44"/><circle cx="610" cy="602" r="2.2" fill="#1f2a44"/><path d="M596 574l8 7 8-7M596 564l8 7 8-7" stroke="#fff" stroke-width="3" fill="none"/>
+<rect x="664" y="570" width="38" height="42" rx="9" fill="#18b25a" stroke="#fff" stroke-width="3"/><path d="M710 580h16M710 592h24M710 604h14" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+<rect class="kb" x="756" y="570" width="76" height="34" rx="8"/><text class="kk" x="794" y="594" text-anchor="middle">Space</text><text class="sm" x="842" y="594">누르고 있기</text>
+<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="455" height="4" rx="2" fill="#fff"/>
+</svg><figcaption><b>바꾼 뒤</b>(그림): 띠가 없어지고 놀이 창 하나. 백팩 추천안 "숙여서 피하기"</figcaption></figure>
+</div>
+
+<h2>2. 정해 주실 것</h2>
+<p class="note">"예 / 아니오"로 답할 수 있게 쪼갰습니다. "모두 추천대로"도 됩니다. 번호는 이 문서 안의 번호이고, 자세한 내용은 뒤의 장에 있습니다.</p>
+<h3>가. 공통 틀 (<a href="#c3">3장</a>)</h3>
+<div class="tw"><table>
+<tr><th>번호</th><th>정할 것</th><th>추천</th><th>까닭</th></tr>
+<tr><td class="id">07-1</td><td>선택지 띠를 열아홉 유형 모두에서 없앰 <span class="st re">기획자 말</span></td><td class="c"><span class="st in">예</span></td><td>12월 24일의 방향 그대로</td></tr>
+<tr><td class="id">07-2</td><td>붙는 승객의 차례는 달리는 동안에만 옴. 문이 열려 있는 동안은 쉼 <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>자리가 나는 때는 읽고 앉는 데 쓰게</td></tr>
+<tr><td class="id">07-3</td><td>눈치 순간이 뜨면 특수 승객 미니게임은 멈춤. 놀이 창은 한 번에 하나 <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>지금은 둘 다 Space를 쓰고 특수 승객 쪽이 먼저 받음</td></tr>
+<tr><td class="id">07-4</td><td>걸어서 떨어져도 끝나지 않음: 끝까지 따라오고, 떨어져 있는 동안 남은 시간이 멈춤. 벗어나는 길은 앉기와 옆 칸 <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>지금은 두 번 걸어 떨어지면 끝나서 미니게임을 안 해도 됨</td></tr>
+<tr><td class="id">07-5</td><td>붙는 시간 25초 그대로(통로 판매 8초, 큰 소리 승객 15초도 그대로) <span class="st re">기획자 말</span></td><td class="c"><span class="st in">예</span></td><td>역 하나(21.5초)보다 조금 길어 정차가 꼭 한 번 낌</td></tr>
+<tr><td class="id">07-6</td><td>세 번 맞으면(지금 상한 -27) 거기서 끝. "아니오"면 상한 없이 끝까지 맞음 <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>지금은 상한 뒤에 밀리기만 하고 남은 시간이 헛돎. 한 번의 만남으로 탈진하지 않게</td></tr>
+<tr><td class="id">07-7</td><td>포인트: 물리치면 +10P, 짧은 사건을 넘기면 +5P(지금 포인트가 없는 열 유형) <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>안 맞는 것만으로는 한 보람이 없음. 06 문서 "정해 주실 것" 셋째의 답</td></tr>
+<tr><td class="id">07-8</td><td>한 통근에 놀이 창이 뜨는 만남은 셋까지(긴 것 하나 + 짧은 것 둘), 만남 사이는 한 구간 <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>지금은 평균 서너 가지, 많으면 아홉 가지가 한 통근에 나옴</td></tr>
+<tr><td class="id">07-9</td><td>처음 만난 유형의 첫 차례는 느리게(예고 1.5배) <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>한 유형을 열 통근에 한 번꼴로 만나 익힐 틈이 없음</td></tr>
+</table></div>
+<h3>나. 백팩 (<a href="#c4">4장</a>)</h3>
+<div class="tw"><table>
+<tr><th>번호</th><th>정할 것</th><th>추천</th><th>까닭</th></tr>
+<tr><td class="id">07-10</td><td>백팩의 미니게임을 <b>나 "숙여서 피하기"</b>로. 다른 답: 가(바늘 그대로) / 다(박자) / 라(좌우) / 마(손잡이) <span class="st re">기획자 말</span></td><td class="c"><span class="st in">나</span></td><td>승객을 보면서 할 수 있고, 백팩에 맞는 몸짓이고, 다른 유형과 손맛이 안 겹침</td></tr>
+<tr><td class="id">07-11</td><td>이기는 조건<ul><li><b>A</b> 이어서 세 번 피하면 일찍 끝 <span class="st mk">덧붙임</span></li><li><b>B</b> 25초 끝까지. 세 번 맞기 전에 버티면 이김 +10P <span class="st in">기획자 말</span></li></ul></td><td class="c"><span class="st in">B</span></td><td>해 보기를 돌려 보니 A는 잘하는 사람이 늘 셋째 차례(약 17초)에서 끝나 속임과 두 번 연달아(07-12)를 못 봄. B가 "25초 동안 계속, 생존을 위해"와 맞음. <b>이 문서의 다른 장은 A로 적혀 있음</b></td></tr>
+<tr><td class="id">07-12</td><td>정차 뒤에는 속임(어깨만 들썩이고 안 옴)과 두 번 연달아가 섞임 <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>뒤로 갈수록 어려워지게. 빼도 틀은 그대로</td></tr>
+<tr><td class="id">07-13</td><td>숙이는 동안 화면 위쪽이 어두워짐 <span class="st mk">덧붙임</span></td><td class="c"><span class="st cond">해 보고</span></td><td>오래 숙이는 데 값을 주려는 것. 답답하면 뺌</td></tr>
+<tr><td class="id">07-14</td><td>가운데 점 둘레에도 예고 고리를 그림(놀이 창은 그대로 아래 가운데) <span class="st mk">덧붙임</span></td><td class="c"><span class="st cond">해 보고</span></td><td>눈을 승객에게 둔 채 예고를 보게. 가운데가 어수선하면 뺌</td></tr>
+<tr><td class="id">07-15</td><td>붙은 백팩에게는 Q "잠시만요"가 안 통함 <span class="st re">기획자 말</span></td><td class="c"><span class="st in">예</span></td><td>지금은 Q 한 번에 가방을 앞으로 멤</td></tr>
+</table></div>
+<h3>다. 유형별 (<a href="#c5">5장</a>)</h3>
+<div class="tw"><table>
+<tr><th>번호</th><th>정할 것</th><th>추천</th><th>까닭</th></tr>
+<tr><td class="id">07-16</td><td>통로 판매: "사기"를 놀이 창의 E 키 하나로 남김 <span class="st mk">덧붙임</span></td><td class="c"><span class="st in">예</span></td><td>포인트를 체력으로 바꾸는 길이 이것뿐. <b>선택지를 없앤다는 방향의 예외</b></td></tr>
+<tr><td class="id">07-17</td><td>통로 판매: 물건이 따라 들어오는 것 두 번 → 한 번, 떼는 시간 3초 → 2.5초</td><td class="c"><span class="st in">예</span></td><td>지금은 가장 빨라도 6초(제한 8초). 마우스도 덜 돌림</td></tr>
+<tr><td class="id">07-18</td><td>큰 소리 승객: 시선 돌리기 → 말끝 맞장구(Space)</td><td class="c"><span class="st in">예</span></td><td>통로 판매와 같은 미니게임이 겹침. 없어지는 선택지 "맞장구"가 미니게임이 됨</td></tr>
+<tr><td class="id">07-19</td><td>통로 바닥에 누운 승객: 박자 맞추기 → 걷다 멈추기. 만원인 날에는 안 나옴</td><td class="c"><span class="st in">예</span></td><td>박자가 네 유형에 겹침. 누르지 않고 참는 새 손맛</td></tr>
+<tr><td class="id">07-20</td><td>가방 던지는 승객: 가방이 놓인 뒤의 띠 대신 가방 주인과 눈치 순간</td><td class="c"><span class="st in">예</span></td><td>12월 18일 기획자 말 "자리에 앉을 때 맞수처럼 타이밍"</td></tr>
+<tr><td class="id">07-21</td><td>좌석에 누운 승객: 띠 없이 Space는 겉옷, E는 발치에 앉기. 눈치 주기와 한마디는 없앰</td><td class="c"><span class="st in">예</span></td><td>둘은 성격에 따라 갈려 실력과 상관없음. 06 문서 "정해 주실 것" 첫째(E 안내)도 여기서 풀림</td></tr>
+<tr><td class="id">07-22</td><td>호통치는 어르신: 들여다보기 전에 일어나면 양보(+8P, 사탕). "버티기"는 없앰</td><td class="c"><span class="st in">예</span></td><td>양보와 사탕은 남김. 지금은 그냥 일어나면 포인트가 없음</td></tr>
+<tr><td class="id">07-23</td><td>냄새나는 승객: 안 따라옴(두 칸 밖으로 나가면 끝). 숨이 터질 때 붉은 번쩍과 숫자</td><td class="c"><span class="st in">예</span></td><td>버티면 자리가 나고 떠나면 자리를 놓침. 06 문서 "정해 주실 것" 둘째의 답</td></tr>
+<tr><td class="id">07-24</td><td>취객: 띠(받아 주기, 버티기, 옮기기) 없앰. 가운데에 머물 시간 2초 → 2.5초</td><td class="c"><span class="st in">예</span></td><td>손대지 않아도 1.7초까지 머문 적이 있음</td></tr>
+<tr><td class="id">07-25</td><td>손발톱 깎는 승객: 이어서 세 번 피하면 그만 깎음</td><td class="c"><span class="st in">예</span></td><td>지금은 옆에 앉아 있는 내내 끝이 없음</td></tr>
+<tr><td class="id">07-26</td><td>스피커로 영상 보는 승객: 뻔뻔한 승객도 한 번 더 노려보면 끔</td><td class="c"><span class="st in">예</span></td><td>지금은 결과가 그 승객의 성격으로만 갈림</td></tr>
+<tr><td class="id">07-27</td><td>문 앞에서 안 비키는 승객: Q를 남기되 Q의 대기 시간을 같이 씀</td><td class="c"><span class="st in">예</span></td><td>만원인 날은 Q를 쓰는 날. 방금 썼으면 A·D로 비집음. 지금은 대기와 상관없이 늘 통함</td></tr>
+</table></div>
+
+<h2 id="c3">3. 공통 틀</h2>
+<h3>지금과 바꾼 뒤</h3>
+<div class="tw"><table>
+<tr><th>무엇</th><th>지금</th><th>바꾼 뒤</th></tr>
+<tr><td><b>대응</b></td><td>화면 아래 띠에서 번호로 고름. 놀이 창은 그 곁에 가끔 뜸</td><td>놀이 창 하나. 띠 없음</td></tr>
+<tr><td><b>차례</b></td><td>백팩은 2.5~4초마다. 정차 중에도 옴</td><td>달리는 동안에만. 정차 중, 눈치 순간, 급정거 예고가 떠 있는 동안은 안 옴</td></tr>
+<tr><td><b>걸어서 떠나면</b></td><td>한 번 따라오고 두 번째에는 끝. 8초 안에 못 따라오면 끝</td><td>끝까지 따라옴. 떨어져 있는 동안 남은 시간이 멈춤</td></tr>
+<tr><td><b>끝</b></td><td>두 번 피함 / 말 걸기 / 25초</td><td>물리침 / 버팀 / 벗어남 / 당함 (아래 표)</td></tr>
+<tr><td><b>Q "잠시만요"</b></td><td>백팩이 가방을 앞으로 멤</td><td>붙은 백팩에게는 안 통함. 보통 승객에게는 그대로</td></tr>
+</table></div>
+<p class="note"><b>차례</b>: 그 승객이 한 번 방해하는 것. 예고 → 내가 누름 → 결과. 차례와 차례 사이는 적어도 1.5초(새).</p>
+
+<h3>한 번의 만남 (백팩을 예로)</h3>
+<figure class="mock"><svg class="tl" viewBox="0 0 900 262" role="img" aria-label="25초의 흐름">
+<text class="b" x="12" y="60">열차</text><text class="b" x="12" y="124">가방</text><text class="b" x="12" y="184">나</text>
+<rect class="bg" x="70" y="38" width="210" height="34"/><text x="175" y="60" text-anchor="middle">달리는 중</text>
+<rect class="rv" x="280" y="38" width="225" height="34"/><text class="k" x="392" y="60" text-anchor="middle">정차 7.5초 · 문 열림</text>
+<rect class="bg" x="505" y="38" width="315" height="34"/><text x="662" y="60" text-anchor="middle">달리는 중</text>
+<path class="ln" d="M70 120H820"/>
+<rect class="rv" x="115" y="114" width="42" height="12"/><circle class="red" cx="157" cy="120" r="8"/><text class="s" x="136" y="146" text-anchor="middle">느림</text>
+<rect class="rv" x="196" y="114" width="33" height="12"/><circle class="red" cx="229" cy="120" r="8"/><text class="s" x="214" y="146" text-anchor="middle">보통</text>
+<text class="s" x="392" y="124" text-anchor="middle">가방이 멈춤</text>
+<rect class="rv" x="565" y="114" width="27" height="12"/><circle class="red" cx="592" cy="120" r="8"/><text class="s" x="580" y="146" text-anchor="middle">빠름</text>
+<rect class="srv dash" x="640" y="114" width="15" height="12"/><text class="s" x="648" y="146" text-anchor="middle">속임</text>
+<rect class="rv" x="658" y="114" width="27" height="12"/><circle class="red" cx="685" cy="120" r="8"/>
+<rect class="rv" x="739" y="114" width="27" height="12"/><circle class="red" cx="766" cy="120" r="8"/><circle class="red" cx="787" cy="120" r="8"/><text class="s" x="770" y="146" text-anchor="middle">두 번 연달아</text>
+<text class="s" x="175" y="184" text-anchor="middle">차례 사이에 승객 읽기</text>
+<text class="g" x="392" y="184" text-anchor="middle">자리 읽기 · 눈치 순간 · 앉으면 끝</text>
+<text class="s" x="662" y="184" text-anchor="middle">차례 사이에 승객 읽기</text>
+<path class="ssub" d="M70 204H820M70 198v12M280 198v12M505 198v12M820 198v12"/>
+<text class="s" x="70" y="226" text-anchor="middle">0초</text><text class="s" x="280" y="226" text-anchor="middle">7초</text><text class="s" x="505" y="226" text-anchor="middle">14.5초</text><text class="s" x="820" y="226" text-anchor="middle">25초</text>
+<text class="s" x="70" y="252">노랑 = 예고, 빨강 = 가방이 지나가는 때 · 이어서 세 번 피하면 그 자리에서 끝(빠르면 세 번째, 17초쯤) · 세 번 맞아도 끝 · 아니면 25초</text>
+</svg><figcaption>달린 지 7초쯤에 붙었을 때. 붙는 시간 25초(지금 값) 안에 정차가 한 번 낌. 가방이 오는 때는 판마다 조금씩 다름</figcaption></figure>
+<div class="tw"><table>
+<tr><th>때</th><th>플레이어에게 생기는 일 (예: 낙성대에서 사당 가는 길)</th></tr>
+<tr><td><b>낌새</b></td><td><ul><li>"…백팩이 이쪽으로 온다". 둘레가 어두워지고 그 승객에게 빛과 이름표. 2초 뒤 옆에 섬 (지금 그대로)</li></ul></td></tr>
+<tr><td><b>정차 앞</b></td><td><ul><li>놀이 창이 뜨고 남은 시간 줄이 줄기 시작</li><li>가방이 두 번쯤 옴. 처음은 느리게</li><li>차례 사이에는 평소처럼 승객을 읽고 자리를 찜함</li></ul></td></tr>
+<tr><td><b>정차 중</b></td><td><ul><li>"곧 정차합니다"가 뜨면 가방은 더 안 옴. 문이 열려 있는 동안 가방은 가만히 있음</li><li>앞자리 승객이 일어나면 눈치 순간. 이기면 앉고, <b>앉으면 백팩에서 벗어남</b></li><li>남은 시간은 그동안에도 흐름</li></ul></td></tr>
+<tr><td><b>정차 뒤</b></td><td><ul><li>못 앉았으면 출발과 함께 다시. 더 빠르고, 속임과 두 번 연달아가 섞임</li></ul></td></tr>
+<tr><td><b>끝</b></td><td><ul><li>이어서 세 번 피하면 "아, 죄송해요" 하고 가방을 앞으로 멤. +10P</li><li>못 했으면 25초에 한 걸음 물러남</li></ul></td></tr>
+</table></div>
+<figure class="shot1"><svg class="gm" viewBox="190 150 900 506" role="img" aria-label="정차 중의 놀이 창"><image href="img/mgd_bp_stop.jpg" width="1280" height="720"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="584">정차 중</text><text class="sm" x="310" y="612">이어서</text><circle cx="386" cy="605" r="8" fill="#18b25a"/><circle cx="408" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="430" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+<text x="500" y="586">가방이 멈춤</text><text class="sm" x="500" y="612">자리가 나면 앉아서 벗어남</text><text class="sm" x="836" y="594">출발하면 다시</text>
+<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="330" height="4" rx="2" fill="#fff"/>
+<rect class="ntb" x="760" y="300" width="312" height="44" rx="10"/><text class="nt" x="776" y="331">문이 열려 있는 동안 쉼</text>
+<rect class="ntb" x="290" y="490" width="456" height="44" rx="10"/><text class="nt" x="306" y="521">눈치 순간이 뜨면 그것이 먼저</text>
+</svg><figcaption><b>정차 중</b>(그림, 바탕은 dev의 봉천역 정차 화면): 놀이 창은 남아 있되 차례가 오지 않음. 분홍 테두리 글은 이 문서의 설명</figcaption></figure>
+
+<h3>끝의 네 가지</h3>
+<div class="tw"><table>
+<tr><th>끝</th><th>어떻게</th><th>얻는 것과 잃는 것</th></tr>
+<tr><td><b>물리침</b></td><td>유형마다 정한 것을 해냄(백팩: 이어서 세 번 피함)</td><td><ul><li>+10P (지금 미니게임 성공 포인트와 같은 값)</li><li>그 승객이 사과하고 떠남. 남은 시간이 있어도 끝</li></ul></td></tr>
+<tr><td><b>버팀</b></td><td>남은 시간이 다 됨</td><td><ul><li>그 승객이 한 걸음 물러남. 포인트 없음</li><li>맞은 만큼 체력이 깎여 있음</li></ul></td></tr>
+<tr><td><b>벗어남</b></td><td>자리에 앉음 / 연결문으로 옆 칸에 감</td><td><ul><li>바로 끝. 포인트 없음 (지금도 앉거나 칸을 옮기면 끝남)</li><li>옆 칸으로 가면 읽어 둔 승객을 두고 감</li></ul></td></tr>
+<tr><td><b>당함</b></td><td>세 번 맞음(백팩 -27, 지금 상한)</td><td><ul><li>그 승객이 그제야 알아채고 사과하며 물러남</li><li>체력이 0이 되면 지금 규칙대로 탈진</li></ul></td></tr>
+</table></div>
+<ul>
+<li>실패 한 번의 손해는 <b>지금 값 그대로</b>(12월 21일에 1.5배로 올린 값)</li>
+<li>물리치는 법은 유형마다 하나: 백팩은 이어서 세 번, 취객은 균형 한 판, 큰 소리 승객은 맞장구 세 번</li>
+</ul>
+
+<h3>미니게임을 하는 동안 할 수 있는 것</h3>
+<div class="tw"><table>
+<tr><th>붙는 승객</th><th>미니게임이 쓰는 것</th><th>걷기</th><th>시선(승객 읽기)</th><th>자리 찜 <span class="k">F</span></th><th>앉기 <span class="k">E</span></th></tr>
+<tr><td><b>백팩</b></td><td><span class="k">Space</span></td><td>됨</td><td>됨</td><td>됨</td><td>됨. 앉으면 끝</td></tr>
+<tr><td><b>취객</b></td><td><span class="k">A·D</span> 한 판 5초</td><td>한 판 동안 안 됨(지금 그대로)</td><td>됨. 말풍선이 앞을 가림</td><td>됨</td><td>됨</td></tr>
+<tr><td><b>통로 판매</b></td><td>마우스</td><td>됨</td><td>물건에서 눈을 떼야 해서 4~8초 동안 못 읽음</td><td>됨</td><td>됨</td></tr>
+<tr><td><b>냄새나는 승객</b></td><td><span class="k">Space</span></td><td>됨</td><td>됨</td><td>됨</td><td>됨</td></tr>
+<tr><td><b>큰 소리 승객</b></td><td><span class="k">Space</span></td><td>됨</td><td>얼굴이 화면 가운데를 가림(지금 그대로)</td><td>됨</td><td>됨</td></tr>
+</table></div>
+
+<h3>자리가 날 때, 걸어서 떠날 때, Q</h3>
+<div class="tw"><table>
+<tr><th>때</th><th>지금</th><th>바꾼 뒤</th></tr>
+<tr><td><b>정차해 문이 열림</b></td><td>차례가 그대로 옴(환승역 정차 중에는 새로 붙지만 않음)</td><td>차례가 안 옴. 남은 시간은 흐름</td></tr>
+<tr><td><b>눈치 순간이 뜸</b></td><td>둘 다 Space를 쓰고, 특수 승객의 놀이 창이 떠 있으면 그쪽이 먼저 받음</td><td>눈치 순간이 먼저. 특수 승객의 차례와 남은 시간이 멈춤</td></tr>
+<tr><td><b>급정거 예고("손잡이!")</b></td><td>겹칠 수 있음</td><td>예고가 떠 있는 동안 차례를 시작하지 않음</td></tr>
+<tr><td><b>내가 앉음</b></td><td>끝</td><td>그대로</td></tr>
+<tr><td><b>걸어서 떨어짐</b></td><td>한 번 따라오고 두 번째에는 끝</td><td>끝까지 따라옴(예: 취객 "어디 가~"). 냄새나는 승객만 안 따라옴</td></tr>
+<tr><td><b>옆 칸으로 감</b></td><td>끝</td><td>그대로</td></tr>
+<tr><td><b>Q "잠시만요"</b></td><td>백팩이 가방을 앞으로 멤. 문 앞 승객이 비킴. 다른 붙는 승객에게는 따로 정해 둔 효과가 없음</td><td>붙은 백팩에게 안 통함. 문 앞 승객에게는 남김(07-27). 만원인 날 보통 승객을 비키게 하는 것은 그대로</td></tr>
+</table></div>
+
+<h3>앉아 있을 때, 만원인 날, 두 가지가 겹칠 때</h3>
+<div class="tw"><table>
+<tr><th>때</th><th>어떻게</th></tr>
+<tr><td><b>앉아 있을 때</b></td><td><ul><li>붙는 승객은 서 있을 때만 옴(지금 그대로)</li><li>앉은 나에게 오는 유형: 호통치는 어르신, 손발톱, 음식, 스피커, 구경거리의 박수, 도착 직전의 문 앞</li><li>놀이 창이 떠 있는 동안 앉은 배속이 풀림(지금 그대로)</li></ul></td></tr>
+<tr><td><b>만원인 날</b></td><td><ul><li>걸어서 피하기 어려운 날 → 붙는 승객의 미니게임은 걷기를 쓰지 않음</li><li>정차 때는 물결과 씨름하므로 미니게임이 쉼(07-2)</li><li>Q는 보통 승객에게 그대로. 미니게임을 하면서 Q로 길을 내 자리로 갈 수 있음</li></ul></td></tr>
+<tr><td><b>두 가지가 겹칠 때</b></td><td><ul><li>놀이 창은 하나만. 먼저 받는 차례: 눈치 순간 → 도착 직전의 문 앞 → 내가 다가가 시작한 짧은 사건 → 붙는 승객</li><li>뒤로 밀린 것은 멈춰서 기다림</li><li>붙는 승객이 있는 동안 큰 소리 승객, 구경거리, 다툼, 어르신은 시작을 미룸</li></ul></td></tr>
+</table></div>
+
+<h3>25초가 알맞은가</h3>
+<div class="tw"><table>
+<tr><th>캐릭터</th><th>정거장</th><th>서서 가는 통근</th><th>25초의 몫</th></tr>
+<tr><td>한계획</td><td>8</td><td>약 2분 50초</td><td>14%</td></tr>
+<tr><td>오신입</td><td>11</td><td>약 4분</td><td>10%</td></tr>
+<tr><td>유감각</td><td>6</td><td>2분</td><td>21%</td></tr>
+<tr><td>정부장</td><td>15</td><td>약 5분 10초</td><td>8%</td></tr>
+</table></div>
+<ul>
+<li><b>지금 값</b>(배포된 dev에서 확인): 역 사이 달림 14초(도심 10.5초, 한강 22.4초), 정차 7.5초(환승역 10초 또는 13초)</li>
+<li>25초는 역 하나(21.5초)보다 조금 김 → 어디서 붙어도 정차가 한 번 낌. <b>그대로 추천</b></li>
+<li>더 짧으면(15초) 정차가 안 끼는 때가 생겨 쉬는 틈이 없고, 더 길면(35초) 정차가 두 번 끼고 유감각 통근의 29%</li>
+<li>정차를 빼면 미니게임을 하는 시간은 약 17초, 차례는 다섯 번 안팎(지금 틀로 25초를 채우면 일곱 번 안팎)</li>
+<li><b>새</b>: 붙기 시작하는 때를 구간의 15~60%에서 10~35%로 당김 → 정차 앞에 차례가 두 번쯤 들어감</li>
+</ul>
+
+<h3>한 통근에 몇 번</h3>
+<ul>
+<li><b>지금</b>: 통근마다 붙는 뽑기 한 번(열 유형 가운데 하나) + 가방 던지는 승객 한 명 + 따로 뽑는 일곱(빈자리 40%, 누운 승객 30%, 큰 소리 30%, 구경거리·다툼·어르신 20%씩, 바닥에 누운 승객 30%는 퇴근과 주말 밤) → 평균 서너 가지, 많으면 아홉</li>
+<li>선택지일 때는 지나치면 됐지만, 미니게임이 되면 하나하나에 손이 감</li>
+<li><b>새</b>: 한 통근에 놀이 창이 뜨는 만남은 셋까지. 긴 것 하나(붙는 승객) + 짧은 것 둘. 만남 사이는 적어도 한 구간(약 20초). 넘치는 것은 그 통근에서 뺌</li>
+<li>이러면 특수 승객과 엮이는 시간은 한 통근에 길어야 40초쯤(한계획 통근의 23%), 그 가운데 손이 바쁜 시간은 15초쯤</li>
+</ul>
+
+<h2 id="c4">4. 백팩</h2>
+<h3>지금</h3>
+<ul>
+<li>옆에 서서 2.5~4초마다 몸을 돌림. 돌기 1.5초 전에 바늘, 초록은 0.3초. 맞히면 피하고, 못 맞히면 체력 -9와 반걸음 밀림(통틀어 -27까지)</li>
+<li>두 번 피하면 가방을 앞으로 메고 끝. 띠의 "말 걸기"나 Q 한 번으로도 끝</li>
+<li>그래서 붙는 시간은 25초지만, 두 번을 다 피하면 5~8초에 끝남</li>
+</ul>
+<h3>후보 다섯</h3>
+<div class="tw"><table>
+<tr><th>후보</th><th>무엇을 보고 무엇을 누르나</th><th>25초의 흐름</th><th>좋은 점</th><th>걱정</th><th>크기</th></tr>
+<tr><td><b>가. 바늘 멈추기를 이어 가기</b> <span class="st re">기획자 말</span></td><td><ul><li>놀이 창의 바늘이 1.5초에 걸쳐 지나감</li><li>초록(0.3초)에서 <span class="k">Space</span> 한 번</li></ul></td><td><ul><li>달리는 동안 2.5~4초마다</li><li>정차 앞 두 번, 정차 뒤 세 번</li></ul></td><td><ul><li>이미 있음</li><li>키 하나, 걷기와 안 겹침</li></ul></td><td><ul><li>좁은 초록을 맞추려면 차례마다 1초 넘게 창을 봐야 함 → 그동안 승객을 못 읽음</li><li>다섯 번이 똑같음</li><li>막대라서 백팩이 아니어도 되는 놀이</li></ul></td><td>작음</td></tr>
+<tr class="pick"><td><b>나. 숙여서 피하기</b> <span class="st pick">추천</span></td><td><ul><li>놀이 창: 내 머리와 가방. 가방이 노랑(곧 옴) → 초록(지금 숙이면 좋은 때) → 머리 위를 지나감</li><li>칸 안: 그 승객의 어깨가 들썩이고, 내 캐릭터가 실제로 숙임</li><li><span class="k">Space</span>를 누르고 있는 동안 숙임(한 번에 1.2초까지)</li></ul></td><td><ul><li>정차 앞: 느리게 한 번, 보통 한 번</li><li>정차 뒤: 빠르게, 속임, 두 번 연달아</li><li>이어서 세 번이면 끝</li></ul></td><td><ul><li>누르고 있으면 되어 겨냥이 필요 없음 → 승객을 보다가 예고만 알아채도 됨</li><li>돌아가는 가방을 숙여서 피하는 몸짓 그대로이고 화면에서 보임</li><li>일찍 누르면 안전, 늦게 짧게 누르면 덜 가려짐: 실력의 폭이 있음</li></ul></td><td><ul><li>냄새나는 승객의 숨 참기와 키가 같음(Space 누르고 있기). 붙는 승객은 한 통근에 하나라 함께 뜨지는 않음</li><li>속임이 얄밉게 느껴질 수 있음(07-12로 뺄 수 있음)</li></ul></td><td>중간</td></tr>
+<tr><td><b>다. 박자에 맞춰 흔들리기</b></td><td><ul><li>열차가 흔들리는 박자(0.9초)마다 가방이 내 쪽으로 옴</li><li>박자마다 <span class="k">Space</span></li><li>두 번 이어서 놓치면 맞음</li></ul></td><td><ul><li>달리는 동안 이어짐: 정차 앞 6번, 정차 뒤 12번쯤</li><li>정차 뒤에는 박자가 빨라짐</li></ul></td><td><ul><li>박자가 일정해 익으면 창을 안 봐도 됨</li><li>이어 가는 맛</li></ul></td><td><ul><li>17초 동안 스무 번 가까이 누름 → 승객을 읽을 정신이 안 남음</li><li>소리가 없으면 박자를 타기 어려움</li><li>박자 놀이가 이미 네 유형</li></ul></td><td>중간</td></tr>
+<tr><td><b>라. 좌우로 몸 빼기</b></td><td><ul><li>지금의 "방향 피하기" 창: 가운데 머리, 한쪽에서 가방</li><li>오는 쪽의 반대 키 <span class="k">A</span> 또는 <span class="k">D</span> 한 번</li></ul></td><td><ul><li>가와 같음</li></ul></td><td><ul><li>있는 창을 씀</li><li>고르는 맛이 있음</li></ul></td><td><ul><li>창이 떠 있는 1.5초 동안 A·D가 걷기에 안 쓰임 → 3초마다 걸음이 끊김. 자리로 가려는 때와 겹치면 답답함</li><li>손발톱, 음식과 같은 놀이</li></ul></td><td>작음</td></tr>
+<tr><td><b>마. 손잡이로 버티기</b></td><td><ul><li>가방이 밀고 들어올 때 손잡이(<span class="k">Shift</span>, 마우스 오른쪽)를 잡고 있으면 안 밀림</li><li>잡고 있는 동안 팔 힘 게이지가 줄고, 놓으면 다시 참</li></ul></td><td><ul><li>가와 같음</li></ul></td><td><ul><li>새 키가 없음</li><li>급정거 때 쓰는 조작을 같이 익힘</li></ul></td><td><ul><li>손잡이는 좌석 앞 줄과 문 옆 기둥에서만 잡힘 → 통로 가운데서는 못 함</li><li>지금도 손잡이를 잡으면 덜 밀려서 새 놀이로 안 느껴짐</li><li>냄새나는 승객의 숨 참기와 같은 꼴(누르고 있기와 게이지)</li></ul></td><td>중간</td></tr>
+</table></div>
+<p class="note"><b>버린 안</b>: 바닥에 가방이 쓸고 갈 자리를 그리고 걸어서 그 밖으로 나가기. 좌석 앞자리를 떠나야 하고, 붐비는 칸에서는 부딪혀 민폐가 오르고, 만원인 날에는 할 수 없어서 뺌.</p>
+
+<h3>시안: 추천안 "숙여서 피하기"</h3>
+<figure class="shot1"><svg class="gm" viewBox="0 0 1280 720" role="img" aria-label="추천안 시안"><image href="img/mgd_bp_run.jpg" width="1280" height="720"/>
+<path d="M612 468Q545 250 418 372" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M418 372l34-10M418 372l8-34" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<path d="M508 508L598 420L648 438L652 566L604 676L548 640Z" fill="none" stroke="#F2B705" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="640" cy="358" r="30" fill="none" stroke="#F2B705" stroke-width="4"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="584">가방이 온다!</text><text class="sm" x="310" y="612">이어서</text><circle cx="386" cy="605" r="8" fill="#18b25a"/><circle cx="408" cy="605" r="8" fill="#18b25a"/><circle cx="430" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M478 592H740" stroke="#fff" stroke-opacity=".22" stroke-width="4"/><circle cx="604" cy="604" r="16" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><circle cx="598" cy="602" r="2.2" fill="#1f2a44"/><circle cx="610" cy="602" r="2.2" fill="#1f2a44"/><path d="M596 574l8 7 8-7M596 564l8 7 8-7" stroke="#fff" stroke-width="3" fill="none"/>
+<rect x="664" y="570" width="38" height="42" rx="9" fill="#18b25a" stroke="#fff" stroke-width="3"/><path d="M710 580h16M710 592h24M710 604h14" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+<rect class="kb" x="756" y="570" width="76" height="34" rx="8"/><text class="kk" x="794" y="594" text-anchor="middle">Space</text><text class="sm" x="842" y="594">누르고 있기</text>
+<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="455" height="4" rx="2" fill="#fff"/>
+<path class="ntl" d="M830 452L655 500"/><rect class="ntb" x="830" y="420" width="424" height="44" rx="10"/><text class="nt" x="846" y="451">① 예고: 어깨가 들썩, 가방에 테두리</text>
+<path class="ntl" d="M400 272L470 318"/><rect class="ntb" x="26" y="250" width="374" height="44" rx="10"/><text class="nt" x="42" y="281">② 가방이 머리 위를 지나감</text>
+<path class="ntl" d="M520 538L560 560"/><rect class="ntb" x="290" y="494" width="462" height="44" rx="10"/><text class="nt" x="306" y="525">③ Space를 누르고 있는 동안 숙임</text>
+<path class="ntl" d="M360 632L392 614"/><rect class="ntb" x="290" y="632" width="346" height="38" rx="10"/><text class="nt" x="306" y="659">④ 이어서 세 번이면 끝</text>
+<path class="ntl" d="M860 272L668 346"/><rect class="ntb" x="860" y="250" width="394" height="44" rx="10"/><text class="nt" x="876" y="281">⑤ 가운데 점의 예고 고리(07-14)</text>
+</svg><figcaption>바탕은 dev에서 백팩이 붙은 화면(선택지 띠와 지금의 놀이 창은 지우고 찍음). 그 위에 바꿀 것을 그림. 분홍 테두리 글은 이 문서의 설명. 놀이 창의 가방이 <b>초록일 때가 숙이기 좋은 때</b>("초록은 지금 하면 좋은 때"를 지킴)</figcaption></figure>
+<h3>시안: 나머지 후보</h3>
+<div class="shots">
+<figure><svg class="gm" viewBox="240 300 800 420" role="img" aria-label="가안"><image href="img/mgd_bp_run.jpg" width="1280" height="720"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="594">가방이 돈다!</text>
+<rect x="500" y="576" width="280" height="26" rx="13" fill="#333a44"/><rect x="668" y="576" width="56" height="26" fill="#18b25a"/><rect x="624" y="570" width="5" height="38" fill="#fff"/>
+<rect class="kb" x="796" y="572" width="76" height="34" rx="8"/><text class="kk" x="834" y="596" text-anchor="middle">Space</text>
+<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="455" height="4" rx="2" fill="#fff"/>
+</svg><figcaption><b>가. 바늘 멈추기를 이어 가기</b>: 지금의 창 그대로. 띠만 없어짐</figcaption></figure>
+<figure><svg class="gm" viewBox="240 300 800 420" role="img" aria-label="다안"><image href="img/mgd_bp_run.jpg" width="1280" height="720"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="584">흔들림에 맞춰</text><text class="sm" x="310" y="612">이어서 7</text>
+<circle cx="530" cy="590" r="13" fill="#fff"/><circle cx="586" cy="590" r="13" fill="#fff"/><circle cx="642" cy="590" r="13" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="642" cy="590" r="21" fill="none" stroke="#F2B705" stroke-width="3.5"/><circle cx="698" cy="590" r="13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.5"/><circle cx="754" cy="590" r="13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.5"/>
+<rect class="kb" x="796" y="572" width="76" height="34" rx="8"/><text class="kk" x="834" y="596" text-anchor="middle">Space</text>
+<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="455" height="4" rx="2" fill="#fff"/>
+</svg><figcaption><b>다. 박자에 맞춰 흔들리기</b>: 노란 고리가 원에 겹칠 때마다 Space</figcaption></figure>
+<figure><svg class="gm" viewBox="240 300 800 420" role="img" aria-label="라안"><image href="img/mgd_bp_run.jpg" width="1280" height="720"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="594">가방이 온다!</text>
+<path d="M500 590H780" stroke="#fff" stroke-opacity=".22" stroke-width="4"/><circle cx="640" cy="590" r="16" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><circle cx="634" cy="588" r="2.2" fill="#1f2a44"/><circle cx="646" cy="588" r="2.2" fill="#1f2a44"/>
+<rect x="716" y="570" width="36" height="40" rx="9" fill="#F28C28" stroke="#1f2a44" stroke-width="3"/><path d="M760 580h16M760 592h22M760 604h14" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+<rect x="800" y="572" width="40" height="34" rx="8" fill="#F2B705"/><text class="kk" x="820" y="596" text-anchor="middle">A</text><rect class="kb" x="848" y="572" width="40" height="34" rx="8"/><text class="kk" x="868" y="596" text-anchor="middle">D</text>
+<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="455" height="4" rx="2" fill="#fff"/>
+</svg><figcaption><b>라. 좌우로 몸 빼기</b>: 가방이 오는 쪽의 반대 키. 그동안 A·D로 걷지 못함</figcaption></figure>
+<figure><svg class="gm" viewBox="240 300 800 420" role="img" aria-label="마안"><image href="img/mgd_bp_run.jpg" width="1280" height="720"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="584">가방이 민다!</text><text class="sm" x="310" y="612">팔 힘</text>
+<rect x="500" y="576" width="280" height="26" rx="13" fill="#333a44"/><rect x="500" y="576" width="170" height="26" rx="13" fill="#7FB7E8"/>
+<rect class="kb" x="796" y="572" width="70" height="34" rx="8"/><text class="kk" x="831" y="596" text-anchor="middle">Shift</text><text class="sm" x="874" y="596">잡고 있기</text>
+<rect x="306" y="616" width="668" height="4" rx="2" fill="#fff" fill-opacity=".25"/><rect x="306" y="616" width="455" height="4" rx="2" fill="#fff"/>
+</svg><figcaption><b>마. 손잡이로 버티기</b>: 잡고 있는 동안 팔 힘이 줄어듦</figcaption></figure>
+</div>
+
+<h3>추천안의 25초 (달린 지 7초에 붙었을 때)</h3>
+<div class="tw"><table>
+<tr><th>초</th><th>화면</th><th>내가 하는 일</th></tr>
+<tr><td>0</td><td>백팩이 옆에 섬. 놀이 창 "가방이 온다!"</td><td>-</td></tr>
+<tr><td>1.5 ~ 2.9</td><td>첫 번째. 어깨가 들썩, 창의 가방이 노랑 → 초록 → 휙 (예고 1.4초, 느림)</td><td>초록일 때 Space를 누르고 있음. 지나가면 뗌</td></tr>
+<tr><td>4.2 ~ 5.3</td><td>두 번째 (예고 1.1초)</td><td>같음</td></tr>
+<tr><td>5.7 ~ 7</td><td>"곧 정차합니다. 손잡이!"</td><td>손잡이. 가방은 안 옴</td></tr>
+<tr><td>7 ~ 14.5</td><td>정차. 문이 열림. 놀이 창 "정차 중: 가방이 멈춤"</td><td>승객 읽기, 눈치 순간. 앉으면 끝</td></tr>
+<tr><td>14.5 ~ 16</td><td>"출발합니다. 손잡이!"</td><td>손잡이</td></tr>
+<tr><td>16.5 ~ 17.4</td><td>세 번째 (예고 0.9초, 빠름)</td><td>앞의 둘을 피했으면 여기서 세 번째: 가방을 앞으로 메고 끝</td></tr>
+<tr><td>19.0</td><td>속임: 어깨가 들썩이고 노랑이 떴다가 꺼짐. 가방은 안 옴</td><td>노랑에 숙이고 계속 누르고 있었으면 다음 것을 맞음(일어난 뒤 0.6초는 못 숙임). 바로 뗐으면 괜찮음</td></tr>
+<tr><td>19.6 ~ 20.5</td><td>네 번째. 속임이 꺼지자마자 예고</td><td>초록을 보고 숙임</td></tr>
+<tr><td>22.3 ~ 23.9</td><td>다섯 번째: 두 번 연달아(0.7초 사이)</td><td>한 번 길게 누르고 있으면 둘 다 넘김</td></tr>
+<tr><td>25</td><td>남은 시간 끝. 그 승객이 한 걸음 물러남</td><td>-</td></tr>
+</table></div>
+<h3>추천안의 값</h3>
+<div class="tw"><table>
+<tr><th>무엇</th><th>값</th><th>지금 / 새</th></tr>
+<tr><td>붙는 시간</td><td>25초</td><td>지금</td></tr>
+<tr><td>맞았을 때</td><td>체력 -9와 반걸음 밀림. 세 번(-27)까지</td><td>지금</td></tr>
+<tr><td>물리쳤을 때</td><td>+10P, 가방을 앞으로 멤</td><td>포인트는 새(지금은 없음)</td></tr>
+<tr><td>예고에서 가방이 지나가기까지</td><td>1.4초 → 1.1초 → 0.9초(정차 뒤)</td><td>새. 지금 바늘은 1.5초</td></tr>
+<tr><td>초록(숙이기 좋은 때)</td><td>지나가기 0.45초 전부터</td><td>새. 지금 초록은 0.3초 동안만</td></tr>
+<tr><td>숙임</td><td>누르고 있는 동안. 한 번에 1.2초까지, 일어난 뒤 0.6초는 못 숙임</td><td>새</td></tr>
+<tr><td>차례 사이</td><td>적어도 1.5초</td><td>새. 지금은 2.5~4초마다</td></tr>
+<tr><td>물리치는 조건</td><td>이어서 세 번 피함</td><td>새. 지금은 합쳐서 두 번</td></tr>
+<tr><td>속임, 두 번 연달아</td><td>정차 뒤에 한 번씩</td><td>새</td></tr>
+</table></div>
+
+<h3 id="play">해 보기</h3>
+<p class="note">이 문서 안에서만 도는 그림입니다(게임 코드가 아님). 값은 위 표와 같습니다. <b>Space</b>를 누르고 있으면 숙입니다. 위쪽 승객의 머리 위에 "(짐을 챙긴다)"가 잠깐 뜨면 <b>F</b>: 미니게임을 하면서 승객을 얼마나 볼 수 있는지 가늠하는 용도입니다. 정차 중에 자리가 나면 <b>E</b>로 앉아 벗어납니다(판마다 날 때도 있고 안 날 때도 있음). 숙이는 동안 위쪽이 어두워지는 것(07-13)과 속임(07-12)도 들어 있습니다. 가안과 다안으로 바꿔 견줄 수 있습니다. <b>"25초 끝까지"</b>를 켜면 일찍 끝나지 않고, 세 번 맞기 전에 25초를 버티면 이깁니다(07-11).</p>
+<div class="play" id="pl">
+<div class="bar2">
+<label><input type="radio" name="plm" value="duck" checked> 나. 숙여서 피하기(추천)</label>
+<label><input type="radio" name="plm" value="needle"> 가. 바늘 멈추기</label>
+<label><input type="radio" name="plm" value="beat"> 다. 박자에 맞춰</label>
+<label><input type="checkbox" id="plclue" checked> 승객 단서도 같이 보기(F)</label>
+<label><input type="checkbox" id="plfull"> 25초 끝까지(07-11)</label>
+<button type="button" id="plgo">시작</button>
+</div>
+<canvas id="plc" width="960" height="540" tabindex="0" aria-label="백팩 미니게임 해 보기"></canvas>
+<p id="plres">시작 단추를 누르거나 그림을 누르면 25초가 시작됩니다. Enter로도 다시 시작합니다.</p>
+</div>
+
+<h2 id="c5">5. 나머지 열여덟 유형</h2>
+<h3>한눈에</h3>
+<p class="note">끝 칸의 낱말은 기획자의 말 "회피하거나 물리치거나 승리하거나"에 맞춘 것: <b>피하기</b>(안 맞고 넘김) · <b>물리치기</b>(그 승객이 그만두거나 떠남) · <b>이기기</b>(다투던 자리를 차지함). 값은 따로 적지 않으면 지금 값 그대로.</p>
+<div class="tw"><table>
+<tr><th>유형</th><th>판정</th><th>미니게임과 키</th><th>길이</th><th>끝</th><th>바뀌는 것</th></tr>
+<tr><td><b>2. 취객</b></td><td><span class="st part">고침</span></td><td>균형 잡기 <span class="k">A·D</span></td><td>길게: 25초에 세 판까지</td><td><ul><li>이기기: 한 판 이기면 반대쪽으로 떠남 +10P</li><li>지면 -6과 밀림</li></ul></td><td><ul><li>띠(받아 주기, 버티기, 옮기기) 없앰</li><li>끝까지 따라옴. 정차 중에는 안 기댐</li><li>가운데에 머물 시간 2초 → 2.5초</li></ul></td></tr>
+<tr><td><b>3. 토하는 취객</b></td><td><span class="st ok">그대로</span></td><td>박자 맞추기 <span class="k">Space 세 번</span></td><td>짧게: 2초</td><td><ul><li>물리치기: 등을 두드려 안 토함 +5P</li><li>피하기: 한 걸음 밖으로</li><li>못 하면 -12</li></ul></td><td>-</td></tr>
+<tr><td><b>4. 통로 판매</b></td><td><span class="st part">고침</span></td><td>시선 돌리기 <span class="k">마우스</span> + <span class="k">E</span> 사기</td><td>짧게: 8초</td><td><ul><li>피하기: "다음 분~" +10P</li><li>사기: 10P 내고 체력 +8</li><li>못 하면 8초 내내 막히고 밀 때마다 -5</li></ul></td><td><ul><li>띠 없앰. 사기는 E</li><li>따라 들어오기 두 번 → 한 번, 떼는 시간 3초 → 2.5초</li></ul></td></tr>
+<tr><td><b>5. 냄새나는 승객</b></td><td><span class="st part">고침</span></td><td>숨 참기 <span class="k">Space 누르고 있기</span></td><td>길게: 25초</td><td><ul><li>피하기: 두 칸 밖으로 걸어 나감</li><li>버티면 곁 승객이 떠나 자리가 남</li><li>숨이 터지면 -8, 곁에서는 초당 -1.5</li></ul></td><td><ul><li>띠(옮기기) 없앰</li><li>안 따라옴</li><li>숨이 터질 때 붉은 번쩍과 숫자</li></ul></td></tr>
+<tr><td><b>6. 큰 소리 승객</b></td><td><span class="st pick">바꿈</span></td><td>말끝 맞장구 <span class="k">Space</span></td><td>길게: 15초</td><td><ul><li>피하기: 눈을 안 마주치면 안 붙음(그대로)</li><li>물리치기: 세 번 맞추면 떠남 +10P</li><li>틀리면 민폐 +5(새). 붙어 있는 동안 체력 초당 -0.8, 민폐 초당 +0.8</li></ul></td><td><ul><li>시선 돌리기 → 맞장구</li><li>띠(맞장구, 옮기기) 없앰</li></ul></td></tr>
+<tr><td><b>7. 가방 던지는 승객</b></td><td><span class="st part">고침</span></td><td>원 맞추기 <span class="k">Space</span>, 가방이 놓이면 눈치 순간</td><td>짧게</td><td><ul><li>이기기: 쳐내면 그 자리가 4초 동안 내 것 +5P(새)</li><li>눈치 순간을 이기면 가방을 건네고 앉음</li><li>못 치면 -9</li></ul></td><td><ul><li>띠(가방을 건네고 앉기, 양보, 그래도 앉기) 없앰</li></ul></td></tr>
+<tr><td><b>8. 이유 있는 빈자리</b></td><td><span class="st ok">그대로</span></td><td>번갈아 누르기 <span class="k">E 길게 → A·D 여섯 번</span></td><td>짧게. 제한 없음</td><td><ul><li>이기기: 닦고 앉음 +10P</li><li>모르고 앉으면 -12, 민폐 +8</li></ul></td><td>-</td></tr>
+<tr><td><b>9. 좌석에 누운 승객</b></td><td><span class="st part">고침</span></td><td>누르다 떼기 <span class="k">Space</span></td><td>짧게: 1.6초</td><td><ul><li>물리치기: 세 칸이 빔 +10P</li><li>실패하면 민폐 +8, 다시 못 함</li></ul></td><td><ul><li>E로 여는 띠 없앰: Space면 바로 겉옷, E는 발치에 앉기</li><li>눈치 주기, 한마디 없앰</li></ul></td></tr>
+<tr><td><b>10. 통로 바닥에 누운 승객</b></td><td><span class="st pick">바꿈</span></td><td>걷다 멈추기 <span class="k">W</span></td><td>짧게: 3~4초</td><td><ul><li>피하기: 지나감 +5P(새)</li><li>밟으면 민폐 +12, 체력 -6, 일어나 취객으로 붙음</li><li>E로 깨우기, 좌석 앞으로 돌아가기는 그대로</li></ul></td><td><ul><li>박자 맞추기 → 걷다 멈추기</li></ul></td></tr>
+<tr><td><b>11. 구경거리 승객</b></td><td><span class="st ok">그대로</span></td><td>박수 <span class="k">Space 세 번</span></td><td>짧게: 6초</td><td><ul><li>피하기: 통로 가운데에서 비켜섬</li><li>박수 +5P. 통로 가운데면 -5</li></ul></td><td>-</td></tr>
+<tr><td><b>12. 승객끼리 다툼</b></td><td><span class="st ok">그대로</span></td><td>번갈아 누르기 <span class="k">A·D 열네 번</span></td><td>가운데: 4초(다툼은 17초)</td><td><ul><li>물리치기: 말리면 +10P</li><li>실패하면 3초 휘말림, -15, 민폐 +15</li><li>피하기: 두 칸 밖. 알리기 +5P</li></ul></td><td>- (알리기는 띠가 아니라 칸 끝까지 걸어가 E라서 남김)</td></tr>
+<tr><td><b>13. 호통치는 어르신</b></td><td><span class="st part">고침</span></td><td>눈 감고 버티기 <span class="k">S 누르고 있기</span></td><td>가운데: 8초씩 세 번까지</td><td><ul><li>피하기: 속이면 +10P</li><li>양보: +8P와 사탕(체력 +2)</li><li>호통: 민폐 +9, 체력 -5. 들키면 민폐 +18</li></ul></td><td><ul><li>띠 없앰: 들여다보기 전에 E로 일어나면 양보</li><li>버티기 없앰</li></ul></td></tr>
+<tr><td><b>14. 자전거를 끌고 탄 승객</b></td><td><span class="st ok">그대로</span></td><td>누르고 버티기 <span class="k">E 2초</span></td><td>짧게: 2.6초</td><td><ul><li>피하기: 핸들을 잡아 줌 +10P</li><li>못 하면 -8과 밀림</li></ul></td><td>-</td></tr>
+<tr><td><b>15. 손발톱 깎는 승객</b></td><td><span class="st part">고침</span></td><td>방향 피하기 <span class="k">A 또는 D</span></td><td>가운데: 옆에 앉아 있는 동안 3~5초마다</td><td><ul><li>피하기 → 이어서 세 번이면 물리치기 +10P(새)</li><li>맞으면 -3, 회복이 2초 끊김</li></ul></td><td><ul><li>이어서 세 번 피하면 그만 깎음</li></ul></td></tr>
+<tr><td><b>16. 손잡이에서 운동하는 승객</b></td><td><span class="st ok">그대로</span></td><td>박자 맞추기 <span class="k">Space 세 번</span></td><td>짧게: 2초. 곁에 있으면 2초 쉬고 다시</td><td><ul><li>피하기 +5P(새)</li><li>맞으면 -3과 밀림</li></ul></td><td>-</td></tr>
+<tr><td><b>17. 음식 먹는 승객</b></td><td><span class="st ok">그대로</span></td><td>방향 피하기 <span class="k">A 또는 D</span></td><td>짧게: 1.5초(덜컹할 때만)</td><td><ul><li>피하기 +5P(새)</li><li>맞으면 -5. 드물게 나눠 주면 체력 +5</li></ul></td><td>-</td></tr>
+<tr><td><b>18. 스피커로 영상 보는 승객</b></td><td><span class="st part">고침</span></td><td>노려보기 <span class="k">마우스 3초</span></td><td>짧게</td><td><ul><li>물리치기: 소리를 끔 +10P(새)</li></ul></td><td><ul><li>뻔뻔한 승객도 한 번 더 노려보면 끔</li></ul></td></tr>
+<tr><td><b>19. 문 앞에서 안 비키는 승객</b></td><td><span class="st part">고침</span></td><td>번갈아 누르기 <span class="k">A·D 여섯 번</span></td><td>짧게: 4초</td><td><ul><li>물리치기: 비키게 하고 제때 내림 +5P(새)</li><li>못 하면 민폐 +8, 체력 -3</li></ul></td><td><ul><li>Q는 남기되 대기 시간을 같이 씀</li></ul></td></tr>
+</table></div>
+<ul>
+<li><b>그대로 7</b>: 토하는 취객, 이유 있는 빈자리, 구경거리 승객, 승객끼리 다툼, 자전거, 손잡이에서 운동하는 승객, 음식 먹는 승객</li>
+<li><b>고침 9</b>: 취객, 통로 판매, 냄새나는 승객, 가방 던지는 승객, 좌석에 누운 승객, 호통치는 어르신, 손발톱, 스피커, 문 앞</li>
+<li><b>바꿈 2</b>: 큰 소리 승객, 통로 바닥에 누운 승객 (백팩까지 셋)</li>
+<li>"+5P(새)", "+10P(새)"는 07-7을 승인할 때의 값</li>
+</ul>
+
+<h3>길게 이어지는 것과 짧은 사건</h3>
+<div class="tw"><table>
+<tr><th>나눔</th><th>유형</th><th>까닭</th></tr>
+<tr><td><b>길게</b>(붙어 있는 내내 차례가 옴)</td><td>백팩 25초, 취객 25초, 냄새나는 승객 25초, 큰 소리 승객 15초</td><td>나를 따라와 붙는 승객. 기획자 말 "일정 시간 동안 계속 방해"가 맞는 유형</td></tr>
+<tr><td><b>가운데</b>(내가 그 자리에 있는 동안만 되풀이)</td><td>손발톱, 손잡이에서 운동하는 승객, 호통치는 어르신, 승객끼리 다툼</td><td>자리를 뜨면 끝남. 그 자리에 머무는 값</td></tr>
+<tr><td><b>짧게</b>(한 번, 2~8초)</td><td>토하는 취객, 통로 판매, 가방 던지는 승객, 이유 있는 빈자리, 좌석에 누운 승객, 통로 바닥에 누운 승객, 구경거리 승객, 자전거, 음식, 스피커, 문 앞</td><td>자리나 길을 막는 승객. 한 번 넘기면 되는 일을 25초로 늘리면 읽고 앉기를 막기만 함</td></tr>
+</table></div>
+
+<h3>손맛이 고르게 퍼졌나</h3>
+<div class="tw"><table>
+<tr><th>손맛</th><th>키</th><th>유형 (바꾼 뒤)</th></tr>
+<tr><td>때맞춰 누르고 있기</td><td><span class="k">Space</span></td><td>백팩</td></tr>
+<tr><td>누르고 있어 가운데에 맞추기</td><td><span class="k">A·D</span></td><td>취객</td></tr>
+<tr><td>박자에 맞춰 세 번</td><td><span class="k">Space</span></td><td>토하는 취객, 구경거리 승객, 손잡이에서 운동하는 승객</td></tr>
+<tr><td>말이 끝나는 때 한 번</td><td><span class="k">Space</span></td><td>큰 소리 승객</td></tr>
+<tr><td>원이 겹칠 때 한 번</td><td><span class="k">Space</span></td><td>가방 던지는 승객</td></tr>
+<tr><td>숨 아껴 쓰기(누르고 있기와 게이지)</td><td><span class="k">Space</span></td><td>냄새나는 승객</td></tr>
+<tr><td>누르다 초록에서 떼기</td><td><span class="k">Space</span></td><td>좌석에 누운 승객</td></tr>
+<tr><td>번갈아 누르기</td><td><span class="k">A·D</span></td><td>이유 있는 빈자리, 승객끼리 다툼, 문 앞</td></tr>
+<tr><td>오는 쪽의 반대로 한 번</td><td><span class="k">A 또는 D</span></td><td>손발톱, 음식</td></tr>
+<tr><td>걷다 멈추기</td><td><span class="k">W</span></td><td>통로 바닥에 누운 승객</td></tr>
+<tr><td>눈 감고 버티기</td><td><span class="k">S</span></td><td>호통치는 어르신</td></tr>
+<tr><td>누르고 버티기</td><td><span class="k">E</span></td><td>자전거</td></tr>
+<tr><td>시선 떼기</td><td>마우스</td><td>통로 판매</td></tr>
+<tr><td>시선 고정</td><td>마우스</td><td>스피커</td></tr>
+</table></div>
+<ul>
+<li>손맛 12가지 → 14가지. "때맞춰 한 번 누르기"(바늘, 원, 박자)는 여섯 유형 → 다섯 유형</li>
+<li>같은 놀이가 가장 많이 겹치는 것: 박자 넷 → 셋, 시선 돌리기 둘 → 하나</li>
+<li>마우스를 쓰는 유형 셋 → 둘</li>
+<li><b>남는 겹침</b>: 박자 셋, 번갈아 누르기 셋, 방향 피하기 둘. Space를 쓰는 유형이 여덟(누르는 법은 여섯 가지)</li>
+</ul>
+
+<h3>바꾸는 둘과 통로 판매</h3>
+<div class="shots">
+<figure><svg class="gm" viewBox="190 150 900 506" role="img" aria-label="큰 소리 승객 시안"><image href="img/mgd_loud.jpg" width="1280" height="720"/>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="584">맞장구</text><text class="sm" x="310" y="612">맞춤</text><circle cx="372" cy="605" r="8" fill="#18b25a"/><circle cx="394" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="416" cy="605" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+<rect x="470" y="566" width="320" height="42" rx="21" fill="#fff"/><rect x="738" y="566" width="52" height="42" rx="21" fill="#18b25a"/><text class="kk" x="490" y="594">우리 부장이 말이야…</text><rect x="708" y="560" width="5" height="54" fill="#1f2a44"/>
+<rect class="kb" x="806" y="570" width="76" height="34" rx="8"/><text class="kk" x="844" y="594" text-anchor="middle">Space</text>
+<rect class="ntb" x="640" y="300" width="436" height="44" rx="10"/><text class="nt" x="656" y="331">한마디가 끝날 때 Space: "네네…"</text>
+<rect class="ntb" x="640" y="356" width="436" height="44" rx="10"/><text class="nt" x="656" y="387">세 번이면 "말이 통하네!" 하고 떠남</text>
+</svg><figcaption><b>큰 소리 승객: 말끝 맞장구</b>(그림). 말풍선에 글자가 차오르고, 끝의 초록에서 Space</figcaption></figure>
+<figure><svg class="gm" viewBox="190 150 900 506" role="img" aria-label="통로 바닥에 누운 승객 시안"><image href="img/mgd_floor.jpg" width="1280" height="720"/>
+<ellipse cx="668" cy="420" rx="76" ry="72" fill="none" stroke="#ff5a4d" stroke-width="6"/><rect x="748" y="338" width="204" height="44" rx="12" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><text class="kk" x="764" y="368" style="font-size:23px">으음… (뒤척)</text>
+<rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="594">살금살금</text>
+<rect x="470" y="576" width="250" height="26" rx="13" fill="#333a44"/><rect x="470" y="576" width="118" height="26" rx="13" fill="#7FB7E8"/><circle cx="756" cy="589" r="17" fill="#E5484D" stroke="#fff" stroke-width="3"/>
+<rect class="kb" x="796" y="572" width="44" height="34" rx="8"/><text class="kk" x="818" y="596" text-anchor="middle">W</text><text class="sm" x="850" y="596">떼고 기다림</text>
+<rect class="ntb" x="600" y="230" width="464" height="44" rx="10"/><text class="nt" x="616" y="261">빨강일 때 걷고 있으면 밟음</text>
+<rect class="ntb" x="290" y="490" width="414" height="44" rx="10"/><text class="nt" x="306" y="521">초록일 때 W를 눌러 걸음</text>
+</svg><figcaption><b>통로 바닥에 누운 승객: 걷다 멈추기</b>(그림). 파란 줄이 다 차면 넘어간 것</figcaption></figure>
+<figure><svg class="gm" viewBox="190 150 900 506" role="img" aria-label="통로 판매 시안"><image href="img/mgd_vend.jpg" width="1280" height="720"/>
+<rect x="606" y="322" width="68" height="52" rx="9" fill="#F5C400" stroke="#1f2a44" stroke-width="3"/><text class="kk" x="640" y="356" text-anchor="middle">물건</text>
+<path d="M640 358H790" stroke="#fff" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/><circle cx="796" cy="358" r="8" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/>
+<rect class="win" x="290" y="540" width="700" height="88" rx="14"/><text class="y" x="310" y="578">시선 돌리기</text>
+<rect x="500" y="558" width="280" height="24" rx="12" fill="#333a44"/><rect x="500" y="558" width="112" height="24" rx="12" fill="#7FB7E8"/><text class="sm" x="500" y="612">물건에서 2.5초 떼기</text>
+<rect class="kb" x="806" y="554" width="40" height="34" rx="8"/><text class="kk" x="826" y="578" text-anchor="middle">E</text><text class="sm" x="856" y="578">사기</text><text class="sm" x="806" y="612">10P → 체력 +8</text>
+<rect class="ntb" x="808" y="300" width="268" height="44" rx="10"/><text class="nt" x="824" y="331">가운데 점을 뗀 곳</text>
+</svg><figcaption><b>통로 판매: 시선 돌리기는 그대로, 사기는 E 하나로</b>(그림). 노란 "물건"과 점선은 설명용</figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th>유형</th><th>지금</th><th>바꾼 뒤 (새 값은 가정값)</th></tr>
+<tr><td><b>큰 소리 승객</b></td><td><ul><li>붙으면 얼굴이 화면 가운데를 가림. 가운데 점을 얼굴에서 3초 떼면 떨어짐. 얼굴이 두 번 따라 들어옴</li><li>띠: 맞장구(붙는 시간 절반) / 옮기기</li></ul></td><td><ul><li>붙기 전은 그대로: 붉은 눈이 나를 볼 때 1초 마주치면 붙음. 안 보거나 R(휴대폰 보기)이면 지나감</li><li>붙으면 한마디씩 함(한마디 2.2~3초). 말풍선에 글자가 차오르고 끝의 0.4초가 초록</li><li>초록에서 Space: "(네네…)". 세 번 맞추면 "역시 말이 통하네!" 하고 떠남 +10P</li><li>말하는 도중에 누르면 "어디서 말을 끊어!" 민폐 +5</li><li>15초에 다섯 마디쯤. 빠르면 8초에 끝</li></ul></td></tr>
+<tr><td><b>통로 바닥에 누운 승객</b></td><td><ul><li>몸 곁에 가면 걸음이 느려지고 박자 창. Space 두 번(0.8초 간격)이면 넘어감</li></ul></td><td><ul><li>몸 곁에 가면 걸음이 느려짐(그대로). 걸은 만큼 파란 줄이 차고, 다 차면 넘어감(걷기만 하면 약 2.5초)</li><li>그 승객이 1.6~2.4초마다 뒤척임: "으음…"과 노랑 0.5초 → 빨강 0.6초</li><li>빨강일 때 걷고 있으면 밟음. 키에서 손을 떼고 있으면 됨</li><li>건너는 동안 한두 번 멈추게 됨</li><li>만원인 날에는 안 나옴(지금도 사람에 가려 잘 안 보임)</li></ul></td></tr>
+<tr><td><b>통로 판매</b></td><td><ul><li>물건에서 가운데 점을 1초 떼면 물건이 따라 들어옴(두 번). 그 뒤 3초 이어서 떼면 성공. 가장 빨라도 6초, 제한 8초</li><li>띠: 사기 / 거절 / 고개 돌리기</li></ul></td><td><ul><li>따라 들어오는 것은 한 번. 그 뒤 2.5초 이어서 떼면 성공 → 가장 빠르면 4초</li><li>사고 싶으면 E: 10P 내고 체력 +8, 바로 지나감(지금 값)</li><li>"물건이 시선을 따라 들어온다"는 12월 21일 결정은 그대로</li></ul></td></tr>
+<tr><td><b>가방 던지는 승객</b></td><td><ul><li>던지는 길에 서 있으면 원 맞추기. 길 밖이면 가방이 자리에 놓임</li><li>놓인 자리 앞에 서면 띠: 가방을 건네고 앉기 / 양보. 뻔뻔한 주인이면 "제가 먼저 맡았는데요?" → 그래도 앉기(민폐 +3) / 양보</li></ul></td><td><ul><li>원 맞추기는 그대로</li><li>가방이 놓인 자리 앞에서 E(앉기)를 누르면 가방 주인과 눈치 순간(본편의 자리 다툼). 이기면 가방을 건네고 앉고, 지면 주인이 앉음</li><li>뻔뻔한 주인은 눈치 순간의 바늘이 빠름(본편 규칙 그대로)</li><li>양보하려면 E를 안 누르면 됨</li></ul></td></tr>
+</table></div>
+
+<h3>없어지는 선택지와 거기 있던 것이 간 곳</h3>
+<div class="tw"><table>
+<tr><th>유형</th><th>없어지는 선택지</th><th>거기 있던 것</th><th>간 곳</th></tr>
+<tr><td><b>백팩</b></td><td>말 걸기</td><td>소심하거나 보통이면 가방을 앞으로 멤. 뻔뻔하면 민폐 +3</td><td>이어서 세 번 피하면 스스로 알아채고 앞으로 멤(성격과 상관없음)</td></tr>
+<tr><td><b>백팩, 취객</b></td><td>버티기</td><td>밀림 절반</td><td>손잡이(Shift, 마우스 오른쪽). 지금도 밀림의 65%를 막음</td></tr>
+<tr><td><b>백팩, 취객, 냄새, 큰 소리</b></td><td>옮기기</td><td>저절로 몇 걸음 걸어 떨어짐</td><td>없어짐. 직접 걸을 수는 있지만 따라옴(냄새나는 승객은 안 따라옴)</td></tr>
+<tr><td><b>백팩</b></td><td>Q "잠시만요"</td><td>가방을 앞으로 멤</td><td>붙은 백팩에게는 안 통함</td></tr>
+<tr><td><b>취객</b></td><td>받아 주기</td><td>+3P, 붙는 시간 절반</td><td>없어짐. 포인트는 균형 잡기 +10P 하나로</td></tr>
+<tr><td><b>통로 판매</b></td><td>사기</td><td>10P 내고 체력 +8</td><td>놀이 창의 E 키(07-16)</td></tr>
+<tr><td><b>통로 판매</b></td><td>거절, 고개 돌리기</td><td>거절하면 85%는 지나감. 고개를 돌리면 8초 기다림</td><td>시선 돌리기가 그 일을 함</td></tr>
+<tr><td><b>큰 소리 승객</b></td><td>맞장구</td><td>남은 시간 절반</td><td>미니게임이 됨: 세 번 맞추면 떠남</td></tr>
+<tr><td><b>가방 던지는 승객</b></td><td>가방을 건네고 앉기, 그래도 앉기, 양보</td><td>성격에 따라 물러나거나 버팀. 그래도 앉으면 민폐 +3</td><td>눈치 순간. 양보는 E를 안 누르면 됨</td></tr>
+<tr><td><b>좌석에 누운 승객</b></td><td>눈치 주기, 한마디</td><td>성격에 따라 일어나거나 민폐 +2, +3</td><td>없어짐. 겉옷 덮어 주기 하나로</td></tr>
+<tr><td><b>좌석에 누운 승객</b></td><td>발치에 걸터앉기</td><td>회복 절반, 10초마다 -3</td><td>E(앉기) 그대로</td></tr>
+<tr><td><b>호통치는 어르신</b></td><td>양보</td><td>+8P, 사탕으로 체력 +2</td><td>들여다보기 전에 E로 일어나면 양보</td></tr>
+<tr><td><b>호통치는 어르신</b></td><td>버티기</td><td>게이지가 절반 빠르기로 참</td><td>없어짐</td></tr>
+</table></div>
+<p class="note"><b>선택지가 남는 편이 나은 것</b>: 통로 판매의 "사기" 하나. 솜씨를 겨루는 일이 아니라 포인트와 체력을 바꾸는 셈이고, 체력이 낮을 때 일부러 고르는 일이라 미니게임으로 옮길 곳이 없음. 띠가 아니라 놀이 창 안의 E 키 하나로 남기기를 추천(07-16). 물건을 3초 바라보면 사지는 안도 생각했으나, 가만히 있으면 물건이 눈앞에 있어 조작을 모르는 사람이 저절로 사게 되어 버림.</p>
+
+<h2>6. 걱정과 대비</h2>
+<div class="tw"><table>
+<tr><th>걱정</th><th>어디서 생기나</th><th>대비</th></tr>
+<tr><td><b>어지러움</b>(피드백 1)</td><td>마우스를 돌리는 미니게임, 숙일 때의 카메라</td><td><ul><li>마우스를 쓰는 유형 셋 → 둘(통로 판매, 스피커)</li><li>통로 판매는 시선을 돌리는 횟수 세 번 → 두 번. 스피커는 한곳을 보고 있는 것</li><li>숙일 때 카메라는 안 움직임. 내 캐릭터만 숙임</li></ul></td></tr>
+<tr><td><b>조작을 모름</b>(피드백 2)</td><td>유형이 열아홉이고 한 유형을 열 통근에 한 번꼴로 만남</td><td><ul><li>키의 뜻은 12월 18일 정리 그대로: Space 타이밍과 숨, A·D, S, E</li><li>놀이 창 오른쪽에 늘 누를 키</li><li>처음 만난 유형은 한 줄 안내(지금 있음)와 느린 첫 차례(07-9)</li></ul></td></tr>
+<tr><td><b>손목 피로</b></td><td>빨리 번갈아 누르기</td><td><ul><li>길게 이어지는 미니게임에는 번갈아 누르기를 안 씀</li><li>가장 많은 것이 다툼 4초에 열네 번(지금 그대로)</li><li>박자를 17초 이어 가는 다안을 추천하지 않는 까닭이기도 함</li></ul></td></tr>
+<tr><td><b>소리 없이</b></td><td>예고를 소리로만 주면 놓침</td><td><ul><li>모든 예고는 그림과 글자로(놀이 창의 색, 어깨 몸짓, 소리 글자). 소리는 얹기만</li></ul></td></tr>
+<tr><td><b>키보드만으로</b></td><td>마우스를 쓰는 유형 둘</td><td><ul><li>이 게임은 시선에 마우스가 꼭 필요해 그대로 둠</li><li>붙는 승객 다섯 가운데 넷은 키보드만으로 됨</li></ul></td></tr>
+<tr><td><b>너무 자주</b></td><td>선택지는 지나치면 됐지만 미니게임은 손이 감</td><td><ul><li>한 통근에 셋까지, 사이에 한 구간(07-8)</li><li>붙는 뽑기는 못 본 것부터라 같은 유형이 잇달아 나오지 않음(지금 그대로)</li></ul></td></tr>
+<tr><td><b>읽고 앉기가 흐려짐</b></td><td>미니게임에 눈과 손이 묶임</td><td><ul><li>정차 중에는 쉼, 눈치 순간이 먼저, 앉으면 벗어남</li><li>한 손가락, 차례 사이 1.5초 이상</li><li>그래도 붙어 있는 동안은 읽기가 줄어듦 → 첫 묶음에서 직접 해 보고 차례 수를 조정</li></ul></td></tr>
+<tr><td><b>실패가 몰려 탈진</b></td><td>실패 1.5배(12월 21일)에 차례가 늘어남</td><td><ul><li>세 번 맞으면 끝(07-6). 처음 만난 유형의 첫 차례는 느리게</li></ul></td></tr>
+<tr><td><b>"게임이 나를 괴롭힌다"</b></td><td>끝까지 따라오는 승객</td><td><ul><li>따라오는 까닭이 보이게: 취객 "어디 가~", 판매원 "손님~", 백팩은 사람에 밀려 옴</li><li>벗어나는 길 둘(앉기, 옆 칸)을 처음 붙었을 때 한 줄로 알림</li></ul></td></tr>
+</table></div>
+
+<h2>7. 만드는 차례</h2>
+<div class="tw"><table>
+<tr><th>묶음</th><th>내용</th><th>크기</th><th>고치는 곳</th></tr>
+<tr><td><b>1. 공통 틀과 백팩</b><br>먼저 만들어 손맛을 봄</td><td><ul><li>붙는 승객의 띠 없애기</li><li>정차 중 쉼, 눈치 순간 먼저, 끝까지 따라옴</li><li>끝의 네 가지와 "이어서 ●●○" 표시</li><li>백팩 숙여서 피하기: 놀이 창 그림, 내 캐릭터가 숙이는 몸짓, 가방 테두리</li><li>붙은 백팩에 Q가 안 통함</li></ul></td><td>큼</td><td><code>index.html</code>(붙는 승객의 진행, Space 처리, 놀이 창), <code>game3d.js</code>(몸짓과 테두리), <code>dev.js</code>(패널 값)</td></tr>
+<tr><td><b>2. 나머지 붙는 승객</b></td><td><ul><li>취객: 띠 없앰, 2.5초</li><li>통로 판매: E 사기, 따라 들어오기 한 번</li><li>냄새나는 승객: 안 따라옴, 붉은 번쩍</li><li>큰 소리 승객: 말끝 맞장구</li></ul></td><td>중간</td><td><code>index.html</code>, <code>game3d.js</code>(말풍선에 글자가 차오르는 것)</td></tr>
+<tr><td><b>3. 자리와 통로</b></td><td><ul><li>가방 던지는 승객: 눈치 순간</li><li>좌석에 누운 승객: 띠 없앰</li><li>통로 바닥에 누운 승객: 걷다 멈추기</li><li>호통치는 어르신: 일어나면 양보</li></ul></td><td>중간</td><td><code>index.html</code>, <code>game3d.js</code>(뒤척이는 몸짓)</td></tr>
+<tr><td><b>4. 마무리</b></td><td><ul><li>한 통근에 셋까지, 사이에 한 구간, 겹칠 때의 차례</li><li>포인트(07-7), 처음 만난 유형은 느리게</li><li>손발톱 세 번, 스피커 두 번, 문 앞의 Q 대기</li><li>(해 보고) 가운데 점의 예고 고리</li></ul></td><td>작음 ~ 중간</td><td><code>index.html</code>, <code>dev.js</code></td></tr>
+</table></div>
+<ul>
+<li>같은 파일을 고치므로 묶음마다 하위 세션 하나, 차례로. 묶음 1이 끝나면 올려서 기획자가 백팩을 해 보고 차례 수, 예고 시간, 속임을 조정한 뒤 묶음 2로</li>
+<li><b>그대로 쓰는 것</b>: 놀이 창(자리와 틀, 한 줄 안내, 결과가 잠깐 남는 것), 만남 연출(어두워짐, 이름표, 남은 시간 고리), 당했을 때의 연출, 박자·번갈아 누르기·균형·방향 피하기·누르다 떼기의 판정</li>
+<li><b>없애는 것</b>: 띠를 만드는 코드(붙는 승객, 가방 던지는 승객, 좌석에 누운 승객의 눈치 주기와 한마디, 호통치는 어르신)</li>
+<li><b>새로 쓰는 것</b>: 백팩의 차례 짜기와 숙이기, 큰 소리 승객의 맞장구, 바닥에 누운 승객의 걷다 멈추기, 따라오는 규칙</li>
+<li>어림: 특수 승객 코드 약 천 줄 가운데 다시 쓰는 것은 4분의 1쯤. 재 본 것이 아니라 코드를 읽고 어림한 값</li>
+<li>꺼 두면 본편이 그대로인 것(<code>STICK_ON</code> 뒤에 두기)은 지금과 같음</li>
+</ul>
+
+<h2>8. 다른 게임에서 가져온 것</h2>
+<div class="tw"><table>
+<tr><th>게임</th><th>가져오는 것</th><th>확실한 정도</th></tr>
+<tr><td>메이드 인 와리오</td><td>몇 초짜리 미니게임을 한 줄 지시와 한 가지 입력으로 → 놀이 창 왼쪽의 한 줄("가방이 온다!")과 키 하나</td><td>확실</td></tr>
+<tr><td>데드 바이 데이라이트의 스킬 체크</td><td>오래 하는 일 도중에 가끔 뜨는 바늘 판정이 있고, 뜨기 직전에 예고가 먼저 옴 → 다른 곳을 보다가도 맞출 수 있게 예고를 먼저</td><td>틀은 확실, 값은 기억에 의존</td></tr>
+<tr><td>펀치아웃!!</td><td>상대의 예고 몸짓을 읽고 피함. 상대마다 몸짓이 다름 → 유형마다 예고 몸짓</td><td>확실</td></tr>
+<tr><td>액션 게임의 막기와 쳐내기</td><td>누르고 있으면 안전하고 때를 맞추면 더 좋음 → 숙이기는 일찍 눌러도 되고, 늦게 짧게 누를수록 덜 가려짐</td><td>대체로 확실</td></tr>
+<tr><td>스타듀 밸리의 낚시</td><td>길게 이어지는 미니게임에는 진행 표시가 있어 끝이 보임 → "이어서 ●●○"</td><td>확실</td></tr>
+<tr><td>무궁화 꽃이 피었습니다</td><td>움직이다 멈추기 → 통로 바닥에 누운 승객</td><td>확실(놀이)</td></tr>
+<tr><td>마리오 파티 첫 작품</td><td>스틱을 빨리 돌리는 미니게임으로 손바닥을 다친 사람이 나온 일 → 빨리 누르기는 짧게만</td><td>기억에 의존. 세부는 확실하지 않음</td></tr>
+</table></div>
+
+<h2 id="c9">9. 기획자의 말과 다른 제안</h2>
+<ul>
+<li><b>세 번 맞으면 25초 전에 끝남</b>(07-6): 한 번의 만남으로 체력이 다 깎이지 않게. 07-11의 A를 고르면 잘했을 때도 일찍 끝남</li>
+<li><b>정차 중에는 방해를 쉼</b>(07-2): "계속 방해"와 다름. 자리가 나는 때를 읽고 앉는 데 쓰게 하려는 것</li>
+<li><b>통로 판매의 "사기"를 남김</b>(07-16): 선택지를 없앤다는 방향의 예외</li>
+<li><b>승인된 것을 바꿈</b>: 큰 소리 승객의 시선 돌리기(12월 18일) → 맞장구(07-18). 통로 판매의 따라 들어오기 두 번(12월 21일) → 한 번(07-17)</li>
+<li><b>문 앞 승객에게 Q를 남김</b>(07-27): 백팩에서는 Q를 뺐지만 여기서는 남기기를 추천</li>
+<li><b>냄새나는 승객은 걸어서 피할 수 있음</b>(07-23): 다른 붙는 승객과 달리 안 따라옴</li>
+</ul>
+
+<h2>10. 확인한 것과 못 한 것</h2>
+<ul>
+<li><b>확인</b>: 지금 값은 커밋 56e59e8의 코드에서 읽음. 통근 길이와 주행·정차 시간은 배포된 dev에서 읽음. 시안의 바탕 다섯 장은 배포된 dev에서 그 유형을 불러 찍음(선택지 띠와 지금의 놀이 창은 지우고 찍음)</li>
+<li><b>못 한 것</b>: 지금의 미니게임을 진짜 키보드와 마우스로 사람처럼 해 본 것은 아님(콘솔로 장면을 만들고 시간을 밀어서 봄). 소리는 못 들음</li>
+<li><b>못 한 것</b>: 제안한 미니게임의 손맛은 4장의 해 보기(백팩 세 안)뿐. 큰 소리 승객, 통로 바닥에 누운 승객, 통로 판매의 바꾼 안은 그림뿐이고 해 보지 못함</li>
+<li><b>못 한 것</b>: 해 보기의 "승객 단서 보기"는 게임의 시선 조작(마우스로 고개 돌리기)을 흉내 내지 못함. 눈이 위아래로 오가는 것만 흉내 냄</li>
+</ul>
+<p class="status">지금의 모습: <a href="06_special_passengers_v151.html">06 특수 승객</a> · 승인 과정: <a href="DECISIONS.md">결정 기록</a> · 예전 시안: <a href="archive/93_special_fx_mockup.html">특수 승객 시안과 옛 표</a></p>
+<nav class="foot"><a href="06_special_passengers_v151.html">← 06 특수 승객</a><a href="index.html">목록</a><a href="90_packed_variant_v151.html">90 만원 지하철 →</a></nav>
+</div>
+<script id="mgdplay">
+/* 4장 "해 보기": 문서 안에서만 도는 그림. 게임 코드와 상관없음. 값은 4장 표의 가정값 */
+(function(){
+'use strict';
+const cv=document.getElementById('plc');if(!cv||!cv.getContext)return;
+const c=cv.getContext('2d'),W=960,H=540,T=25,A1=7,A2=14.5,DMG=9;   // 붙는 시간 25초, 정차는 7초부터 7.5초 동안, 맞으면 -9
+const FONT='"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+const out=document.getElementById('plres'),btn=document.getElementById('plgo'),clueBox=document.getElementById('plclue'),fullBox=document.getElementById('plfull');   // fullBox: 07-11의 다른 답, 일찍 끝나지 않고 25초를 버티면 이김
+const NAME={duck:'나. 숙여서 피하기',needle:'가. 바늘 멈추기',beat:'다. 박자에 맞춰'};
+const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+let S=null,last=0,sp=false;
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
+const modeNow=()=>{const r=document.querySelector('input[name=plm]:checked');return r?r.value:'duck';};
+const running=t=>t<A1||t>=A2;
+const idle=()=>({m:modeNow(),t:0,ev:[],cl:[],duck:0,hp:100,hits:0,ok:0,streak:0,combo:0,lean:0,cool:0,fx:[],flash:0,seat:null,scroll:0});
+
+function plan(m){const j=()=>rnd(-.25,.25),ev=[];   // 차례: tell 예고가 시작되는 때, lead 예고에서 가방이 지나가기까지
+  if(m==='duck'){ev.push({tell:1.5+j(),lead:1.4},{tell:4.2+j(),lead:1.1},{tell:A2+2+j(),lead:.9},{tell:A2+4.5+j(),lead:.5,feint:1},{tell:A2+5.4+j(),lead:.9},{tell:A2+7.8+j(),lead:.9,dbl:.7});
+    ev[4].tell=ev[3].tell+.6;}   // 속임이 꺼지고 0.1초 뒤에 진짜 예고: 속임에 오래 숙이고 있으면 일어난 직후에 맞는다
+  else if(m==='needle'){for(const t of[2.9,5.4,A2+2.9,A2+5.9,A2+8.9])ev.push({tell:t+j()-1.5,lead:1.5});}
+  else{for(let t=1.7;t<A1-.6;t+=.9)ev.push({tell:t-.9,lead:.9});for(let t=A2+1.5;t<T-.25;t+=.78)ev.push({tell:t-.78,lead:.78});}
+  for(const e of ev){e.at=e.tell+e.lead;e.res=null;}return ev;}
+function mkClues(seat){const a=[rnd(.8,2.6),rnd(3.6,6),rnd(A1+.8,A2-2),rnd(A2+1.2,A2+4.6),rnd(A2+5.6,T-1.8)];   // 승객 단서 다섯 번
+  return a.map(t=>{let w=Math.floor(Math.random()*3);if(seat&&t>seat.at-1.5&&w===seat.who)w=(w+1+Math.floor(Math.random()*2))%3;return{at:t,dur:1.3,who:w,got:false};});}
+function start(){const m=modeNow(),seat=Math.random()<.5?{at:A1+2.4,dur:3.8,who:1}:null;   // 정차 중에 자리가 나는 판은 절반
+  S={m,t:0,ev:plan(m),hp:100,hits:0,streak:0,ok:0,duck:0,duckT:0,cool:0,lock:false,lean:0,end:null,endT:0,fx:[],flash:0,miss:0,combo:0,scroll:0,seat,cl:clueBox&&clueBox.checked?mkClues(seat):[],seen:0,full:!!(fullBox&&fullBox.checked)};
+  sp=false;btn.textContent='다시 하기';out.textContent=NAME[m]+' · 하는 중…';try{cv.focus({preventScroll:true});}catch(e){}}
+function fx(txt,col,big){S.fx.push({txt,col,big,t:0});}
+function good(txt){S.streak++;S.ok++;fx(txt||'휙!','#ffffff',1);if(S.m!=='beat'&&S.streak>=3&&!S.full)fin('win');}
+function hit(){S.hp-=DMG;S.hits++;S.streak=0;S.combo=0;S.flash=.4;fx('퍽!  -'+DMG,'#ff5a4d',1);if(S.hits>=3)fin('lose');}
+function stats(){const shown=S.cl.filter(q=>q.at<=S.t).length;return (S.m==='beat'?'맞춘 박자 ':'피함 ')+S.ok+' · 맞음 '+S.hits+' · 체력 '+S.hp+(S.cl.length?' · 본 단서 '+S.seen+'/'+shown:'');}
+function fin(k){if(S.end)return;S.end=k;S.endT=0;sp=false;
+  const head={win:S.full?'이김: 세 번 맞기 전에 25초를 버텼습니다 (+10P)':'물리침: 이어서 세 번 피해 가방을 앞으로 멨습니다 (+10P)',hold:'버팀: 25초가 지났습니다',lose:'당함: 세 번 맞았습니다. 그 승객이 사과하고 물러납니다',sit:'벗어남: 자리에 앉았습니다'}[k];
+  out.textContent=NAME[S.m]+' · '+head+' · '+S.t.toFixed(1)+'초 · '+stats();}
+
+function upd(dt){const s=S;for(let i=s.fx.length-1;i>=0;i--)if((s.fx[i].t+=dt)>.9)s.fx.splice(i,1);if(s.flash>0)s.flash-=dt;
+  if(s.end){s.endT+=dt;s.duck=Math.max(0,s.duck-dt/.12);return;}
+  s.t+=dt;const t=s.t,m=s.m;
+  s.scroll+=dt*420*(t<5.7?1:t<A1?(A1-t)/1.3:t<A2?0:Math.min(1,(t-A2)/1.5));
+  if(m==='duck'){if(s.cool>0)s.cool-=dt;   // 누르고 있는 동안 숙임: 한 번에 1.2초까지, 일어난 뒤 0.6초는 못 숙임
+    if(sp&&!s.lock&&s.cool<=0){s.duckT+=dt;if(s.duckT>=1.2){s.duckT=0;s.cool=.6;s.lock=true;}}
+    else if(s.duckT>0){s.duckT=0;s.cool=.6;}
+    const tg=sp&&!s.lock&&s.cool<=0?1:0;s.duck+=cl(tg-s.duck,-dt/.12,dt/.12);}
+  else s.lean=Math.max(0,s.lean-dt*2.5);
+  for(const e of s.ev){if(e.res)continue;
+    if(m==='duck'){if(e.feint){if(t>=e.at)e.res='feint';continue;}
+      if(!e.p1){if(t>=e.at){e.p1=s.duck>=.7?'ok':'bad';if(e.p1==='bad'){e.res='bad';hit();}else if(!e.dbl){e.res='ok';good();}}}
+      else if(t>=e.at+e.dbl){if(s.duck>=.7){e.res='ok';good('휙! 휙!');}else{e.res='bad';hit();}}}
+    else if(m==='needle'){if(t>=e.at){e.res=e.hit?'ok':'bad';if(e.hit){s.lean=1;good();}else hit();}}
+    else if(t>e.at+.16){e.res='miss';s.combo=0;if(++s.miss>=2){s.miss=0;hit();}}   // 박자를 두 번 이어서 놓치면 맞음
+    if(s.end)return;}
+  if(t>=T)fin(s.full?'win':'hold');}
+function press(){const s=S,t=s.t;
+  if(s.m==='needle'){const e=s.ev.find(e=>!e.res&&!e.pressed&&t>=e.tell&&t<e.at);if(e){e.pressed=true;e.u=(t-e.tell)/e.lead;e.hit=e.u>=.6&&e.u<=.8;}}   // 초록은 60~80%
+  else if(s.m==='beat'){if(!running(t))return;const e=s.ev.find(e=>!e.res&&Math.abs(t-e.at)<=.34);
+    if(e&&Math.abs(t-e.at)<=.16){e.res='ok';s.miss=0;s.combo++;s.ok++;s.lean=.7;fx('착','#ffffff',0);}
+    else{s.combo=0;if(e){e.res='miss';if(++s.miss>=2){s.miss=0;hit();}}}}}
+function clue(){const s=S,q=s.cl.find(q=>!q.got&&s.t>=q.at&&s.t<=q.at+q.dur);if(q){q.got=true;s.seen++;}}
+function sit(){const s=S,a=s.seat;if(a&&s.t>=a.at&&s.t<a.at+a.dur)fin('sit');}
+
+const rr=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();};
+const tx=(s,x,y,sz,col,al,wt)=>{c.font=(wt||700)+' '+sz+'px '+FONT;c.fillStyle=col;c.textAlign=al||'left';c.fillText(s,x,y);};
+const dot=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill();};
+const kbd=(s,x,y,w)=>{c.fillStyle='#fff';rr(x,y,w,26,6);c.fill();tx(s,x+w/2,y+19,14,'#1d2320','center',800);};
+function person(x,body,hair){c.fillStyle=body;rr(x-46,168,92,84,22);c.fill();dot(x,140,30,'#f6e3cc');c.beginPath();c.arc(x,136,31,Math.PI,Math.PI*2);c.fillStyle=hair;c.fill();dot(x-10,146,2.6,'#1f2a44');dot(x+10,146,2.6,'#1f2a44');}
+function bagK(s){const t=s.t;let k=0;   // 가방이 내 머리 쪽으로 온 정도 0~1
+  if(s.m==='beat'){if(!running(t))return 0;let a=null,b=null;for(const e of s.ev){if(e.at<=t)a=e;else{b=e;break;}}
+    if(a&&b&&b.at-a.at<1.2)return Math.pow(Math.abs(Math.cos((t-a.at)/(b.at-a.at)*Math.PI)),3)*.85;
+    if(b&&b.at-t<.45)return Math.pow(1-(b.at-t)/.45,3)*.85;if(a&&t-a.at<.45)return Math.pow(1-(t-a.at)/.45,3)*.85;return 0;}
+  for(const e of s.ev){if(e.feint)continue;for(const q of e.dbl&&e.p1!=='bad'?[e.at,e.at+e.dbl]:[e.at]){const u=Math.abs(t-q)/.2;if(u<1)k=Math.max(k,Math.cos(u*Math.PI/2));}}
+  return k;}
+function win(s){const t=s.t,m=s.m,stop=t>=A1&&t<A2;   // 놀이 창: 늘 아래 가운데
+  c.fillStyle='rgba(20,26,34,.95)';rr(150,446,660,78,12);c.fill();c.lineWidth=2.5;c.strokeStyle='#F2B705';c.stroke();
+  tx(stop?'정차 중':m==='duck'?'가방이 온다!':m==='needle'?'가방이 돈다!':'흔들림에 맞춰',170,478,19,'#F2B705','left',800);
+  if(m==='beat')tx('이어서 '+(s.combo||0),170,502,13.5,'#c9d2da','left',600);
+  else if(s.full){tx('맞음',170,502,13.5,'#c9d2da','left',600);for(let i=0;i<3;i++){c.beginPath();c.arc(224+i*17,497,5.5,0,7);if(i<s.hits){c.fillStyle='#ff5a4d';c.fill();}else{c.lineWidth=2;c.strokeStyle='#fff';c.stroke();}}}
+  else{tx('이어서',170,502,13.5,'#c9d2da','left',600);for(let i=0;i<3;i++){c.beginPath();c.arc(224+i*17,497,5.5,0,7);if(i<s.streak){c.fillStyle='#18b25a';c.fill();}else{c.lineWidth=2;c.strokeStyle='#fff';c.stroke();}}}
+  c.fillStyle='rgba(255,255,255,.25)';rr(164,512,632,4,2);c.fill();const lw=632*cl(1-t/T,0,1);if(lw>4){c.fillStyle='#fff';rr(164,512,lw,4,2);c.fill();}
+  if(stop){const so=s.seat&&t>=s.seat.at&&t<s.seat.at+s.seat.dur;tx('가방이 멈춤',340,478,18,'#fff','left',700);tx(so?'자리가 났다: E로 앉으면 벗어남':'자리가 나면 앉아서 벗어남',340,502,13.5,'#c9d2da','left',600);if(so)kbd('E',700,468,36);return;}
+  if(m==='duck'){const d=s.duck;c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=3;c.beginPath();c.moveTo(340,480);c.lineTo(620,480);c.stroke();
+    dot(480,482+10*d,12,'#fff');dot(476,481+10*d,1.8,'#1f2a44');dot(484,481+10*d,1.8,'#1f2a44');
+    let bx=null,col='#F2B705',al=1;   // 노랑: 곧 온다, 초록: 지금 숙이면 좋은 때
+    for(const e of s.ev){if(e.feint){if(t>=e.tell&&t<e.at){const p=(t-e.tell)/e.lead;bx=p<.5?lerp(620,585,p*2):lerp(585,620,(p-.5)*2);al=p<.5?1:1-(p-.5)*2;col='#F2B705';}continue;}
+      (e.dbl&&e.p1!=='bad'?[e.at,e.at+e.dbl]:[e.at]).forEach((q,i)=>{const t0=i?e.at+.2:e.tell;
+        if(t>=t0&&t<q-.2){bx=lerp(620,545,(t-t0)/(q-.2-t0));col=q-t<=.45||i?'#18b25a':'#F2B705';al=1;}
+        else if(Math.abs(t-q)<=.2){bx=lerp(545,415,(t-q+.2)/.4);col='#18b25a';al=1;}});}
+    if(bx!=null){c.globalAlpha=al;c.fillStyle=col;rr(bx-13,463,26,30,7);c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();c.globalAlpha=1;}
+    kbd('Space',660,468,62);tx('누르고 있기',728,486,13,'#c9d2da','left',600);}
+  else if(m==='needle'){c.fillStyle='#333a44';rr(340,470,280,20,10);c.fill();c.fillStyle='#18b25a';c.fillRect(340+280*.6,470,280*.2,20);
+    const e=s.ev.find(e=>t>=e.tell&&t<e.at+.25);if(e){const u=e.pressed?e.u:cl((t-e.tell)/e.lead,0,1);c.fillStyle='#fff';c.fillRect(340+280*u-2,464,4,32);}
+    kbd('Space',660,468,62);}
+  else{let nx=null;for(const e of s.ev){if(e.at>t-.16){nx=e;break;}}
+    if(nx){const p=cl((nx.at-t)/nx.lead,0,1),now=Math.abs(nx.at-t)<=.16;c.beginPath();c.arc(480,482,12,0,7);if(nx.res==='ok'){c.fillStyle='#fff';c.fill();}else if(now){c.fillStyle='#18b25a';c.fill();}c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
+      c.beginPath();c.arc(480,482,12+18*p,0,7);c.strokeStyle='#F2B705';c.stroke();}
+    kbd('Space',660,468,62);}}
+function draw(){const s=S||idle(),t=s.t,m=s.m,d=s.duck||0,stop=t>=A1&&t<A2,door=stop?cl(Math.min((t-A1)/.6,(A2-t)/.6),0,1):0;
+  c.setTransform(dpr,0,0,dpr,0,0);c.textBaseline='alphabetic';
+  c.fillStyle='#e9ebe4';c.fillRect(0,0,W,H);
+  for(const [x,w] of [[40,230],[300,230],[560,210]]){c.save();rr(x,34,w,92,8);c.clip();c.fillStyle=stop?'#efe7c6':'#7d8894';c.fillRect(x,34,w,92);   // 창: 달릴 때는 스치는 불빛, 서면 승강장
+    if(stop){c.fillStyle='#fff';rr(x+w/2-46,56,92,30,6);c.fill();tx('사당',x+w/2,78,17,'#1d2320','center',800);}
+    else{c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=5;const o=s.scroll%90;for(let i=-1;i<4;i++){c.beginPath();c.moveTo(x+i*90+o,62);c.lineTo(x+i*90+o+44,62);c.moveTo(x+i*90+o+30,98);c.lineTo(x+i*90+o+62,98);c.stroke();}}
+    c.restore();}
+  c.save();c.beginPath();c.rect(806,30,132,222);c.clip();c.fillStyle='#efe7c6';c.fillRect(806,30,132,222);   // 문
+  for(const x of [806-64*door,872+64*door]){c.fillStyle='#cfd6de';c.fillRect(x,30,66,222);c.fillStyle='#7d8894';rr(x+10,48,46,92,6);c.fill();c.strokeStyle='#9aa5b1';c.lineWidth=2;c.strokeRect(x,30,66,222);}
+  c.restore();c.strokeStyle='#9aa5b1';c.lineWidth=4;c.strokeRect(804,28,136,226);
+  c.fillStyle='#9cc9f0';rr(60,150,720,60,12);c.fill();c.fillStyle='#7fb7e8';rr(60,204,720,46,10);c.fill();   // 좌석과 앉은 승객 셋
+  const PX=[180,420,660],PC=['#d86a7c','#5d8a5e','#8a6fb8'],HC=['#2b211c','#6b4a2f','#1f232b'];
+  for(let i=0;i<3;i++){const gone=s.seat&&i===s.seat.who&&t>=s.seat.at,back=gone&&t>=s.seat.at+s.seat.dur;
+    if(gone&&!back&&!(S&&S.end==='sit')){c.strokeStyle='#F2B705';c.lineWidth=4;c.setLineDash([8,6]);rr(PX[i]-52,140,104,108,14);c.stroke();c.setLineDash([]);c.fillStyle='#fff';rr(PX[i]-46,96,92,30,8);c.fill();tx('E 앉기',PX[i],117,16,'#1d2320','center',800);continue;}
+    if(gone&&S&&S.end==='sit'){tx('(내가 앉음)',PX[i],200,15,'#1d2320','center',700);continue;}
+    person(PX[i],back?'#c9a24a':PC[i],back?'#3a2d24':HC[i]);}
+  for(const q of s.cl){const x=PX[q.who];if(q.got){dot(x+36,112,13,'#18b25a');tx('찜',x+36,117,12.5,'#fff','center',800);}
+    else if(t>=q.at&&t<=q.at+q.dur){c.fillStyle='#fff';rr(x-62,72,124,30,10);c.fill();c.lineWidth=2.5;c.strokeStyle='#1f2a44';c.stroke();tx('(짐을 챙긴다)',x,93,15,'#1d2320','center',700);}}
+  c.fillStyle='#d9d4c3';c.fillRect(0,250,W,H-250);c.fillStyle='#57c08a';c.fillRect(0,258,W,9);
+  const cur=m==='beat'?null:s.ev.find(e=>!e.res&&t>=e.tell&&t<(e.dbl&&e.p1?e.at+e.dbl:e.at)),lift=cur?7:0;   // 예고: 어깨가 들썩, 가방 테두리
+  c.fillStyle='#3a4250';c.fillRect(606,470,72,70);c.fillStyle='#6c7480';rr(590,330-lift,104,176,26);c.fill();dot(642,296-lift,46,'#3b2a22');
+  if(cur){dot(700,236,17,'#F2B705');tx('!',700,245,24,'#1d2320','center',900);}
+  c.fillStyle='#27324a';c.fillRect(364,470,68,70);   // 나
+  c.save();c.translate(-46*(s.lean||0),64*d);c.fillStyle='#a9cdf0';rr(340,372,116,150,28);c.fill();c.strokeStyle='#5a3b28';c.lineWidth=9;c.beginPath();c.moveTo(354,384);c.lineTo(440,500);c.stroke();dot(398,336,42,'#20242c');c.restore();
+  const k=bagK(s),oc=cur?(m==='duck'&&!cur.feint&&(cur.p1||cur.at-t<=.45)?'#18b25a':'#F2B705'):null;   // 가방
+  c.save();c.translate(548-150*k,410-118*k-lift);c.rotate(-.85*k);c.fillStyle='#f28c28';rr(-48,-64,96,128,20);c.fill();c.lineWidth=oc?7:3.5;c.strokeStyle=oc||'#1f2a44';c.stroke();c.strokeStyle='rgba(31,42,68,.55)';c.lineWidth=3;rr(-30,0,60,44,10);c.stroke();c.restore();
+  if(m==='duck'&&d>0){c.fillStyle='rgba(12,16,22,'+(.55*d).toFixed(3)+')';c.fillRect(0,0,W,250);}   // 숙이는 동안 위쪽이 어두워짐 (07-13)
+  for(const f of s.fx){const a=cl(1-f.t/.9,0,1);c.globalAlpha=a;c.font='900 '+(f.big?40:24)+'px '+FONT;c.textAlign='center';c.lineWidth=7;c.strokeStyle='#1f2a44';c.strokeText(f.txt,398,262-50*f.t);c.fillStyle=f.col;c.fillText(f.txt,398,262-50*f.t);c.globalAlpha=1;}
+  if(s.flash>0){c.fillStyle='rgba(229,72,77,'+(.32*s.flash/.4).toFixed(3)+')';c.fillRect(0,0,W,H);}
+  c.fillStyle='rgba(20,26,34,.92)';rr(14,12,240,62,10);c.fill();tx('체력',28,37,13.5,'#fff','left',700);   // 체력
+  c.fillStyle='#3a424d';rr(66,26,128,12,6);c.fill();if(s.hp>0){c.fillStyle=s.hp<=75?'#F2B705':'#18b25a';rr(66,26,Math.max(12,128*s.hp/100),12,6);c.fill();}
+  tx(String(s.hp),242,37,14,'#fff','right',800);tx((m==='beat'?'맞춘 박자 ':'피함 ')+s.ok+' · 맞음 '+s.hits,28,61,13,'#c9d2da','left',600);
+  const xx=q=>300+360*q/T;c.fillStyle='#8b96a3';rr(300,14,360,8,4);c.fill();c.fillStyle='#F2B705';c.fillRect(xx(A1),14,xx(A2)-xx(A1),8);   // 25초 줄
+  c.beginPath();c.arc(xx(Math.min(t,T)),18,7,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=2.5;c.strokeStyle='#1f2a44';c.stroke();
+  const warn=t>=5.7&&t<A1?'곧 정차합니다. 손잡이!':stop?'정차 중 · 문 열림':t>=A2&&t<A2+1.3?'출발합니다. 손잡이!':'';
+  c.fillStyle=warn?'#F2B705':'rgba(20,26,34,.8)';rr(380,34,200,26,13);c.fill();tx(warn||'달리는 중',480,52,13.5,warn?'#1d2320':'#fff','center',800);
+  tx(NAME[m],946,22,12.5,'#1d2320','right',700);
+  win(s);
+  if(S&&S.end){const e=S.end;c.fillStyle='rgba(20,26,34,.95)';rr(230,150,500,186,16);c.fill();c.lineWidth=3;c.strokeStyle='#F2B705';c.stroke();
+    tx({win:S.full?'이김!':'물리침!',hold:'버팀',lose:'당함',sit:'벗어남'}[e],480,202,30,e==='lose'?'#ff6b6b':e==='win'?'#2fe07a':'#F2B705','center',900);
+    tx({win:S.full?'25초를 버텼다. "아, 죄송해요" · +10P':'"아, 죄송해요" 가방을 앞으로 멨다 · +10P',hold:'25초가 지나 그 승객이 물러났다',lose:'세 번 맞았다. 그제야 알아채고 물러났다',sit:'자리에 앉아 백팩에서 벗어났다'}[e],480,236,16,'#fff','center',600);
+    tx(S.t.toFixed(1)+'초 · '+stats(),480,270,15,'#c9d2da','center',600);tx('Enter 또는 단추: 다시 하기',480,310,14,'#c9d2da','center',600);}
+  else if(!S){c.fillStyle='rgba(20,26,34,.95)';rr(210,150,540,186,16);c.fill();c.lineWidth=3;c.strokeStyle='#F2B705';c.stroke();
+    tx('백팩 미니게임 해 보기',480,198,24,'#F2B705','center',900);
+    tx(m==='duck'?'Space를 누르고 있는 동안 숙임 · 가방이 초록일 때가 좋은 때':m==='needle'?'바늘이 초록에 올 때 Space 한 번':'노란 고리가 원에 겹칠 때마다 Space',480,232,15.5,'#fff','center',600);
+    tx('F: 승객 머리 위에 (짐을 챙긴다)가 뜨면 · E: 정차 중 자리가 나면 앉기',480,262,14.5,'#c9d2da','center',600);tx('그림을 누르거나 Enter: 시작',480,306,14.5,'#c9d2da','center',600);}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;if(S&&!window.mgdPlay.hold)upd(dt);draw();}
+
+const inView=()=>{const r=cv.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;};
+addEventListener('keydown',e=>{
+  if(e.code==='Enter'){if((!S||S.end)&&inView()&&document.activeElement!==btn){e.preventDefault();start();}return;}
+  if(!S||S.end||!['Space','KeyF','KeyE'].includes(e.code))return;   // 하는 동안에만 키를 받는다 (평소에는 Space로 문서가 넘어감)
+  e.preventDefault();if(e.repeat)return;
+  if(e.code==='Space'){sp=true;press();}else if(e.code==='KeyF')clue();else sit();});
+addEventListener('keyup',e=>{if(e.code==='Space'){sp=false;if(S)S.lock=false;}});
+addEventListener('blur',()=>{sp=false;if(S)S.lock=false;});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!S||S.end){start();return;}sp=true;press();});
+addEventListener('pointerup',()=>{if(sp){sp=false;if(S)S.lock=false;}});
+btn.addEventListener('click',start);
+document.querySelectorAll('input[name=plm]').forEach(r=>r.addEventListener('change',()=>{if(S&&!S.end)start();else{S=null;btn.textContent='시작';out.textContent=NAME[modeNow()]+' · 시작 단추를 누르거나 그림을 누르면 25초가 시작됩니다.';}}));
+window.mgdPlay={state:()=>S,start,hold:false,step:dt=>{if(S)upd(dt);}};   // 확인용: hold를 켜고 step으로 시간을 직접 민다
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
