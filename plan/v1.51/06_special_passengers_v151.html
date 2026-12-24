@@ -15,7 +15,7 @@
 <tr><td><b><a href="#t3">토하는 취객</a></b></td><td>박자 맞추기 <span class="k">Space 세 번</span></td><td><b>+5P</b>, 안 토하고 떠남</td><td>체력 -12</td></tr>
 <tr><td><b><a href="#t4">통로 판매</a></b></td><td>시선 돌리기 <span class="k">마우스 2.5초</span></td><td><b>+10P</b>, "다음 분~"</td><td>8초 내내 막힘</td></tr>
 <tr><td><b><a href="#t5">냄새나는 승객</a></b></td><td>숨 참기 <span class="k">Space 누르고 있기</span></td><td>참는 동안 피해 없음(최대 4초)</td><td>4초를 넘기면 체력 -8</td></tr>
-<tr><td><b><a href="#t6">큰 소리 승객</a></b></td><td>말끝 맞장구 <span class="k">Space</span></td><td>세 번 맞추면 <b>+10P</b>, 떠남</td><td>말하는 도중에 누르면 민폐 +5. 못 맞추면 15초 내내 받음</td></tr>
+<tr><td><b><a href="#t6">큰 소리 승객</a></b></td><td>네, 아니요 <span class="k">A·D</span></td><td>다섯 번 맞추면 <b>+10P</b>, 떠남</td><td>틀리면 민폐 +5. 못 맞추면 15초 내내 받음</td></tr>
 <tr><td><b><a href="#t7">가방 던지는 승객</a></b></td><td>원 맞추기 <span class="k">Space</span>, 가방이 놓이면 눈치 순간 <span class="k">E</span></td><td>가방을 쳐냄. <b>+5P</b>, 그 자리가 4초 동안 내 것<br>눈치 순간을 이기면 가방을 건네고 앉음</td><td>체력 -9<br>지면 주인이 앉음</td></tr>
 <tr><td><b><a href="#t8">이유 있는 빈자리</a></b></td><td>번갈아 누르기 <span class="k">E 길게 → A·D 여섯 번</span></td><td><b>+10P</b>, 닦고 앉음</td><td>없음(시간 제한 없음)</td></tr>
 <tr><td><b><a href="#t9">좌석에 누운 승객</a></b></td><td>누르다 떼기 <span class="k">Space</span></td><td><b>+10P</b>, 세 칸이 빔</td><td>민폐 +8. 다시 못 함</td></tr>
@@ -39,7 +39,7 @@
 <tr><td><b>걷다 멈추기</b></td><td>초록일 때 걷고, 노랑이 뜨면 손을 떼고 기다림</td><td>통로 바닥에 누운 승객</td></tr>
 <tr><td><b>눈치 순간</b></td><td>본편의 자리 다툼 그대로</td><td>가방 던지는 승객(가방이 놓인 뒤)</td></tr>
 <tr><td><b>시선 돌리기</b></td><td>가운데 점을 물건에서 떼고 있기. 한 번 따라 들어옴</td><td>통로 판매</td></tr>
-<tr><td><b>말끝 맞장구</b></td><td>한마디가 끝나 초록이 될 때(0.4초) 누름</td><td>큰 소리 승객</td></tr>
+<tr><td><b>네, 아니요</b></td><td>묻는 말에 듣고 싶어 하는 대답을 고름(3초에서 1.6초까지 줄어듦)</td><td>큰 소리 승객</td></tr>
 <tr><td><b>숨 참기</b></td><td>누르고 있다가 터지기 전에 뗌</td><td>냄새나는 승객</td></tr>
 <tr><td><b>원 맞추기</b></td><td>줄어드는 원이 겹칠 때 누름</td><td>가방 던지는 승객</td></tr>
 <tr><td><b>번갈아 누르기</b></td><td>A와 D를 번갈아 누름</td><td>이유 있는 빈자리, 승객끼리 다툼, 문 앞에서 안 비키는 승객</td></tr>
@@ -70,8 +70,8 @@
 <dl><dt>그냥 두면</dt><dd>정면이 가려지고, 밀 때마다 체력 -5</dd><dt>미니게임</dt><dd><b>시선 돌리기</b> · 마우스 2.5초. 물건이 한 번 따라 들어옴</dd><dt>성공</dt><dd class="g"><b>+10P</b>, "다음 분~"</dd><dt>실패</dt><dd class="r">8초 내내 막힘</dd><dt>다른 방법</dt><dd>E로 사기(10P 내고 체력 +8) / 앉기 / 옆 칸</dd></dl></div></section>
 <section class="tp" id="t5"><img src="img/smell_burst.jpg" alt="" loading="lazy"><div><h4>5. 냄새나는 승객 <span class="st ok">dev에 있음</span></h4><p>초록 물결. 둘레 승객이 코를 막음. 나를 따라다니는 것은 25초, 냄새는 <b>그 승객이 내릴 때까지</b> 남음</p>
 <dl><dt>그냥 두면</dt><dd>두 칸 안에서 체력 초당 -1.5</dd><dt>미니게임</dt><dd><b>숨 참기</b> · Space 누르고 있기</dd><dt>성공</dt><dd class="g">참는 동안 피해 없음(최대 4초)</dd><dt>실패</dt><dd class="r">4초를 넘기면 숨이 터져 체력 -8, "푸하!"와 붉은 번쩍</dd><dt>다른 방법</dt><dd>두 칸 밖으로 걸어 나가기. 곁 승객이 떠나 자리가 나기도 함</dd></dl></div></section>
-<section class="tp" id="t6"><img src="img/mg_talk.jpg" alt="" loading="lazy"><div><h4>6. 큰 소리 승객 <span class="st ok">dev에 있음</span></h4><p>고함치며 승객 얼굴을 들여다봄. 눈이 1초 마주치면 붙음. 미니게임은 "네, 아니요"로 바꾸는 중(<a href="07_minigame_design_v151.html#c11">07의 11장</a>)</p>
-<dl><dt>그냥 두면</dt><dd>15초 동안 체력 초당 -0.8, 민폐 초당 +0.8. 안내방송이 안 들림</dd><dt>미니게임</dt><dd><b>말끝 맞장구</b> · 한마디(2.2~3초)가 끝나 초록일 때 Space</dd><dt>성공</dt><dd class="g">모두 합쳐 세 번이면 "역시 말이 통하네!" <b>+10P</b>, 떠남</dd><dt>실패</dt><dd class="r">말하는 도중에 누르면 민폐 +5. 못 맞추면 15초 내내 받음</dd><dt>다른 방법</dt><dd>눈을 안 마주치기 / 앉기 / 옆 칸</dd></dl></div></section>
+<section class="tp" id="t6"><img src="img/mg_yesno.jpg" alt="" loading="lazy"><div><h4>6. 큰 소리 승객 <span class="st ok">dev에 있음</span></h4><p>고함치며 승객 얼굴을 들여다봄. 눈이 1초 마주치면 붙음.</p>
+<dl><dt>그냥 두면</dt><dd>15초 동안 체력 초당 -0.8, 민폐 초당 +0.8. 안내방송이 안 들림</dd><dt>미니게임</dt><dd><b>네, 아니요</b> · 묻는 말에 듣고 싶어 하는 대답: A 끄덕(네), D 절레절레(아니요). 질문이 떠 있는 동안은 A·D로 안 걸음</dd><dt>성공</dt><dd class="g">모두 합쳐 다섯 번이면 "역시 말이 통하네!" <b>+10P</b>, 떠남</dd><dt>실패</dt><dd class="r">틀리면 민폐 +5. 늦으면 민폐 없이 다음 질문. 못 맞추면 15초 내내 받음</dd><dt>다른 방법</dt><dd>눈을 안 마주치기 / 앉기 / 옆 칸</dd></dl></div></section>
 <h3>자리와 통로에 있는 승객</h3>
 <section class="tp" id="t7"><img src="img/mg_thrower.jpg" alt="" loading="lazy"><div><h4>7. 가방 던지는 승객 <span class="st ok">dev에 있음</span></h4><p>빈자리에 가방을 던져 자리를 맡음</p>
 <dl><dt>그냥 두면</dt><dd>자리를 빼앗김</dd><dt>미니게임</dt><dd><b>원 맞추기</b> · 던지는 길에 있으면 Space<br><b>눈치 순간</b> · 가방이 놓인 자리 앞에서 E(가방 위에 "E 앉기"가 뜸)</dd><dt>성공</dt><dd class="g">가방을 쳐냄. <b>+5P</b>, 그 자리가 4초 동안 내 것<br>눈치 순간을 이기면 가방을 건네고 앉음</dd><dt>실패</dt><dd class="r">체력 -9<br>눈치 순간에서 지면 주인이 앉음. 뻔뻔한 주인은 바늘이 빠름</dd><dt>다른 방법</dt><dd>E를 안 누르거나 눈치 순간에서 S로 물러서면 양보(포인트 없음)</dd></dl></div></section>
