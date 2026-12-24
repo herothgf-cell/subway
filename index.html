@@ -830,6 +830,33 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .excnew .ext{display:flex;flex-direction:column;gap:3px}.excnew .ext b{font-size:19px;color:#fff}
 .excnew .exk{align-self:flex-start;font-size:12px;font-weight:900;color:#14181c;background:var(--hl);border-radius:4px;padding:1px 8px}
 .excnew .ext p{margin:0;font-size:14px;line-height:1.45;color:var(--signSub)}.excnew .ext p kbd{font:900 12px var(--font);background:#fff;color:#1d2320;border-radius:5px;padding:1px 6px;margin-right:4px}
+/* v1.51 08-20 처음 탈락해 얻었을 때의 카드 (08 문서 6장 시안 dExc) */
+#excCard{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(12,16,24,.55)}
+#excCard .ecd{width:620px;background:#fffdf5;border:5px solid #F2B705;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:ecIn .3s ease-out}
+@keyframes ecIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+#excCard .ech{position:relative;height:150px;background:#1f2636;display:flex;align-items:center;gap:28px;padding-left:46px;overflow:hidden}
+#excCard .ech:before{content:"";position:absolute;left:100px;top:76px;width:1600px;height:1600px;margin:-800px 0 0 -800px;background:repeating-conic-gradient(rgba(242,183,5,.16) 0 11.5deg,transparent 11.5deg 30.4deg);animation:ecSpin 42s linear infinite}
+@keyframes ecSpin{to{transform:rotate(360deg)}}
+#excCard .eq{position:relative;flex:none}#excCard .ei{width:108px;height:108px;box-sizing:border-box;border-radius:16px;background:#2d374e;border:4px solid #F2B705;display:flex;align-items:center;justify-content:center}#excCard .ei svg{width:58px;height:51px}
+#excCard .eq kbd{position:absolute;left:-12px;top:-10px;width:34px;height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#F2B705;color:#1d2320;border-radius:6px;font:800 16px var(--font);box-shadow:none}
+#excCard .et{position:relative;display:flex;flex-direction:column;gap:4px}#excCard .et span{font:800 17px var(--font);color:#F2B705}#excCard .et b{font:900 42px/1.1 var(--font);color:#fff}
+#excCard .ecb{padding:26px 36px 28px;color:#1d2320}#excCard .ecb p{margin:0;font:700 20px/1.55 var(--font)}
+#excCard hr{border:0;height:2px;background:#e3dfd2;margin:16px 0 14px}#excCard small{font:800 16px var(--font);color:#6a7078}
+#excCard ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}#excCard li{display:flex;align-items:center;gap:12px;font:700 19px var(--font)}
+#excCard li i{flex:none;width:24px;height:24px;border-radius:50%;background:#18b25a;color:#fff;font:800 15px/24px var(--font);font-style:normal;text-align:center}
+#excCard button{display:block;margin:32px auto 0;width:280px;height:52px;border:0;border-radius:10px;background:#18b25a;color:#fff;font:800 20px var(--font);cursor:pointer}
+#excCard button:focus-visible{outline:4px solid #1f2636;outline-offset:3px}
+/* v1.51 08-21 다음 판 첫 통근: Q 칸이 노랗게 반짝임, 처음으로 앞이 막혔을 때의 창 */
+.sk.exfl{border-color:#F2B705;animation:exFl 1.05s ease-in-out infinite}
+@keyframes exFl{0%,100%{box-shadow:0 0 10px 2px rgba(242,183,5,.5)}50%{box-shadow:0 0 28px 9px rgba(242,183,5,.95)}}
+#exBlk{position:absolute;inset:0;z-index:6;display:none;pointer-events:none}#exBlk.on{display:block}
+#exBlk .dm{position:absolute;inset:0;background:rgba(12,16,24,.42)}
+#exBlk svg{position:absolute;left:0;top:0;width:1280px;height:720px}#exBlk line{stroke:#F2B705;stroke-width:4;stroke-dasharray:10 7}
+#exBlk .w{position:absolute;left:388px;top:516px;width:504px;height:104px;box-sizing:border-box;background:rgba(20,26,34,.96);border:3px solid #F2B705;border-radius:12px;color:#fff}
+#exBlk .w b{position:absolute;left:24px;top:18px;font:900 24px var(--font);color:#F2B705}
+#exBlk .w kbd{position:absolute;right:30px;top:16px;width:54px;height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#F2B705;color:#1d2320;border-radius:6px;font:800 16px var(--font);box-shadow:none}
+#exBlk .w p{position:absolute;left:24px;top:52px;margin:0;font:600 16px/20px var(--font)}#exBlk .w small{position:absolute;left:0;right:0;top:76px;text-align:center;font:600 13px/16px var(--font);color:#9aa5b1}
+body.exblk #skillbar{z-index:7}body.exblk #toasts{bottom:232px}
 .sheet.cc .recbox .rh b{color:#fff}.sheet.cc .recbox .rh span{color:var(--signSub)}
 .sheet.cc .rec{background:var(--sign2);border-top:5px solid var(--lc);box-shadow:none;color:#fff}
 .sheet.cc .rec b small{color:var(--signSub)}.sheet.cc .rec p{color:var(--signSub);font-size:13.5px}
@@ -3022,17 +3049,26 @@ const EXC_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]exc=1(&|$)/.test(location.
          이미 한 판을 끝낸 적이 있는 저장은 그 슬롯을 처음 열 때 바로 얻는다(결과 화면 칸과 Q 안내 없음).
    07-36 스킬 목록(SKILLS)에서 뺀다: 스킬 찍기, 탈락 화면의 추천, 계획 계열 단계(11 → 9), "스킬 전부 켜기"에서 함께 빠진다. 4·7단계 보너스는 그대로.
          이미 찍은 포인트는 그 슬롯을 처음 열 때 한 번만 돌려준다(1단계 50, 2단계까지 270. 그 스킬은 프로필에서 지운다). 개발용 슬롯은 돌려주지 않는다.
-   07-37 세기는 1단계 값 하나(대기 12초, 비집기 3초). 07-38 처음 탈락한 결과 화면에 "새 기술" 칸, 다음 판 첫 통근에 Q 안내 한 번.
+   07-37 세기는 1단계 값 하나(대기 12초, 비집기 3초). 07-38 처음 탈락한 결과 화면에 "새 기술" 칸.
+   08-20 ~ 08-22 (기획자 승인 2026-12-24 "모두 추천대로", plan/v1.51/08_playtest2_v151.html 6장): 07-38의 Q 안내 한 번(글 상자)을 바꾼다.
+         08-20 처음 탈락해 얻으면 결과 화면 위에 카드가 먼저 뜬다(단추나 Enter로 닫음, 뒤의 결과 화면은 그동안 못 누름). 결과 화면 안의 작은 칸은 그대로.
+         08-21 다음 판 첫 통근: Q 칸이 노랗게 반짝이고(한 번 쓰면 멈춤), 처음으로 앞이 막혔을 때 시간이 느려지며 "앞이 막혔을 때 Q" 창(Q를 누르거나 4초 뒤 풀림).
+         08-22 그 통근에 안 썼으면 다음 통근에 다시, 세 번째 통근까지. 한 번 쓰면 끝. 바로 얻은 저장도 2·3은 같게(카드만 없음). 2단계까지 찍었던 저장은 안 나옴.
    07-39 만원인 날(crushOn: 대기 CRUSH.cd)과 문 앞 승객(dbQ)은 얻기 전에도 된다(지금 그대로).
    저장: 슬롯마다 따로 둔 v1.51 전용 키(plan-line2-exc-s<슬롯>, 개발용 슬롯은 plan-line2-exc-dev). 본편의 프로필 형식은 바꾸지 않는다(돌려준 포인트만 profile.points·spent에) */
 if(EXC_ON){const i=SKILLS.findIndex(s=>s.k==="excuse");if(i>=0)SKILLS.splice(i,1);}   // 07-36
-const EXC={refund:[50,220]};   // 07-36 단계마다 돌려줄 포인트 (지금 비용)
+const EXC={refund:[50,220],   // 07-36 단계마다 돌려줄 포인트 (지금 비용)
+  tries:3,      // 08-22 반짝임과 막혔을 때의 안내를 내는 통근 수 (한 번 쓰면 끝)
+  blkT:.4,      // 08-21 막혔다고 보는 때: 걷는 키를 누르고 있는데 서 있는 승객에 막혀 거의 못 가는 상태가 이만큼(실제 초) 이어짐. 브리핑은 0.6초쯤이지만, 좌석 앞 손잡이 잡은 승객은 0.6초 밀면 밀치고 들어가(shove, 민폐 +13) 그보다 먼저
+  blkV:25,      // 막혔다고 보는 빠르기: 누른 쪽으로 초당 이만큼(px)보다 못 감 (보통 걸음은 128)
+  blkMax:4,     // 막혔을 때의 창: Q를 누르지 않아도 이만큼(실제 초) 뒤에 풀림
+  slow:.25};    // 창이 떠 있는 동안의 시간 배수 (눈치 순간 TUNE.soSlow와 같은 값)
 const excKey=()=>"plan-line2-exc-"+(SLOT===0?"dev":"s"+SLOT);
 let excSt=null;
 const excDone0=()=>(profile.runs||0)>=2||(profile.runs||0)>=1&&!loadRun();   // 한 판을 끝낸 적이 있다 (startRun이 판 수를 먼저 센다: 첫 판을 하는 중이면 1이고 저장된 런이 있다)
 function excS(){if(excSt&&excSt.key===excKey())return excSt;let v=null;try{v=JSON.parse(localStorage.getItem(excKey())||"null");}catch(e){}
   if(v&&typeof v==="object"){excSt=v;excSt.key=excKey();return excSt;}
-  excSt={got:0,key:excKey()};if(SLOT!==0&&excDone0()){excSt.got=1;excSt.how="old";excSt.hint=1;}excSave();return excSt;}   // 처음 보는 슬롯. 개발용 슬롯은 안 얻은 채로 시작(개발용 패널의 단추로 바꿈)
+  excSt={got:0,key:excKey()};if(SLOT!==0&&excDone0()){excSt.got=1;excSt.how="old";}excSave();return excSt;}   // 처음 보는 슬롯. 개발용 슬롯은 안 얻은 채로 시작(개발용 패널의 단추로 바꿈)
 function excSave(){if(excSt)try{localStorage.setItem(excKey(),JSON.stringify(excSt));}catch(e){}}
 const excLv=()=>EXC_ON?(excS().got?1:0):sk("excuse");   // Q "잠시만요"의 단계 (꺼져 있으면 본편 스킬 단계)
 function excInit(){   // 슬롯을 열 때: 기록을 만들고(07-35), 찍은 포인트를 한 번 돌려준다(07-36)
@@ -3040,16 +3076,47 @@ function excInit(){   // 슬롯을 열 때: 기록을 만들고(07-35), 찍은 �
   const lv=profile.skills&&profile.skills.excuse||0;let n=0;for(let i=0;i<lv;i++)n+=EXC.refund[i]||0;S.refund=n;excSave();
   if(!lv)return;delete profile.skills.excuse;profile.points+=n;profile.spent=Math.max(0,(profile.spent||0)-n);saveProfile();
   const t="“잠시만요”는 이제 스킬이 아니라 처음 탈락하면 얻는 기술입니다. 찍은 포인트 "+n+" P를 돌려받았습니다.";toast(t,"good",tipMs(t));}
-function excGain(){if(!EXC_ON)return false;const S=excS();if(S.got)return false;S.got=1;S.how="fail";S.at=profile.runs||0;S.hint=0;excSave();return true;}   // 07-35 처음 탈락: 얻었으면 true (결과 화면에 칸)
-const EXC_TIP="새 기술 “잠시만요”: 앞을 막은 승객을 보고 Q를 누르면 반걸음 비켜 주고, 3초 동안 비집고 지나갑니다. 12초 뒤에 다시 쓸 수 있습니다.";
-function excTipTick(g,rdt){   // 07-38 다음 판 첫 통근에 Q 안내 한 번 (통근을 시작하고 1.5초 뒤, 서 있을 때. 튜토리얼 통근은 빼고)
-  if(g.excTip||g.tut)return;g.excTipT=(g.excTipT||0)+rdt;if(g.excTipT<1.5||g.nap||g.pl.seat||g.ending!=null)return;g.excTip=1;
-  const S=excS();if(!S.got||S.hint||(profile.runs||0)<=(S.at||0))return;S.hint=1;excSave();toast(EXC_TIP,"",tipMs(EXC_TIP));}
+function excGain(){if(!EXC_ON)return false;const S=excS();if(S.got)return false;S.got=1;S.how="fail";S.at=profile.runs||0;excSave();return true;}   // 07-35 처음 탈락: 얻었으면 true (결과 화면에 카드와 칸)
 const EXC_ICON=`<svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg>`;   // HUD Q 칸(#skQ)과 같은 그림
-const excNewHtml=()=>`<div class="excnew"><div class="sk"><kbd>Q</kbd>${EXC_ICON}<b>잠시만요</b></div><div class="ext"><span class="exk">새 기술</span><b>잠시만요</b><p><kbd>Q</kbd> 앞을 막은 승객이 반걸음 비켜 주고, 3초 동안 비집고 지나갑니다. 다음 판부터 씁니다.</p></div></div>`;   // 07-38 처음 탈락한 결과 화면의 칸
-function excDevToggle(){   // 개발용 패널: 얻음 ↔ 안 얻음 (얻음으로 하면 다음 통근에 Q 안내가 한 번 나온다)
-  const S=excS();if(S.got){S.got=0;delete S.how;delete S.at;delete S.hint;}else{S.got=1;S.how="dev";S.at=-1;S.hint=0;}excSave();if(G)G.excTip=0;
-  toast(S.got?"[개발] “잠시만요”를 얻은 것으로 했습니다 (v1.51 dev 전용 저장). 통근 중이면 Q 안내가 한 번 나옵니다.":"[개발] “잠시만요”를 안 얻은 것으로 했습니다. 다음에 처음 탈락하면 결과 화면에 새 기술 칸이 뜹니다.");}
+const excNewHtml=()=>`<div class="excnew"><div class="sk"><kbd>Q</kbd>${EXC_ICON}<b>잠시만요</b></div><div class="ext"><span class="exk">새 기술</span><b>잠시만요</b><p><kbd>Q</kbd> 앞을 막은 승객이 반걸음 비켜 주고, 3초 동안 비집고 지나갑니다. 다음 판부터 씁니다.</p></div></div>`;   // 07-38 처음 탈락한 결과 화면의 칸 (08-20 카드를 닫은 뒤에도 다시 보이게 그대로)
+/* 08-20 카드: 결과 화면(#ov) 위에 한 겹. 뒤의 결과 화면은 inert(누르기·초점·읽기 도구 모두 카드 안으로), 키는 카드가 먼저 받음 */
+let excCardKd=null;
+function excCardOpen(){excCardClose();const d=document.createElement("div");d.id="excCard";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","excCardT");d.setAttribute("aria-describedby","excCardD");
+  d.innerHTML=`<div class="ecd"><div class="ech"><div class="eq"><div class="ei">${EXC_ICON}</div><kbd>Q</kbd></div><div class="et"><span>탈락하고 얻은 새 기술</span><b id="excCardT">잠시만요</b></div></div>
+   <div class="ecb"><p id="excCardD">앞에 선 승객이 반걸음 비켜 주고,<br>3초 동안 부딪히지 않고 비집고 지나간다. 12초마다 한 번.</p><hr><small>이럴 때 누르기</small>
+   <ol><li><i>1</i>앞이 막혀 걸을 수 없을 때</li><li><i>2</i>빈자리가 났는데 앞에 사람이 서 있을 때</li><li><i>3</i>내릴 역인데 문 앞이 막혔을 때</li></ol>
+   <button type="button" id="excCardB">다음 판에 써 보기</button></div></div>`;
+  $("ov").appendChild(d);$("sheet").inert=true;$("excCardB").onclick=excCardClose;d.addEventListener("mousedown",e=>{if(e.target.id!=="excCardB")e.preventDefault();});   // 카드의 빈 곳을 눌러도 초점은 단추에
+  excCardKd=e=>{if(!document.getElementById("excCard")||!$("ov").classList.contains("on")){excCardClose();return;}if(e.code==="F2")return;   // 카드가 사라졌으면 스스로 풀림
+    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&(e.code==="Enter"||e.code==="NumpadEnter"||e.code==="Space"))excCardClose();};
+  addEventListener("keydown",excCardKd,true);setTimeout(()=>{const b=$("excCardB");if(b)b.focus({preventScroll:true});},0);sfx("good");}
+function excCardClose(){if(excCardKd){removeEventListener("keydown",excCardKd,true);excCardKd=null;}const d=document.getElementById("excCard");if(!d)return;d.remove();$("sheet").inert=false;sfx("tick");const b=$("b1");if(b)b.focus({preventScroll:true});}
+/* 08-21·08-22 안내: 통근을 시작할 때(첫 프레임) 이 통근에 낼지 정하고 셈. g.exG 반짝임, g.exBlk 막혔을 때의 창 {t: 뜬 뒤 실제 초} */
+function excGuideTick(g,rdt){
+  if(g.exG===undefined){g.exG=false;if(!g.tut){const S=excS();
+    if(S.got&&!S.used&&!(S.refund>=EXC.refund[0]+EXC.refund[1])&&(S.tips||0)<EXC.tries&&(S.how!=="fail"||(profile.runs||0)>(S.at||0))){S.tips=(S.tips||0)+1;excSave();g.exG=true;}}}   // 08-22 세 번째 통근까지. 2단계까지 찍었던 저장(돌려준 270P)은 안 냄. 처음 탈락으로 얻었으면 다음 판부터
+  const B=g.exBlk;if(!B)return;B.t+=rdt;if(B.t>=EXC.blkMax)excBlkEnd(g);else if(!excBlkOk(g)){g.exBlk=null;g.exBlkT=0;}}   // 4초가 다 되면 그 통근에는 끝. 급정거 예고·눈치 순간 등이 끼어들어 풀리면 다음 기회에 다시
+const excBlkOk=g=>mode==="play"&&!paused&&!g.tut&&!g.pl.seat&&!g.nap&&!g.so&&!g.soWalk&&!g.pl.into&&!g.staDown&&g.ending==null&&!(g.phase==="dwell"&&g.st>=g.N)&&!stkJoltWarn(g)&&!g.mgOn&&!g.stick&&g.excuseCd<=0;   // 창을 띄워도 되는 때: 급정거 예고·눈치 순간·놀이 창·붙은 승객·내릴 역 정차 중이 아니고, Q를 지금 쓸 수 있음
+function excQHelps(g){const P=g.pl,fx=Math.cos(P.gaze),fy=Math.sin(P.gaze),cru=crushOn(g);   // 지금 Q를 누르면 비킬 승객이 앞 부채꼴에 있나 (excuse와 같은 판정)
+  for(const q of g.ps){if(q.state!=="standing"||q.delay!=null)continue;const dx=q.x-P.x,dy=q.y-P.y,d=hyp(dx,dy);if(d<1||d>EXCUSE.r||(dx*fx+dy*fy)/d<Math.cos(EXCUSE.half))continue;
+    if(STICK_ON&&g.stick&&g.stick.p===q&&q.sp==="backpack")continue;if(cru&&q.crEx>0)continue;return true;}return false;}
+function excBlkSense(g,pl,ix,iy,bx0,by0,rdt){   // 걷기·충돌 계산 바로 뒤: 누른 쪽으로 거의 못 갔고 그쪽에 서 있는 승객이 닿아 있으면 "막힘"
+  if(g.exBlk||g.exBlkDone)return;let blk=false;
+  if(ix||iy){const m=hyp(ix,iy),ux=ix/m,uy=iy/m,adv=((pl.x-bx0)*ux+(pl.y-by0)*uy)/Math.max(1e-6,rdt),R=26*bodyK()+(g.mod.radius||0)+6;
+    if(adv<EXC.blkV)for(const q of g.ps){if(q.state!=="standing"||q.delay!=null)continue;const dx=q.x-pl.x,dy=q.y-pl.y,d=hyp(dx,dy);if(d>.01&&d<R&&(dx*ux+dy*uy)/d>.5){blk=true;break;}}}
+  g.exBlkT=blk?(g.exBlkT||0)+rdt:Math.max(0,(g.exBlkT||0)-rdt*2);
+  if(g.exBlkT>=EXC.blkT&&excBlkOk(g)&&excQHelps(g)){g.exBlk={t:0};g.exBlkT=0;sfx("tick");}}   // 그 통근에 한 번 (끝나면 exBlkDone)
+function excBlkEnd(g){if(!g||!g.exBlk)return;g.exBlk=null;g.exBlkDone=true;}
+function excUsed(g){const S=excS();if(!S.got||S.used)return;S.used=1;excSave();if(g){g.exG=false;excBlkEnd(g);}}   // Q 잠시만요를 한 번 씀(문 앞 승객 포함): 반짝임과 창은 끝
+function excBlkUI(g){   // 막혔을 때의 창: 화면을 살짝 어둡게, Q 칸은 그 위에, 창에서 Q 칸까지 점선
+  const on=mode==="play"&&!!g&&!!g.exBlk;let el=document.getElementById("exBlk");if(!on&&!el)return;
+  if(!el){el=document.createElement("div");el.id="exBlk";el.innerHTML=`<i class="dm"></i><svg viewBox="0 0 1280 720"><line x1="388" y1="582" x2="226" y2="612"/></svg><div class="w"><b>앞이 막혔을 때</b><kbd>Q</kbd><p>앞에 선 승객이 비켜 주고 3초 동안 지나갈 수 있음</p><small>시간이 느려짐</small></div>`;$("hud").appendChild(el);}
+  if(el.classList.contains("on")!==on){el.classList.toggle("on",on);document.body.classList.toggle("exblk",on);
+    if(on){const sb=$("skillbar"),q=$("skQ"),l=el.querySelector("line");if(sb&&q&&q.offsetWidth){l.setAttribute("x2",sb.offsetLeft+q.offsetLeft+q.offsetWidth+4);l.setAttribute("y2",sb.offsetTop+q.offsetTop+q.offsetHeight/2);}}}}
+function excDevToggle(){   // 개발용 패널: 얻음 ↔ 안 얻음. 안 얻음으로 하면 카드·안내 기록도 처음으로. 얻음으로 하면 다음 통근(통근 중이면 바로)부터 반짝임과 막혔을 때의 안내
+  const S=excS();if(S.got){S.got=0;for(const k of["how","at","hint","tips","used","card"])delete S[k];}else{S.got=1;S.how="dev";S.at=-1;for(const k of["hint","tips","used"])delete S[k];}excSave();
+  if(G){excBlkEnd(G);G.exBlkDone=false;G.exBlkT=0;if(S.got)delete G.exG;else G.exG=false;}
+  toast(S.got?"[개발] “잠시만요”를 얻은 것으로 했습니다 (v1.51 dev 전용 저장). Q 칸이 반짝이고, 처음 앞이 막히면 안내가 뜹니다.":"[개발] “잠시만요”를 안 얻은 것으로 했습니다. 카드와 안내 기록도 지웠습니다. 다음에 처음 탈락하면 카드가 뜹니다.");}
 /* ========== v1.51 05 2차 "경로를 자주 바꾼다" 셋째 묶음 (?dev=1. ?dev=1&base=1이면 &fld=1로): 05-6 외근을 앞으로, 더 여러 곳으로 + 05-8 낯선 구간 규칙 좁히기 ==========
    기획자 승인 2026-12-21 "모두 추천대로" (plan/v1.51/05_daily_surprise_v151.html 5장 "2차", 6장 앞 "05-6 ~ 05-12: dev에 넣는 차례와 값").
    꺼져 있으면 본편 그대로(주간 일정에서 난수를 쓰는 횟수·순서도 같음). 수치는 FLD (TUNE 아님. TUNE 값은 바꾸지 않고, 켜져 있을 때 FLD를 쓴다).
@@ -4589,7 +4656,7 @@ function dbQ(){const g=G,D=g&&g.dblk,P=g&&g.pl;if(!STICK_ON||!D||D.stage!=="stan
   if(!D.ms&&!(dbNear(g)&&hyp(P.x-D.p.x,P.y-D.p.y)<120))return false;
   if(g.excuseCd>0)return false;   // 2026-12-24 07-27 Q는 잠시만요의 대기 시간을 같이 씀: 방금 썼으면 안 통함 (A·D로 비집어야 함)
   g.excuseCd=crushOn(g)?CRUSH.cd:excLv()>1?7:12;   // 쓰면 잠시만요와 같은 대기 시간 (excuse와 같은 값. v1.51 EXC_ON이면 1단계 값 하나)
-  say(P,"잠시만요, 내릴게요");P.bt=1.6;dbOk(g,"q");return true;}
+  say(P,"잠시만요, 내릴게요");P.bt=1.6;dbOk(g,"q");if(EXC_ON)excUsed(g);return true;}
 function dbArrive(g){const D=g.dblk;if(!STICK_ON||!D||!D.ms||D.ms.res!=null)return;g.ending+=STICK.dbExtra;D.late=true;g.fx.push({x:g.pl.x,y:g.pl.y-26,t:0,txt:"문 앞이 막혀 내리는 데 2초 더"});}   // 닿을 때까지 못 비킴: 2초 더
 function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레 어두움·warn 큰 "!"·tag 이름표와 남은 시간 고리), 만화 글자, 가방 원(rg), 냄새 물결, 숨 게이지
   const out=[];if(!STICK_ON||!g)return out;const s=g.stick,t=g.thr,P=g.pl;
@@ -5823,6 +5890,7 @@ function finishRun(why,rows,total){
       if(c==null||c>profile.points)return;profile.points-=c;profile.spent=(profile.spent||0)+c;profile.skills[s.k]=lv+1;saveProfile();sfx("good");bought++;toast(s.n+" "+(lv+1)+"단계를 찍었습니다.","good");draw();});};
   draw();
   $("b2").onclick=showMenu;if(rows&&lastDiary)$("bdiary").onclick=()=>diaryPNG(lastDiary);run=null;
+  if(excNew)excCardOpen();   // v1.51 08-20 처음 탈락해 얻었으면 결과 화면 위에 카드가 먼저
 }
 const OVER_TIP={exhaust:"서 있는 시간이 길수록 체력이 빨리 줄어듭니다. 앉을 자리를 일찍 읽고, 서 있어야 하면 손잡이를 잡으세요.",nuis:"사람과 부딪히거나 내리는 사람을 막거나 오래 쳐다보면 민폐가 찹니다. 가만히 서 있으면 다시 줄어듭니다."};
 // 런이 끝난 화면의 추천 스킬: 탈락 원인에 맞는 것 먼저(2개까지), 나머지는 지금 포인트로 찍을 수 있는 싼 것부터. 3개
@@ -6667,7 +6735,7 @@ function excuse(){
   // 이제 시선 앞 부채꼴(좌우 30°, 70px) 안의 그냥 서 있는 사람만 반걸음(14px) 옆으로 비킨다. 좌석 앞을 지키는(손잡이 잡은) 사람은 자리를 떠나지 않고
   // 좌석 쪽으로 6px 붙으며 상체를 젖힌다(1.5초). 대신 3초(2단계 4초) 동안 내가 어깨를 틀어 비집고 지나간다: 충돌 범위 -40%, 걸으며 닿아도 민폐·충돌·체력 피해 없음
   const P=g.pl,lv=excLv()||(cru?1:0),fx=Math.cos(P.gaze),fy=Math.sin(P.gaze),rx=-fy,ry=fx;
-  g.excuseCd=cru?CRUSH.cd:lv>1?7:12;g.squeeze=cru&&lv<2?CRUSH.squeeze:lv>1?4:3;say(P,"잠시만요, 지나갈게요");sfx("tick");
+  g.excuseCd=cru?CRUSH.cd:lv>1?7:12;g.squeeze=cru&&lv<2?CRUSH.squeeze:lv>1?4:3;say(P,"잠시만요, 지나갈게요");sfx("tick");if(EXC_ON)excUsed(g);   // v1.51 08-21 한 번 쓰면 반짝임·안내 끝
   g.fx.push({x:P.x,y:P.y-26,t:0,txt:"잠시만요 · "+g.squeeze+"초 동안 비집고 지나갑니다"});
   {const el=$("skQ");if(el){el.classList.remove("used");void el.offsetWidth;el.classList.add("used");}}
   let ans=null,ad=1e9,cn=0;
@@ -6732,8 +6800,8 @@ function update(rdt){
   if(STA_ON&&g.staDown){staDownTick(g,rdt);return;}   // v1.51 02-6 탈락하는 순간 (1.5초 동안 다른 것은 멈춘다)
   const s0=g.stamina,n0=g.nuis;   // 개발용(19 3-A): 수치 보기의 초당 변화와 체력 고정
   if(g.tut)tutTick(rdt);
-  if(EXC_ON)excTipTick(g,rdt);   // v1.51 07-38 Q 안내 한 번
-  const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g)&&!clapNow(g)&&!s6Slow(g))?seatSpd():1)*(g.so?TUNE.soSlow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
+  if(EXC_ON)excGuideTick(g,rdt);   // v1.51 08-21·08-22 잠시만요 안내: 이 통근에 낼지, 막혔을 때의 창이 풀리는 때
+  const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g)&&!clapNow(g)&&!s6Slow(g))?seatSpd():1)*(g.so?TUNE.soSlow:1)*(g.exBlk?EXC.slow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
   g.t+=dt;g.bumpCd-=rdt;g.excuseCd=Math.max(0,g.excuseCd-rdt);if(g.squeeze>0)g.squeeze-=rdt;g.shake=Math.max(0,g.shake-rdt);
   g.door+=((g.doorOpen?1:0)-g.door)*Math.min(1,rdt*6);
   if(g.phase==="run")g.scroll+=dt*clamp(Math.min(g.t,runT()-g.t)*1.2,0,1)*520;
@@ -6933,6 +7001,7 @@ function update(rdt){
     pl.wx=(pl.wx||0)+(ix/m*sp-(pl.wx||0))*ik;pl.wy=(pl.wy||0)+(iy/m*sp-(pl.wy||0))*ik;
     const mvx=pl.wx+pl.vx,mvy=pl.wy;
     pl.vx*=Math.pow(.012,rdt);if(Math.abs(pl.vx)<3)pl.vx=0;
+    const bx0=pl.x,by0=pl.y;   // v1.51 08-21: 이번 프레임에 얼마나 갔는지 (막혔을 때의 안내)
     pl.x+=mvx*rdt;pl.y+=mvy*rdt;
     const speed=hyp(mvx,mvy);
     if(ix||iy){pl.face=Math.atan2(iy,ix);pl.walk+=rdt*10;}
@@ -6959,7 +7028,7 @@ function update(rdt){
         touching=true;
         // 비집고 들어가기: 좌석 앞 사람을 계속 밀면 결국 비켜 준다 (민폐 크게 상승)
         if(q.slot&&q.state==="standing"&&(ix||iy)&&-(nx*ix+ny*iy)/m>.45&&!g.cwRide){
-          const was=q.sq||0;q.sq=was+rdt*2;
+          const was=q.sq||0;q.sq=was+rdt*2*(g.exBlk?EXC.slow:1);   // v1.51 08-21: 막혔을 때의 창이 떠 있는 동안(시간이 느려짐)은 밀치기도 천천히
           if(was<.5&&q.sq>=.5)say(q,pick(["…?","어어","왜 밀어요"]));
           if(q.sq>=1.2)shove(q);
         }
@@ -6967,6 +7036,7 @@ function update(rdt){
       }
     }
     constrain(pl);
+    if(EXC_ON&&g.exG)excBlkSense(g,pl,ix,iy,bx0,by0,rdt);   // v1.51 08-21 처음으로 앞이 막혔을 때
     // 환승역 하차 인파: S등급 역에서 문이 열려 있는 동안, 문 폭 1.5배 범위에 서 있으면 문 쪽으로 떠밀린다
     g.inFlow=false;if(g.sweepSafe>0)g.sweepSafe-=rdt;
     let crZ=false;   // 시험판: 이 프레임에 문 앞 떠밀림을 받았는지 (그러면 아래 칸 전체 물결은 나에게 겹쳐 걸지 않는다)
@@ -6990,7 +7060,7 @@ function update(rdt){
       g.lean=lean;}   // 기대기 효과는 안내하지 않는다 (가이드에서만)
     {const sd0=g.stamina;g.stamina-=(1+fatDrainAdd(fatNow()))*(g.lean?TUNE.leanK:1)*(TUNE.standBase+TUNE.standNear*Math.min(6,near))*(1-.12*sk("sta"))*(1-.06*(stat("sta")-3))*(eq("suit")?1.05:1)*(eq("earphone")?.95:1)*(CH().k==="jung"?.85:1)*rdt;if(STA_ON)staCnt(g,"stand",sd0-g.stamina);}   // v1.51 02-7: 원인 요약에 셈 (서서 간 소모)   // 서 있을 때 체력 소모 (2026-11-30 난이도 F안: .33+.022×주변 인원 → .22+.015×주변 인원, 약 -33%)
     myPush=touching&&!!(ix||iy||Math.abs(pl.vx)>20)&&!(g.squeeze>0)&&!g.cwRide;   // 내가 움직여 사람을 미는 중 (가만히 있는데 남이 와서 닿는 것은 내 민폐가 아니다)
-    if(myPush){g.touch+=rdt;if(g.touch>1.2)g.nuis+=crushNuis(g,3.5*(1-.2*sk("face"))*rdt);}else g.touch=0;
+    if(myPush){const xs=g.exBlk?EXC.slow:1;g.touch+=rdt*xs;if(g.touch>1.2)g.nuis+=crushNuis(g,3.5*(1-.2*sk("face"))*rdt*xs);}else g.touch=0;   // v1.51 08-21 xs: 막혔을 때의 창이 떠 있는 동안은 미는 민폐도 천천히
   }else{const s0=g.stamina;
     g.stamina=Math.min(Math.min(maxSta(),Math.max(g.stamina,maxSta()*TUNE.seatCap)),g.stamina+TUNE.seatRec*(spSeat(pl.seat)?.6:pl.seat.narrow&&!eq("brief")?.5:isEndSeat(pl.seat)?TUNE.endRec:1)*(eq("padding")?1.15:1)*(eq("pillow")?1.2:1)*(!eq("earphone")&&callNear(pl.seat)?.7:1)*(drunkNear(pl.seat)?.7:1)*(leanOn(pl.seat)?0:1)*(pl.seat.lieFoot?.5:1)*(STICK_ON?s6RecK(g):1)*seRecK()*dt);   // v1.5 03: 눈 붙이기·소리 켠 영상·참은 흘끗·이동장 (seRecK)   // 앉은 취객 옆자리: 회복 -30%   // 큰 소리 통화 옆자리: 회복 -30% (이어폰이면 무시)   // 좁은 자리는 회복이 절반
     if(g.nap&&g.stamina>s0)g.napGain=(g.napGain||0)+(g.stamina-s0)*(1-1/TUNE.napRec);   // v1.5 03-2: 눈 붙여 더 얻은 몫 (지나치면 잃는다)
@@ -7662,7 +7732,8 @@ function hud(){
    pe.style.display=pv?"":"none";if(pv){const off=!!g.pl.seat,on=!!g.pl.packFront,lb=off?"앉음":on?"앞으로 멤":"뒤로 멤",st=(off?"off":"")+(on?"on":"");
      if(pe.dataset.s!==st){pe.dataset.s=st;pe.classList.toggle("off",off);pe.classList.toggle("on",on&&!off);pe.classList.remove("used");void pe.offsetWidth;pe.classList.add("used");}
      if(pe.querySelector("b").textContent!==lb)pe.querySelector("b").textContent=lb;}}
-  {const cru=crushOn(g),own=!!excLv()||cru,el=$("skQ"),on=(own||DEBUG)&&!g.pl.seat;el.style.display=on?"":"none";el.classList.toggle("lock",!own);   // 개발용(?dev=1)에서는 안 찍었어도 잠긴 칸으로 보인다   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
+  {const cru=crushOn(g),own=!!excLv()||cru,el=$("skQ"),on=(own||DEBUG)&&!g.pl.seat;el.style.display=on?"":"none";el.classList.toggle("lock",!own);
+   if(EXC_ON){const fl=on&&own&&!!g.exG;if(el.classList.contains("exfl")!==fl)el.classList.toggle("exfl",fl);excBlkUI(g);}   // v1.51 08-21 Q 칸이 노랗게 반짝임(한 번 쓰면 멈춤), 막혔을 때의 창   // 개발용(?dev=1)에서는 안 찍었어도 잠긴 칸으로 보인다   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
    if(on&&own){const tot=cru?CRUSH.cd:excLv()>1?7:12,cd=g.excuseCd>0,a=cd?Math.round((1-g.excuseCd/tot)*360):360,t=cd?Math.ceil(g.excuseCd)+"":"";
      if(el.dataset.a!==a+""){el.style.setProperty("--a",a+"deg");el.dataset.a=a+"";}if(el.querySelector(".cs").textContent!==t)el.querySelector(".cs").textContent=t;
      if(el.classList.contains("cool")!==cd){el.classList.toggle("cool",cd);if(!cd){el.classList.remove("ready");void el.offsetWidth;el.classList.add("ready");}}}}
@@ -7722,6 +7793,7 @@ function seatAt(x,y){const up=view==="q"?40:SEAT_D/2+6;for(const s of G.seats)if
 
 /* ========== 화면 ========== */
 function sheet(html){if(document.pointerLockElement)document.exitPointerLock();   // 팝업이 뜨면 바로 마우스로 누를 수 있게 (개선점)
+  if(EXC_ON&&document.getElementById("excCard"))excCardClose();   // v1.51 08-20 카드가 떠 있는 채 다른 화면으로 가면(개발용 패널의 장면 등) 닫음
   $("intro").classList.remove("on");$("tutmemo").style.display=$("tutcard").style.display="none";$("sheet").className="sheet";if(DAY_ON)dayPaper(false);$("sheet").innerHTML=html;$("ov").classList.add("on");banner(null);prompt(null);soUI({});$("card").style.display="none";
   tipClose();$("sheet").querySelectorAll(".ti[data-tip]").forEach(b=>b.onclick=()=>tipShow(b.dataset.tip));}   // ? 버튼: 누르면 안내 팝업이 한 겹 더 (21 시안 B)
 /* ========== 안내 팝업 (21 시안 B, 2026-12-01 승인) ==========
