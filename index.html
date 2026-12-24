@@ -3005,6 +3005,7 @@ const DAY_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]day=1(&|$)/.test(location.
 const PLN_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]pln=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 04 계획표 첫 묶음 (아래 PLN). ?dev=1이면 켜짐, ?dev=1&base=1이면 &pln=1로
 const FLD_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fld=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 2차 외근 05-6·05-8 (아래 FLD). ?dev=1이면 켜짐, ?dev=1&base=1이면 &fld=1로
 const EVE_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]eve=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 2차 퇴근 목적지 05-7 앞부분: 저녁 약속, 회식 장소 (아래 EVE). ?dev=1이면 켜짐, ?dev=1&base=1이면 &eve=1로
+const WK_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]wk=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 주간 일정 화면 정리 (2026-12-24 기획자 승인 "시안대로", 05 2장 "먼저: 주간 일정 화면 정리"): 오늘 노선도만, 일곱 칸을 고르게, 칸 아래 작은 글 뺌 (showWeek). ?dev=1이면 켜짐, ?dev=1&base=1이면 &wk=1로
 /* ========== v1.51 05 2차 "경로를 자주 바꾼다" 셋째 묶음 (?dev=1. ?dev=1&base=1이면 &fld=1로): 05-6 외근을 앞으로, 더 여러 곳으로 + 05-8 낯선 구간 규칙 좁히기 ==========
    기획자 승인 2026-12-21 "모두 추천대로" (plan/v1.51/05_daily_surprise_v151.html 5장 "2차", 6장 앞 "05-6 ~ 05-12: dev에 넣는 차례와 값").
    꺼져 있으면 본편 그대로(주간 일정에서 난수를 쓰는 횟수·순서도 같음). 수치는 FLD (TUNE 아님. TUNE 값은 바꾸지 않고, 켜져 있을 때 FLD를 쓴다).
@@ -3339,7 +3340,7 @@ const STICK={
   lnCut:1.2         // 말을 끊었을 때 "어디서 말을 끊어!"가 떠 있는 동안 다음 한마디를 미룸 (초)
 };
 const stickOn=g=>STICK_ON&&!!g&&!g.tut;
-const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON||MIX_ON||DAY_ON||PLN_ON||FLD_ON||EVE_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
+const TRIAL_ON=CRUSH_ON||CTL_ON||STICK_ON||STA_ON||MIX_ON||DAY_ON||PLN_ON||FLD_ON||EVE_ON||WK_ON;   // v1.51 시험판 스위치가 하나라도 켜져 있다
 /* ========== v1.51 04 계획표 첫 묶음 (?dev=1. ?dev=1&base=1이면 &pln=1로): 04-1 진행도 줄, 04-2 판정 방식 표시, 04-3 판정 순간을 계획표에 남기기, 04-9 루틴 콤보를 곱셈으로 ==========
    기획자 승인 2026-12-21 "04도 추천대로" (plan/v1.51/04_plan_clarity_v151.html 4장). 보이는 것만 바뀐다: 판정하는 때와 조건, 포인트, 콤보 계산은 그대로이고 난수도 쓰지 않는다. 꺼져 있으면 본편 그대로.
    진행도 줄: 계획 이름 아래 작은 글씨 한 줄(폭을 늘리지 않으려고 이름 오른쪽이 아니라 둘째 줄). 여유(남은 몫)가 warn 아래로 줄면 노랑, 어기면(실패) 빨강.
@@ -4905,7 +4906,7 @@ if(STA_ON){try{const fr=$("hud")||$("frame")||document.body,st=document.createEl
   const mi=document.createElement("div");mi.id="staMini";mi.innerHTML="<span><b></b><i></i></span>";fr.appendChild(mi);
   const sb=$("sbar");if(sb){const t=document.createElement("i");t.id="staTr";sb.parentElement.insertBefore(t,sb);const row=sb.closest(".meter");if(row){row.style.position="relative";const f=document.createElement("b");f.id="staFast";f.textContent="▼▼";f.style.display="none";row.appendChild(f);}}}catch(e){}}
 function trialTagTxt(){const cr=CRUSH_ON&&(G?crushOn(G):CRUSH.mode!=="off");   // "만원인 날에만": 통근이 있으면 그 통근에 만원 지하철이 실제로 켜졌는지, 통근 전에는 개발용 패널의 켜는 날이 "끔"이 아닌지
-  const on=[cr&&"만원 지하철",CTL_ON&&"조작 개선",STICK_ON&&"특수 승객",STA_ON&&"체력 표현",MIX_ON&&"오늘의 변화",DAY_ON&&"출근과 퇴근",PLN_ON&&"계획표",FLD_ON&&"외근",EVE_ON&&"퇴근 목적지"],ls=on.filter(Boolean);return "[v1.51 dev]"+(ls.length<on.length?" "+ls.join(" · "):"");}
+  const on=[cr&&"만원 지하철",CTL_ON&&"조작 개선",STICK_ON&&"특수 승객",STA_ON&&"체력 표현",MIX_ON&&"오늘의 변화",DAY_ON&&"출근과 퇴근",PLN_ON&&"계획표",FLD_ON&&"외근",EVE_ON&&"퇴근 목적지",WK_ON&&"주간 일정"],ls=on.filter(Boolean);return "[v1.51 dev]"+(ls.length<on.length?" "+ls.join(" · "):"");}
 function trialTag(){const el=$("crushTag");if(!el)return;const t=trialTagTxt();if(el.textContent!==t)el.textContent=t;}   // 루프에서 프레임마다 (바뀔 때만 고친다)
 if(TRIAL_ON){try{const el=document.createElement("div");el.id="crushTag";el.textContent=trialTagTxt();   // 게임 화면 위쪽 가장자리, 개발용 설정 단추와 같은 줄의 왼쪽 끝
   el.style.cssText="position:absolute;left:6px;top:2px;z-index:40;padding:2px 9px;border-radius:999px;background:rgba(20,24,28,.82);color:#F2B705;font:800 11px var(--font);pointer-events:none;white-space:nowrap";
@@ -7928,23 +7929,24 @@ function showWeek(next,done,vw,lbl){   // 주간 일정 (21 시안 B, 2026-12-01
     if(!we){if(o.quiet)ch.push('<span class="chip c0">한산</span>');if(o.packed)ch.push('<span class="chip c2">만원</span>');
       if(o.event)ch.push(`<span class="chip cp evc">★ 행사<span class="hov${o.d<2?" hl":o.d>2?" hr":""}"><b>${o.event.st} · ${o.event.n}</b>${DAYS[o.d]} 퇴근길, 이 역에서 2배로 타고 내림</span></span>`);   // 마우스를 올리면 역과 행사 이름
       if(w%4===0&&o.d===4)ch.push('<span class="chip cdk">월급날</span>');}
-    return `<${bk?`button data-d="${o.d}" title="그날 기록 보기"`:"div"} class="wd${bk?" bk":""}${r==="x"?" strike":""}${cur&&o.d===run.day?" now"+(done?"":" today"):""}${o.hol?" hol":we?" we":""}"><div class="dd">${DAYS[o.d].slice(0,1)}<small>${mdTxt(dayDate(w,o.d))}${o.hol||o.hn?" "+(o.hol||o.hn):""}</small></div>
-     <div class="wx">${o.fc?"☂":"☀"}</div><div class="ty">${we?(a?a.n:"휴무"):o.field?"외근":"출근"}</div>${we&&a?`<div class="pto">${o.offer.dest}</div>`:""}${!we&&o.field?`<div class="pto"><span class="chip cfw">${o.field.st} ${o.field.t}</span></div>`:""}${!we&&EVE_ON&&eveShown(o.eve)?`<div class="pto"><span class="chip cp">${o.eve.k==="appt"?"약속 "+o.eve.st+" "+o.eve.t:"회식 "+o.eve.st}</span></div>`:""}${ch.length?`<div class="chips">${ch.join("")}</div>`:""}${MIX_ON&&!we&&cur?`<div class="mixl">${mixCell(o,w,cur)}</div>`:""}${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}${o.gold?goldSticker():""}${bk?'<i class="bkr">기록</i>':""}</${bk?"button":"div"}>`;};
+    return `<${bk?`button data-d="${o.d}" title="그날 기록 보기"`:"div"} class="wd${bk?" bk":""}${r==="x"?" strike":""}${cur&&o.d===run.day?" now"+(done?"":" today"):""}${o.hol?" hol":we?" we":""}"><div class="dd">${DAYS[o.d].slice(0,1)}<small>${mdTxt(dayDate(w,o.d))}${o.hol||o.hn?(WK_ON?wkHol(o.hol||o.hn):" "+(o.hol||o.hn)):""}</small></div>
+     <div class="wx">${o.fc?"☂":"☀"}</div><div class="ty">${we?(a?a.n:"휴무"):o.field?"외근":"출근"}</div>${we&&a?`<div class="pto">${o.offer.dest}</div>`:""}${!we&&o.field?`<div class="pto${WK_ON?" wkc":""}"><span class="chip cfw">${WK_ON?o.field.t+"<br>"+o.field.st:o.field.st+" "+o.field.t}</span></div>`:""}${!we&&EVE_ON&&eveShown(o.eve)?`<div class="pto${WK_ON?" wkc":""}"><span class="chip cp">${o.eve.k==="appt"?(WK_ON?"약속 "+o.eve.t+"<br>"+o.eve.st:"약속 "+o.eve.st+" "+o.eve.t):"회식 "+o.eve.st}</span></div>`:""}${ch.length?`<div class="chips">${ch.join("")}</div>`:""}${MIX_ON&&!WK_ON&&!we&&cur?`<div class="mixl">${mixCell(o,w,cur)}</div>`:""}${r?`<em>${r==="x"?"✕":"✔"}</em>`:""}${o.gold?goldSticker():""}${bk?'<i class="bkr">기록</i>':""}</${bk?"button":"div"}>`;};
   const f=run.fatigue||0,fs=fatStage(f),pc=pressCount(),pn=Object.values(pc).reduce((a,b)=>a+b,0),tk=[1,2,3].map(i=>Math.min(100,i*TUNE.fatStep/FAT_GAUGE*100));
   const pch=Object.keys(pc).filter(k=>pc[k]).map(k=>`<span class="chip cdk">${PRESS[k].n}${pc[k]>1?" ×"+pc[k]:""}</span>`).concat(run.week>=5?[`<span class="chip cdk">승객 ${pct(pressCrowd()-1)}</span>`]:[]);
   const nav=`<div class="wnav">${hasW(w-1)?`<button class="btn ghost" id="bwp">◀ ${w-1}주차</button>`:"<span></span>"}<span class="sub">${Object.keys((W&&W.days)||{}).length||cur&&[0,1,2,3,4,5,6].some(d=>bookHas(w,d))?"기록이 있는 칸을 누르면 그날 기록을 다시 봅니다":""}</span>${!cur?`<button class="btn ghost" id="bwn">${w+1===run.week?"이번 주":w+1+"주차"} ▶</button>`:"<span></span>"}</div>`;
   sheet(`<div class="wallet">보유 ${profile.points} P</div><span class="tag">${w}주차 · ${mdTxt(dayDate(w,0))}~${mdTxt(dayDate(w,6))}${cur?"":" · 지난 주 플래너"}</span>
    <h2>${!cur?w+"주차 돌아보기":done?"이번 주 돌아보기":"이번 주 일정"}<button class="ti t" data-tip="day"><span>?</span>표시 설명</button></h2>
-   <div class="week">${sched.map(cell).join("")}</div>${nav}
+   <div class="week${WK_ON?" wk":""}">${sched.map(cell).join("")}</div>${nav}
    ${done||!cur?weekReviewHTML(weekReview(w),cur):`<div class="two wkm"><div class="wkl">
     <div class="ptile"><div class="pth">누적 피로 <button class="ti" data-tip="fat">?</button>${fs?`<span class="chip cf">${FAT_STAGE[fs]}</span>`:""}<span class="pv">${f}</span></div>
      <div class="fgw"><i style="width:${fatPct(f)}%"></i>${tk.map(x=>`<u style="left:${x}%"></u>`).join("")}</div>
      <div class="fgl">${tk.map((x,i)=>`<span style="left:${x}%"${fs===i+1?' class="on"':""}>${FAT_STAGE[i+1]}</span>`).join("")}</div></div>
     <div class="ptile"><div class="pth">이번 주 압박 <button class="ti" data-tip="press">?</button><span class="pv">${pn?pn+"겹":"없음"}</span></div><div class="press">${pch.length?pch.join(""):'<span class="chip cn">평소와 같은 한 주</span>'}</div></div></div>
-    <div class="ptile wmap"><div class="pth">이번 주 노선도<span class="pv">${CH().home} → ${CH().work} · ${routeBetween(CH().home,CH().work).length-1}정거장</span></div>${weekMap(sched)}${fieldSeenHTML(sched)}</div>
+    <div class="ptile wmap">${WK_ON?wkMapTile(sched):`<div class="pth">이번 주 노선도<span class="pv">${CH().home} → ${CH().work} · ${routeBetween(CH().home,CH().work).length-1}정거장</span></div>${weekMap(sched)}${fieldSeenHTML(sched)}`}</div>
    </div>`}${DEBUG&&cur?`<p class="sub" style="margin:10px 0 0"><small>개발용: ${CAL_YEAR}년 달력${LUNAR[CAL_YEAR]?"":" (음력 공휴일 표 없음)"} · 개발용 패널(\` 키)의 상황 탭에서 연도·시작 날짜를 바꿉니다 (새 런부터)</small></p>`:""}
    <div class="btns"><button class="btn go" id="b1">${!cur?"이번 주로 돌아가기":lbl||(done?"주말로":"월요일 출근 준비")}</button></div>`);
   $("sheet").classList.add("cc","wksheet");   // 22 UI 컨셉 C 2단계
+  if(WK_ON)wkEven();
   $("b1").onclick=cur?next:()=>showWeek(next,done,null,lbl);
   if($("bwp"))$("bwp").onclick=()=>{sfx("tick");showWeek(next,done,w-1,lbl);};
   if($("bwn"))$("bwn").onclick=()=>{sfx("tick");showWeek(next,done,w+1===run.week?null:w+1,lbl);};
@@ -7963,6 +7965,31 @@ function fieldSeenHTML(sched){   // v1.5 04-3 플래너의 "가 본 구간": 거
   if(!cl.length||run.week<(FLD_ON?FLD.wk0:Math.max(2,TUNE.fieldWk0))&&!Object.keys(seen).length)return "";
   const list=FIELD_CL[c.k]==="all"?Object.keys(seen).filter(st=>seen[st]>0):cl,tag=st=>{const n=seen[st]||0,kn=FLD_ON?fldClientKnown(c,st):n>=K-1;return `<span class="chip ${kn?"cfw":"cn"}">${st} ${n?n+"번":"아직"}${kn?" · 익숙함":""}</span>`;};   // 익숙함: 다음에 가면 카드 범위가 보인다 (v1.51 05-8은 지나는 구간마다)
   return `<div class="fseen"><b>가 본 거래처</b>${list.length?list.map(tag).join(""):'<span class="chip cn">아직 없음</span>'}${FIELD_CL[c.k]==="all"?`<small>거래처 ${cl.length}곳 중</small>`:""}${wk?`<small>주황 점선: 이번 주 외근 구간</small>`:""}</div>`;}
+/* ========== v1.51 주간 일정 화면 정리 (WK_ON. ?dev=1, ?dev=1&base=1이면 &wk=1로): 2026-12-24 기획자 플레이 의견, 시안 승인 "시안대로" (plan/v1.51/05 2장 "먼저: 주간 일정 화면 정리") ==========
+   노선도는 오늘 가는 길만(가 본 거래처 목록, 주황 점선 설명, 다른 날의 이름표 없음). 일곱 칸은 너비·높이가 같고 칸 아래 작은 글(mixl)은 뺀다.
+   외근·약속은 시각과 역을 두 줄로, 공휴일 이름은 날짜 아래 줄로. 꺼져 있으면 본편 그대로 (weekMap, fieldSeenHTML, lineMap은 고치지 않는다) */
+function wkMapTile(sched){   // "오늘 노선도": 오늘 구간을 초록으로, 이름표는 집과 오늘 가는 곳. 퇴근 때(계획표의 주간 일정 버튼) 열면 퇴근 구간(legRoute와 같게)
+  const c=CH(),o=(sched||[])[run.day]||{},off=run.day>=5||!!o.hol,f=off?null:fieldOf(run.day),e=off||f||!EVE_ON||!eveShown(o.eve)||!ST[o.eve.st]?null:o.eve;
+  const rt=off?(o.offer&&ST[o.offer.dest]?routeBetween(c.home,o.offer.dest):[c.home]):run.leg==="pm"?legRoute():routeBetween(c.home,f?f.st:c.work),n=rt.length-1;   // 쉬는 날은 약속 제안 장소까지, 제안이 없으면 집만
+  const ex=run.leg!=="pm"&&e&&e.k==="appt"?e:null;   // 저녁 약속 날의 출근: 회사 → 약속 장소를 보라 점선으로 덧붙인다
+  const P={[c.home]:{t:"집",c:"#FFE34D",fg:"#14181c"},[c.work]:{t:"회사",c:"#fff",fg:"#14181c"}};
+  if(off&&o.offer){const a=APP(o.offer.k);P[o.offer.dest]={t:a?a.n:"약속",c:"#7d55c7"};}
+  if(f)P[f.st]={t:"외근",c:"#e8843c"};
+  if(e)P[e.st]={t:e.k==="appt"?"저녁 약속":"회식",c:"#7d55c7"};
+  const pins=[...new Set([c.home,rt[0],rt[n]].concat(ex?[ex.st]:[]))].filter(st=>P[st]).map(st=>Object.assign({st},P[st]));
+  return `<div class="pth">오늘 노선도<span class="pv">${n>0?rt[0]+" → "+rt[n]+" · "+n+"정거장":""}</span></div>`+
+    lineMap({w:440,h:150,pad:22,home:n>0?rt[0]:null,work:n>0?rt[n]:null,pins,extra:ex?[{a:c.work,b:ex.st,c:"#a889e6"}]:[]});}
+const wkHol=n=>"<br>"+(n.length>7?`<span class="lg">${n}</span>`:n);   // 공휴일 이름은 날짜 아래 줄. "대체공휴일(부처님오신날)"처럼 긴 이름은 조금 작게 해서 "(" 앞에서 두 줄로
+function wkEven(){   // 날짜 줄의 높이를 일곱 칸 모두 같게: 공휴일 이름이 있는 주는 다른 칸도 그만큼 비워 날씨 그림이 한 줄에 선다 (긴 이름이 두 줄이 되어도)
+  const dd=[...document.querySelectorAll("#sheet .week.wk .wd .dd")],m=Math.max(0,...dd.map(x=>parseFloat(getComputedStyle(x).height)||0));
+  if(m)dd.forEach(x=>x.style.minHeight=m+"px");}
+if(WK_ON){try{const st=document.createElement("style");
+  st.textContent=".week.wk{grid-template-columns:repeat(7,minmax(0,1fr))}@media (max-width:560px){.week.wk{grid-template-columns:repeat(4,minmax(0,1fr))}}"+   // 일곱 칸 너비를 같게 (좁은 창의 네 칸은 그대로)
+    ".week.wk .wd.today{margin-top:0;gap:5px;font-size:inherit;font-weight:inherit;flex-wrap:nowrap}.week.wk .wd.now.today:after{white-space:nowrap}"+   // 오늘 칸: 다른 화면의 .today(위 여백 6px, 글자 17px)가 겹치지 않게. "오늘" 꼬리표는 한 줄
+    ".week.wk .wd .dd small,.week.wk .wd .ty{word-break:keep-all;overflow-wrap:anywhere}.week.wk .wd .dd small .lg{font-size:11.5px;letter-spacing:-.02em}"+
+    ".week.wk .wd .pto{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;max-width:100%;line-height:1.25}.week.wk .wd .pto.wkc{background:none;padding:0}"+
+    ".week.wk .wd .pto .chip{display:inline-block;white-space:normal;max-width:100%;border-radius:9px;padding:2px 8px;line-height:1.25}";   // 외근·약속 두 줄, 긴 역 이름은 칸 안에서 줄을 바꾼다
+  document.head.appendChild(st);}catch(e){}}
 function weekReviewHTML(r,cur){   // 주간 돌아보기 한 장: 숫자는 남색 판, 관찰 메모는 J의 플래너 종이 (22)
   if(!r.legs&&cur)return `<p class="sub">아직 기록한 통근이 없습니다.</p>`;
   const row=(k,v)=>`<div class="rvr"><span>${k}</span><b>${v}</b></div>`;
