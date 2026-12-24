@@ -1117,6 +1117,7 @@ function overlay(g,time){
   for(const m of SM)if(m.k==="dark"){const q=headQ(m.p,-.45)||proj(X(m.p.x),1.2,Z(visY(m.p.x,m.p.y))),cx=q?q[0]:W/2,cy=q?q[1]:H/2,gr=ctx.createRadialGradient(cx,cy,STICK.lightR[0],cx,cy,STICK.lightR[1]);   // 2차 만남 연출: 둘레를 살짝 어둡게, 그 승객 둘레만 밝게 (도입과 예고 동안만)
     gr.addColorStop(0,"rgba(31,42,68,0)");gr.addColorStop(1,"rgba(31,42,68,"+(STICK.dark*m.a*(typeof staRed==="function"&&staRed(g)?STA.darkK:1)).toFixed(3)+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
   for(const m of SM)if(m.k==="bpDark"){const gr=ctx.createLinearGradient(0,0,0,H*.46);gr.addColorStop(0,"rgba(12,16,22,"+(.55*m.a).toFixed(3)+")");gr.addColorStop(.7,"rgba(12,16,22,"+(.4*m.a).toFixed(3)+")");gr.addColorStop(1,"rgba(12,16,22,0)");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H*.46);}   // v1.51 2026-12-24 07-13 숙이는 동안 화면 위쪽이 어두워짐 (07 문서 해 보기: 위쪽 46%를 0.55배로)
+  if(typeof FB_ON!=="undefined"&&FB_ON)fbSmEdge(g);   // v1.51 08-10 냄새 범위 안: 화면 가장자리 초록
   for(const m of SM)if(m.k==="bpCue"){ctx.save();ctx.lineWidth=4;ctx.strokeStyle=m.c==="g"?"#18b25a":"#F2B705";ctx.beginPath();ctx.arc(W/2,H/2,30,0,TAU);ctx.stroke();ctx.restore();}   // 07-14 가운데 점 둘레의 예고 고리 (노랑 = 곧 옴, 초록 = 지금 숙이면 좋은 때. 07 문서 시안의 자리와 크기)
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
     ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),26,H-150);}   // 개발용만. 왼쪽 아래 손·스킬 칸(C·T가 늘어도) 바로 위
@@ -1191,6 +1192,7 @@ function overlay(g,time){
       const pu=new THREE.Mesh(new THREE.CircleGeometry(.15,20),mt("#8f7a35"));pu.rotation.x=-Math.PI/2;pu.scale.set(1.3,.75,1);pu.position.set(.17,.006,.13);g3.add(pu);
       R.scene.add(g3);R.vomM.push(g3);}
     R.vomM.forEach((m,i)=>{const v=vs[i];m.visible=!!v;if(v)m.position.set(X(v.x),0,Z(visY(v.x,v.y)));});}
+  for(const m of SM)if(m.k==="smFog")fbFog(m,time);   // v1.51 08-10 초록 안개 (FB_ON이면 냄새 물결 대신)
   for(const m of SM){   // v1.51 특수 승객 시험판: 냄새 물결 → 예고 "!"·이름표와 남은 시간 고리 → 가방 원 → 만화 글자 → 숨 게이지
     if(m.k==="smell"){const p=m.p,cy=visY(p.x,p.y);for(let i=0;i<3;i++){const ph=(time*.45+i/3)%1,r=m.r*(.35+.65*ph);ctx.beginPath();let on=false;   // 2차 냄새나는 승객: 둘레 두 칸에 옅은 물결
         for(let j=0;j<=28;j++){const a=j/28*TAU,w=1+.07*Math.sin(a*6+time*3+i),q=proj(X(p.x+Math.cos(a)*r*w),.06,Z(cy+Math.sin(a)*r*w));if(!q){on=false;continue;}if(on)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);on=true;}}
@@ -1366,7 +1368,7 @@ function soPasses(g){const r=R.renderer,F=R.soFx;R.pRect=null;if(!F||R.soHi<=.01
    08-1·08-2 소개 장면·작은 칸의 그 승객: 그 승객(들)만 레이어 3으로 켜 따로 둔 카메라로 그린 뒤 2D 캔버스에 옮긴다(맞수 얼굴 칸 soPasses와 같은 방법).
    본 장면을 그리기 전에 그려 옮기므로 화면에는 남지 않는다. 멀리 있어 생략된 작은 부분(lod)·가림 처리는 그리는 동안만 되돌린다. 카메라는 돌리지 않는다.
    이유 있는 빈자리는 승객이 없어 그 좌석 앞에서 본 장면. 소개 장면은 시간이 멈춰 있어 처음 한 번만 그리고, 작은 칸은 프레임마다.
-   그림은 HUD 위에 따로 둔 캔버스(#fbcv)에. 08-5 이름표·가장자리 화살표(#cv)와 노란 테두리(OL 방법, 맞수·백팩 테두리와 같은 그리기) */
+   그림은 HUD 위에 따로 둔 캔버스(#fbcv)에. 08-5 이름표·가장자리 화살표(#cv)와 노란 테두리(OL 방법, 맞수·백팩 테두리와 같은 그리기), 08-10 초록 안개 */
 const FBY="#e8a800",FBI_W=440,FBI_H=450,FBINK="#1f2a44",FBYEL="#F2B705";
 const fbEo=u=>1-Math.pow(1-Math.max(0,Math.min(1,u)),3);
 function fbShot(c,w,h,intro){   // 그 승객의 모습을 캔버스로 (없으면 null)
@@ -1413,6 +1415,17 @@ function fbOverlay(g,time){const M=typeof fbMarks==="function"?fbMarks(g):[];if(
     const v=R.v.set(wx,1.5,wz).applyMatrix4(R.cam.matrixWorldInverse),sd=q&&v.z<0?(q[0]<W/2?-1:1):v.x<0?-1:1,y=H*.49+(sd<0?nl++:nr++)*64,ax=sd<0?30:W-30,j=Math.sin(time*9)*5*sd;
     ctx.save();ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(ax+sd*14+j,y);ctx.lineTo(ax-sd*12+j,y-20);ctx.lineTo(ax-sd*12+j,y+20);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.font="800 15px "+FONT;const w=ctx.measureText(m.nm).width+26;fbPill(ctx,m.nm,ax-sd*(w/2+24),y);ctx.restore();}}
+const FB_PUFF=Array.from({length:14},(_,i)=>({a:i*2.399,r:.2+.75*((i*7%14)/14),s:.75+.5*((i*5%11)/11),p:(i*11%14)/14}));
+function fbFog(m,time){const c=m.p,cy=visY(c.x,c.y),cx=c.x;   // 08-10 사람 키만큼 피어오르는 초록 안개, 범위 바닥의 옅은 초록, 머리 위 냄새 줄 (바닥 물결 대신)
+  const ring=(r,col)=>{ctx.beginPath();let on=false;for(let j=0;j<=28;j++){const a=j/28*TAU,q=proj(X(cx+Math.cos(a)*r),.03,Z(cy+Math.sin(a)*r));if(!q){on=false;continue;}if(on)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);on=true;}}ctx.closePath();ctx.fillStyle=col;ctx.fill();};
+  ring(m.r,"rgba(140,176,52,.16)");ring(m.n,"rgba(128,164,34,.2)");
+  for(const f of FB_PUFF){const life=(time*.16+f.p)%1,x=cx+Math.cos(f.a)*f.r*m.r*.92,y=cy+Math.sin(f.a)*f.r*m.r*.92,hh=.12+1.55*life,q=proj(X(x),hh,Z(y)),q2=proj(X(x),hh+.3,Z(y));if(!q||!q2)continue;
+    const r0=Math.abs(q2[1]-q[1])*(1.1+1.2*life)*f.s,rad=clamp(r0,6,150),al=Math.sin(life*Math.PI)*(f.r<.5?.42:.3)*Math.min(1,Math.pow(100/Math.max(1,r0),1.5));if(al<=.01)continue;   // 카메라 가까운 조각(크게 보이는 것)은 옅게: 곁에 서도 화면을 덮지 않게
+    const gr=ctx.createRadialGradient(q[0],q[1],1,q[0],q[1],rad);gr.addColorStop(0,"rgba(150,186,48,"+al.toFixed(3)+")");gr.addColorStop(.6,"rgba(136,170,52,"+(al*.55).toFixed(3)+")");gr.addColorStop(1,"rgba(130,165,60,0)");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q[0],q[1],rad,0,TAU);ctx.fill();}
+  const hq=m.who&&headQ(m.who,.3);if(hq){const k=clamp((headQ(m.who,.6)||[0,hq[1]-30])[1],-1e4,1e4),sc=clamp(Math.abs(hq[1]-k)/30,.5,2.2);ctx.save();ctx.globalAlpha=.85;ctx.lineWidth=3.5*sc;ctx.lineCap="round";ctx.strokeStyle="#7f9c1f";
+    for(let i=0;i<3;i++){ctx.beginPath();for(let j=0;j<=12;j++){const yy=hq[1]-j*4*sc-((time*22+i*9)%14)*sc,xx=hq[0]+(i-1)*15*sc+Math.sin(j*.7+time*4+i)*5*sc;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();}ctx.restore();}}
+function fbSmEdge(g){const m=typeof fbSmNow==="function"?fbSmNow(g):null;if(!m)return;const e=(m.near?.6:.42)*(m.hold?.4:1),gr=ctx.createRadialGradient(W/2,H*.55,330,W/2,H*.55,760);   // 08-10 범위 안이면 화면 가장자리가 초록 (숨 참는 동안은 옅게)
+  gr.addColorStop(0,"rgba(120,160,30,0)");gr.addColorStop(1,"rgba(120,160,30,"+e.toFixed(3)+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
 let FBC=null;
 function fbBox(x,X0,Y0,w,h,r,f,s,lw){x.beginPath();x.roundRect(X0,Y0,w,h,r);if(f){x.fillStyle=f;x.fill();}if(s){x.lineWidth=lw||3;x.strokeStyle=s;x.stroke();}}
 function fbFit(x,t,maxW,sz,wt){let s=sz;x.font=(wt||700)+" "+s+"px "+FONT;while(s>12&&x.measureText(t).width>maxW){s--;x.font=(wt||700)+" "+s+"px "+FONT;}return s;}   // 넘치면 글씨를 줄인다

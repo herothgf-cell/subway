@@ -3044,7 +3044,7 @@ const FLD_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fld=1(&|$)/.test(location.
 const EVE_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]eve=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 2차 퇴근 목적지 05-7 앞부분: 저녁 약속, 회식 장소 (아래 EVE). ?dev=1이면 켜짐, ?dev=1&base=1이면 &eve=1로
 const WK_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]wk=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 주간 일정 화면 정리 (2026-12-24 기획자 승인 "시안대로", 05 2장 "먼저: 주간 일정 화면 정리"): 오늘 노선도만, 일곱 칸을 고르게, 칸 아래 작은 글 뺌 (showWeek). ?dev=1이면 켜짐, ?dev=1&base=1이면 &wk=1로
 const EXC_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]exc=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 07-35~07-39 Q "잠시만요"를 처음 탈락한 뒤에 얻기 (아래 EXC). ?dev=1이면 켜짐, ?dev=1&base=1이면 &exc=1로
-const FB_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fb=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 08 둘째 묶음: 특수한 상황 알림(08-1~08-7) (아래 FB). ?dev=1이면 켜짐, ?dev=1&base=1이면 &fb=1로
+const FB_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fb=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 08 둘째 묶음: 특수한 상황 알림(08-1~08-7), 냄새(08-8~08-11) (아래 FB). ?dev=1이면 켜짐, ?dev=1&base=1이면 &fb=1로
 /* ========== v1.51 07-35 ~ 07-39 Q "잠시만요"를 처음 탈락한 뒤에 얻기 (?dev=1. ?dev=1&base=1이면 &exc=1로) ==========
    기획자 승인 2026-12-24 (plan/v1.51/07_minigame_design_v151.html 11장 "다"). 꺼져 있으면 본편 그대로(스킬 찍기의 "잠시만요", 1·2단계 값).
    07-35 처음 탈락(체력 방전 또는 민폐 100)하면 얻고 그 슬롯에서 계속 가진다. 지각·계획 실패·스스로 그만두기·튜토리얼 통근은 세지 않는다.
@@ -3908,9 +3908,9 @@ function smAuraTick(g,dt){const A=g.smells;if(!A||!A.length)return;
   for(const p of A)if((p.smSn=(p.smSn==null?rand(STICK.stGl[0],STICK.stGl[1]):p.smSn)-dt)<=0){p.smSn=rand(STICK.stGl[0],STICK.stGl[1]);stkSniff(g,p,smPos(p));}   // 둘레 승객이 가끔 코를 막는다 (이유 있는 빈자리의 흘끗과 같은 간격)
   const P=g.pl,s=g.stick;if(P.seat||mgWait(g,MG_R.stick)||g.stkBr&&g.stkBr.hold)return;   // 앉아 있으면 피해 없음. 앞선 놀이 창(눈치 순간 포함)이 떠 있으면 붙어 있을 때처럼 멈춤
   if(s&&s.k==="smell"&&hyp(P.x-s.p.x,P.y-s.p.y)<STICK.smR)return;   // 붙어 있는 냄새나는 승객(개발용으로 하나 더)의 피해와 겹치지 않게
-  if(smAuraNear(g,STICK.smR)){g.stamina-=STICK.smDrain*dt;staCnt(g,"near:smell",STICK.smDrain*dt);}}   // 두 칸 안: 붙어 있을 때와 같은 초당 -smDrain (여럿이어도 한 번)
+  {const o=smAuraNear(g,STICK.smR);if(o){const k=fbSmK(hyp(P.x-o.x,P.y-o.y));g.stamina-=k*dt;staCnt(g,"near:smell",k*dt);}}}   // v1.51 08-9 남은 냄새도 같은 규칙   // 두 칸 안: 붙어 있을 때와 같은 초당 -smDrain (여럿이어도 한 번)
 function stkSmell(g,s,dt,d){const P=g.pl,p=s.p;
-  if(d<STICK.smR&&!P.seat&&!(g.stkBr&&g.stkBr.hold)){g.stamina-=STICK.smDrain*dt;staCnt(g,"near:smell",STICK.smDrain*dt);if(!s.said){s.said=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"냄새 · 체력 초당 -"+STICK.smDrain});}}   // 둘레 두 칸 안: 체력 초당 -1.5 (2026-12-21)
+  if(d<STICK.smR&&!P.seat&&!(g.stkBr&&g.stkBr.hold)){const k=fbSmK(d);g.stamina-=k*dt;staCnt(g,"near:smell",k*dt);if(!s.said){s.said=1;g.fx.push({x:P.x,y:P.y-26,t:0,txt:FB_ON?"냄새 · 체력 초당 -"+FB.smOut+" (가까이 -"+FB.smIn+")":"냄새 · 체력 초당 -"+STICK.smDrain});}}   // v1.51 08-9 한 칸 반 안 -2.5, 그 바깥 세 칸까지 -1.5   // 둘레 두 칸 안: 체력 초당 -1.5 (2026-12-21)
   if(s.att&&(s.left||0)<STICK.smLeaveN){s.lv=(s.lv==null?rand(STICK.smLeave[0],STICK.smLeave[1]):s.lv)-dt;if(s.lv<=0){s.lv=rand(STICK.smLeave[0],STICK.smLeave[1]);if(stkLeave(g,p))s.left=(s.left||0)+1;}}}
 function stkLeave(g,p){   // 냄새에 둘레의 앉은 승객이 못 참고 일어나 자리를 뜬다 → 그 자리가 빈다(본편 빈자리 다툼 그대로)
   let best=null,bd=STICK.smLeaveR;for(const s of g.seats){const q=s.occ;if(!q||q==="player"||q.state!=="seated"||q.delay!=null||q.grp||q.kid||q.mv||q.sp||q.pet||s.exiting||s.lean)continue;const e=hyp(p.x-s.fx,p.y-s.fy);if(e<bd){bd=e;best=s;}}
@@ -4669,7 +4669,7 @@ function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레
   if(s&&g.ps.includes(s.p)){const w=s.stage==="warn",a=dk(s,w);if(a>0&&!s.fbI)out.push({k:"dark",p:s.p,a});   // v1.51 08-1 소개 장면이 나온 만남은 어두움·"!"(와 카메라 당김)을 뺀다 (FB.meetFx)
     if(w&&!s.fbI)out.push({k:"warn",p:s.p,s:stkPop(s.it)});
     out.push({k:"tag",p:s.p,t:STK_TAG[s.k],a:Math.min(1,s.it/STICK.intro),f:s.att?Math.max(0,1-s.t/s.dur):null});
-    if(s.k==="smell")out.push({k:"smell",p:s.p,r:STICK.smR});
+    if(s.k==="smell")out.push(FB_ON?{k:"smFog",p:s.p,who:s.p,r:STICK.smR,n:FB.smNear}:{k:"smell",p:s.p,r:STICK.smR});   // v1.51 08-10 바닥 물결 대신 초록 안개 (game3d.js)
     if(s.vw){out.push({k:"warn",p:s.p,s:stkPop(s.vw.it)});out.push({k:"sick",p:s.p,a:Math.min(1,s.vw.it/.25)});}   // 4차 토하는 예고: 만남 연출의 "!" 틀, 얼굴에 만화식 초록빛과 부푼 볼
     if(s.k==="backpack"&&s.att&&s.stage==="on"&&!mgWait(g,MG_R.stick)&&!P.seat){const v=bpView(g,s);if(v&&v.cue){out.push({k:"bpRim",p:s.p,c:v.cue});if(STICK.bpRing)out.push({k:"bpCue",c:v.cue});}}}   // 2026-12-24 백팩 예고: 가방 테두리(노랑 → 초록), 가운데 점 둘레의 고리(07-14)
   if(STICK.bpDark&&g.bpDk&&g.bpDk.v>.001&&!P.seat)out.push({k:"bpDark",a:g.bpDk.v});   // 2026-12-24 07-13 숙이는 동안 화면 위쪽이 어두워짐
@@ -4696,7 +4696,7 @@ function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레
     if(B.inT>0)out.push({k:"dustIn",t:STICK.brInT-B.inT,ca:B.a.shirt,cb:B.b.shirt});}}   // 휘말림: 화면을 덮는 먼지구름, 내 팔다리
   {const E=g.eld;if(E&&g.ps.includes(E.p)){if(E.stage==="front")out.push({k:"elg",p:E.p,f:E.f,w:1-STICK.elWin});   // 6차 호통치는 어르신: 이름표와 머리 위 호통 게이지 (끝의 초록 = 들여다보는 순간)
     if(E.yell)out.push({k:"elYell",p:E.p,txt:E.yell.txt,t:E.yell.t});}}   // 호통: 화면이 흔들리는 큰 말풍선
-  for(const p of g.smells||[])if(g.ps.includes(p)&&!(s&&s.p===p))out.push({k:"smell",p:smPos(p),r:STICK.smR});   // 2026-12-24 곁을 떠난 냄새나는 승객도 내릴 때까지 물결 (앉았으면 그 좌석에서)
+  for(const p of g.smells||[])if(g.ps.includes(p)&&!(s&&s.p===p))out.push(FB_ON?{k:"smFog",p:smPos(p),who:p,r:STICK.smR,n:FB.smNear}:{k:"smell",p:smPos(p),r:STICK.smR});   // 2026-12-24 곁을 떠난 냄새나는 승객도 내릴 때까지 물결 (앉았으면 그 좌석에서)
   const b=g.stkBr,sa=s&&s.k==="smell"&&s.stage!=="warn",an=g.smells&&g.smells.length?smAuraNear(g,1e9):null;
   if(b&&!P.seat&&(sa||an)&&(sa&&hyp(P.x-s.p.x,P.y-s.p.y)<STICK.smR+30||an&&hyp(P.x-an.x,P.y-an.y)<STICK.smR+30||b.hold||b.b<STICK.smHold||b.cd>0))out.push({k:"breath",f:b.b/STICK.smHold,hold:b.hold,cd:b.cd>0});   // 숨 게이지 (남은 냄새 가까이에서도)
   s6Marks(g,out);   // 2026-12-21 남은 여섯
@@ -4761,7 +4761,9 @@ function stickDev(k){   // 개발용 패널 "지금 붙이기": 통근마다 한
    08-5 일이 벌어지는 동안 이름표·노란 테두리·화면 밖이면 가장자리 화살표 (fbMarks → game3d.js). 08-6 자리에 있는 유형은 약 4m(이름표가 뜨는 거리 230px) 안에 들면, 문 앞 승객은 내릴 역에서 창보다 먼저
    08-7 본편 특수 승객의 "처음 보는 승객" 글 상자(spMeet)를 작은 칸으로 (독백은 그대로).
    겹치면 한 번에 하나: 눈치 순간·앞선 놀이 창·급정거 예고·눈 붙이기·휴대폰 보는 척(그 밖에 칸 이동, 잠시만요 막힘 창)이 끝날 때까지 기다리고, 그 승객이 아직 있으면 보여 줌. 이어지면 0.3초 사이를 두고 차례로
-const FB={introT:2.7,skipT:.5,cardT:1.6,gap:.3,near:230,tier:.5,meetFx:false};   // meetFx: 소개 장면이 나온 만남에도 지금의 만남 연출(둘레 어두움·큰 "!"·카메라 당김)을 둘지 (false = 뺌. 일곱 유형의 작은 칸 만남은 그대로)
+   08-8~08-11 냄새: 범위 세 칸(102), 한 칸 반(51) 안 초당 -2.5·바깥 -1.5, 초록 안개·화면 가장자리·체력 밑 글(game3d.js·#fbSm), 둘레 서 있는 승객이 반걸음 물러남. */
+const FB={introT:2.7,skipT:.5,cardT:1.6,gap:.3,near:230,tier:.5,smR:102,smNear:51,smIn:2.5,smOut:1.5,smBack:16,meetFx:false};   // meetFx: 소개 장면이 나온 만남에도 지금의 만남 연출(둘레 어두움·큰 "!"·카메라 당김)을 둘지 (false = 뺌. 일곱 유형의 작은 칸 만남은 그대로)
+if(FB_ON)STICK.smR=FB.smR;   // 08-8 냄새가 닿는 범위 68 → 102 (세 칸). 숨 게이지·코 막기·걸어 나가기·물러서는 자리가 모두 이 값을 따른다
 const FB_T={   // 08-1·08-2 글 (06 문서의 이름과 미니게임 설명에서): n 이름(게임 안 이름표와 같게), s 무슨 일인지 한 줄, r 소개 장면의 두 줄 [키, 할 일], c 작은 칸의 "키: 할 일"
   backpack:{n:"백팩 승객",s:"큰 가방을 뒤로 메고 곁에 선다. 몸을 돌릴 때마다 가방이 온다",r:[["Space","누르고 있으면 숙여서 피함. 25초 버티면 +10P"],["벗어나기","자리에 앉거나 옆 칸으로"]],c:["Space","누르고 있기: 숙여서 피하기"]},
   drunk:{n:"취객",s:"비틀거리며 다가와 기댄다. 곁에 있으면 체력이 조금씩 준다",r:[["A D","기대 오면 바늘을 초록 칸에 두기. 버티면 +10P"],["벗어나기","자리에 앉거나 옆 칸으로"]],c:["A D","바늘을 초록 칸에: 균형 잡기"]},
@@ -4833,14 +4835,16 @@ function fbTick(g){   // update에서 프레임마다 (소개 장면 동안은 f
   if(g.tut){g.fbHoldT=99;return;}
   if(STICK_ON){const P=g.pl,me=P.seat?{x:P.seat.x,y:P.seat.y}:P;
     for(const a of fbPlaced(g))if(!a.rem&&hyp(a.x-me.x,a.y-me.y)<FB.near)fbAsk(g,a.k,a);   // 08-6 약 4m 안
-    const D=g.dblk;if(D&&dbNear(g))fbAsk(g,"door",{p:D.p});   // 08-6 문 앞: 내릴 역에서 창보다 먼저}
+    const D=g.dblk;if(D&&dbNear(g))fbAsk(g,"door",{p:D.p});   // 08-6 문 앞: 내릴 역에서 창보다 먼저
+    fbSmBack(g,rt);}
   const c=g.fbCur;if(c&&!c.intro){c.t+=rt;if(c.t>=FB.cardT||!fbLive(g,c)&&c.t>.4){g.fbCur=null;g.fbGap=FB.gap;}}   // 작은 칸 (그 승객이 사라지면 일찍 닫음)
   if(g.fbGap>0)g.fbGap-=rt;
   const Q=g.fbQ;if(Q)for(let i=Q.length-1;i>=0;i--)if(!fbLive(g,Q[i]))Q.splice(i,1);   // 그사이 사라졌으면 뺀다
   const hard=fbHard(g);
   if(!g.fbCur&&Q&&Q.length&&!(g.fbGap>0)&&!hard&&!((g.fbWinT==null?9:g.fbWinT)<FB_TIER[Q[0].k]))fbShow(g,Q.shift());   // 그 유형보다 앞선 놀이 창이 떠 있으면 기다림
   const P=g.pl,free=!!P.phone||!!g.nap||mode!=="play"||g.ending!=null;   // 휴대폰 보는 척·눈 붙이기 동안은 창을 붙잡지 않는다 (내가 오래 끌 수 있는 것이라 그동안 놀이가 멈추지 않게)
-  g.fbHoldT=g.fbCur?FB.tier:Q&&Q.length&&!free?FB_TIER[Q[0].k]:99;}
+  g.fbHoldT=g.fbCur?FB.tier:Q&&Q.length&&!free?FB_TIER[Q[0].k]:99;
+  const el=$("fbSm");if(el){const m=fbSmNow(g),t=m?(m.hold?"숨 참는 중":"냄새 -"+m.k+"/초"):"";if(el.textContent!==t){el.textContent=t;el.style.display=t?"block":"none";el.classList.toggle("hold",!!(m&&m.hold));}}}   // 08-10 체력 밑 글
 function fbShow(g,a){const S=fbS(),intro=a.k!=="sp"&&!S.seen[a.k];
   g.fbCur=Object.assign({},a,{intro,t:0,last:performance.now(),skip:false});
   if(intro){S.seen[a.k]=1;fbSave();g.ff=false;fbAnn(g,true);const el=$("stkG");if(el){el.style.display="none";stkGLast="";}
@@ -4871,10 +4875,24 @@ function fbMarks(g){   // 08-5 game3d.js가 그리는 것: 일이 벌어지는 �
     const has=["bike","nail","pullup","food","speaker","door"].includes(a.k)||a.k==="elder"&&g.eld.stage==="front";   // 지금 이름표가 있는 유형 (s6Marks, 어르신 게이지)
     add(a.k,a.p||{x:a.x,y:a.y,id:-71},{tag:!has,ol:a.p&&!a.rem&&!(a.k==="door"&&dbNear(g))?[a.p]:[],seat:a.seat||null});}   // 문 앞은 내릴 역이면 붉은 테두리가 따로
   return out;}
+function fbSmK(d){return FB_ON?(d<FB.smNear?FB.smIn:FB.smOut):STICK.smDrain;}   // 08-9 냄새의 초당 체력 (꺼져 있으면 지금 값 하나)
+function fbSmNow(g){if(!FB_ON||!STICK_ON||!g||mode!=="play"||g.pl.seat)return null;const P=g.pl,s=g.stick;let d=1e9;   // 08-10 범위 안이면: 거리, 초당 값, 숨 참는 중
+  if(s&&s.k==="smell"&&s.stage!=="warn"&&g.ps.includes(s.p))d=hyp(P.x-s.p.x,P.y-s.p.y);
+  const o=smAuraNear(g,1e9);if(o)d=Math.min(d,hyp(P.x-o.x,P.y-o.y));
+  if(!(d<STICK.smR))return null;const b=g.stkBr;return {d,near:d<FB.smNear,hold:!!(b&&b.hold),k:fbSmK(d)};}
+function fbSmBack(g,rt){if((g.fbSbT=(g.fbSbT||0)-rt)>0)return;g.fbSbT=.5;   // 08-11 냄새 둘레의 서 있는 승객이 반걸음 물러난다 (냄새 하나에 한 번. 손잡이 자리를 쥔 승객·붙은 승객은 그대로. 벽 안, 다른 승객과 나에게 겹치지 않을 때만)
+  const s=g.stick,src=[];if(s&&s.k==="smell"&&s.stage!=="warn"&&g.ps.includes(s.p))src.push(s.p);for(const p of g.smells||[])if(g.ps.includes(p)&&!src.includes(p))src.push(p);
+  if(!src.length)return;const P=g.pl;
+  for(const q of g.ps){if(q.state!=="standing"||q.stkOn||q.fixed||q.slot||q.delay!=null||q.grp||q.kid||q.carIn||q.carOut||q.flrL||q.contend||q.target||q.smell)continue;
+    for(const p of src){if(q===p||q.smBk===p.id)continue;const o=smPos(p),dx=q.x-o.x,dy=q.y-o.y,d=hyp(dx,dy);if(d>STICK.smR||d<1)continue;
+      const h={x:q.x+dx/d*FB.smBack,y:q.y+dy/d*FB.smBack};constrain(h);q.smBk=p.id;
+      if(hyp(h.x-P.x,h.y-P.y)<30||g.ps.some(o2=>o2!==q&&o2.state!=="seated"&&o2.state!=="gone"&&hyp(o2.x-h.x,o2.y-h.y)<24))break;   // 나를 밀거나 다른 승객과 겹치면 그대로
+      q.hx=h.x;q.hy=h.y;q.wt=Math.max(q.wt||0,4);q.fbBk=(q.fbBk||0)+1;g.fbBkN=(g.fbBkN||0)+1;if(!q.bubble){say(q,"(코를 막는다)");q.bt=1.6;}break;}}}
 if(FB_ON)(()=>{const st=document.createElement("style");st.textContent=
   "#stkG .fbnm{position:absolute;left:16px;top:0;transform:translateY(-58%);background:#F2B705;color:#1f2a44;border:2.5px solid #1f2a44;border-radius:13px;padding:0 11px;font:800 14px var(--font);line-height:21px;white-space:nowrap}"+   // 08-3 이름 꼬리표 (창 왼쪽 위)
-  "#stkG .fbnm~.tip{transform:translate(-50%,-22px)}";   // 처음 한 줄 안내는 꼬리표 위로
-  try{document.head.appendChild(st);}catch(e){}})();   // 시험 도구(가짜 화면)에서는 건너뜀
+  "#stkG .fbnm~.tip{transform:translate(-50%,-22px)}"+   // 처음 한 줄 안내는 꼬리표 위로
+  "#meters{position:relative}#fbSm{position:absolute;left:50%;top:100%;transform:translate(-50%,7px);display:none;background:#6f8c14;color:#fff;border:2px solid #fff;border-radius:8px;padding:2px 12px;font:800 15px var(--font);white-space:nowrap;pointer-events:none}#fbSm.hold{background:#2f6fa8}";   // 08-10 체력 밑 "냄새 -2.5/초"
+  try{document.head.appendChild(st);const m=$("meters");if(m){const e=document.createElement("div");e.id="fbSm";m.appendChild(e);}}catch(e){}})();   // 시험 도구(가짜 화면)에서는 건너뜀
 /* ========== v1.51 05 1차 첫 묶음 (시험판, ?dev=1. ?dev=1&base=1이면 &mix=1로) ==========
    기획자 승인 2026-12-18 (plan/v1.51/05_daily_surprise_v151.html 5장 "1차"에서 "먼저"인 셋). 꺼져 있으면 본편 그대로(같은 시드의 통근, 난수 순서도 같음). 수치는 MIX (TUNE 아님).
    05-1 새 게임의 첫날: 1주차 월요일의 "변화를 줄이는" 규칙(평소 날 고정, 특수 승객 ×0.6·최대 1명)은 그 슬롯의 첫 판에만. 두 번째 판부터는 화요일과 같은 규칙. "봐주는" 규칙(level 0)은 그대로.
