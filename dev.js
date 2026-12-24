@@ -324,6 +324,10 @@ tabs.scene=el=>{
      return sel("field",[["","없음 (평소 통근)"],["auto","거래처 무작위"]].concat(cl.map(st=>[st,st+" · "+fieldLen(ch,st)+"정거장"]),odd?[[sc.field,sc.field+" (이 캐릭터의 거래처 아님)"]]:[]),sc.field)
        +(sc.field?sel("fvisit",[1,2,3,4,5].map(v=>[v,v+"번째 방문"+(v>=(typeof FLD_ON!=="undefined"&&FLD_ON?FLD.knowN:TUNE.fieldKnowN)?" (카드 범위 보임)":"")]),sc.fvisit)+(sc.leg==="pm"?sel("fpm",[["early","오후 4시 (일찍 끝남)"],["late","늦은 열차 (저녁 접대)"]],sc.fpm):""):"")
        +`<small>${sc.field?"그날을 외근 날로 바꿔 시작합니다. 퇴근이면 고른 열차로":"출근은 집 → 거래처, 퇴근은 거래처 → 집"}</small>`;})())}
+   ${typeof EVE_ON!=="undefined"&&EVE_ON?row("퇴근 목적지",(()=>{const ch=CHARS.find(c=>c.k===sc.char)||cur,A=eveApptList(ch),D=eveDineList(ch),cur0=sc.eve||"",ls=[["","없음 (평소 퇴근)"]]   // v1.51 05-7 저녁 약속·회식 장소로 바로 시작
+       .concat(A.map(st=>["appt:"+st,"약속 "+st+" ("+eveLen(st,ch)+"정거장)"]),A.map(st=>["ask:"+st,"제안 "+st+" ("+eveLen(st,ch)+"정거장)"]),D.map(st=>["dine:"+st,"회식 "+st+" ("+eveDineLen(st,ch)+"정거장"+(EVE.dineDrunk.includes(st)?", 취객":"")+")"]));   // 칸 폭에 맞게 짧게. 뜻은 아래 작은 글
+     if(cur0&&!ls.some(o=>o[0]===cur0))ls.push([cur0,cur0.replace(/^\w+:/,"")+" (이 캐릭터의 장소 아님)"]);
+     return sel("eve",ls,cur0)+`<small>${sc.field?"외근 날에는 쓰지 않습니다":/^dine:/.test(cur0)?"회식 카드를 고른 퇴근으로 시작 (회식한 곳 → 집)":/^ask:/.test(cur0)?(sc.leg==="pm"?"회사 카드 화면부터 \u201C오늘 저녁 어때?\u201D. 받으면 회사 → 약속 장소, 거절하면 평소 퇴근":"출근을 마치면 회사 카드에 \u201C오늘 저녁 어때?\u201D"):/^appt:/.test(cur0)?"그날 일정에 미리 잡힌 저녁 약속. 회사 → 약속 장소, 귀가는 건너뜀":"약속·제안: 회사에서 정거장 수. 회식: 집까지"}</small>`;})()):""}
    ${row("압박",Object.keys(PRESS).map(k=>`<label>${PRESS[k].n.replace(" 주간","")} ${sel("press."+k,num(0,3),sc.press[k])}</label>`).join("")+`<button class="dvpress" title="이 주차까지의 압박으로 다시 채운다 (5주차부터는 다시 뽑는다)">주차대로</button>`)}
    ${row("체력",`<input type="text" data-f="sta" value="${sc.sta==="full"?"":sc.sta}" placeholder="가득" inputmode="numeric"><small>비우면 가득</small>`)}
    ${row("누적 피로",`<input type="text" data-f="fat" value="${sc.fat}" inputmode="numeric"><small>${FAT_STAGE[fatStage(sc.fat)]}</small>`)}
@@ -357,6 +361,7 @@ tabs.scene=el=>{
     else if(f==="leg"){s.leg=v;if(v==="am"&&s.mod==="event")s.mod="normal";}
     else if(f==="mod"||f==="sta"||f==="fat"||f==="pts"||f==="fix")s[f]=v;
     else if(f==="field"||f==="fpm")s[f]=v;else if(f==="fvisit")s.fvisit=+v;   // v1.5 04 외근
+    else if(f==="eve")s.eve=v;   // v1.51 05-7 퇴근 목적지
     else if(f==="fixon")s.fix=v==="1"?(s.fix||1):0;   // 켜면 시드 1부터 (0은 끔)
     else if(f.startsWith("press."))s.press[f.slice(6)]=+v;
     else if(f==="skmode")s.skills=v==="custom"?Object.assign({},real.skills):v;
