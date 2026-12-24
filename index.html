@@ -824,6 +824,12 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .sheet.cc .overhd .otip b{display:inline-block;background:var(--hl);color:#14181c;font-size:12px;font-weight:900;border-radius:4px;padding:0 7px;margin-right:8px}
 .sheet.cc .ovp .rows div{display:flex;justify-content:space-between;gap:10px}
 .sheet.cc .recbox{background:var(--sign);border:0;border-top:6px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 4px}
+/* v1.51 07-38 처음 탈락한 결과 화면의 "새 기술: 잠시만요" 칸 (EXC_ON). 그림은 HUD의 Q 칸과 같게 */
+.sheet.cc .excnew{display:flex;align-items:center;gap:16px;background:var(--sign);border-top:6px solid var(--hl);border-radius:12px;padding:12px 16px;margin:0 0 12px;color:#fff}
+.excnew .sk{flex:none;border-color:var(--hl)}
+.excnew .ext{display:flex;flex-direction:column;gap:3px}.excnew .ext b{font-size:19px;color:#fff}
+.excnew .exk{align-self:flex-start;font-size:12px;font-weight:900;color:#14181c;background:var(--hl);border-radius:4px;padding:1px 8px}
+.excnew .ext p{margin:0;font-size:14px;line-height:1.45;color:var(--signSub)}.excnew .ext p kbd{font:900 12px var(--font);background:#fff;color:#1d2320;border-radius:5px;padding:1px 6px;margin-right:4px}
 .sheet.cc .recbox .rh b{color:#fff}.sheet.cc .recbox .rh span{color:var(--signSub)}
 .sheet.cc .rec{background:var(--sign2);border-top:5px solid var(--lc);box-shadow:none;color:#fff}
 .sheet.cc .rec b small{color:var(--signSub)}.sheet.cc .rec p{color:var(--signSub);font-size:13.5px}
@@ -3006,6 +3012,41 @@ const PLN_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]pln=1(&|$)/.test(location.
 const FLD_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]fld=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 2차 외근 05-6·05-8 (아래 FLD). ?dev=1이면 켜짐, ?dev=1&base=1이면 &fld=1로
 const EVE_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]eve=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 05 2차 퇴근 목적지 05-7 앞부분: 저녁 약속, 회식 장소 (아래 EVE). ?dev=1이면 켜짐, ?dev=1&base=1이면 &eve=1로
 const WK_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]wk=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 주간 일정 화면 정리 (2026-12-24 기획자 승인 "시안대로", 05 2장 "먼저: 주간 일정 화면 정리"): 오늘 노선도만, 일곱 칸을 고르게, 칸 아래 작은 글 뺌 (showWeek). ?dev=1이면 켜짐, ?dev=1&base=1이면 &wk=1로
+const EXC_ON=DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]exc=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 07-35~07-39 Q "잠시만요"를 처음 탈락한 뒤에 얻기 (아래 EXC). ?dev=1이면 켜짐, ?dev=1&base=1이면 &exc=1로
+/* ========== v1.51 07-35 ~ 07-39 Q "잠시만요"를 처음 탈락한 뒤에 얻기 (?dev=1. ?dev=1&base=1이면 &exc=1로) ==========
+   기획자 승인 2026-12-24 (plan/v1.51/07_minigame_design_v151.html 11장 "다"). 꺼져 있으면 본편 그대로(스킬 찍기의 "잠시만요", 1·2단계 값).
+   07-35 처음 탈락(체력 방전 또는 민폐 100)하면 얻고 그 슬롯에서 계속 가진다. 지각·계획 실패·스스로 그만두기·튜토리얼 통근은 세지 않는다.
+         이미 한 판을 끝낸 적이 있는 저장은 그 슬롯을 처음 열 때 바로 얻는다(결과 화면 칸과 Q 안내 없음).
+   07-36 스킬 목록(SKILLS)에서 뺀다: 스킬 찍기, 탈락 화면의 추천, 계획 계열 단계(11 → 9), "스킬 전부 켜기"에서 함께 빠진다. 4·7단계 보너스는 그대로.
+         이미 찍은 포인트는 그 슬롯을 처음 열 때 한 번만 돌려준다(1단계 50, 2단계까지 270. 그 스킬은 프로필에서 지운다). 개발용 슬롯은 돌려주지 않는다.
+   07-37 세기는 1단계 값 하나(대기 12초, 비집기 3초). 07-38 처음 탈락한 결과 화면에 "새 기술" 칸, 다음 판 첫 통근에 Q 안내 한 번.
+   07-39 만원인 날(crushOn: 대기 CRUSH.cd)과 문 앞 승객(dbQ)은 얻기 전에도 된다(지금 그대로).
+   저장: 슬롯마다 따로 둔 v1.51 전용 키(plan-line2-exc-s<슬롯>, 개발용 슬롯은 plan-line2-exc-dev). 본편의 프로필 형식은 바꾸지 않는다(돌려준 포인트만 profile.points·spent에) */
+if(EXC_ON){const i=SKILLS.findIndex(s=>s.k==="excuse");if(i>=0)SKILLS.splice(i,1);}   // 07-36
+const EXC={refund:[50,220]};   // 07-36 단계마다 돌려줄 포인트 (지금 비용)
+const excKey=()=>"plan-line2-exc-"+(SLOT===0?"dev":"s"+SLOT);
+let excSt=null;
+const excDone0=()=>(profile.runs||0)>=2||(profile.runs||0)>=1&&!loadRun();   // 한 판을 끝낸 적이 있다 (startRun이 판 수를 먼저 센다: 첫 판을 하는 중이면 1이고 저장된 런이 있다)
+function excS(){if(excSt&&excSt.key===excKey())return excSt;let v=null;try{v=JSON.parse(localStorage.getItem(excKey())||"null");}catch(e){}
+  if(v&&typeof v==="object"){excSt=v;excSt.key=excKey();return excSt;}
+  excSt={got:0,key:excKey()};if(SLOT!==0&&excDone0()){excSt.got=1;excSt.how="old";excSt.hint=1;}excSave();return excSt;}   // 처음 보는 슬롯. 개발용 슬롯은 안 얻은 채로 시작(개발용 패널의 단추로 바꿈)
+function excSave(){if(excSt)try{localStorage.setItem(excKey(),JSON.stringify(excSt));}catch(e){}}
+const excLv=()=>EXC_ON?(excS().got?1:0):sk("excuse");   // Q "잠시만요"의 단계 (꺼져 있으면 본편 스킬 단계)
+function excInit(){   // 슬롯을 열 때: 기록을 만들고(07-35), 찍은 포인트를 한 번 돌려준다(07-36)
+  if(!EXC_ON)return;const S=excS();if(S.refund!=null||SLOT===0)return;
+  const lv=profile.skills&&profile.skills.excuse||0;let n=0;for(let i=0;i<lv;i++)n+=EXC.refund[i]||0;S.refund=n;excSave();
+  if(!lv)return;delete profile.skills.excuse;profile.points+=n;profile.spent=Math.max(0,(profile.spent||0)-n);saveProfile();
+  const t="“잠시만요”는 이제 스킬이 아니라 처음 탈락하면 얻는 기술입니다. 찍은 포인트 "+n+" P를 돌려받았습니다.";toast(t,"good",tipMs(t));}
+function excGain(){if(!EXC_ON)return false;const S=excS();if(S.got)return false;S.got=1;S.how="fail";S.at=profile.runs||0;S.hint=0;excSave();return true;}   // 07-35 처음 탈락: 얻었으면 true (결과 화면에 칸)
+const EXC_TIP="새 기술 “잠시만요”: 앞을 막은 승객을 보고 Q를 누르면 반걸음 비켜 주고, 3초 동안 비집고 지나갑니다. 12초 뒤에 다시 쓸 수 있습니다.";
+function excTipTick(g,rdt){   // 07-38 다음 판 첫 통근에 Q 안내 한 번 (통근을 시작하고 1.5초 뒤, 서 있을 때. 튜토리얼 통근은 빼고)
+  if(g.excTip||g.tut)return;g.excTipT=(g.excTipT||0)+rdt;if(g.excTipT<1.5||g.nap||g.pl.seat||g.ending!=null)return;g.excTip=1;
+  const S=excS();if(!S.got||S.hint||(profile.runs||0)<=(S.at||0))return;S.hint=1;excSave();toast(EXC_TIP,"",tipMs(EXC_TIP));}
+const EXC_ICON=`<svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg>`;   // HUD Q 칸(#skQ)과 같은 그림
+const excNewHtml=()=>`<div class="excnew"><div class="sk"><kbd>Q</kbd>${EXC_ICON}<b>잠시만요</b></div><div class="ext"><span class="exk">새 기술</span><b>잠시만요</b><p><kbd>Q</kbd> 앞을 막은 승객이 반걸음 비켜 주고, 3초 동안 비집고 지나갑니다. 다음 판부터 씁니다.</p></div></div>`;   // 07-38 처음 탈락한 결과 화면의 칸
+function excDevToggle(){   // 개발용 패널: 얻음 ↔ 안 얻음 (얻음으로 하면 다음 통근에 Q 안내가 한 번 나온다)
+  const S=excS();if(S.got){S.got=0;delete S.how;delete S.at;delete S.hint;}else{S.got=1;S.how="dev";S.at=-1;S.hint=0;}excSave();if(G)G.excTip=0;
+  toast(S.got?"[개발] “잠시만요”를 얻은 것으로 했습니다 (v1.51 dev 전용 저장). 통근 중이면 Q 안내가 한 번 나옵니다.":"[개발] “잠시만요”를 안 얻은 것으로 했습니다. 다음에 처음 탈락하면 결과 화면에 새 기술 칸이 뜹니다.");}
 /* ========== v1.51 05 2차 "경로를 자주 바꾼다" 셋째 묶음 (?dev=1. ?dev=1&base=1이면 &fld=1로): 05-6 외근을 앞으로, 더 여러 곳으로 + 05-8 낯선 구간 규칙 좁히기 ==========
    기획자 승인 2026-12-21 "모두 추천대로" (plan/v1.51/05_daily_surprise_v151.html 5장 "2차", 6장 앞 "05-6 ~ 05-12: dev에 넣는 차례와 값").
    꺼져 있으면 본편 그대로(주간 일정에서 난수를 쓰는 횟수·순서도 같음). 수치는 FLD (TUNE 아님. TUNE 값은 바꾸지 않고, 켜져 있을 때 FLD를 쓴다).
@@ -4544,7 +4585,7 @@ function dbFail(g){const D=g.dblk,P=g.pl,m=D.ms,p=D.p;m.res="bad";mgPostSet(g,"m
 function dbQ(){const g=G,D=g&&g.dblk,P=g&&g.pl;if(!STICK_ON||!D||D.stage!=="stand"||D.res!=null)return false;   // Q "잠시만요": 창이 떠 있을 때, 또는 내릴 역이 가까워 그 승객 곁(120px)일 때
   if(!D.ms&&!(dbNear(g)&&hyp(P.x-D.p.x,P.y-D.p.y)<120))return false;
   if(g.excuseCd>0)return false;   // 2026-12-24 07-27 Q는 잠시만요의 대기 시간을 같이 씀: 방금 썼으면 안 통함 (A·D로 비집어야 함)
-  g.excuseCd=crushOn(g)?CRUSH.cd:sk("excuse")>1?7:12;   // 쓰면 잠시만요와 같은 대기 시간 (excuse와 같은 값)
+  g.excuseCd=crushOn(g)?CRUSH.cd:excLv()>1?7:12;   // 쓰면 잠시만요와 같은 대기 시간 (excuse와 같은 값. v1.51 EXC_ON이면 1단계 값 하나)
   say(P,"잠시만요, 내릴게요");P.bt=1.6;dbOk(g,"q");return true;}
 function dbArrive(g){const D=g.dblk;if(!STICK_ON||!D||!D.ms||D.ms.res!=null)return;g.ending+=STICK.dbExtra;D.late=true;g.fx.push({x:g.pl.x,y:g.pl.y-26,t:0,txt:"문 앞이 막혀 내리는 데 2초 더"});}   // 닿을 때까지 못 비킴: 2초 더
 function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레 어두움·warn 큰 "!"·tag 이름표와 남은 시간 고리), 만화 글자, 가방 원(rg), 냄새 물결, 숨 게이지
@@ -5757,12 +5798,12 @@ function finishRun(why,rows,total){
   // 런이 끝난 화면 (2026-12-01 개편, 15): 팝업에 버튼 두 개만 있어 스킬을 찍는 단계가 눈에 띄지 않았다.
   // 위에 "정산 → 스킬 → 다시 출근" 단계를 보이고, 화면 가운데에 탈락 원인에 맞춘 추천 스킬 3개를 두어 그 자리에서 바로 찍게 한다.
   // 찍을 수 있는 스킬이 있는데 아직 안 찍었으면 큰 버튼은 "모든 스킬 보기", 하나라도 찍으면 "다시 출근하기"가 된다
-  const why2=why;
+  const why2=why,excNew=EXC_ON&&(why==="exhaust"||why==="nuis")&&!(G&&G.tut)&&excGain();   // v1.51 07-35·07-38: 처음 탈락하면 Q "잠시만요"를 얻고 아래에 "새 기술" 칸
   // 22 UI 컨셉 C 4단계 (2026-12-02): 머리 띠에 주차와 단계, 왼쪽은 남색 안내판(무슨 일이 있었나 + 다음엔), 오른쪽은 J의 정산 종이, 아래는 추천 스킬 노선 판
   sheet(`<span class="tag">${run.week}주차 ${DAYS[run.day]||""} · ${run.legs}회 이동<span class="flow"><b class="done">① 정산</b><i>→</i><b class="on">② 스킬 찍기</b><i>→</i><b>③ 다시 출근</b></span></span>
    <div class="ovg"><div class="overhd ${why==="quit"?"":"bad"}"><span class="ovk">${why==="quit"?"이번 주 끝":"탈락"}</span><h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${why==="exhaust"&&STA_ON&&G?staSumHtml(G):""}${OVER_TIP[why]?`<p class="otip"><b>다음엔</b>${brkH(why==="exhaust"&&G&&G.napMissed?"눈 붙이기는 남은 정거장이 많을수록 내릴 역을 지나치기 쉽고, 지나치면 체력을 크게 잃습니다. 내릴 역이 가까울 때 쓰세요.":OVER_TIP[why])}</p>`:""}</div>
    <div class="arrp ovp"><h4>이번 주 정산</h4><div class="rows"><div><span>앉아서 지난 역 · 계획대로 · 양보</span><span>${run.seats} · ${run.plans} · ${run.yields}</span></div><div><span>계획표로 번 포인트</span><span>${wl.planPts} P</span></div><div><span>버틴 날 보너스 (${dd}일${run.fullWeeks?" · 개근 "+run.fullWeeks+"주 ×"+mul.toFixed(1):""})</span><span>+${bonus} P</span></div><div class="sum"><span>보유 포인트</span><span id="ovpts">${profile.points} P</span></div></div></div></div>
-   <div class="recbox"><div class="rh"><b>② 스킬 찍기</b><span>찍은 스킬은 다음 런부터 계속 적용됩니다</span></div><div id="recs"></div></div>
+   ${excNew?excNewHtml():""}<div class="recbox"><div class="rh"><b>② 스킬 찍기</b><span>찍은 스킬은 다음 런부터 계속 적용됩니다</span></div><div id="recs"></div></div>
    ${rows&&lastDiary?diaryHTML(lastDiary):""}
    <div class="btns"><button class="btn go" id="b1"></button><button class="btn ghost" id="b3"></button><button class="btn ghost" id="b2">처음으로</button>${devAgainBtn()}</div>`);
   devAgainBind();$("sheet").classList.add("cc","oversheet");if(DAY_ON&&why!=="quit"&&DAYRT.tod)dayPaper(true,DAYRT.tod);   // v1.51 03-3: 탈락 정산 바탕
@@ -5783,7 +5824,7 @@ function finishRun(why,rows,total){
 const OVER_TIP={exhaust:"서 있는 시간이 길수록 체력이 빨리 줄어듭니다. 앉을 자리를 일찍 읽고, 서 있어야 하면 손잡이를 잡으세요.",nuis:"사람과 부딪히거나 내리는 사람을 막거나 오래 쳐다보면 민폐가 찹니다. 가만히 서 있으면 다시 줄어듭니다."};
 // 런이 끝난 화면의 추천 스킬: 탈락 원인에 맞는 것 먼저(2개까지), 나머지는 지금 포인트로 찍을 수 있는 싼 것부터. 3개
 function overRecs(why){
-  const nx=k=>{const s=SKILLS.find(x=>x.k===k),lv=sk(k);return lv<s.cost.length?{s,lv,c:s.cost[lv]}:null;};
+  const nx=k=>{const s=SKILLS.find(x=>x.k===k),lv=sk(k);return s&&lv<s.cost.length?{s,lv,c:s.cost[lv]}:null;};   // v1.51 07-36: EXC_ON이면 "잠시만요"는 SKILLS에 없어 건너뛴다
   const REC={exhaust:[["sta","체력 방전에 도움"],["hip","자리를 더 잘 잡게"],["bal","흔들려도 덜 밀리게"]],nuis:[["face","민폐가 덜 오르게"],["excuse","사람 사이를 지나가게"],["poker","눈이 덜 마주치게"]]}[why]||[];
   const out=[];for(const [k,w] of REC){const r=nx(k);if(r&&out.length<2){r.why=w;out.push(r);}}
   const rest=SKILLS.map(s=>nx(s.k)).filter(r=>r&&!out.some(o=>o.s===r.s)).sort((a,b)=>(a.c>profile.points)-(b.c>profile.points)||a.c-b.c);
@@ -6617,12 +6658,12 @@ function togglePlan(s){
 function excuse(){
   const g=G;if(g.pl.seat){if(g.se&&!g.tut){if(g.se.wait<=0)seResolve("say");return;}askRoom();return;}   // 앉아 있을 때 Q: 사건 띠가 떠 있으면 한마디(v1.5 03-3), 아니면 넓게 앉은 옆 승객에게 "실례합니다"
   const cru=crushOn(g);   // 만원 지하철 시험판 나: 스킬 없이도 쓴다
-  if(!sk("excuse")&&!cru){if(DEBUG)toast("[개발] “잠시만요”를 찍지 않았습니다. 개발용 패널(` 키) 표시 탭의 ‘스킬 전부 켜기’로 시험할 수 있습니다.");return;}
+  if(!excLv()&&!cru){if(DEBUG)toast(EXC_ON?"[개발] “잠시만요”를 아직 얻지 않았습니다 (처음 탈락하면 얻음). 개발용 패널(` 키) 표시 탭의 ‘잠시만요’ 단추로 시험할 수 있습니다.":"[개발] “잠시만요”를 찍지 않았습니다. 개발용 패널(` 키) 표시 탭의 ‘스킬 전부 켜기’로 시험할 수 있습니다.");return;}   // v1.51 07-35: EXC_ON이면 처음 탈락한 뒤에 얻음
   if(g.excuseCd>0)return;
   // 2026-12-01 A안 (시안 09_excuse_mockup.html): 전에는 둘레 95px의 서 있는 사람이 모두 42px씩 흩어져 모세의 기적 같았다.
   // 이제 시선 앞 부채꼴(좌우 30°, 70px) 안의 그냥 서 있는 사람만 반걸음(14px) 옆으로 비킨다. 좌석 앞을 지키는(손잡이 잡은) 사람은 자리를 떠나지 않고
   // 좌석 쪽으로 6px 붙으며 상체를 젖힌다(1.5초). 대신 3초(2단계 4초) 동안 내가 어깨를 틀어 비집고 지나간다: 충돌 범위 -40%, 걸으며 닿아도 민폐·충돌·체력 피해 없음
-  const P=g.pl,lv=sk("excuse")||(cru?1:0),fx=Math.cos(P.gaze),fy=Math.sin(P.gaze),rx=-fy,ry=fx;
+  const P=g.pl,lv=excLv()||(cru?1:0),fx=Math.cos(P.gaze),fy=Math.sin(P.gaze),rx=-fy,ry=fx;
   g.excuseCd=cru?CRUSH.cd:lv>1?7:12;g.squeeze=cru&&lv<2?CRUSH.squeeze:lv>1?4:3;say(P,"잠시만요, 지나갈게요");sfx("tick");
   g.fx.push({x:P.x,y:P.y-26,t:0,txt:"잠시만요 · "+g.squeeze+"초 동안 비집고 지나갑니다"});
   {const el=$("skQ");if(el){el.classList.remove("used");void el.offsetWidth;el.classList.add("used");}}
@@ -6688,6 +6729,7 @@ function update(rdt){
   if(STA_ON&&g.staDown){staDownTick(g,rdt);return;}   // v1.51 02-6 탈락하는 순간 (1.5초 동안 다른 것은 멈춘다)
   const s0=g.stamina,n0=g.nuis;   // 개발용(19 3-A): 수치 보기의 초당 변화와 체력 고정
   if(g.tut)tutTick(rdt);
+  if(EXC_ON)excTipTick(g,rdt);   // v1.51 07-38 Q 안내 한 번
   const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g)&&!clapNow(g)&&!s6Slow(g))?seatSpd():1)*(g.so?TUNE.soSlow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
   g.t+=dt;g.bumpCd-=rdt;g.excuseCd=Math.max(0,g.excuseCd-rdt);if(g.squeeze>0)g.squeeze-=rdt;g.shake=Math.max(0,g.shake-rdt);
   g.door+=((g.doorOpen?1:0)-g.door)*Math.min(1,rdt*6);
@@ -7616,8 +7658,8 @@ function hud(){
    pe.style.display=pv?"":"none";if(pv){const off=!!g.pl.seat,on=!!g.pl.packFront,lb=off?"앉음":on?"앞으로 멤":"뒤로 멤",st=(off?"off":"")+(on?"on":"");
      if(pe.dataset.s!==st){pe.dataset.s=st;pe.classList.toggle("off",off);pe.classList.toggle("on",on&&!off);pe.classList.remove("used");void pe.offsetWidth;pe.classList.add("used");}
      if(pe.querySelector("b").textContent!==lb)pe.querySelector("b").textContent=lb;}}
-  {const cru=crushOn(g),own=!!sk("excuse")||cru,el=$("skQ"),on=(own||DEBUG)&&!g.pl.seat;el.style.display=on?"":"none";el.classList.toggle("lock",!own);   // 개발용(?dev=1)에서는 안 찍었어도 잠긴 칸으로 보인다   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
-   if(on&&own){const tot=cru?CRUSH.cd:sk("excuse")>1?7:12,cd=g.excuseCd>0,a=cd?Math.round((1-g.excuseCd/tot)*360):360,t=cd?Math.ceil(g.excuseCd)+"":"";
+  {const cru=crushOn(g),own=!!excLv()||cru,el=$("skQ"),on=(own||DEBUG)&&!g.pl.seat;el.style.display=on?"":"none";el.classList.toggle("lock",!own);   // 개발용(?dev=1)에서는 안 찍었어도 잠긴 칸으로 보인다   // Q 스킬 칸: 앉아 있을 때는 Q가 "실례합니다"(넓게 앉은 옆 승객)로 바뀌므로 숨긴다
+   if(on&&own){const tot=cru?CRUSH.cd:excLv()>1?7:12,cd=g.excuseCd>0,a=cd?Math.round((1-g.excuseCd/tot)*360):360,t=cd?Math.ceil(g.excuseCd)+"":"";
      if(el.dataset.a!==a+""){el.style.setProperty("--a",a+"deg");el.dataset.a=a+"";}if(el.querySelector(".cs").textContent!==t)el.querySelector(".cs").textContent=t;
      if(el.classList.contains("cool")!==cd){el.classList.toggle("cool",cd);if(!cd){el.classList.remove("ready");void el.offsetWidth;el.classList.add("ready");}}}}
   $("planslots").textContent=g.pl.seat?"착석 중":"찜 "+g.plans.length+" / "+(1+sk("plan"))+(g.meltUsed?"":"   ·   붕괴 "+"●".repeat(g.collapse)+"○".repeat(Math.max(0,meltAt()-g.collapse)));
@@ -7773,11 +7815,11 @@ function slotInfo(n){   // 슬롯 요약 (전환하지 않고 읽기만)
 }
 function useSlot(n,fresh){   // 슬롯 바꾸기. fresh면 그 슬롯을 비우고 새로 시작. 음성·시점·인트로 설정은 그대로 가져간다
   const keep={voice:profile.voice,view:profile.view,fpView:profile.fpView,seenIntro:profile.seenIntro,seenHelp:profile.seenHelp};
-  SLOT=n;KEY=slotKey(n);try{localStorage.setItem(SLOT_META,String(n));if(fresh){localStorage.removeItem(KEY);localStorage.removeItem(rkey());}if(fresh&&FLD_ON){localStorage.removeItem(fldKey());fldSt=null;}}catch(e){}   // v1.51 05-8: 슬롯을 비우면 dev 전용 외근 기록도
+  SLOT=n;KEY=slotKey(n);try{localStorage.setItem(SLOT_META,String(n));if(fresh){localStorage.removeItem(KEY);localStorage.removeItem(rkey());}if(fresh&&FLD_ON){localStorage.removeItem(fldKey());fldSt=null;}if(fresh&&EXC_ON){localStorage.removeItem(excKey());excSt=null;}}catch(e){}   // v1.51 05-8: 슬롯을 비우면 dev 전용 외근 기록도
   profile=loadProfile();fixProfile();
   for(const k of["voice","view","seenIntro"])if(keep[k]!=null)profile[k]=keep[k];
    // 튜토리얼은 슬롯마다: 새 슬롯의 첫 출근은 튜토리얼 (2026-11-26 결정)
-  saveProfile();
+  saveProfile();if(EXC_ON)excInit();   // v1.51 07-35·07-36
 }
 function showSlots(kind){   // 출근하기(new): 새로 시작할 슬롯. 불러오기(load): 이어 할 슬롯
   const infos=[1,2,3].map(slotInfo);let armed=null;
@@ -7959,7 +8001,7 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
 /* ========== 가이드 (개선점: 가이드 버튼). 화면에 표시하지 않는 규칙(자리 등급 등)은 여기에서만 알려 준다 ==========
    v1.5 09-9 (2026-12-15): "눈치 순간과 맞수"·"외근" 항목, 조작에 선택 띠·눈치 순간·연결문·눈 뜨기. 수치가 든 항목은 함수로 두어 지금 조정값을 읽는다. 처음 안내(09-6·09-7)의 글도 "칸 옮기기"·"앉아 있을 때"에 */
 const GUIDE=[
- ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 "+(TRIAL_ON?"Shift":"Shift·Space")+"로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, V는 1인칭 / 어깨 너머 시점(서 있을 때, 슬롯에 기억), Esc는 일시정지. 화면 아래 선택 띠(눈치 순간·앉아서 할 일·옆자리 사건·양보)는 번호 키 1~9로 고른다(마우스 커서가 보이면 클릭도). 눈치 순간에는 1(또는 E) 앉기 · 2(또는 S) 물러서기, 앉기를 골랐으면 바늘이 초록에 올 때 1(또는 E). 객차 양 끝 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다. 눈을 붙인 동안은 E(또는 Space)로 눈을 뜬다. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). 스킬 “잠시만요”를 찍었으면 Q로 쓰고, 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
+ ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 "+(TRIAL_ON?"Shift":"Shift·Space")+"로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, V는 1인칭 / 어깨 너머 시점(서 있을 때, 슬롯에 기억), Esc는 일시정지. 화면 아래 선택 띠(눈치 순간·앉아서 할 일·옆자리 사건·양보)는 번호 키 1~9로 고른다(마우스 커서가 보이면 클릭도). 눈치 순간에는 1(또는 E) 앉기 · 2(또는 S) 물러서기, 앉기를 골랐으면 바늘이 초록에 올 때 1(또는 E). 객차 양 끝 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다. 눈을 붙인 동안은 E(또는 Space)로 눈을 뜬다. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). "+(EXC_ON?"처음 탈락한 뒤에 얻는 “잠시만요”는 Q로 쓰고(만원인 날은 얻기 전에도)":"스킬 “잠시만요”를 찍었으면 Q로 쓰고")+", 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
  ["곧 내릴 사람 읽기","앉은 승객은 내리기 전에 몸짓(낌새)을 보인다. 짐을 챙기거나 휴대폰을 넣는 식이다. 낌새가 보이기 전에 찜해 두고 그 자리에 앉으면 '계획대로', 끝자리를 계획대로 앉으면 '완벽한 계획대로'. 페이크 동작에 속지 말 것. 오래 빤히 보면 눈이 마주쳐 민폐가 오른다."],
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 빈자리가 나면 E로 앉는다. 자리마다 앞사람 말고도 그 자리를 노리는 맞수가 있어, 빈자리를 두고 겨루면 눈치 순간이 뜬다(아래 “눈치 순간과 맞수”). 앉은 채 A/D로 옆 빈자리로 옮겨 앉을 수 있다."],
@@ -8188,7 +8230,7 @@ function showItemShop(after){   // 상점: 진열 4개 (런이 끝날 때마다 
 function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
   if(v&&STICK_ON){const el=$("stkG");if(el){el.style.display="none";stkGLast="";}}   // v1.51 특수 승객 놀이 창이 일시정지 화면 위에 남지 않게 (풀면 다음 프레임에 다시 그림)
-  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기"+(TRIAL_ON?" (Space도)":"")+" · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"+(STICK_ON?" · v1.51 dev 굴러오는 자전거는 2초 누르고 있기":"")],["S","눈치 순간 물러서기 · 앉아서 자는 척"+(STICK_ON?" · v1.51 dev 호통치는 어르신 앞에서는 초록에서 누르고 끝까지":"")],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],...(STICK_ON?[["A·D 번갈아","v1.51 dev 다툼 말리기·얼룩 닦기·문 앞 비집기: A와 D를 번갈아"],["A·D 누르고 있기","v1.51 dev 취객 균형 잡기: 바늘을 초록 칸에"],["A 또는 D","v1.51 dev 파편·국물 피하기: 날아오는 쪽의 반대 키를 한 번"],["Q (문 앞)","v1.51 dev 내릴 역에서 문 앞 승객에게 잠시만요"]]:[]),...(TRIAL_ON?[["우클릭 / Shift","손잡이"],["Space","타이밍과 숨: 눈치 순간의 바늘, v1.51 dev의 바늘·원·박자·누르다 떼기·숨 놀이 · 눈 붙인 동안 눈 뜨기"]]:[["우클릭 / Shift·Space","손잡이"]]),["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(sk("excuse")?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
+  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기"+(TRIAL_ON?" (Space도)":"")+" · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"+(STICK_ON?" · v1.51 dev 굴러오는 자전거는 2초 누르고 있기":"")],["S","눈치 순간 물러서기 · 앉아서 자는 척"+(STICK_ON?" · v1.51 dev 호통치는 어르신 앞에서는 초록에서 누르고 끝까지":"")],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],...(STICK_ON?[["A·D 번갈아","v1.51 dev 다툼 말리기·얼룩 닦기·문 앞 비집기: A와 D를 번갈아"],["A·D 누르고 있기","v1.51 dev 취객 균형 잡기: 바늘을 초록 칸에"],["A 또는 D","v1.51 dev 파편·국물 피하기: 날아오는 쪽의 반대 키를 한 번"],["Q (문 앞)","v1.51 dev 내릴 역에서 문 앞 승객에게 잠시만요"]]:[]),...(TRIAL_ON?[["우클릭 / Shift","손잡이"],["Space","타이밍과 숨: 눈치 순간의 바늘, v1.51 dev의 바늘·원·박자·누르다 떼기·숨 놀이 · 눈 붙인 동안 눈 뜨기"]]:[["우클릭 / Shift·Space","손잡이"]]),["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(excLv()?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
       <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label>
@@ -8582,6 +8624,7 @@ function devCan(k){   // 지금 일으키기(19 3-A)를 지금 쓸 수 있는지
   if(k==="carIn"||k==="carOut")return !g.tut&&!g.pass&&g.ending==null&&(carHasDoor(g,-1)||carHasDoor(g,1));
   return true;}
 function devAct(k){   // 시험 동작 (?dev=1): 키 1·2·3과 개발용 패널 표시 탭의 버튼이 함께 쓴다. 통근 중에만. 한 일이 있으면 true
+  if(k==="exc_toggle"&&EXC_ON){excDevToggle();return true;}   // v1.51 07-35 잠시만요 얻음 ↔ 안 얻음 (통근 중이 아니어도)
   if(k==="stk_metClear"&&STICK_ON){const S=stkS();S.met={};S.seen={};try{localStorage.setItem(stkKey(),JSON.stringify(S));}catch(e){}toast("[개발] 특수 승객 처음 만남 기록(v1.51 dev 전용)을 지웠습니다. 다음에 만나는 유형은 모두 첫 차례가 느리고, 짧은 것을 고를 때 모두 못 만난 유형이 됩니다.");return true;}   // 2026-12-24 07-9 (통근 중이 아니어도). 07-29 만남으로 센 유형(seen)도 함께
   if(k==="mix_clear"&&MIX_ON){const S=mixS();S.seen={};mixSave();toast("[개발] 본 것 기록(v1.51 dev 전용)을 지웠습니다. 특수 승객은 본편 기록(profile.dex)을 읽으므로 그대로입니다.");return true;}   // v1.51 05-2 시험판 (통근 중이 아니어도)
   if(!(mode==="play"&&G))return false;const g=G;
@@ -8715,6 +8758,7 @@ function loop(now){
   }catch(e){if(loopErr++<3)console.error(e);if(DEBUG&&loopErr===1)toast("[개발] 오류: "+e.message,"bad");}   // 같은 오류가 매 프레임 쌓이지 않게 처음 몇 번만 남긴다
 }
 if(profile.seenIntro==null&&profile.runs>0){profile.seenIntro=true;profile.seenHelp=true;saveProfile();}   // 인트로가 생기기 전부터 하던 사람: 짧은 인트로, 튜토리얼 없음
+if(EXC_ON)excInit();   // v1.51 07-35·07-36: 이 슬롯의 잠시만요 기록, 찍은 포인트 돌려주기
 introPlay(!profile.seenIntro);requestAnimationFrame(loop);
 </script>
 <script src="game3d.js"></script>

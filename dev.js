@@ -198,7 +198,8 @@ tabs.tune=el=>{
 tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"<i>●</i> ":"";
   el.innerHTML=`<h4>화면 표시</h4>
    <label class="dvck"><input type="checkbox" data-s="zones"${DEV.show.zones?" checked":""}> ${mk("zones")}손잡이 영역<small>켜면 바닥의 초록 영역을 진하게, 왼쪽 아래에 "영역 안/밖". 끄면 본 게임의 옅은 바닥도 끈다(개발용 주소에서는 일시정지 설정보다 이 칸이 우선). 튜토리얼 손잡이 단계와 손잡이 키를 누르는 동안에는 늘 보인다</small></label>
-   <label class="dvck"><input type="checkbox" data-s="skills"${DEV.show.skills?" checked":""}> ${mk("skills")}스킬 전부 켜기<small>모든 스킬을 최대 단계로 찍은 것으로 시험한다(Q 잠시만요 등). 저장 데이터의 스킬과 포인트는 그대로</small></label>
+   <label class="dvck"><input type="checkbox" data-s="skills"${DEV.show.skills?" checked":""}> ${mk("skills")}스킬 전부 켜기<small>${typeof EXC_ON!=="undefined"&&EXC_ON?"모든 스킬을 최대 단계로 찍은 것으로 시험한다. 저장 데이터의 스킬과 포인트는 그대로. Q 잠시만요는 v1.51 dev에서 스킬이 아니라 아래 단추로":"모든 스킬을 최대 단계로 찍은 것으로 시험한다(Q 잠시만요 등). 저장 데이터의 스킬과 포인트는 그대로"}</small></label>
+   ${typeof EXC_ON!=="undefined"&&EXC_ON?`<div class="dvrow">Q 잠시만요: <b>${excS().got?"얻음":"안 얻음"}</b> <button data-a="exc_toggle">${excS().got?"안 얻음으로":"얻음으로"}</button> <small style="font-weight:400">v1.51 07-35 · 처음 탈락하면 얻음 · 이 슬롯의 dev 전용 저장 · 만원인 날과 문 앞 승객은 얻기 전에도 됨</small></div>`:""}
    <label class="dvck"><input type="checkbox" data-s="ghost"${DEV.show.ghost?" checked":""}> ${mk("ghost")}가까운 캐릭터 투명 처리<small>카메라와 나 사이를 가리는 승객을 선만 남기고, 좌석 쪽을 볼 때 내 몸을 반투명하게</small></label>
    <label class="dvck"><input type="checkbox" data-pv="fpView"${fpView()?" checked":""}> 1인칭 시점 (V 키)<small>게임의 V 키와 같은 값(슬롯에 기억). 서 있을 때도 내 눈높이에서 본다. 내 몸은 그리지 않는다</small></label>
    <label class="dvck"><input type="checkbox" data-s="dest"${DEV.show.dest?" checked":""}> ${mk("dest")}하차역 보기<small>앉은 승객 머리 위에 내릴 역(정답)과 남은 정거장. 다음 역에서 내리는 사람은 노랑</small></label>
