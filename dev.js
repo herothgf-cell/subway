@@ -226,7 +226,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
     if(t.dataset.ctl){const k=t.dataset.ctl;let v=t.type==="checkbox"?(t.checked?1:0):t.value;if(k!=="camFx"&&k!=="pickMode"&&t.type!=="checkbox"){v=parseFloat(v);if(!isFinite(v))return;if(k==="sensK")v=Math.min(2,Math.max(.5,v));else v=Math.max(0,v);}CTL[k]=v;tabs.show(el);refresh();return;}   // 조작 개선 시험 (v1.51 01): 저장하지 않음
     if(t.dataset.trial){const k=t.dataset.trial,v=parseFloat(t.value);if(isFinite(v))TRIAL[k]=Math.min(1,Math.max(0,v));tabs.show(el);refresh();return;}   // 시험판 공통 (v1.51 2차): 저장하지 않음
     if(t.dataset.stk){const k=t.dataset.stk,v=parseFloat(t.value);if(isFinite(v))STICK[k]=Math.max(k==="warn"?0:1,v);tabs.show(el);refresh();return;}   // 특수 승객 시험 (v1.51 05-13): 저장하지 않음
-    if(t.dataset.stb){const k=t.dataset.stb,v=parseFloat(t.value);if(isFinite(v))STICK[k]=["bpPre","bpPost","vgFol"].includes(k)?Math.max(0,Math.round(v)):k==="lnN"?Math.max(1,Math.round(v)):k==="fwT"?Math.max(.1,v):Math.max(0,v);tabs.show(el);refresh();return;}   // 백팩 숙여서 피하기·나머지 붙는 승객 (v1.51 07): 저장하지 않음
+    if(t.dataset.stb){const k=t.dataset.stb,v=parseFloat(t.value);if(isFinite(v))STICK[k]=["bpPre","bpPost","vgFol","mgLong","mgShort"].includes(k)?Math.max(0,Math.round(v)):k==="lnN"||k==="nlWin"?Math.max(1,Math.round(v)):k==="fwT"?Math.max(.1,v):k==="mgSlow"?Math.max(1,v):Math.max(0,v);tabs.show(el);refresh();return;}   // 백팩 숙여서 피하기·나머지 붙는 승객 (v1.51 07): 저장하지 않음
     if(t.dataset.stbc){STICK[t.dataset.stbc]=t.checked?1:0;tabs.show(el);refresh();return;}
     if(t.dataset.stkk){STK_K=t.value;tabs.show(el);refresh();return;}
     if(t.dataset.crm){CRUSH.mode=t.value;tabs.show(el);refresh();return;}   // 만원 지하철 켜는 날: 다음에 시작하는 통근부터 (startLeg에서 g.cruDay를 정할 때 읽는다)
@@ -273,6 +273,7 @@ function stickHtml(){
    ${num("warn","예고 시간 (초)","0.5","다음에 붙을 때부터")}
    ${bpHtml()}
    ${attHtml()}
+   ${mgDevHtml()}
    <div class="dvrow">지금 붙이기 <select data-stkk="1">${[["backpack","백팩"],["drunk","취객"],["vendor","통로 판매"],["smell","냄새나는 승객"],["thrower","가방 던지는 승객"],["stain","이유 있는 빈자리"],["lie","좌석에 누운 승객"],["floor","통로 바닥에 누운 승객"],["vomit","토하는 취객"],["loud","큰 소리 승객"],["show","구경거리 승객"],["brawl","다투는 승객"],["elder","호통치는 어르신"],["bike","자전거 승객"],["nail","손발톱 깎는 승객"],["pullup","손잡이에서 운동하는 승객"],["food","음식 먹는 승객"],["speaker","스피커로 영상 보는 승객"],["door","문 앞에서 안 비키는 승객"]].map(([v,n])=>`<option value="${v}"${STK_K===v?" selected":""}>${n}</option>`).join("")}</select> <button data-a="stick_${STK_K}"${on?"":" disabled"}>지금 붙이기</button></div>
    <p class="dvnote">서 있을 때만. 통근마다 한 번 제한을 건너뜁니다. 가방 던지는 승객은 가방을 들릴 승객을 정하고, 내 둘레 세 칸의 앉은 승객 하나를 일으켜 빈자리를 냅니다. 이유 있는 빈자리·좌석에 누운 승객(3차)은 내 둘레 좌석에 바로 놓습니다. 통로 바닥에 누운 승객(4차)은 내 앞 통로 바닥에 눕히고, 토하는 취객은 취객을 붙이되 반드시 토하게 합니다(곁에 붙은 10~18초 사이). 2026-12-21 남은 여섯은 내 둘레에 바로 놓습니다(자전거는 문을 기다리지 않음).</p>`;}
 
@@ -298,6 +299,17 @@ function attHtml(){
   const mk=k=>STICK[k]!==STK_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"";
   return ATT_UI.map(([h,ls])=>`<div class="dvrow" style="font-weight:800;margin-top:6px">${h} <small style="font-weight:400">v1.51 07</small></div>
    ${ls.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-stb="${k}" type="number" step="${st}" min="0" value="${STICK[k]}" style="width:72px"> <small style="font-weight:400">${w?w+" · ":""}기본 ${STK_DEF[k]}</small></div>`).join("")}`).join("");}
+
+/* 한 통근의 만남·처음 만난 유형·손발톱 (v1.51 2026-12-24 07 문서 넷째 묶음, 07-8·07-9·07-25): 바로 들어가고(다음 만남·다음 차례부터) 저장하지 않는다. "지금 붙이기"는 이 제한과 상관없음. 처음 만남 기록만 v1.51 전용 저장 */
+const MG_UI=[["mgLong","한 통근의 만남: 긴 것","0 = 제한 없음 · 백팩·취객·냄새·큰 소리",1],["mgShort","한 통근의 만남: 짧은 것","0 = 제한 없음 · 그 밖의 유형",1],["mgGap","만남 사이 (초)","붙는 승객·놀이 창이 없는 시간",1],
+  ["mgSlow","처음 만난 유형: 예고 배수","첫 차례만 · 1 = 끔",.1],["nlWin","손발톱: 이어서 피할 수","이만큼 이어서 피하면 그만 깎음 · 1 이상",1]];
+const MG_KN={backpack:"백팩",drunk:"취객",vendor:"통로 판매",smell:"냄새",loud:"큰 소리",thrower:"가방 던지기",stain:"이유 있는 빈자리",lie:"좌석에 누운 승객",floor:"바닥에 누운 승객",show:"구경거리",brawl:"다툼",elder:"어르신",bike:"자전거",nail:"손발톱",pullup:"손잡이 운동",food:"음식",speaker:"스피커",door:"문 앞"};
+function mgDevHtml(){
+  for(const [k] of MG_UI)if(!(k in STK_DEF))STK_DEF[k]=STICK[k];
+  const mk=k=>STICK[k]!==STK_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"",Q=typeof G!=="undefined"&&G&&G.mgQ;
+  return `<div class="dvrow" style="font-weight:800;margin-top:6px">한 통근의 만남 · 처음 만난 유형 <small style="font-weight:400">v1.51 07 · 다음 만남부터 · 지금 붙이기는 세지도 막지도 않음</small></div>
+   ${MG_UI.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-stb="${k}" type="number" step="${st}" min="0" value="${STICK[k]}" style="width:72px"> <small style="font-weight:400">${w?w+" · ":""}기본 ${STK_DEF[k]}</small></div>`).join("")}
+   <div class="dvrow"><button data-a="stk_metClear">처음 만남 기록 지우기</button> <small style="font-weight:400">${Q?"이번 통근 "+(Q.ks.length?Q.ks.map(k=>MG_KN[k]||k).join(", "):"아직 없음")+" (긴 것 "+Q.L+" · 짧은 것 "+Q.S+")":"통근 중이면 이번 통근에 센 만남"}</small></div>`;}
 
 /* 조작 개선 시험 (v1.51 01-1~01-3, 01-5~01-8을 시험판에만): ?dev=1일 때(2차부터. ?dev=1&base=1이면 &ctl=1 또는 &crush=1로). 바로 들어가고 저장하지 않는다(새로고침하면 기본값). 일시정지 화면 설정과 슬롯 저장은 건드리지 않는다 */
 const CTL_DEF={};
