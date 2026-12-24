@@ -564,6 +564,11 @@ function s6Outline(g){const m=(typeof stkMarks==="function"?stkMarks(g):[]).find
   OL.mO.color.setHex(0xE5484D);OL.mO.opacity=.25;OL.mB.color.setHex(0xE5484D);r.getDrawingBufferSize(OL.v);OL.U.uRes.value.copy(OL.v);OL.U.uPx.value=4*OL.v.y/H;
   const par=u.hold.parent,hid=[];u.hold.traverse(o=>{if(o!==u.hold&&o.visible&&(o.isSprite||o.isLine||o.isPoints||o.userData&&o.userData.fx)){o.visible=false;hid.push(o);}});
   OL.sc.add(u.hold);r.autoClear=false;for(const mt of[OL.mV,OL.mO,OL.mB]){OL.sc.overrideMaterial=mt;r.render(OL.sc,R.cam);}OL.sc.overrideMaterial=null;par.add(u.hold);r.autoClear=true;for(const o of hid)o.visible=true;}
+function bpOutline(g){const m=(typeof stkMarks==="function"?stkMarks(g):[]).find(o=>o.k==="bpRim");if(!m||mode!=="play")return;   // v1.51 2026-12-24 백팩 예고: 그 승객의 가방에만 테두리 (노랑 = 곧 옴, 초록 = 지금 숙이면 좋은 때). s6Outline과 같은 그리기
+  const u=R.units.get(m.p.id);if(!u||!u.hold.visible||!u.hold.parent||!u.bigpack||!u.bigpack.visible)return;if(!OL)olInit();const r=R.renderer,col=m.c==="g"?0x18b25a:0xF2B705;
+  OL.mO.color.setHex(col);OL.mO.opacity=.25;OL.mB.color.setHex(col);r.getDrawingBufferSize(OL.v);OL.U.uRes.value.copy(OL.v);OL.U.uPx.value=4*OL.v.y/H;
+  const keep=new Set();u.bigpack.traverse(o=>keep.add(o));const par=u.hold.parent,hid=[];u.hold.traverse(o=>{if(o.visible&&!keep.has(o)&&(o.isMesh||o.isSprite||o.isLine||o.isPoints)){o.visible=false;hid.push(o);}});   // 가방 밖의 것은 잠깐 숨긴다 (가방의 위 단계 묶음은 그대로)
+  OL.sc.add(u.hold);r.autoClear=false;for(const mt of[OL.mV,OL.mO,OL.mB]){OL.sc.overrideMaterial=mt;r.render(OL.sc,R.cam);}OL.sc.overrideMaterial=null;par.add(u.hold);r.autoClear=true;for(const o of hid)o.visible=true;}
 /* 조작 개선 시험 (2026-12-17 기획자 의견 "가운데 점을 기준으로"): 카메라에서 화면 가운데(조준점)로 쏜 선이 닿는 승객을 고른다. index.html의 updateSight가 다음 계산에서 이 승객을 focus로 쓴다.
    거칠게 거른 뒤(선이 그 승객의 몸 축에서 .55m 안을 지나는지) 그 승객의 몸 메시와만 정확히 맞춰 본다. 겹치면 CTL.pickMode(맨 앞 / 앉은 승객 먼저). 아무도 안 닿으면 화면에서 점과 CTL.pickR px 안의 가장 가까운 승객 */
 let PK=null;
@@ -1048,6 +1053,8 @@ function syncMe(g,dt,time){
   const sp=Math.hypot(P.x-me.lx,P.y-me.ly)*S/Math.max(dt,.001),k=Math.min(1,sp/1.2);me.lx=P.x;me.ly=P.y;const ct=typeof comboTier==="function"?comboTier():0;me.walk+=dt*11*k*(1+.05*ct);legs(p3,me.walk,k);
   if(ct&&k>.05)p3.root.position.y+=Math.abs(Math.sin(me.walk))*.011*ct*k;
   {const fo=typeof STICK_ON!=="undefined"&&STICK_ON&&g.flr&&g.flr.over;if(fo){const f=Math.min(1,fo.t/STICK.flrOverT),sn=Math.sin(f*Math.PI);p3.root.position.y+=.14*sn;legs(p3,(f<.5?f:.5+(f-.5)*3)*Math.PI,1.8);p3.torso.rotation.x+=.12*sn;}}   // v1.51 시험판 4차: 조심히 넘을 때 다리를 크게 들며 살짝 떠오른다. 2026-12-18 박자 맞추기: 두 번에 나눠, 첫 박자 뒤 절반(한 발을 든 몸짓)에서 기다린다   // 루틴 콤보 (12의 4장): 콤보가 높을수록 걸음이 가볍다 (통통 튀는 걸음, 연출만)
+  if(typeof STICK_ON!=="undefined"&&STICK_ON&&g.bpDk&&g.bpDk.v>.001){const v=g.bpDk.v,e=v*v*(3-2*v);   // v1.51 2026-12-24 백팩 "숙여서 피하기": Space를 누르고 있는 동안 무릎을 굽히고 상체와 고개를 숙인다 (내 몸만. 카메라는 움직이지 않음, 피드백 1)
+    for(const l of p3.legs){l.th.rotation.x-=.7*e;l.shn.rotation.x+=1.25*e;}p3.root.position.y-=.17*e;p3.torso.rotation.x+=.62*e;p3.neck.rotation.x+=.3*e;}
   if(typeof STA_ON!=="undefined"&&STA_ON){const v=g.stamina,w=v<25&&k<.12?1:0;me.staK=(me.staK||0)+(w-(me.staK||0))*Math.min(1,dt*4);const q=me.staK;   // v1.51 02 체력 표현: 25 아래 멈춰 서면 무릎을 짚음(손잡이를 잡고 있으면 팔에 매달린 자세), 10 아래 휘청임 (그림만, 앉으면 풀림)
     if(q>.01){if(on){p3.torso.rotation.x+=.22*q;p3.neck.rotation.x+=.3*q;p3.root.position.y-=.06*q;}
       else{p3.torso.rotation.x+=.7*q;p3.neck.rotation.x-=.3*q;p3.root.position.y-=.1*q;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.17,lerp(-.04,-.5,q),lerp(.04,.32,q)));}}
@@ -1103,6 +1110,8 @@ function overlay(g,time){
   const P=g.pl,SM=typeof stkMarks==="function"?stkMarks(g):[];   // v1.51 특수 승객 시험판 (index.html stkMarks)
   for(const m of SM)if(m.k==="dark"){const q=headQ(m.p,-.45)||proj(X(m.p.x),1.2,Z(visY(m.p.x,m.p.y))),cx=q?q[0]:W/2,cy=q?q[1]:H/2,gr=ctx.createRadialGradient(cx,cy,STICK.lightR[0],cx,cy,STICK.lightR[1]);   // 2차 만남 연출: 둘레를 살짝 어둡게, 그 승객 둘레만 밝게 (도입과 예고 동안만)
     gr.addColorStop(0,"rgba(31,42,68,0)");gr.addColorStop(1,"rgba(31,42,68,"+(STICK.dark*m.a*(typeof staRed==="function"&&staRed(g)?STA.darkK:1)).toFixed(3)+")");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
+  for(const m of SM)if(m.k==="bpDark"){const gr=ctx.createLinearGradient(0,0,0,H*.46);gr.addColorStop(0,"rgba(12,16,22,"+(.55*m.a).toFixed(3)+")");gr.addColorStop(.7,"rgba(12,16,22,"+(.4*m.a).toFixed(3)+")");gr.addColorStop(1,"rgba(12,16,22,0)");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H*.46);}   // v1.51 2026-12-24 07-13 숙이는 동안 화면 위쪽이 어두워짐 (07 문서 해 보기: 위쪽 46%를 0.55배로)
+  for(const m of SM)if(m.k==="bpCue"){ctx.save();ctx.lineWidth=4;ctx.strokeStyle=m.c==="g"?"#18b25a":"#F2B705";ctx.beginPath();ctx.arc(W/2,H/2,30,0,TAU);ctx.stroke();ctx.restore();}   // 07-14 가운데 점 둘레의 예고 고리 (노랑 = 곧 옴, 초록 = 지금 숙이면 좋은 때. 07 문서 시안의 자리와 크기)
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.zones&&!P.seat){const inH=nearHandle(P.x,P.y);ctx.font="800 14px "+FONT;ctx.textAlign="left";ctx.fillStyle=inH?"#00a84d":"#E5484D";
     ctx.fillText("[개발] 손잡이 영역 "+(inH?"안":"밖")+(P.brace?" · 손잡이 잡는 중":P.grip?" · 휴대용 손잡이 잡는 중":""),26,H-150);}   // 개발용만. 왼쪽 아래 손·스킬 칸(C·T가 늘어도) 바로 위
   if(typeof DEBUG!=="undefined"&&DEBUG&&DEV.show.dest){   // 개발용 하차역 보기 (19 6장, 3-A): 앉은 승객 머리 위에 내릴 역과 남은 정거장. 다음 역에서 내리면 노랑
@@ -1415,7 +1424,7 @@ window.draw3D=function(time){
   R.renderer.render(R.scene,R.cam);
   if(CT()&&CTL.pick)ctlPickNow(g);else if(g.ctlPick)g.ctlPick=null;   // 조작 개선 시험: 가운데 점 아래의 승객 (방금 그린 위치로)
   focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
-  if(typeof STICK_ON!=="undefined"&&STICK_ON)s6Outline(g);   // v1.51 2026-12-21 문 앞 승객: 내릴 역이 가까우면 붉은 테두리
+  if(typeof STICK_ON!=="undefined"&&STICK_ON){s6Outline(g);bpOutline(g);}   // v1.51 2026-12-21 문 앞 승객: 내릴 역이 가까우면 붉은 테두리. 2026-12-24 백팩 예고: 가방 테두리
   soPasses(g);   // v1.5 01-4: 어둡게 덮은 위에 맞수·빈자리 빛·나를 다시, 도입이면 맞수 얼굴 컷
   overlay(g,time);
 };

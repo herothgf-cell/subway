@@ -226,6 +226,8 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
     if(t.dataset.ctl){const k=t.dataset.ctl;let v=t.type==="checkbox"?(t.checked?1:0):t.value;if(k!=="camFx"&&k!=="pickMode"&&t.type!=="checkbox"){v=parseFloat(v);if(!isFinite(v))return;if(k==="sensK")v=Math.min(2,Math.max(.5,v));else v=Math.max(0,v);}CTL[k]=v;tabs.show(el);refresh();return;}   // 조작 개선 시험 (v1.51 01): 저장하지 않음
     if(t.dataset.trial){const k=t.dataset.trial,v=parseFloat(t.value);if(isFinite(v))TRIAL[k]=Math.min(1,Math.max(0,v));tabs.show(el);refresh();return;}   // 시험판 공통 (v1.51 2차): 저장하지 않음
     if(t.dataset.stk){const k=t.dataset.stk,v=parseFloat(t.value);if(isFinite(v))STICK[k]=Math.max(k==="warn"?0:1,v);tabs.show(el);refresh();return;}   // 특수 승객 시험 (v1.51 05-13): 저장하지 않음
+    if(t.dataset.stb){const k=t.dataset.stb,v=parseFloat(t.value);if(isFinite(v))STICK[k]=k==="bpPre"||k==="bpPost"?Math.max(0,Math.round(v)):Math.max(0,v);tabs.show(el);refresh();return;}   // 백팩 숙여서 피하기 (v1.51 07): 저장하지 않음
+    if(t.dataset.stbc){STICK[t.dataset.stbc]=t.checked?1:0;tabs.show(el);refresh();return;}
     if(t.dataset.stkk){STK_K=t.value;tabs.show(el);refresh();return;}
     if(t.dataset.crm){CRUSH.mode=t.value;tabs.show(el);refresh();return;}   // 만원 지하철 켜는 날: 다음에 시작하는 통근부터 (startLeg에서 g.cruDay를 정할 때 읽는다)
     if(t.dataset.cr){const k=t.dataset.cr,v=t.type==="checkbox"?(t.checked?1:0):parseFloat(t.value);if(isFinite(v))CRUSH[k]=Math.max(0,v);tabs.show(el);refresh();return;}   // 만원 지하철 시험판 (v1.51 90-1): 저장하지 않음
@@ -269,8 +271,21 @@ function stickHtml(){
   return `<h4>특수 승객<small>v1.51 05-13·05-16 · 저장하지 않음</small></h4>
    ${num("dur","붙는 시간 (초)","1","다음에 붙을 때부터. 통로 판매는 길어야 "+STICK.vendDur+"초")}
    ${num("warn","예고 시간 (초)","0.5","다음에 붙을 때부터")}
+   ${bpHtml()}
    <div class="dvrow">지금 붙이기 <select data-stkk="1">${[["backpack","백팩"],["drunk","취객"],["vendor","통로 판매"],["smell","냄새나는 승객"],["thrower","가방 던지는 승객"],["stain","이유 있는 빈자리"],["lie","좌석에 누운 승객"],["floor","통로 바닥에 누운 승객"],["vomit","토하는 취객"],["loud","큰 소리 승객"],["show","구경거리 승객"],["brawl","다투는 승객"],["elder","호통치는 어르신"],["bike","자전거 승객"],["nail","손발톱 깎는 승객"],["pullup","손잡이에서 운동하는 승객"],["food","음식 먹는 승객"],["speaker","스피커로 영상 보는 승객"],["door","문 앞에서 안 비키는 승객"]].map(([v,n])=>`<option value="${v}"${STK_K===v?" selected":""}>${n}</option>`).join("")}</select> <button data-a="stick_${STK_K}"${on?"":" disabled"}>지금 붙이기</button></div>
    <p class="dvnote">서 있을 때만. 통근마다 한 번 제한을 건너뜁니다. 가방 던지는 승객은 가방을 들릴 승객을 정하고, 내 둘레 세 칸의 앉은 승객 하나를 일으켜 빈자리를 냅니다. 이유 있는 빈자리·좌석에 누운 승객(3차)은 내 둘레 좌석에 바로 놓습니다. 통로 바닥에 누운 승객(4차)은 내 앞 통로 바닥에 눕히고, 토하는 취객은 취객을 붙이되 반드시 토하게 합니다(곁에 붙은 10~18초 사이). 2026-12-21 남은 여섯은 내 둘레에 바로 놓습니다(자전거는 문을 기다리지 않음).</p>`;}
+
+/* 백팩 "숙여서 피하기" (v1.51 2026-12-24 07 문서 4장, 기획자가 해 보며 조정): 차례 수·예고 시간·초록·숙임 길이·속임과 연달아·해 보고 정할 둘. 바로 들어가고(다음 차례부터) 저장하지 않는다 */
+const BP_UI=[["bpPre","정차 앞 차례 수","느리게 · 보통",1],["bpPost","정차 뒤 차례 수","빠르게 · 속임 · 두 번 연달아",1],["bpGap","차례 사이 (초)","적어도. 0~"+(typeof STICK!=="undefined"?STICK.bpJit:.5)+"초를 무작위로 더함",.1],
+  ["bpL1","예고: 첫째 (초)","예고에서 가방이 지나가기까지",.1],["bpL2","예고: 둘째 (초)","정차 앞의 둘째부터",.1],["bpL3","예고: 정차 뒤 (초)","속임 뒤의 진짜, 두 번 연달아도",.1],
+  ["bpGreen","초록 (초)","지나가기 이만큼 전부터 초록",.05],["bpDuck","숙임 한 번 (초)","이보다 오래 누르면 일어섬",.1],["bpCool","다시 숙이기까지 (초)","일어난 뒤 못 숙이는 시간",.1],["bpDblGap","두 번 연달아 사이 (초)","",.1]];
+const BP_CK=[["bpFeint","속임 (정차 뒤 한 번)"],["bpDbl","두 번 연달아 (정차 뒤 한 번)"],["bpDark","숙이는 동안 화면 위쪽이 어두워짐 (07-13)"],["bpRing","가운데 점 둘레의 예고 고리 (07-14)"]];
+function bpHtml(){
+  for(const [k] of BP_UI.concat(BP_CK))if(!(k in STK_DEF))STK_DEF[k]=STICK[k];
+  const mk=k=>STICK[k]!==STK_DEF[k]?"<i style='font-style:normal;color:#E5484D'>●</i> ":"";
+  return `<div class="dvrow" style="font-weight:800;margin-top:6px">백팩 숙여서 피하기 <small style="font-weight:400">v1.51 07 · 다음 차례부터 · 붙는 시간은 위 칸</small></div>
+   ${BP_UI.map(([k,n,w,st])=>`<div class="dvrow">${mk(k)}${n} <input data-stb="${k}" type="number" step="${st}" min="0" value="${STICK[k]}" style="width:72px"> <small style="font-weight:400">${w?w+" · ":""}기본 ${STK_DEF[k]}</small></div>`).join("")}
+   ${BP_CK.map(([k,n])=>`<label class="dvck"><input type="checkbox" data-stbc="${k}"${STICK[k]?" checked":""}> ${mk(k)}${n}</label>`).join("")}`;}
 
 /* 조작 개선 시험 (v1.51 01-1~01-3, 01-5~01-8을 시험판에만): ?dev=1일 때(2차부터. ?dev=1&base=1이면 &ctl=1 또는 &crush=1로). 바로 들어가고 저장하지 않는다(새로고침하면 기본값). 일시정지 화면 설정과 슬롯 저장은 건드리지 않는다 */
 const CTL_DEF={};
