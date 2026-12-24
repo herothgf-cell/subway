@@ -384,7 +384,7 @@ td.c{text-align:center;white-space:nowrap}
 <rect class="kb" x="806" y="570" width="76" height="34" rx="8"/><text class="kk" x="844" y="594" text-anchor="middle">Space</text>
 <rect class="ntb" x="640" y="300" width="436" height="44" rx="10"/><text class="nt" x="656" y="331">한마디가 끝날 때 Space: "네네…"</text>
 <rect class="ntb" x="640" y="356" width="436" height="44" rx="10"/><text class="nt" x="656" y="387">세 번이면 "말이 통하네!" 하고 떠남</text>
-</svg><figcaption><b>큰 소리 승객: 말끝 맞장구</b>(그림). <a href="#c11">다른 것으로 바꿀 예정</a>. 말풍선에 글자가 차오르고, 끝의 초록에서 Space</figcaption></figure>
+</svg><figcaption><b>큰 소리 승객: 말끝 맞장구</b>(그림). <a href="#c11">"네, 아니요"로 바꿀 차례</a>. 말풍선에 글자가 차오르고, 끝의 초록에서 Space</figcaption></figure>
 <figure><svg class="gm" viewBox="190 150 900 506" role="img" aria-label="통로 바닥에 누운 승객 시안"><image href="img/mgd_floor.jpg" width="1280" height="720"/>
 <ellipse cx="668" cy="420" rx="76" ry="72" fill="none" stroke="#ff5a4d" stroke-width="6"/><rect x="748" y="338" width="204" height="44" rx="12" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><text class="kk" x="764" y="368" style="font-size:23px">으음… (뒤척)</text>
 <rect class="win" x="290" y="548" width="700" height="78" rx="14"/><text class="y" x="310" y="594">살금살금</text>
@@ -520,25 +520,21 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td>백팩 (긴 것)</td><td class="c">2</td><td class="c"><b>1</b></td><td class="c">8</td></tr>
 <tr><td>취객 (긴 것, 퇴근길에만)</td><td class="c">0</td><td class="c"><b>0</b></td><td class="c">3</td></tr>
 </table></div>
-<h3>나. 큰 소리 승객의 새 미니게임 <span class="st wait">정해 주실 것</span></h3>
-<p>지금의 "말끝 맞장구"는 기다렸다가 Space 한 번이 전부라 심심함. 후보 셋을 <b><a href="95_loud_minigame_mockup.html#play">95 시안에서 직접 해 볼 수 있음</a></b></p>
-<div class="shots" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
-<figure><a href="95_loud_minigame_mockup.html#play"><img src="img/lm_yes.jpg" alt="" loading="lazy"></a><figcaption><b>가. 네, 아니요</b> (추천): 듣고 싶어 하는 대답을 A·D로</figcaption></figure>
-<figure><a href="95_loud_minigame_mockup.html#play"><img src="img/lm_pass.jpg" alt="" loading="lazy"></a><figcaption><b>나. 떠넘기기</b>: 고개를 끄덕이는 승객에게 점을 1초</figcaption></figure>
-<figure><a href="95_loud_minigame_mockup.html#play"><img src="img/lm_copy.jpg" alt="" loading="lazy"></a><figcaption><b>다. 따라 하기</b>: 외친 순서를 외웠다가 그대로</figcaption></figure>
-</div>
+<h3>나. 큰 소리 승객의 새 미니게임: 네, 아니요 <span class="st in">만들 차례</span></h3>
+<figure class="shot1"><a href="95_loud_minigame_mockup.html#play"><img src="img/lm_yes.jpg" alt="" loading="lazy" style="display:block;width:100%;border-radius:6px"></a><figcaption>시안. <a href="95_loud_minigame_mockup.html#play">95에서 해 볼 수 있음</a></figcaption></figure>
 <div class="tw"><table>
-<tr><th>번호</th><th>정할 것</th><th>지금은</th><th>추천</th></tr>
-<tr><td class="id">07-33</td><td>무엇으로 바꿀지 <span class="st re">기획자 말</span></td><td>말끝 맞장구</td><td><b>가. 네, 아니요</b>. 다섯 번 맞추면 +10P, 틀리면 민폐 +5</td></tr>
-<tr><td class="id">07-34</td><td>대답하는 동안(한 번에 3초까지) A·D로 걷지 않음 <span class="st mk">덧붙임</span></td><td>해당 없음</td><td>예(가안일 때만)</td></tr>
+<tr><th>번호</th><th>무엇</th><th>지금은</th><th>바꾸면</th></tr>
+<tr><td class="id">07-33</td><td>미니게임</td><td>말끝 맞장구: 말이 끝나 초록일 때 Space, 세 번</td><td><ul><li>묻는 말에 듣고 싶어 하는 대답: <span class="k">A</span> 끄덕(네), <span class="k">D</span> 절레절레(아니요)</li><li>다섯 번 맞추면 "역시 말이 통하네!" <b>+10P</b>, 떠남</li><li>틀리면 민폐 +5. 늦으면 "왜 대답이 없어!"(민폐 없음)</li><li>대답할 시간은 3초에서 1.6초까지 줄어듦</li><li>질문 24개. 한 번 만난 동안 겹치지 않음</li></ul></td></tr>
+<tr><td class="id">07-34</td><td>대답하는 동안의 걷기</td><td>해당 없음</td><td>질문이 떠 있는 동안(3초까지)만 A·D로 걷지 않음</td></tr>
+<tr><td class="id">그대로</td><td>붙는 법과 피해</td><td colspan="2">눈이 1초 마주치면 붙음. 15초(달릴 때만 셈), 체력 초당 -0.8, 민폐 초당 +0.8, 안내방송이 안 들림. 정차와 급정거 예고 동안은 말을 쉼. 앉거나 옆 칸으로 가면 벗어남</td></tr>
 </table></div>
-<h3 id="excuse">다. Q "잠시만요"를 처음 탈락한 뒤에 얻기 <span class="st wait">정해 주실 것</span></h3>
+<h3 id="excuse">다. Q "잠시만요"를 처음 탈락한 뒤에 얻기 <span class="st in">만들 차례</span></h3>
 <ul>
 <li>예: 첫 판에서 체력이 바닥나 탈락 → 결과 화면에 "새 기술: 잠시만요" → 다음 판은 첫 통근부터 Q를 쓸 수 있음</li>
 </ul>
 <div class="tw"><table>
-<tr><th>번호</th><th>정할 것</th><th>지금은</th><th>바꾸면(추천)</th></tr>
-<tr><td class="id">07-35</td><td>언제 얻나 <span class="st re">기획자 말</span></td><td>스킬 찍기에서 50P</td><td><ul><li>"최초 실패" = <b>처음 탈락</b>(체력 방전 또는 민폐 100)</li><li>한 번 얻으면 계속. 지각과 계획 실패는 안 셈</li><li>이미 한 판을 끝낸 적이 있는 저장은 바로 얻음 <span class="st mk">덧붙임</span></li></ul></td></tr>
+<tr><th>번호</th><th>무엇</th><th>지금은</th><th>바꾸면</th></tr>
+<tr><td class="id">07-35</td><td>언제 얻나 <span class="st re">기획자 말</span></td><td>스킬 찍기에서 50P</td><td><ul><li><b>처음 탈락</b>(체력 방전 또는 민폐 100)한 뒤</li><li>한 번 얻으면 계속. 지각과 계획 실패는 안 셈</li><li>이미 한 판을 끝낸 적이 있는 저장은 바로 얻음 <span class="st mk">덧붙임</span></li></ul></td></tr>
 <tr><td class="id">07-36</td><td>스킬 찍기에서 뺌 <span class="st re">기획자 말</span></td><td>스킬 13가지 가운데 하나. 민폐로 탈락하면 추천 스킬로도 뜸</td><td><ul><li>스킬 목록과 추천에서 모두 뺌</li><li>이미 찍은 포인트는 돌려줌 <span class="st mk">덧붙임</span></li></ul></td></tr>
 <tr><td class="id">07-37</td><td>세기 <span class="st mk">덧붙임</span></td><td>1단계 대기 12초·비집기 3초<br>2단계(220P) 대기 7초·비집기 4초</td><td>1단계 값 하나만. 2단계는 없앰</td></tr>
 <tr><td class="id">07-38</td><td>알려 주기 <span class="st mk">덧붙임</span></td><td>없음</td><td>처음 탈락한 결과 화면에 "새 기술" 칸, 다음 판 첫 통근에 Q 안내 한 번</td></tr>
