@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전체 UX/UI 흐름 | 계획대로, 2호선</title>
+<style>
+:root{--g:#00A84D;--gd:#007a38;--y:#F5C400;--r:#d8433b;--bg:#f6f7f5;--card:#fff;--ink:#1d2320;--sub:#5d6862;--line:#dfe4e0;--th:#eef5f0;--code:#f0f2f0;--memo:#fff8d6;--memol:#e6cf6a;--navy:#1f2738}
+@media (prefers-color-scheme:dark){:root{--gd:#38c878;--bg:#141816;--card:#1c211e;--ink:#e6ebe7;--sub:#9aa69f;--line:#2e3632;--th:#1f2b24;--code:#232a26;--memo:#2f2b17;--memol:#6b5d22;--r:#ff7a70;--navy:#2a3448}}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--gd)}button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+button:hover{border-color:var(--g)}button.on{background:var(--g);border-color:var(--g);color:#fff}button.go{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+/* 위쪽 줄 */
+#bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:3px solid var(--g);display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 16px}
+#bar b.ttl{margin-right:6px;white-space:nowrap}
+#bar input[type=search]{flex:1 1 150px;max-width:260px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+#bar .grp{display:flex;gap:4px;flex-wrap:wrap}
+#bar .sp{flex:1}
+#menuB{display:none}
+/* 뼈대 */
+.lay{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start}
+#toc{position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto;padding:14px 8px 40px 14px;border-right:1px solid var(--line);font-size:14px}
+#toc details{margin:0 0 2px}#toc summary{cursor:pointer;font-weight:700;padding:4px 4px;border-radius:6px}#toc summary:hover{background:var(--th)}
+#toc a{display:flex;gap:6px;text-decoration:none;color:var(--ink);padding:2px 6px 2px 16px;border-radius:6px;line-height:1.45}
+#toc a:hover{background:var(--th)}#toc a i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+#toc a.top{padding-left:4px;font-weight:700}
+#toc .m::after{content:"메모";margin-left:auto;align-self:center;font-size:11px;font-weight:700;background:var(--y);color:#1d2320;border-radius:999px;padding:0 6px;white-space:nowrap}
+main{padding:22px 26px 120px;min-width:0;max-width:1240px}
+header.doc{background:var(--card);border:1px solid var(--line);border-left:10px solid var(--g);border-radius:10px;padding:18px 22px;margin-bottom:22px}
+h1{font-size:27px;margin:0 0 4px;line-height:1.3}header.doc p{margin:4px 0;color:var(--sub)}header.doc ul{margin:8px 0 0;padding-left:20px}
+h2{font-size:22px;margin:52px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--g);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .n{color:var(--gd)}p.lead{margin:6px 0 12px;color:var(--sub)}
+/* 전체 지도 */
+#map{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+#map svg{display:block;width:100%;min-width:980px;height:auto}
+#map .ln{fill:none;stroke:var(--g);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+#map .ln.b{stroke:var(--sub);stroke-width:3;stroke-dasharray:7 6}#map .ln.r{stroke:var(--r);stroke-width:5}#map .ln.i{stroke:#3f7fd6;stroke-width:7}
+#map text{fill:var(--ink);font-size:15px;font-weight:700;text-anchor:middle}#map text.s{fill:var(--sub);font-size:12.5px;font-weight:400}#map text.h{font-size:16px;text-anchor:start}#map text.hs{font-size:13px;font-weight:400;fill:var(--sub);text-anchor:start}
+#map .st{fill:var(--card);stroke:var(--g);stroke-width:5}#map .st.r{stroke:var(--r)}#map .st.i{stroke:#3f7fd6}#map .st.b{stroke:var(--sub);stroke-width:4}
+#map a{cursor:pointer}#map a:hover text{fill:var(--gd);text-decoration:underline}#map a:hover .st{fill:var(--y)}
+#map a.m .st{fill:var(--y)}
+#map .zone{fill:var(--th)}#map .ar{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#map .ar.i{stroke-width:2.5}
+/* 장의 차례 */
+.strip{display:flex;flex-wrap:wrap;gap:5px 4px;margin:0 0 16px;font-size:13.5px}
+.strip a{text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 10px}.strip a:hover{border-color:var(--g)}.strip a.m{background:var(--memo);border-color:var(--memol)}
+/* 케이스 */
+.cs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px;scroll-margin-top:66px}
+.cs.hasm{border-color:var(--memol);box-shadow:inset 6px 0 0 var(--y)}
+.cs:target{outline:3px solid var(--g)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin-bottom:10px}
+.hd h3{margin:0;font-size:18px;line-height:1.35}.hd .id{font-weight:800;color:var(--gd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.chip.dev{border-color:#3f7fd6;color:#2f69b8}.chip.soon{background:var(--y);border-color:var(--y);color:#1d2320;font-weight:700}
+@media (prefers-color-scheme:dark){.chip.dev{color:#8db8f2}}
+.bd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 20px}.bd.no{grid-template-columns:minmax(0,1fr)}
+.pic{margin:0 0 10px}.pic .im{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--navy);cursor:zoom-in}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.pic figcaption{font-size:13px;color:var(--sub);margin-top:3px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--y);color:#1d2320;border:2px solid #1d2320;font-family:inherit;font-weight:800;font-size:13px;line-height:22px;text-align:center;padding:0}
+.nopic{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;color:var(--sub);font-size:14px;margin-bottom:10px}
+.tx dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px}
+.tx dt{font-weight:700;color:var(--sub);font-size:13.5px;white-space:nowrap;padding-top:1px}.tx dd{margin:0}
+.tx ul{margin:0;padding-left:17px}.tx li{margin:1px 0}
+kbd{display:inline-block;background:var(--navy);color:#fff;border-radius:5px;padding:0 7px;font-family:inherit;font-weight:700;font-size:13px;line-height:1.6;white-space:nowrap}
+.tl{margin:14px 0 0}.tl b.h,.vt b.h{font-size:13.5px;color:var(--sub)}
+.tlb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tlb div{flex:1 1 150px;min-width:0;border-top:5px solid var(--g);background:var(--th);border-radius:3px 3px 6px 6px;padding:4px 9px 6px;font-size:13.5px;line-height:1.5}
+.tlb div.w{border-top-style:dashed;border-top-color:var(--sub)}
+.tlb em{display:block;font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.vt{margin:14px 0 0}.tw{overflow-x:auto;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--th);white-space:nowrap}
+.vt td:first-child{font-weight:700;width:30%}
+.nx{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none}.nx li{margin:0;font-size:14px}.nx a{font-weight:700}
+.nt{margin:10px 0 0;padding:7px 12px;border-radius:6px;font-size:14px;background:var(--code)}.nt b{margin-right:6px}.nt.odd{border-left:4px solid var(--r)}.nt.soon{border-left:4px solid var(--y)}.nt.diff{border-left:4px solid #3f7fd6}
+.src{font-size:12px;color:var(--sub);margin-top:8px}
+/* 메모 */
+.mm{margin-top:14px;background:var(--memo);border:1px solid var(--memol);border-radius:8px;padding:9px 12px}
+.mm label{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mm label small{font-weight:400;color:var(--sub)}
+.mm textarea,.vw textarea{display:block;width:100%;margin-top:5px;background:var(--card);border:1px solid var(--memol);border-radius:6px;padding:6px 9px;resize:vertical;min-height:40px;line-height:1.5;field-sizing:content}
+.pl{margin:6px 0 0;padding:0;list-style:none}.pl li{display:flex;gap:7px;align-items:flex-start;margin:5px 0}.pl .pin{position:static;transform:none;flex:none;margin-top:7px}.pl textarea{margin-top:0}
+.pl button.x{flex:none;margin-top:4px;padding:3px 9px;font-size:13px}
+/* 큰 그림 */
+.vw{position:fixed;inset:0;z-index:50;background:rgba(10,13,12,.88);display:none;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:14px}
+.vw.on{display:grid}.vw .l{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}.vw .im{position:relative;cursor:crosshair;margin:0 auto;max-width:100%}
+.vw .im img{display:block;max-width:100%;max-height:calc(100vh - 80px);border-radius:8px}
+.vw .hint{color:#fff;text-align:center;margin:8px 0 0;font-size:14px}
+.vw .rr{background:var(--card);border-radius:10px;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:8px}.vw .rr h3{margin:0;font-size:17px}
+.vw .nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+/* 메모 모음 */
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:40;background:var(--card);border-left:3px solid var(--y);box-shadow:-8px 0 30px rgba(0,0,0,.25);display:none;flex-direction:column}
+#dr.on{display:flex}#dr .h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}#dr .h b{flex:1;font-size:17px}
+#dr .b{flex:1;overflow:auto;padding:10px 16px}#dr .f{border-top:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px}
+#dr .it{border-bottom:1px solid var(--line);padding:8px 0}#dr .it a{font-weight:700}#dr .it p{margin:3px 0;white-space:pre-wrap}
+#msg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}#msg.on{opacity:1}
+#warn{display:none;background:var(--r);color:#fff;padding:6px 16px;font-weight:700}
+/* 그림만 보기 */
+body.grid .csl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+body.grid .cs{margin:0;padding:10px 12px}body.grid .bd{display:block}body.grid .tx,body.grid .tl,body.grid .vt,body.grid .nt,body.grid .src,body.grid .pic:nth-of-type(n+2),body.grid figcaption,body.grid .hd .chip{display:none}
+body.grid .hd h3{font-size:15px}body.grid .hd{margin-bottom:6px}body.grid .mm{margin-top:6px}body.grid .mm small{display:none}
+.hide{display:none!important}#none{display:none;color:var(--sub);padding:30px 0}
+@media (max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}#toc{display:none;position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);height:auto;background:var(--card);z-index:30;box-shadow:8px 0 30px rgba(0,0,0,.25)}#toc.on{display:block}#menuB{display:inline-block}main{padding:16px 14px 100px}}
+@media (max-width:760px){.bd{grid-template-columns:minmax(0,1fr)}.vw{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.vw .im img{max-height:45vh}#bar{position:static}#bar .sp{display:none}h1{font-size:23px}.cs{padding:12px}}
+</style></head>
+<body>
+<div id="warn">이 브라우저에서는 메모가 저장되지 않습니다. 닫기 전에 "메모 모음"에서 복사해 주세요.</div>
+<div id="bar">
+<button id="menuB" type="button">목차</button><b class="ttl">UX/UI 흐름</b>
+<input type="search" id="q" placeholder="이름, 문구, 번호로 찾기" aria-label="찾기">
+<div class="grp" id="kinds" role="group" aria-label="종류"></div>
+<button type="button" id="onlyM">메모 있는 것만</button>
+<button type="button" id="gridB">그림만 보기</button>
+<span class="sp"></span>
+<button type="button" class="go" id="openD">메모 모음 <span id="cnt">0</span></button>
+</div>
+<div class="lay"><nav id="toc" aria-label="목차"></nav><main id="main"></main></div>
+<div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="큰 그림과 메모"><div class="l"><div class="im" id="vIm"><img id="vImg" alt=""></div><p class="hint" id="vHint"></p></div>
+<div class="rr"><h3 id="vT"></h3><div id="vM"></div><div class="nav"><button type="button" id="vP">이전 그림</button><button type="button" id="vN">다음 그림</button><button type="button" class="go" id="vX">닫기</button></div></div></div>
+<aside id="dr" aria-label="메모 모음"><div class="h"><b>메모 모음</b><button type="button" id="drX">닫기</button></div><div class="b" id="drB"></div>
+<div class="f"><button type="button" class="go" id="cpy">모두 복사</button><button type="button" id="dl">글 파일로 저장</button><button type="button" id="bk">백업 저장</button><button type="button" id="ld">백업 불러오기</button><button type="button" id="clr">모두 지우기</button><input type="file" id="ldF" accept=".json" hidden></div></aside>
+<div id="msg" role="status"></div>
+<script src="data.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CH=UX.chapters,ALL=CH.flatMap(c=>c.cases),BY=Object.fromEntries(ALL.map(c=>[c.id,c]));
+const CIRC=n=>"①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"[n-1]||"("+n+")";
+/* ---- 메모 저장: {케이스 번호:{t:글, p:[{i:그림 차례, x, y(0~1), t:글}]}} ---- */
+const KEY="plan-line2-uxflow-memo";let M={},saveOK=true;
+try{localStorage.setItem(KEY+"-test","1");localStorage.removeItem(KEY+"-test");M=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){saveOK=false;}
+if(!saveOK)$("warn").style.display="block";
+const has=id=>!!(M[id]&&((M[id].t||"").trim()||(M[id].p||[]).length)),memoN=()=>Object.keys(M).filter(has).length;
+const get=id=>M[id]||(M[id]={t:"",p:[]});
+function save(id){if(M[id]&&!has(id)&&!(M[id].t||""))delete M[id];if(saveOK)try{localStorage.setItem(KEY,JSON.stringify(M));}catch(e){}marks(id);if($("dr").classList.contains("on"))drawer();}
+function marks(id){$("cnt").textContent=memoN();for(const k of id?[id]:Object.keys(BY).concat("ALL",CH.map(c=>c.ch))){const h=has(k);document.querySelectorAll('[data-m="'+k+'"]').forEach(e=>e.classList.toggle("m",h));const c=$(k);if(c&&c.classList.contains("cs"))c.classList.toggle("hasm",h);}}
+function say(t){const m=$("msg");m.textContent=t;m.classList.add("on");clearTimeout(say.t);say.t=setTimeout(()=>m.classList.remove("on"),2200);}
+/* ---- 그리기 ---- */
+// 글 속의 케이스 번호를 이름이 붙은 링크로 바꾼다. 번호 뒤에 이름이 이미 적혀 있으면 한 번만
+const ln=(t,full)=>{let o="",k=0;t=String(t==null?"":t);for(const m of t.matchAll(/[A-E]\d-\d\d(?!\d)/g)){const c=BY[m[0]];if(!c||m.index<k)continue;let e=m.index+m[0].length;const nm=t.slice(e).startsWith(" "+c.name);if(nm)e+=1+c.name.length;
+  o+=esc(t.slice(k,m.index))+`<a href="#${c.id}">${c.id}${full||nm?" "+esc(c.name):""}</a>`;k=e;}return o+esc(t.slice(k));};
+const link=to=>CH.some(c=>c.ch===to)?`<a href="#${to}">${esc(CH.find(c=>c.ch===to).title)}</a>`:ln(to,1);
+const li=a=>a&&a.length?`<ul>${a.map(x=>`<li>${ln(x)}</li>`).join("")}</ul>`:"";
+const pinsOn=(id,i)=>((M[id]||{}).p||[]).map((p,n)=>p.i===i?`<span class="pin" style="left:${p.x*100}%;top:${p.y*100}%">${n+1}</span>`:"").join("");
+const pinList=(id,where)=>((M[id]||{}).p||[]).map((p,n)=>`<li><span class="pin">${n+1}</span><textarea rows="1" data-pin="${id}|${n}" data-w="${where}" aria-label="${n+1}번 표시의 메모" placeholder="${n+1}번 표시: 어떻게 고칠까요?">${esc(p.t)}</textarea><button type="button" class="x" data-del="${id}|${n}">지우기</button></li>`).join("");
+const memoBox=(id,sm,where="c")=>`<div class="mm"><label for="t-${where}-${id}">메모 <small>${sm}</small></label><textarea id="t-${where}-${id}" rows="1" data-memo="${id}" data-w="${where}" placeholder="고칠 점을 적어 주세요">${esc((M[id]||{}).t)}</textarea><ul class="pl" data-pl="${id}" data-w="${where}">${pinList(id,where)}</ul></div>`;
+// 연출 차례. at: 처음부터 잰 시각, len: 저마다 걸리는 시간, raw: 글에 뜻이 적힌 시간, ord: 차례만
+const TMH={at:"연출 차례 (시작부터 잰 시각)",len:"연출 차례 (저마다 걸리는 시간)",raw:"때와 시간",ord:"차례"};
+function tl(a,m){if(!a||!a.length)return"";const lab=x=>m==="ord"?"":x.s==null?"때에 따라":m==="at"?(x.s<0?-x.s+"초 전":x.s===0?"0초":"+"+x.s+"초"):x.s===0?"순간":x.s+"초"+(m==="len"?" 동안":"");
+  return `<div class="tl"><b class="h">${TMH[m]||TMH.len}</b><div class="tlb">${a.map(x=>`<div class="${x.s==null&&m!=="ord"?"w":""}">${lab(x)?`<em>${lab(x)}</em>`:""}${ln(x.t)}</div>`).join("")}</div></div>`;}
+function card(c){const im=c.img||[];
+  return `<article class="cs" id="${c.id}" data-kind="${esc(c.kind)}"><div class="hd"><span class="id">${c.id}</span><h3>${esc(c.name)}</h3><span class="chip">${esc(c.kind)}</span>${c.ver==="dev"?'<span class="chip dev">dev에만</span>':c.ver==="본편"?'<span class="chip">본편에만</span>':""}${c.soon?'<span class="chip soon">곧 바뀜</span>':""}</div>
+  <div class="bd${im.length||c.noimg?"":" no"}">${im.length?`<div>${im.map((f,i)=>`<figure class="pic"><button type="button" class="im" data-v="${c.id}|${i}" aria-label="${esc(c.name)} 그림 크게 보기"><img src="img/${esc(f)}" width="1280" height="720" loading="lazy" alt="${esc((c.cap||[])[i]||c.name)}"><span data-pins="${c.id}|${i}">${pinsOn(c.id,i)}</span></button>${(c.cap||[])[i]?`<figcaption>${esc(c.cap[i])}</figcaption>`:""}</figure>`).join("")}</div>`:c.noimg?`<div class="nopic">그림 없음: ${esc(c.noimg)}</div>`:""}
+  <div class="tx"><dl><dt>언제</dt><dd>${ln(c.when)}</dd><dt>보이는 것</dt><dd>${li(c.see)}</dd>${c.keys&&c.keys.length?`<dt>조작</dt><dd>${c.keys.map(k=>`<kbd>${esc(k[0])}</kbd> ${esc(k[1])}`).join("<br>")}</dd>`:""}${c.sound?`<dt>소리</dt><dd>${esc(c.sound)}</dd>`:""}${c.next&&c.next.length?`<dt>다음</dt><dd><ul>${c.next.map(n=>`<li>${n[0]?esc(n[0])+": ":""}${link(n[1])}</li>`).join("")}</ul></dd>`:""}</dl></div></div>
+  ${tl(c.tl,c.tm)}${c.cases&&c.cases.length?`<div class="vt"><b class="h">경우마다</b><div class="tw"><table>${c.cases.map(r=>`<tr><td>${ln(r[0])}</td><td>${ln(r[1])}</td></tr>`).join("")}</table></div></div>`:""}
+  ${c.diff?`<p class="nt diff"><b>본편</b>${ln(c.diff)}</p>`:""}${c.soon?`<p class="nt soon"><b>곧 바뀜</b>${ln(c.soon)}</p>`:""}${c.odd?`<p class="nt odd"><b>어긋나 보이는 곳</b>${ln(c.odd)}</p>`:""}
+  ${memoBox(c.id,im.length?"그림을 누르면 그 자리에 표시를 남길 수 있음":"")}${c.src?`<div class="src">코드: ${esc(c.src)}</div>`:""}</article>`;}
+const soon=ALL.filter(c=>c.soon),odd=ALL.filter(c=>c.odd);
+$("main").innerHTML=`<header class="doc"><h1>전체 UX/UI 흐름</h1><p>계획대로, 2호선 · dev판(?dev=1) 기준 · ${esc(UX.at)} · 커밋 ${esc(UX.commit)} · 케이스 ${ALL.length}개</p>
+<ul><li>아래 지도의 역이나 왼쪽 목차를 누르면 그 화면으로 감</li><li>케이스마다 노란 칸에 메모. 그림을 누르면 크게 보며 고칠 자리에 번호를 찍음</li><li>메모는 이 브라우저에 저절로 저장됨. 다 적으면 오른쪽 위 <b>메모 모음 → 모두 복사</b>로 붙여 넣으면 됨</li></ul>${memoBox("ALL","전체에 대한 의견")}</header>
+<section id="mapS"><h2>전체 지도</h2><p class="lead">초록 줄이 하루의 차례, 파란 줄이 한 구간 안의 되풀이, 빨간 줄이 탈락했을 때. 메모가 있는 역은 노랗게</p><div id="map">${UX.map||""}</div></section>
+${CH.map(c=>`<section class="chs" id="${c.ch}"><h2><span class="n">${c.ch}</span>${esc(c.title)}</h2><p class="lead">${esc(c.lead)}</p><div class="strip">${c.cases.map(x=>`<a href="#${x.id}" data-m="${x.id}">${esc(x.name)}</a>`).join("")}</div><div class="csl">${c.cases.map(card).join("")}</div></section>`).join("")}
+<section id="soonS"><h2>승인되어 곧 바뀌는 것</h2><p class="lead">이 문서의 그림과 글은 바뀌기 전 모습</p><div class="tw"><table><tr><th>케이스</th><th>어떻게</th></tr>${soon.map(c=>`<tr><td>${link(c.id)}</td><td>${ln(c.soon)}</td></tr>`).join("")}</table></div></section>
+<section id="oddS"><h2>정리하다 찾은 어긋난 곳</h2><p class="lead">화면을 찍고 코드를 읽으며 눈에 띈 것. 고친 것은 없음</p><div class="tw"><table><tr><th>케이스</th><th>무엇</th></tr>${odd.map(c=>`<tr><td>${link(c.id)}</td><td>${ln(c.odd)}</td></tr>`).join("")}</table></div></section><p id="none">찾는 것이 없습니다.</p>`;
+if(!soon.length)$("soonS").remove();if(!odd.length)$("oddS").remove();
+$("toc").innerHTML=`<a class="top" href="#mapS">전체 지도</a>`+CH.map(c=>`<details><summary>${c.ch} ${esc(c.title)}</summary>${c.cases.map(x=>`<a href="#${x.id}" data-m="${x.id}"><i>${x.id.split("-")[1]}</i><span>${esc(x.name)}</span></a>`).join("")}</details>`).join("")+(soon.length?`<a class="top" href="#soonS">곧 바뀌는 것 ${soon.length}</a>`:"")+(odd.length?`<a class="top" href="#oddS">어긋난 곳 ${odd.length}</a>`:"");
+$("map").querySelectorAll("a[href]").forEach(a=>a.dataset.m=a.getAttribute("href").slice(1));
+/* ---- 메모 적기 ---- */
+function repin(id){document.querySelectorAll("[data-pins]").forEach(e=>{const[k,i]=e.dataset.pins.split("|");if(k===id)e.innerHTML=pinsOn(id,+i);});document.querySelectorAll('[data-pl="'+id+'"]').forEach(e=>e.innerHTML=pinList(id,e.dataset.w));if(V&&V.id===id)vPins();}
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.memo){get(t.dataset.memo).t=t.value;document.querySelectorAll('textarea[data-memo="'+t.dataset.memo+'"]').forEach(o=>{if(o!==t)o.value=t.value;});save(t.dataset.memo);}
+  else if(t.dataset.pin){const[id,n]=t.dataset.pin.split("|");get(id).p[+n].t=t.value;document.querySelectorAll('textarea[data-pin="'+t.dataset.pin+'"]').forEach(o=>{if(o!==t)o.value=t.value;});save(id);}});
+document.addEventListener("click",e=>{const d=e.target.closest("[data-del]"),v=e.target.closest("[data-v]"),a=e.target.closest('a[href^="#"]');
+  if(d){const[id,n]=d.dataset.del.split("|"),p=get(id).p[+n];if(p.t.trim()&&!confirm("이 표시와 메모를 지울까요?"))return;get(id).p.splice(+n,1);save(id);repin(id);}
+  else if(v){const[id,i]=v.dataset.v.split("|");vOpen(id,+i);}
+  else if(a){const id=a.getAttribute("href").slice(1),c=$(id);if(c&&(c.classList.contains("hide")||c.closest(".hide")))reset();$("toc").classList.remove("on");}});
+/* ---- 큰 그림 ---- */
+let V=null;const SHOTS=ALL.flatMap(c=>(c.img||[]).map((f,i)=>({id:c.id,i,f})));
+function vPins(){$("vIm").querySelectorAll(".pin").forEach(x=>x.remove());$("vIm").insertAdjacentHTML("beforeend",pinsOn(V.id,V.i));}
+function vOpen(id,i){const c=BY[id];V={id,i};$("vImg").src="img/"+c.img[i];$("vImg").alt=c.name;$("vT").textContent=id+" "+c.name;$("vHint").textContent="고칠 자리를 누르면 번호가 찍힙니다"+(c.cap&&c.cap[i]?" · "+c.cap[i]:"");$("vM").innerHTML=memoBox(id,"","v");$("vw").classList.add("on");document.body.style.overflow="hidden";vPins();}
+function vClose(){const id=V&&V.id;V=null;$("vw").classList.remove("on");$("vM").innerHTML="";document.body.style.overflow="";if(id){repin(id);}}
+function vStep(d){const k=SHOTS.findIndex(s=>s.id===V.id&&s.i===V.i)+d,s=SHOTS[(k+SHOTS.length)%SHOTS.length];vOpen(s.id,s.i);}
+$("vImg").onclick=e=>{const r=$("vImg").getBoundingClientRect(),m=get(V.id);(m.p=m.p||[]).push({i:V.i,x:+((e.clientX-r.left)/r.width).toFixed(3),y:+((e.clientY-r.top)/r.height).toFixed(3),t:""});save(V.id);repin(V.id);const l=$("vM").querySelectorAll("[data-pin]");if(l.length)l[l.length-1].focus();};
+$("vX").onclick=vClose;$("vP").onclick=()=>vStep(-1);$("vN").onclick=()=>vStep(1);
+$("vw").addEventListener("click",e=>{if(e.target===$("vw")||e.target.classList.contains("l"))vClose();});
+addEventListener("keydown",e=>{if(!V){if(e.key==="Escape"){$("dr").classList.remove("on");$("toc").classList.remove("on");}return;}if(e.key==="Escape")vClose();else if(e.target.tagName!=="TEXTAREA"){if(e.key==="ArrowLeft")vStep(-1);if(e.key==="ArrowRight")vStep(1);}});
+/* ---- 찾기와 거르기 ---- */
+let kind="",onlyM=false;const KS=["화면","창","표시","연출","갈래"];
+const TXT=Object.fromEntries(ALL.map(c=>[c.id,JSON.stringify([c.id,c.name,c.when,c.see,c.cases,c.keys,c.tl,c.soon,c.odd,c.diff]).toLowerCase()]));
+$("kinds").innerHTML=KS.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("");
+function filt(){const q=$("q").value.trim().toLowerCase();let n=0;for(const c of ALL){const ok=(!kind||c.kind===kind)&&(!onlyM||has(c.id))&&(!q||TXT[c.id].includes(q)||onlyM&&JSON.stringify(M[c.id]||"").toLowerCase().includes(q));$(c.id).classList.toggle("hide",!ok);if(ok)n++;}
+  const any=kind||onlyM||q;document.querySelectorAll(".chs").forEach(s=>{s.classList.toggle("hide",!s.querySelector(".cs:not(.hide)"));s.querySelector(".strip").classList.toggle("hide",!!any);});for(const i of["mapS","soonS","oddS"])if($(i))$(i).classList.toggle("hide",!!any);$("none").style.display=n?"none":"block";}
+function reset(){kind="";onlyM=false;$("q").value="";$("onlyM").classList.remove("on");$("kinds").querySelectorAll("button").forEach(b=>b.classList.remove("on"));filt();}
+$("q").oninput=filt;$("onlyM").onclick=()=>{onlyM=!onlyM;$("onlyM").classList.toggle("on",onlyM);filt();};
+$("kinds").onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=kind===b.dataset.k?"":b.dataset.k;$("kinds").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.k===kind));filt();};
+$("gridB").onclick=()=>$("gridB").classList.toggle("on",document.body.classList.toggle("grid"));
+$("menuB").onclick=()=>$("toc").classList.toggle("on");
+/* ---- 메모 모음 ---- */
+const nameOf=id=>id==="ALL"?"문서 전체":id+" "+(BY[id]?BY[id].name:"(없어진 케이스)"),ORD=["ALL",...ALL.map(c=>c.id)];
+const ids=()=>Object.keys(M).filter(has).sort((a,b)=>(ORD.indexOf(a)+1||1e6)-(ORD.indexOf(b)+1||1e6));
+const spot=p=>(p.x<.34?"왼쪽":p.x>.66?"오른쪽":"가운데")+" "+(p.y<.34?"위":p.y>.66?"아래":"가운데")+" ("+Math.round(p.x*100)+"%, "+Math.round(p.y*100)+"%)";
+const lines=id=>{const m=M[id],a=[];if((m.t||"").trim())a.push(m.t.trim());(m.p||[]).forEach((p,n)=>a.push(`${CIRC(n+1)} ${BY[id]&&(BY[id].img||[]).length>1?"그림 "+(p.i+1)+" ":"그림 "}${spot(p)}: ${p.t.trim()||"(글 없음)"}`));return a;};
+const asText=()=>`[계획대로, 2호선] UX/UI 흐름 메모 ${ids().length}곳 (문서 ${UX.at}, 커밋 ${UX.commit})\n\n`+ids().map(id=>"■ "+nameOf(id)+"\n"+lines(id).map(l=>"- "+l.replace(/\n/g,"\n  ")).join("\n")).join("\n\n")+"\n";
+function drawer(){const a=ids();$("drB").innerHTML=a.length?a.map(id=>`<div class="it"><a href="#${id==="ALL"?"main":id}">${esc(nameOf(id))}</a>${lines(id).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`).join(""):"<p>아직 메모가 없습니다.</p>";}
+$("openD").onclick=()=>{drawer();$("dr").classList.toggle("on");};$("drX").onclick=()=>$("dr").classList.remove("on");
+$("cpy").onclick=async()=>{if(!ids().length)return say("복사할 메모가 없습니다");const t=asText();try{await navigator.clipboard.writeText(t);}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();const ok=document.execCommand("copy");x.remove();if(!ok)return say("복사하지 못했습니다. 글 파일로 저장해 주세요");}say("메모 "+ids().length+"곳을 복사했습니다");};
+function down(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+$("dl").onclick=()=>ids().length?down("uxflow-memo.md",asText(),"text/markdown"):say("저장할 메모가 없습니다");
+$("bk").onclick=()=>ids().length?down("uxflow-memo.json",JSON.stringify(M,null,1),"application/json"):say("저장할 메모가 없습니다");
+$("ld").onclick=()=>$("ldF").click();
+$("ldF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let o;try{o=JSON.parse(await f.text());}catch(x){}
+  if(!o||typeof o!=="object"||Array.isArray(o))return say("백업 파일이 아닙니다");let n=0;
+  for(const id in o){const m=o[id];if(!m||typeof m!=="object")continue;const t=typeof m.t==="string"?m.t:"",p=(Array.isArray(m.p)?m.p:[]).filter(p=>p&&isFinite(p.x)&&isFinite(p.y)).map(p=>({i:+p.i||0,x:+p.x,y:+p.y,t:String(p.t||"")})),c=get(id);
+    if(t.trim()&&!(c.t||"").includes(t.trim()))c.t=(c.t?c.t+"\n":"")+t;for(const q of p)if(!c.p.some(r=>r.i===q.i&&r.x===q.x&&r.y===q.y&&r.t===q.t))c.p.push(q);n++;}   // 지금 메모는 지우지 않고 합친다
+  for(const id in M)save(id);location.reload();};
+$("clr").onclick=()=>{if(!ids().length)return say("지울 메모가 없습니다");if(!confirm("메모 "+ids().length+"곳을 모두 지울까요? 되돌릴 수 없습니다."))return;M={};if(saveOK)localStorage.removeItem(KEY);location.reload();};
+marks();
+if(location.hash.length>1){const c=$(decodeURIComponent(location.hash.slice(1)));if(c)setTimeout(()=>c.scrollIntoView(),60);}
+</script>
+</body></html>
