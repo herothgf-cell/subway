@@ -2017,7 +2017,7 @@ function makeDiary(fail){
     else if(M&&M.res==="meh")lines.push("오늘은 발표 날. 자료 봉투가 조금 구겨졌지만 발표는 무난했다.");
     else if(M&&M.res==="bad")lines.push(g.late?"오늘은 발표 날이었는데, 늦게 도착해 구겨진 자료로 급히 발표했다.":"오늘은 발표 날. 몇 번 부딪히는 사이 자료가 구겨져 버렸다.");
     else if(M&&M.res==="dent")lines.push("케이크 상자를 들고 오는 사이 한쪽이 찌그러졌다.");
-    else if(M&&M.res==="crush")lines.push("케이크 상자가 부딪히고 밀리다 결국 뭉개졌다.");
+    else if(M&&M.res==="crush")lines.push("케이크 상자가 여기저기 부딪히다 결국 뭉개졌다.");
     if(C&&(C.n||C.held))lines.push(!C.n?"감기 기운에 목이 간질거릴 때마다 기침을 꾹 참았다.":!C.held?"감기 기운에 기침이 "+C.n+"번 터져 나왔다. 곁에 선 사람이 슬쩍 물러났다.":"기침을 "+C.held+"번 참고 "+C.n+"번은 못 참았다.");
     if(g.myCure)lines.push("반차를 내고 병원에 다녀오니 감기가 한결 나았다.");}
   const am=g.legKey==="am",mk=modKind(g.mod);
@@ -3342,18 +3342,18 @@ if(EVE_ON)WORK_CARDS.push({k:"eveAsk",n:"오늘 저녁 어때?",ax:"pts",chain:t
 /* ========== v1.51 05-9·05-10 나의 오늘의 사정 (MY_ON. 기획자 승인 2026-12-28 "모두 추천대로", plan/v1.51/05_daily_surprise_v151.html 2장) ==========
    내 몸이나 손에 조건이 하나 붙고 그날의 목표가 된다. 통근 중 계획표 맨 위에 "오늘의 줄"(계획 칸은 쓰지 않음). 못 지켜도 런은 안 끝나고 일기에 남는다. 꺼져 있으면 본편 그대로.
    발표 날: 주간 일정에 미리. 출근 동안 왼손에 자료 봉투(서류 가방과 같은 왼손 규칙). 출근의 충돌 수로 발표 성공 / 아무 일 없음 / 구겨진 자료. 결과는 정산과 회사 카드 화면 위 한 줄.
-   케이크 상자: 회사 카드 화면 위 한 줄로 안다. 퇴근 동안 두 손이 묶인다. 부딪힘과 급정거에 밀림을 합해 멀쩡 / 찌그러짐 / 뭉개짐, 다음 날 출근 체력.
+   케이크 상자: 회사 카드 화면 위 한 줄로 안다. 퇴근 동안 두 손이 묶인다. 부딪힌 수(눈을 붙인 동안의 급정거는 2번으로 더함)로 멀쩡 / 찌그러짐 / 뭉개짐, 다음 날 출근 체력.
    감기: 따로 뽑지 않는다. 몸살 날(run.sick)이 곧 감기 날. 20초에 한 번쯤 기침, 1초 앞에 예고, 예고 때 Space면 참음. 회사 카드 "반차 내고 병원".
    저장: 그날 일정 칸 run.sched[d].my={k:"pres"|"cake",told,res,n,late}, 다음 날 체력 run.myNext. 본 것과 슬롯의 통근 수는 슬롯마다 따로 둔 dev 전용 키(myKey). 꺼진 주소에서는 읽지 않는다 */
 const MY={
   // 승인 (2026-12-28 "모두 추천대로")
   n:1,                // 발표 날과 케이크 상자는 합쳐 한 주에 한 번 (외근·저녁 약속·들렀다 가기·행사일·공휴일과 다른 날. 넣을 날이 없으면 그 주는 없음)
   safeN:12,           // 슬롯의 첫 12통근은 케이크 × 만원 × 큰 환승역(그 퇴근길에 S등급 환승역)이 겹치지 않게
-  pres:[2,5],         // 발표 날: 출근 충돌 0~2회 발표 성공 / 3~5회 아무 일 없음 / 6회부터 또는 지각은 구겨진 자료
+  pres:[4,11],        // 발표 날: 출근 충돌 0~4회 발표 성공 / 5~11회 아무 일 없음 / 12회부터 또는 지각은 구겨진 자료 (2026-12-28 기획자 승인 "추천대로", 전 값 [2,5])
   presPts:25,         // 발표 성공 +25P
   presSpd:1.1,        // 발표 성공: 그날 퇴근 이동 속도 +10% (g.cfx.speed와 같은 길)
   presSta:6,          // 구겨진 자료: 그날 회사 카드마다 체력 -6 (팀장 호출과 같은 값. 지각해서 팀장 호출도 있으면 한 번만)
-  cake:[3,8],         // 케이크 상자: 부딪힘 + 급정거에 밀림 0~3번 멀쩡 / 4~8번 찌그러짐 / 9번부터 뭉개짐
+  cake:[4,14],        // 케이크 상자: 부딪힘 0~4번 멀쩡 / 5~14번 찌그러짐 / 15번부터 뭉개짐. 서서 급정거에 밀린 것은 세지 않음 (2026-12-28 기획자 승인 "추천대로", 전 값 [3,8]에 밀림까지 셈)
   cakeSta:[10,5,0],   // 그 셋의 다음 날 출근 체력 (들렀다 가기 run.stopNext와 같은 방법, 값은 따로 run.myNext)
   napK:2,             // 눈을 붙인 동안 급정거가 오면 2번으로 (앉아서 깨어 있으면 세지 않음)
   cough:20,           // 감기: 출근과 퇴근 동안 20초에 한 번쯤 기침 (실제로 흐른 시간. 배속과 상관없이)
@@ -3375,7 +3375,7 @@ const myOf=d=>MY_ON&&!!run&&!!run.sched&&!!run.sched[d]&&run.sched[d].my||null; 
 const myPresAm=()=>{if(!MY_ON||!run||run.leg!=="am"||tutLeg()||fieldNow())return null;const o=myOf(run.day);return o&&o.k==="pres"?o:null;};   // 오늘 출근이 발표 날
 const myCakePm=()=>{if(!MY_ON||!run||run.leg!=="pm"||fieldNow())return null;const o=myOf(run.day);return o&&o.k==="cake"?o:null;};   // 오늘 퇴근에 케이크 상자
 const myHand=g=>MY_ON&&!!g&&!!g.my?(g.my.k==="pres"?"env":"cake"):null;   // 손에 든 것: 자료 봉투(왼손, 서류 가방과 같은 규칙) / 케이크 상자(두 손). 앉으면 무릎이라 부르는 곳(handRule·togglePlan·handsNow·game3d)이 앉음을 먼저 본다
-const myCnt=g=>!g||!g.my?0:g.bumps+(g.my.jp||0);   // 발표 날은 충돌, 케이크는 충돌 + 급정거에 밀림
+const myCnt=g=>!g||!g.my?0:g.bumps+(g.my.jp||0);   // 발표 날은 충돌, 케이크는 충돌 + 눈을 붙인 동안의 급정거 (2026-12-28부터 서서 밀린 것은 세지 않음)
 const myRes=(k,n)=>{const T=MY[k];return n<=T[0]?0:n<=T[1]?1:2;};   // 0 가장 좋음 · 1 가운데 · 2 나쁨
 function myWeek(){   // makeWeek에서 eveWeek 뒤, 하루의 세기 전 (미리 잡힌 것을 그날의 정해진 일로 센다): 발표 날 또는 케이크 상자 하나
   const days=run.sched.filter(o=>o.d<5&&!o.hol&&!o.event&&!o.field&&!o.eve&&!o.stop&&!fldDay0(o));   // 1주차 튜토리얼 날·첫 판의 조용한 첫날도 뺀다 (fldDay0)
@@ -3390,14 +3390,14 @@ function mySafe(){   // makeWeek 끝 (하루의 세기 뒤): 슬롯의 첫 MY.sa
 function myLegStart(g){   // startLeg에서 (G를 만든 뒤): 이번 통근의 사정
   g.my=null;if(g.tut)return;const p=myPresAm(),c=myCakePm();
   if(p)g.my={k:"pres"};
-  else if(c){g.my={k:"cake",jp:0};c.told=1;}   // jp: 급정거에 밀린 수 (눈을 붙인 동안은 MY.napK배)
+  else if(c){g.my={k:"cake",jp:0};c.told=1;}   // jp: 눈을 붙인 동안 온 급정거 × MY.napK (2026-12-28부터 서서 밀린 것은 세지 않음)
   g.myC=myColdNow()?{t:myGap(),w:0,n:0,held:0,back:0}:null;
   g.myCure=run.leg==="pm"&&!!run.sched&&!!run.sched[run.day]&&!!run.sched[run.day].myCure;   // 반차 내고 병원을 고른 날의 퇴근 (일기 한 줄)   // 감기: t 다음 예고까지(실제 초), w 예고가 남은 초, n 기침, held 참음, back 물러난 승객
   {const o=run.leg==="pm"&&!fieldNow()?myOf(run.day):null;if(o&&o.k==="pres"&&o.res==="ok")g.cfx=Object.assign({},g.cfx,{speed:(g.cfx.speed||1)*MY.presSpd});}}   // 발표 성공한 날의 퇴근: 이동 속도 +10% (run.fx는 바꾸지 않음)
 function myLegToast(g){if(!g.my)return;   // startLeg 끝의 알림 (첫 사정은 주인공의 독백도)
   if(g.my.k==="pres"){toast("발표 날: 왼손에 자료 봉투. 부딪힘 "+MY.pres[0]+"번까지면 발표 성공(+"+MY.presPts+"P, 퇴근길 걸음 +10%), "+(MY.pres[1]+1)+"번부터나 지각이면 구겨진 자료(회사 카드마다 체력 -"+MY.presSta+"). 앉으면 무릎 위에.",null,5200);
     if(myMark("pres")){say(g.pl,"(오늘 발표 자료다. 구겨지면 안 된다)");g.pl.bt=2.8;}}
-  if(g.my.k==="cake"){toast("케이크 상자: 두 손으로 들고 갑니다. 손잡이·휴대폰·커피는 안 되고 찜·잠시만요·미니게임은 됩니다. 부딪힘·급정거에 밀림 "+MY.cake[0]+"번까지면 멀쩡(내일 출근 체력 +"+MY.cakeSta[0]+"), "+MY.cake[1]+"번까지면 찌그러짐(+"+MY.cakeSta[1]+"). 앉으면 무릎 위에.",null,5200);
+  if(g.my.k==="cake"){toast("케이크 상자: 두 손으로 들고 갑니다. 손잡이·휴대폰·커피는 안 되고 찜·잠시만요·미니게임은 됩니다. 부딪힘 "+MY.cake[0]+"번까지면 멀쩡(내일 출근 체력 +"+MY.cakeSta[0]+"), "+MY.cake[1]+"번까지면 찌그러짐(+"+MY.cakeSta[1]+"). 앉아서 눈을 붙인 동안 급정거가 오면 2번으로 셉니다. 앉으면 무릎 위에.",null,5200);
     if(myMark("cake")){say(g.pl,"(케이크다. 조심조심 가자)");g.pl.bt=2.8;}}}
 function myColdToast(g){if(!g.myC)return;   // startLeg 끝 (몸살 기운 알림 뒤)
   toast("감기: "+MY.cough+"초에 한 번쯤 기침이 나오려 합니다. 예고가 뜨면 Space로 참으세요 (못 참으면 민폐 +"+MY.coughNuis+", 곁 승객이 물러남).",null,5200);
@@ -3433,13 +3433,13 @@ function myLegEnd(g,rows){   // endLeg에서 (지각이 정해진 뒤, 탈락이
   if(M.k==="pres"){const r=g.late?2:myRes("pres",n);o.res=["ok","meh","bad"][r];o.n=n;o.late=!!g.late;M.res=o.res;
     rows.push(["발표 날 · 자료 봉투 부딪힘 "+n+"번 · "+(r===0?"발표 성공":r===1?"아무 일 없음":g.late?"지각해서 구겨진 자료":"구겨진 자료"),r===0?"+"+MY.presPts:"0"]);return r===0?MY.presPts:0;}
   if(M.k==="cake"){const r=myRes("cake",n);o.res=["ok","dent","crush"][r];o.n=n;M.res=o.res;run.myNext=MY.cakeSta[r];   // 다음 날 출근 체력 (다음 출근을 시작할 때, 금요일이면 월요일)
-    rows.push(["케이크 상자 · 부딪힘·밀림 "+n+"번 · "+["멀쩡함","찌그러짐","뭉개짐"][r]+(MY.cakeSta[r]?" (내일 출근 체력 +"+MY.cakeSta[r]+")":""),"0"]);}
+    rows.push(["케이크 상자 · 부딪힘 "+n+"번"+(M.jp?" (눈 붙인 동안 급정거 포함)":"")+" · "+["멀쩡함","찌그러짐","뭉개짐"][r]+(MY.cakeSta[r]?" (내일 출근 체력 +"+MY.cakeSta[r]+")":""),"0"]);}
   return 0;}
 function myCardNote(){   // 회사 카드 화면 위 한 줄 (카드 자리는 쓰지 않음): 오늘 발표의 결과, 케이크 상자, 감기 날의 병원 카드
   if(fieldNow())return "";const o=myOf(run.day),hp=run.cardOpts&&run.cardOpts.includes("hosp")?`<div class="cev">감기 기운이 심합니다. “반차 내고 병원” 카드를 고르면 퇴근부터 낫습니다 (최대 체력이 돌아오고 기침 없음).</div>`:"";   // 감기 날
   if(!o)return hp;return myCardNote1(o)+hp;}
 function myCardNote1(o){   // 그날 사정 칸의 한 줄
-  if(o.k==="cake"){o.told=1;return `<div class="cev">오늘은 가족 생일이라 회사 앞 빵집에서 케이크를 샀습니다. 퇴근길에 두 손으로 케이크 상자를 듭니다: 손잡이·휴대폰·커피는 안 되고, 앉으면 무릎 위에. 부딪힘·급정거에 밀림 ${MY.cake[0]}번까지면 멀쩡해 내일 출근 체력 +${MY.cakeSta[0]}, ${MY.cake[1]}번까지면 +${MY.cakeSta[1]}.</div>`;}   // 갑자기 생기는 일: 여기서 처음 안다 (카드 자리는 쓰지 않음)
+  if(o.k==="cake"){o.told=1;return `<div class="cev">오늘은 가족 생일이라 회사 앞 빵집에서 케이크를 샀습니다. 퇴근길에 두 손으로 케이크 상자를 듭니다: 손잡이·휴대폰·커피는 안 되고, 앉으면 무릎 위에. 부딪힘 ${MY.cake[0]}번까지면 멀쩡해 내일 출근 체력 +${MY.cakeSta[0]}, ${MY.cake[1]}번까지면 +${MY.cakeSta[1]}.</div>`;}   // 갑자기 생기는 일: 여기서 처음 안다 (카드 자리는 쓰지 않음)
   if(o.k==="pres"&&o.res==="ok")return `<div class="cev">발표 성공! 자료가 멀쩡해 발표를 잘 마쳤습니다 (+${MY.presPts}P는 출근 정산에). 오늘 퇴근길 걸음 +10%.</div>`;
   if(o.k==="pres"&&o.res==="meh")return `<div class="cev">발표는 무난하게 끝났습니다. 자료 봉투가 조금 구겨졌지만 아무 일 없었습니다.</div>`;
   if(o.k==="pres"&&o.res==="bad")return `<div class="cev">${o.late?"지각해서 구겨진 자료로 급히 발표했습니다.":"구겨진 자료로 발표했습니다."} 오늘 회사 카드마다 체력 -${MY.presSta}이 더 붙습니다${run.cardEv==="boss"||run.cardEv==="elev"&&run.lateAm?" (팀장 호출과 겹쳐 한 번만)":""}.</div>`;
@@ -7357,7 +7357,7 @@ function update(rdt){
       if(j.done)continue;
       if(j.msg&&g.t>=j.at-j.warn){ban=j.msg;if(!pl.seat)g.zoneShow=true;}
       if(g.t>=j.at){j.done=true;g.shake=.3;sfx("jolt");napHear("jolt");elbowJolt(g,j);   // v1.5 03-8 화장하는 옆자리
-        if(MY_ON&&g.my&&g.my.k==="cake"&&j.warn&&!j.dep){if(g.nap)g.my.jp+=MY.napK;else if(!pl.seat&&brK()<1)g.my.jp++;}   // v1.51 05-9 케이크 상자: 급정거에 밀림 (출발 흔들림은 빼고 "급정거에 밀림" 계획과 같은 덜컹·정차). 눈을 붙인 동안은 2번, 앉아서 깨어 있으면 세지 않음
+        if(MY_ON&&g.my&&g.my.k==="cake"&&j.warn&&!j.dep&&g.nap)g.my.jp+=MY.napK;   // 2026-12-28 기획자 승인: 서서 급정거에 밀린 것은 세지 않고 눈을 붙인 동안의 급정거만 2번으로   // v1.51 05-9 케이크 상자: 급정거에 밀림 (출발 흔들림은 빼고 "급정거에 밀림" 계획과 같은 덜컹·정차). 눈을 붙인 동안은 2번, 앉아서 깨어 있으면 세지 않음
         if(!pl.seat&&brK()<1){const jk=(1-brK())*(1-[0,.25,.45,.6][balLv()])*(1-.12*(stat("bal")-3))*(isRain()?(eq("boots")?1:eq("dress")?1.4:1.2):1)*(g.cfx.joltK||1);pl.vx+=j.dir*250*jk;if(j.warn&&!j.dep)dpSet("firm",false,"급정거에 밀림");
           const jl=Math.round(JOLT_STA*jk*10)/10;g.stamina-=jl;   // 손잡이를 안 잡아 밀리면 체력도 깎인다 (2026-11-30). 밀린 정도(균형·휴대용 손잡이·비)에 비례
           if(STA_ON)staHit(g,"kung",jl,{x:j.dir,y:0});else g.fx.push({x:pl.x,y:pl.y-26,t:0,txt:"덜컹! 손잡이를 안 잡아 밀림 · 체력 -"+jl});   // 왜 밀렸는지 바로 알려 준다 (02 체력 표현 시험판은 밀림 연출로)
