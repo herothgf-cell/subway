@@ -952,6 +952,7 @@ function charPortrait(k,lk,dark){
   return PRC[key];
 }
 window.charPortrait=charPortrait;   // index.html의 캐릭터 선택 화면에서 쓴다
+window.makeMeLook=makeMeLook;   // v1.51 10 minigames.js: 새 놀이 그림의 내 모습 (고른 캐릭터의 차림)
 function makeMeLook(lk){   // 주인공 모델: 캐릭터(02)마다 차림(protagonist-lineup.html에서 고른 안). 사원증 줄은 공통
   return C.person(Object.assign({collar:"shirt",collarC:"same",cuffC:"shade",pants:"#2b3340",shoe:"#fffdf5"},lk,{
     cloth:(x,F,B)=>{
@@ -1696,6 +1697,7 @@ window.draw3D=function(time){
   {const m=typeof stopDoorMark==="function"?stopDoorMark(g):null;R.stopF.visible=!!m;if(m){R.stopF.position.set(X(m.x),.035,Z((m.y0+m.y1)/2));R.stopF.material.opacity=.42+.16*Math.sin(time*4);}}   // v1.51 2026-12-28 내릴 문 앞 바닥 (안내 칸이 떠 있는 동안)
   reflSync(g);   // v1.5 08-7 창문 반사 시선
   if(typeof FB_ON!=="undefined"&&FB_ON){fbPortrait(g);fbRvShots(g);}   // v1.51 08-1·08-2 소개 장면·작은 칸의 그 승객, 08-12 맞수 놀이의 나와 맞수 얼굴 (본 장면보다 먼저 그려 옮긴다)
+  if(typeof mpPre3D==="function")mpPre3D(g,R);   // v1.51 10 새 놀이 장면의 배경 (본 장면을 그리기 바로 앞에, 서 있는 사람 없이 한 번)
   R.renderer.render(R.scene,R.cam);
   if(CT()&&CTL.pick)ctlPickNow(g);else if(g.ctlPick)g.ctlPick=null;   // 조작 개선 시험: 가운데 점 아래의 승객 (방금 그린 위치로)
   if(!fcS)focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
@@ -1703,5 +1705,6 @@ window.draw3D=function(time){
   if(!fcS)soPasses(g);   // v1.5 01-4: 어둡게 덮은 위에 맞수·빈자리 빛·나를 다시, 도입이면 맞수 얼굴 컷
   overlay(g,time);if(fcS)fcOverlay(g,time);   // v1.51 09 장면 동안은 두 이름과 말풍선만 (overlay가 3D 상태를 맞춘 뒤 덧그림을 지우고 다시)
   if(typeof FB_ON!=="undefined"&&FB_ON)fbDraw(g);   // v1.51 08-1·08-2 소개 장면·작은 칸 (HUD 위)
+  if(typeof mpDraw==="function")mpDraw(g,dt);   // v1.51 10 새 놀이 장면 (화면 전체 2D 그림, minigames.js)
 };
 })();
