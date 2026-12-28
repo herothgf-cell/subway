@@ -1142,14 +1142,14 @@ function fcOverlay(g,time){const pr=typeof fcPair==="function"?fcPair(g):null;ct
   const P=g.pl,op=pr.p,hd=p3=>{p3.neck.updateMatrixWorld(true);OLV.set(0,.2,0);p3.neck.localToWorld(OLV);return [proj(OLV.x,OLV.y,OLV.z),proj(OLV.x,OLV.y+.2,OLV.z)];};   // 머리 가운데와 그 위 (숙여도 머리를 따라감)
   let mh=null,mq=null,oh=null,oq=null;if(R.me.hold.visible&&R.me.p3)[mh,mq]=hd(R.me.p3);
   if(op){const u=R.units.get(op.id);if(u&&u.hold.visible)[oh,oq]=hd(u.p3);if(!oq)oq=oh=proj(X(op.x),1.9,Z(visY(op.x,op.y)));}else oq=proj(X(pr.seat.x),.95,Z(pr.seat.y));
-  if(mq)mq[1]=Math.max(34,mq[1]);if(oq)oq[1]=Math.max(34,oq[1]);
+  if(mq)mq[1]=Math.max(48,mq[1]);if(oq)oq[1]=Math.max(48,oq[1]);   // 개발용 띠에 가리지 않게
   for(const m of(typeof stkMarks==="function"?stkMarks(g):[]))if(m.k==="elYell"){const q=headQ(m.p,.3)||proj(X(m.p.x),1.9,Z(visY(m.p.x,m.p.y)));if(!q)continue;const u=m.t/STICK.elYellT,shk=CT()?CTL.shake:1,j=(1-u)*12*shk,pop=u<.12?.6+u/.12*.5:1.1-Math.min(.1,(u-.12)*.4);   // 호통 (큰 말풍선, 지금 그림 그대로)
     ctx.save();ctx.globalAlpha=u<.8?1:Math.max(0,1-(u-.8)/.2);ctx.translate(clamp(q[0]+190,230,W-230)+(Math.random()-.5)*j,clamp(q[1]+30,200,H*.55)+(Math.random()-.5)*j);ctx.scale(pop,pop);spikyB(ctx,0,0,m.txt,32,"#fff","#1f2a44");ctx.restore();}
   const sd=mq&&oq?(mq[0]<oq[0]?-1:1):-1;   // 내 말풍선은 상대 반대쪽, 상대 말풍선은 내 반대쪽
   if(op&&op.bubble&&oh&&!(g.eld&&g.eld.p===op&&g.eld.yell))fcBub(op.bubble,oh[0],oh[1],-sd,false);   // 머리 옆 (이름표와 겹치지 않게)
   if(P.bubble&&mh)fcBub(P.bubble,mh[0],mh[1],sd,/^\(/.test(P.bubble));
   if(mq)fcPill("나",mq[0],mq[1]-8,"#2f6fd6","#fff");
-  if(oq)fcPill(pr.nm,oq[0],oq[1]-8,"#F2B705","#1f2a44");}
+  if(oq&&!(pr.k==="wipe"&&P.seat))fcPill(pr.nm,oq[0],oq[1]-8,"#F2B705","#1f2a44");}   // 닦고 그 자리에 앉은 뒤에는 자리 이름을 뺀다 (내 몸 위에 겹침)
 /* ---------- 덧그림 (말풍선, 표시) ---------- */
 function spikyB(ctx,x,y,txt,fs,fill,ink){ctx.save();ctx.font="900 "+fs+"px "+FONT;ctx.textAlign="center";const w=ctx.measureText(txt).width/2+fs*.7,h=fs*.95,n=14;   // v1.51 시험판 6차: 뾰족한 만화 말풍선 ("#@!", 호통)
   ctx.beginPath();for(let i=0;i<=n*2;i++){const a=i/(n*2)*TAU,r=i%2?1:1.22,px=x+Math.cos(a)*w*r,py=y+Math.sin(a)*h*r;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.closePath();
@@ -1399,7 +1399,7 @@ function overlay(g,time){
   const lm=typeof loudOn==="function"&&loudOn(g);   // v1.51 dev 5차: 큰 소리 승객이 붙어 있으면 둘레의 말풍선이 묻힌다 (그 승객의 말은 위 "lbub" 말풍선으로)
   const skm=typeof spkMask==="function"&&spkMask(g)?g.spk.p:null;   // v1.51 2026-12-21 스피커로 영상 보는 승객 둘레 두 칸: 승객의 한마디가 "♪♬"로 묻힌다 (그 승객의 말은 그대로)
   for(const e of g.ps)if(e.bubble&&!lm){const sx=e.seat?e.seat.x:e.x,sy=e.seat?e.seat.y:e.y,q=proj(X(sx),e.seat?1.5:e.flrL?.8:1.85,Z(sy));if(q)bubble(q[0],q[1],skm&&e!==skm?"♪♬":e.bubble,false);}   // v1.51 2026-12-24: 바닥에 누운 승객의 "으음…"(07-19 뒤척임)은 몸 가까이 (서 있는 머리 높이면 화면 위 표시판에 가렸다)
-  if(P.bubble){const q=proj(X(P.x),1.9,Z(P.y));bubble(clamp(q?q[0]:W/2,170,W-170),clamp(q?q[1]:0,H*.3,H-200),P.bubble,true);}   // 내 독백: 어깨 너머 시점에서는 머리 위가 화면 밖이라 화면 안으로 당겨 그린다 (2026-12-04)
+  if(P.bubble){const q=proj(X(P.x),1.9,Z(P.y));bubble(clamp(q?q[0]:W/2,170,W-170),clamp(q?q[1]:0,g.stop&&g.stop.cue?290:H*.3,H-200),P.bubble,true);}   // 들를 역 안내 칸(158~245)이 떠 있으면 그 아래로   // 내 독백: 어깨 너머 시점에서는 머리 위가 화면 밖이라 화면 안으로 당겨 그린다 (2026-12-04)
   for(const f of g.fx){ctx.globalAlpha=1-f.t/1.3;ctx.fillStyle="#007a38";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.font="800 22px "+FONT;ctx.textAlign="center";const y=H*.42-f.t*40;ctx.strokeText(f.txt,W/2,y);ctx.fillText(f.txt,W/2,y);ctx.globalAlpha=1;}
   if(R.W&&R.W.rf)for(const f of R.W.rf){const q=proj(f.x,f.y,f.z);if(!q)continue;ctx.globalAlpha=.75;ctx.fillStyle="rgba(20,24,28,.6)";ctx.beginPath();ctx.arc(q[0],q[1]-6,9,0,TAU);ctx.fill();ctx.fillStyle=f.k>=1?"#F2B705":"#dfe6ea";ctx.font="800 12px "+FONT;ctx.textAlign="center";ctx.fillText(f.k>=1?"↑":"…",q[0],q[1]-5);ctx.globalAlpha=1;}   // v1.5 08-7 창에 비친 등 뒤 승객의 낌새 (1단계 …, 일어설 자세 ↑)
   if(CT()){const p=g.ctlTag;   // 조작 개선 시험 01-2: 흘끗은 머리 위 이름표 한 줄 (자세히 보면 오른쪽 아래에 카드 전체)

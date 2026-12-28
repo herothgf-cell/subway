@@ -3442,9 +3442,9 @@ if(MY_ON){WORK_CARDS.push({k:"hosp",office:1,n:"반차 내고 병원",ax:"cond",
 function myLegEnd(g,rows){   // endLeg에서 (지각이 정해진 뒤, 탈락이 아닐 때): 결과를 그날 일정 칸에 남기고 정산 줄. 돌려주는 값은 더할 포인트
   const M=g.my,o=myOf(run.day);if(!M||!o)return 0;const n=myCnt(g);
   if(M.k==="pres"){const r=g.late?2:myRes("pres",n);o.res=["ok","meh","bad"][r];o.n=n;o.late=!!g.late;M.res=o.res;
-    rows.push(["발표 날 · 자료 봉투 부딪힘 "+n+"번 · "+(r===0?"발표 성공":r===1?"아무 일 없음":g.late?"지각해서 구겨진 자료":"구겨진 자료"),r===0?"+"+MY.presPts:"0"]);return r===0?MY.presPts:0;}
+    rows.push(["발표 날 · 부딪힘 "+n+"번 · "+(r===0?"발표 성공":r===1?"아무 일 없음":g.late?"지각해서 구겨진 자료":"구겨진 자료"),r===0?"+"+MY.presPts:"0"]);return r===0?MY.presPts:0;}
   if(M.k==="cake"){const r=myRes("cake",n);o.res=["ok","dent","crush"][r];o.n=n;M.res=o.res;run.myNext=MY.cakeSta[r];   // 다음 날 출근 체력 (다음 출근을 시작할 때, 금요일이면 월요일)
-    rows.push(["케이크 상자 · 부딪힘 "+n+"번"+(M.jp?" (눈 붙인 동안 급정거 포함)":"")+" · "+["멀쩡함","찌그러짐","뭉개짐"][r]+(MY.cakeSta[r]?" (내일 출근 체력 +"+MY.cakeSta[r]+")":""),"0"]);}
+    rows.push(["케이크 "+["멀쩡함","찌그러짐","뭉개짐"][r]+" · 부딪힘 "+n+"번"+(MY.cakeSta[r]?" · 내일 체력 +"+MY.cakeSta[r]:""),"0"]);}   // 2026-12-28: 정산 줄은 한 줄에 (319px)
   return 0;}
 function myCardNote(){   // 회사 카드 화면 위 한 줄 (카드 자리는 쓰지 않음): 오늘 발표의 결과, 케이크 상자, 감기 날의 병원 카드
   if(fieldNow())return "";const o=myOf(run.day),hp=run.cardOpts&&run.cardOpts.includes("hosp")?`<div class="cev">감기 기운이 심합니다. “반차 내고 병원” 카드를 고르면 퇴근부터 낫습니다 (최대 체력이 돌아오고 기침 없음).</div>`:"";   // 감기 날
@@ -5144,7 +5144,7 @@ function mgtPrep0(g,J){const k=J.k,P=g.pl;   // 한 번: 정리 → 자세 → �
   if(k==="door"){if(g.dblk&&g.dblk.res!=null)g.dblk=null;}
   const has={bike:g.bike,nail:g.nail,pullup:g.pull,food:g.food,speaker:g.spk,door:g.dblk,stain:g.stain&&g.stain.s.stain?g.stain:null,lie:g.lie,floor:g.flr,brawl:brLive(g.brawl)?g.brawl:null,elder:g.eld&&g.ps.includes(g.eld.p)&&g.eld.stage!=="sat"?g.eld:null}[k];   // 이미 칸에 있으면 그것으로 (지금 붙이기는 같은 것을 둘 놓지 않음)
   if(k==="thrower"&&g.thr)thrFree(g,false);
-  if(["brawl","show","pullup","bike","food","backpack","drunk","vomit","vendor","smell","loud","thrower"].includes(k))mgtRoom(g,k==="drunk"?8:6);   // 달리는 동안에만 되는 것
+  if(["brawl","show","pullup","bike","food","backpack","drunk","vomit","vendor","smell","loud","thrower"].includes(k)||FC_ON&&k==="stain")mgtRoom(g,k==="drunk"?8:6);   // 달리는 동안에만 되는 것
   if(k==="loud"){if(!(g.loudP&&g.ps.includes(g.loudP)))loudSpawn(g,true);loudMatch(g,g.loudP);}
   else if(!has){let ok=stickDev(k==="vomit"?"vomit":k);for(const fx of[.5,.3,.7]){if(ok||k==="elder")break;mgtAt(g,CAR.x+CAR.w*fx,MID_Y);ok=stickDev(k);}if(!ok)return false;}   // 둘레에 놓을 자리가 없으면 칸 가운데·양쪽으로 옮겨 다시
   if(k==="door"){const D=g.dblk;D.p.x=D.p.hx=D.x;D.p.y=D.p.hy=D.y;D.stage="stand";g.st=Math.max(g.st,g.N-1);if(g.phase!=="run")depart();g.t=Math.max(0,runT()-STICK.dbLead-.3);mgtAt(g,D.x+(D.x<640?40:-40),D.y-30,D.x,D.y);}   // 내릴 역 바로 앞 (닿기 2초 전에 창)
@@ -5160,7 +5160,8 @@ function mgtNudge(g,J){const k=J.k,P=g.pl,s=g.stick;   // 매 프레임 (창이 
       if(k==="loud"&&s.yn&&!s.yn.q)s.yn.cd=Math.min(s.yn.cd,.3);}
     return;}
   if(k==="thrower"&&g.thr){const t=g.thr,p=t.p,se=t.s;if(t.stage==="warn"&&se){t.w=Math.min(t.w,.4);if(!J.pl){J.pl=1;mgtAt(g,(p.x+se.fx)/2,(p.y+se.fy)/2,se.fx,se.fy);}}return;}   // 던지는 길 가운데에 선다
-  if(k==="stain"&&g.stain&&!J.pl){J.pl=1;const se=g.stain.s;mgtAt(g,se.fx,se.fy,se.x,se.y);g.stain.seen=1;return;}
+  if(k==="stain"&&g.stain){const se=g.stain.s;for(const p of g.ps)if(p.state==="standing"&&!p.fixed&&hyp(p.x-se.fx,p.y-se.fy)<34){let f=freeSpot(null);for(let i=0;i<6&&hyp(f.x-se.fx,f.y-se.fy)<120;i++)f=freeSpot(null);p.x=p.hx=f.x;p.y=p.hy=f.y;}   // 2026-12-28: 그 자리 바로 앞에 선 승객은 다른 곳에 세운다 (그 승객에 막혀 E가 안 먹던 것). E가 먹을 때까지 되풀이
+    mgtAt(g,se.fx,se.fy,se.x,se.y);g.stain.seen=1;return;}
   if(k==="lie"&&g.lie&&!J.pl){J.pl=1;const L=g.lie;mgtAt(g,L.s.fx,L.s.fy,L.s.x,L.s.y);return;}
   if(k==="floor"&&g.flr&&!J.pl){J.pl=1;const F=g.flr,sd=Math.sign(P.x-F.x)||1;mgtAt(g,F.x+sd*(STICK.flrNear+24),MID_Y,F.x,F.y);return;}
   if(k==="show"&&g.show){const S=g.show;if(S.stage==="wait")S.at=Math.min(S.at,g.t);if(S.stage==="warn")S.t=Math.max(S.t,STICK.showWarn);   // 다가오는 시간을 앞당김
