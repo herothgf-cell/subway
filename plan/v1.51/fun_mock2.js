@@ -174,5 +174,4 @@ function rival(name,cmd,keys,o){const pic=(a,b,w,h2,im,lab,col,bgc)=>{x.save();r
  return Object.assign({old:1,bg:"bg_seatp",name,cmd,keys,who:"맞수",say:"빈자리 하나를 두고 마주쳤다",
   draw(g){bg("bg_seatp",.42);const f=o.off?o.off(g):0,j=o.opp?o.opp(g):0,s=o.off?Math.sin(T()*46)*3:0;pic(150+f+s,130,400,330,IM.soMe,"나","#2f6fdb","#2c3f63");pic(730+f-s+j,130,400,330,IM.soOpp,"맞수","#d93a7c","#4a2b45");box({name,keys},null);o.hud(g);},
   res(ok){if(ok){spr("innocent",560,640,320);pic(820,150,300,250,IM.soOpp,"맞수","#d93a7c","#4a2b45");bub("에이~",970,130,{z:28,nt:1});}else{spr("sad",420,650,300);pic(740,130,360,300,IM.soOpp,"맞수","#d93a7c","#4a2b45");bub("먼저 앉습니다~",920,110,{z:28,nt:1});}}},o);}
-document.querySelectorAll("[data-g]").forEach(b=>{if(!G[b.dataset.g])b.disabled=true;});
 })();

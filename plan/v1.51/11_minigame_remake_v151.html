@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11 미니게임 다시 짜기 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<style>
+.play{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.play canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;outline:none;cursor:pointer}
+.play canvas:focus-visible{box-shadow:0 0 0 3px var(--g)}
+.gs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}.gs.sm{grid-template-columns:repeat(5,1fr)}.play h3{margin:14px 2px 0;font-size:17px}
+.gs button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:0 0 6px;font-family:inherit;font-size:14px;line-height:1.35;font-weight:700;cursor:pointer;overflow:hidden;text-align:left}
+.gs button img{display:block;width:100%;height:auto;margin-bottom:5px}.gs button span{display:block;padding:0 8px}.gs button small{display:block;padding:0 8px;font-weight:400;color:var(--sub);font-size:12.5px}
+.gs button.on,.gs button:hover{border-color:var(--g)}
+.gs [data-chain]{background:var(--g);border-color:var(--g);color:#fff;text-align:center;padding:8px;font-size:16px}.gs [data-chain] small{color:#fff}
+.kb{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}.kb button{min-width:46px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;touch-action:none;user-select:none}
+.play p{margin:8px 2px 0;font-size:14px;color:var(--sub)}.play label{cursor:pointer}
+@media (min-width:900px) and (hover:hover){.kb{display:none}}
+@media (max-width:640px){.gs,.gs.sm{grid-template-columns:repeat(2,1fr)}}
+.was{color:var(--sub)}.sv{width:100%;height:auto;display:block}
+</style></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">11</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">승인 대기</span><span class="tag">2026-12-28</span></div>
+<h1>미니게임 다시 짜기</h1><p>너무 간단하던 열을 새 방식으로, 박자 셋은 다양한 박자로. 냄새나는 승객과 출발 전 준비물까지</p></header>
+
+<h2>1. 정해 주실 것</h2>
+<div class="tw"><table>
+<tr><th>차례</th><th>무엇</th><th>추천</th></tr>
+<tr><td class="id">하나</td><td><b>바꾼 놀이 열 가운데 넣을 것</b>. 해 보고 너무 쉽거나 어려운 것도. <a href="#play">2장</a></td><td>열 모두. 옛 방식은 뺌</td></tr>
+<tr><td class="id">둘</td><td><b>박자 놀이 셋</b>. 소리를 켜고. <a href="#c4">4장</a></td><td>셋 모두</td></tr>
+<tr><td class="id">셋</td><td><b>냄새나는 승객을 피해 다니는 방식</b>. <a href="#c5">5장</a></td><td>표대로</td></tr>
+<tr><td class="id">넷</td><td><b>출발 전 준비물로 쉬워지는 놀이</b>. <a href="#c6">6장</a></td><td>물티슈와 비닐봉지를 새로, 이미 있는 셋에도</td></tr>
+<tr><td class="id">다섯</td><td><b>얼룩 자리 앞 비우기, "시선 떼기"와 "넘어가기" 빼기</b>. <a href="#c7">7장</a></td><td>모두 그렇게</td></tr>
+</table></div>
+<p class="note"><span class="st mk">덧붙임</span> 표시는 의견에 없던 것을 기획 세션이 더한 것</p>
+
+<h2 id="play">2. 해 보기</h2>
+<div class="play">
+<canvas id="fc" width="1280" height="720" tabindex="0" aria-label="미니게임 해 보기"></canvas>
+<div class="kb"><button type="button" data-k="KeyA">A</button><button type="button" data-k="KeyD">D</button><button type="button" data-k="KeyW">W</button><button type="button" data-k="KeyS">S</button><button type="button" data-k="Space">Space</button></div>
+<p>아래 그림을 누르면 바로 시작합니다. 끝나면 Enter로 다시.</p>
+<p><label><input type="checkbox" id="fsnd" checked> 소리 켜기</label> &nbsp; <label><input type="checkbox" id="fkit"> <b>준비물 챙기고 하기</b>: 물티슈, 비닐봉지, 목베개, 접이식 우산, 선글라스를 챙겨 온 것으로</label></p>
+<h3>바꾼 놀이 열</h3>
+<div class="gs sm">
+<button type="button" data-g="nod"><img src="img/fun/t_nod.jpg" alt="" loading="lazy"><span>줄줄이 졸기</span><small>호통치는 어르신</small></button>
+<button type="button" data-g="rub"><img src="img/fun/t_rub.jpg" alt="" loading="lazy"><span>구석구석 닦기</span><small>이유 있는 빈자리</small></button>
+<button type="button" data-g="fall"><img src="img/fun/t_fall.jpg" alt="" loading="lazy"><span>겉옷 낙하산</span><small>좌석에 누운 승객</small></button>
+<button type="button" data-g="words"><img src="img/fun/t_words.jpg" alt="" loading="lazy"><span>욕은 막고 사과는 보내고</span><small>다투는 승객</small></button>
+<button type="button" data-g="ride"><img src="img/fun/t_ride.jpg" alt="" loading="lazy"><span>자전거 질주</span><small>자전거를 끌고 탄 승객</small></button>
+<button type="button" data-g="rain"><img src="img/fun/t_rain.jpg" alt="" loading="lazy"><span>국물 폭우</span><small>음식 먹는 승객</small></button>
+<button type="button" data-g="cross"><img src="img/fun/t_cross.jpg" alt="" loading="lazy"><span>승객 건너기</span><small>문 앞에서 안 비키는 승객</small></button>
+<button type="button" data-g="rope"><img src="img/fun/t_rope.jpg" alt="" loading="lazy"><span>가방 줄넘기</span><small>백팩 승객</small></button>
+<button type="button" data-g="gaze"><img src="img/fun/t_gaze.jpg" alt="" loading="lazy"><span>딴 데 보기</span><small>큰 소리 승객</small></button>
+<button type="button" data-g="sumo"><img src="img/fun/t_sumo.jpg" alt="" loading="lazy"><span>엉덩이 스모</span><small>맞수</small></button>
+</div>
+<h3>박자 놀이 셋</h3>
+<div class="gs">
+<button type="button" data-g="echo"><img src="img/fun/t_echo.jpg" alt="" loading="lazy"><span>메아리 토닥이기</span><small>토하는 취객</small></button>
+<button type="button" data-g="cue"><img src="img/fun/t_cue.jpg" alt="" loading="lazy"><span>춤추는 대로 박수</span><small>구경거리 승객</small></button>
+<button type="button" data-g="lane"><img src="img/fun/t_lane.jpg" alt="" loading="lazy"><span>나란히 턱걸이</span><small>손잡이에서 운동하는 승객</small></button>
+<button type="button" data-chain="re">열셋<br>이어서 하기<small>4분쯤</small></button>
+</div>
+</div>
+
+<h2 id="c3">3. 바꾼 놀이 열</h2>
+<ul>
+<li>놀이마다 하는 일이 둘 이상이고, 뒤로 갈수록 달라짐. 예: 가방 줄넘기는 뛰기와 숙이기, 그다음 반대로 돌기, 그다음 가방 둘</li>
+<li>얻고 잃는 값은 그 승객의 지금 값 그대로</li>
+</ul>
+<div class="tw"><table>
+<tr><th>번호</th><th>놀이</th><th>하는 법</th><th>성공과 실패</th><th>웃음 포인트</th></tr>
+<tr><td class="id">11-1</td><td><b>줄줄이 졸기</b><br>호통치는 어르신<br><small class="was">지금: 자는 척</small></td><td><ul><li>옆 승객의 꾸벅이 파도처럼 한 명씩 건너와 내 차례에 똑같이. <span class="k">A</span> <span class="k">D</span> 옆, <span class="k">S</span> 푹, <span class="k">W</span> 뒤로</li><li>열두 번. 갈수록 빨라짐</li></ul></td><td><ul><li>+10P</li><li>세 번 틀리면 들킴. 민폐 +18, 체력 -5</li></ul></td><td>칸 전체가 다 같이 졺. 틀리면 나만 눈을 뜸</td></tr>
+<tr><td class="id">11-2</td><td><b>구석구석 닦기</b><br>이유 있는 빈자리<br><small class="was">지금: 닦기</small></td><td><ul><li><span class="k">W</span> <span class="k">A</span> <span class="k">S</span> <span class="k">D</span>나 마우스로 문질러 얼룩 지우기. 짙은 곳은 두 번</li><li>굴러다니는 컵이 다시 흘림. 손을 대면 멈춤</li><li>누가 앉으려고 내려옴. 13초</li></ul></td><td><ul><li>+10P와 함께 앉음</li><li>엉덩이가 먼저 닿으면 철퍽. 체력 -12, 민폐 +8</li></ul></td><td>위에서 엉덩이가 점점 내려옴</td></tr>
+<tr><td class="id">11-3</td><td><b>겉옷 낙하산</b><br>좌석에 누운 승객<br><small class="was">지금: 겉옷 덮어 주기</small></td><td><ul><li>선반에서 떨군 겉옷을 <span class="k">A</span> <span class="k">D</span>로 몰아 손잡이 다섯 줄 사이로. <span class="k">S</span>는 빨리</li><li>바람이 좌우로 붊. 마지막에 배 위에 내려앉히기</li></ul></td><td><ul><li>+10P</li><li>세 번 걸리면 찢어짐, 얼굴이나 발에 덮으면 깸. 민폐 +8</li></ul></td><td>겉옷이 낙하산처럼 내려감. 얼굴에 덮이면 버둥버둥</td></tr>
+<tr><td class="id">11-4</td><td><b>욕은 막고 사과는 보내고</b><br>다투는 승객<br><small class="was">지금: 말리기</small></td><td><ul><li>두 사람 사이로 말풍선이 날아옴. 욕만 손으로 막기. <span class="k">A</span> 왼쪽, <span class="k">D</span> 오른쪽</li><li>사과 다섯이 건너가면 화해. 26초 안에</li><li>"죄송한데…"가 가운데쯤에서 "네가 먼저 쳤잖아!"로 바뀌기도 함</li></ul></td><td><ul><li>+10P</li><li>욕 셋이 건너가면 휘말림. 체력 -15, 민폐 +15</li></ul></td><td>만화 속 먼지구름 싸움에 끌려 들어감</td></tr>
+<tr><td class="id">11-5</td><td><b>자전거 질주</b><br>자전거를 끌고 탄 승객<br><small class="was">지금: 핸들 잡기</small></td><td><ul><li>굴러가는 자전거에 올라타 버림. <span class="k">A</span> <span class="k">D</span>로 통로의 승객 피하기</li><li>칸 끝에서 <span class="k">S</span>로 멈추기</li></ul></td><td><ul><li>+10P</li><li>세 번 부딪히면 넘어짐. 체력 -8</li></ul></td><td>지하철 통로에서 자전거 경주</td></tr>
+<tr><td class="id">11-6</td><td><b>국물 폭우</b><br>음식 먹는 승객<br><small class="was">지금: 국물 피하기</small></td><td><ul><li>덜컹할 때마다 솟는 국물을 <span class="k">A</span> <span class="k">D</span>로 달려 피하기. 떨어질 자리가 바닥에 보임</li><li>옆으로 날아오는 면발은 <span class="k">S</span>로 숙이기</li><li>다 먹을 때까지 13초</li></ul></td><td><ul><li>+5P</li><li>세 번 맞으면 옷이 라면이 됨. 체력 -5</li></ul></td><td>먹는 승객은 끝까지 모름</td></tr>
+<tr><td class="id">11-7</td><td><b>승객 건너기</b><br>문 앞에서 안 비키는 승객<br><small class="was">지금: 비집고 내리기</small></td><td><ul><li>폰만 보며 오가는 승객 네 줄을 건너 문까지. <span class="k">W</span> <span class="k">S</span> 앞뒤, <span class="k">A</span> <span class="k">D</span> 옆</li><li>15초 뒤 문이 닫힘</li></ul></td><td><ul><li>+5P, 제때 내림</li><li>세 번 부딪히거나 문이 닫히면 찌부. 민폐 +8, 체력 -3</li></ul></td><td>찻길 건너기를 지하철에서</td></tr>
+<tr><td class="id">11-8</td><td><b>가방 줄넘기</b><br>백팩 승객<br><small class="was">지금: 숙여서 피하기</small></td><td><ul><li>통화하며 빙글빙글 도는 가방이 낮으면 <span class="k">W</span> 뛰기, 높으면 <span class="k">S</span> 숙이기</li><li>열네 번. 도중에 도는 쪽이 바뀌고, 일곱 번째부터 가방이 둘</li></ul></td><td><ul><li>+10P</li><li>맞을 때마다 체력 -9. 세 번이면 끝</li></ul></td><td>"친구 가방도 내가 들었어~"</td></tr>
+<tr><td class="id">11-9</td><td><b>딴 데 보기</b><br>큰 소리 승객<br><small class="was">지금: 네, 아니요</small></td><td><ul><li>내 눈을 <span class="k">W</span> <span class="k">A</span> <span class="k">S</span> <span class="k">D</span>나 마우스로 옮겨, 쫓아오는 얼굴을 피하며 볼 것 여섯 개 보기</li><li>셋을 보면 얼굴이 둘. 22초</li></ul></td><td><ul><li>+10P</li><li>눈이 마주치면 끝. 민폐 +5</li></ul></td><td>볼 것이 내 신발, 창밖 한강, 천장 같은 것뿐</td></tr>
+<tr><td class="id">11-10</td><td><b>엉덩이 스모</b><br>맞수<br><small class="was">지금: 엉덩이 밀기</small></td><td><ul><li><span class="k">A</span> <span class="k">D</span> 번갈아 밀기</li><li>맞수가 힘을 모아 돌진하면 <span class="k">W</span>로 엉덩이를 들어 미끄러뜨리기</li><li>힘을 모으는 척만 할 때도 있음. 13초</li></ul></td><td><ul><li>자리에 앉고 +5P</li><li>밀려나면 맞수가 앉음</li></ul></td><td>빈자리 하나에 엉덩이 둘</td></tr>
+</table></div>
+
+<h2 id="c4">4. 박자 놀이 셋</h2>
+<ul>
+<li>리듬 세상처럼 노래에 맞춰 듣고, 보고, 따라 치기. 셋이 서로 다른 박자</li>
+<li>0.06초 안이면 "딱!", 0.14초 안이면 "좋아". 그 밖은 틀린 것</li>
+</ul>
+<div class="tw"><table>
+<tr><th>번호</th><th>놀이</th><th>하는 법</th><th>성공과 실패</th><th>웃음 포인트</th></tr>
+<tr><td class="id">11-11</td><td><b>메아리 토닥이기</b><br>토하는 취객<br><small class="was">지금: 등 토닥이기</small></td><td><ul><li>우욱 하는 한 마디를 먼저 듣고, 다음 마디에 그대로 <span class="k">Space</span></li><li>네 마디에 열여덟 번. 뒤로 갈수록 빈 박자와 두 번 겹친 박자</li><li>17초</li></ul></td><td><ul><li>+5P</li><li>네 번 틀리면 쏟아짐. 체력 -12</li></ul></td><td>헛구역질이 노래가 됨</td></tr>
+<tr><td class="id">11-12</td><td><b>춤추는 대로 박수</b><br>구경거리 승객<br><small class="was">지금: 박수</small></td><td><ul><li>뛰면 한 번, 돌면 두 번, 흔들면 세 번, 멈칫하면 치지 않기. <span class="k">Space</span></li><li>같은 노래 안에서 1박, 반 박, 셋으로 나눈 박이 섞임</li><li>18초</li></ul></td><td><ul><li>+5P</li><li>네 번 틀리면 엇박 손님. 잃는 것 없음</li></ul></td><td>"아… 박치시구나…"</td></tr>
+<tr><td class="id">11-13</td><td><b>나란히 턱걸이</b><br>손잡이에서 운동하는 승객<br><small class="was">지금: 박자 맞추기</small></td><td><ul><li>흘러오는 점이 고리에 겹칠 때 <span class="k">Space</span>. 긴 것은 누르고 버티기</li><li>한 노래 안에서 네 번 빨라짐</li><li>17초</li></ul></td><td><ul><li>+5P</li><li>다섯 번 틀리면 다리에 걷어차임. 체력 -3</li></ul></td><td>둘이 나란히 땀 뻘뻘</td></tr>
+</table></div>
+
+<h2 id="c5">5. 화면을 바꾸지 않는 셋</h2>
+<ul>
+<li><b>노려보기, 가방 쳐내기</b>: 지금 연출 그대로</li>
+<li><b>냄새나는 승객</b>: 화면은 지금 지하철 그대로 두고, 피해 다니는 놀이로. 숨 참기는 급할 때 쓰는 것으로 남음</li>
+</ul>
+<figure class="mock"><svg class="sv" viewBox="0 0 780 232" role="img" aria-label="냄새나는 승객의 지금과 바꾸면"><g transform="translate(4 0)"><rect class="card" x="0" y="26" width="370" height="174" rx="8"/><rect class="ln" x="0" y="26" width="370" height="174" rx="8"/><rect class="bg" x="14" y="32" width="42" height="26" rx="5"/><rect class="bg" x="14" y="168" width="42" height="26" rx="5"/><rect class="bg" x="64" y="32" width="42" height="26" rx="5"/><rect class="bg" x="64" y="168" width="42" height="26" rx="5"/><rect class="bg" x="114" y="32" width="42" height="26" rx="5"/><rect class="bg" x="114" y="168" width="42" height="26" rx="5"/><rect class="bg" x="164" y="32" width="42" height="26" rx="5"/><rect class="bg" x="164" y="168" width="42" height="26" rx="5"/><rect class="bg" x="214" y="32" width="42" height="26" rx="5"/><rect class="bg" x="214" y="168" width="42" height="26" rx="5"/><rect class="bg" x="264" y="32" width="42" height="26" rx="5"/><rect class="bg" x="264" y="168" width="42" height="26" rx="5"/><rect class="bg" x="314" y="32" width="42" height="26" rx="5"/><rect class="bg" x="314" y="168" width="42" height="26" rx="5"/><circle class="npc" cx="35" cy="45" r="9"/><circle class="npc" cx="85" cy="45" r="9"/><circle class="npc" cx="185" cy="45" r="9"/><circle class="npc" cx="235" cy="45" r="9"/><circle class="npc" cx="335" cy="45" r="9"/><circle class="npc" cx="35" cy="181" r="9"/><circle class="npc" cx="135" cy="181" r="9"/><circle class="npc" cx="185" cy="181" r="9"/><circle class="npc" cx="285" cy="181" r="9"/><circle class="npc" cx="335" cy="181" r="9"/><circle cx="180" cy="112" r="52" fill="#6fae3d" opacity="0.3"/><circle cx="180" cy="112" r="11" fill="#5b7d2a"/><circle class="npc" cx="60" cy="100" r="10"/><circle class="npc" cx="92" cy="132" r="10"/><circle class="npc" cx="262" cy="96" r="10"/><circle class="npc" cx="300" cy="130" r="10"/><circle class="npc" cx="334" cy="100" r="10"/><circle class="me" cx="118" cy="104" r="11"/><path class="sme" d="M104 104 L74 112"/><text class="b" x="118" y="88" text-anchor="middle">나</text><text class="s" x="180" y="92" text-anchor="middle">냄새나는 승객</text><text class="s" x="185" y="222" text-anchor="middle">좌석 세 칸 밖으로 물러나면 끝</text><text class="b" x="0" y="16">지금</text></g><g transform="translate(406 0)"><rect class="card" x="0" y="26" width="370" height="174" rx="8"/><rect class="ln" x="0" y="26" width="370" height="174" rx="8"/><rect class="bg" x="14" y="32" width="42" height="26" rx="5"/><rect class="bg" x="14" y="168" width="42" height="26" rx="5"/><rect class="bg" x="64" y="32" width="42" height="26" rx="5"/><rect class="bg" x="64" y="168" width="42" height="26" rx="5"/><rect class="bg" x="114" y="32" width="42" height="26" rx="5"/><rect class="bg" x="114" y="168" width="42" height="26" rx="5"/><rect class="bg" x="164" y="32" width="42" height="26" rx="5"/><rect class="bg" x="164" y="168" width="42" height="26" rx="5"/><rect class="bg" x="214" y="32" width="42" height="26" rx="5"/><rect class="bg" x="214" y="168" width="42" height="26" rx="5"/><rect class="bg" x="264" y="32" width="42" height="26" rx="5"/><rect class="bg" x="264" y="168" width="42" height="26" rx="5"/><rect class="bg" x="314" y="32" width="42" height="26" rx="5"/><rect class="bg" x="314" y="168" width="42" height="26" rx="5"/><circle class="npc" cx="35" cy="45" r="9"/><circle class="npc" cx="85" cy="45" r="9"/><circle class="npc" cx="185" cy="45" r="9"/><circle class="npc" cx="235" cy="45" r="9"/><circle class="npc" cx="335" cy="45" r="9"/><circle class="npc" cx="35" cy="181" r="9"/><circle class="npc" cx="135" cy="181" r="9"/><circle class="npc" cx="185" cy="181" r="9"/><circle class="npc" cx="285" cy="181" r="9"/><circle class="npc" cx="335" cy="181" r="9"/><circle cx="120" cy="112" r="46" fill="#6fae3d" opacity="0.3"/><circle cx="196" cy="112" r="46" fill="#6fae3d" opacity="0.16"/><circle cx="120" cy="112" r="11" fill="#5b7d2a"/><path d="M136 112 L214 112 M204 104 L216 112 L204 120" fill="none" stroke="#5b7d2a" stroke-width="3"/><circle class="npc" cx="44" cy="100" r="10"/><circle class="npc" cx="60" cy="134" r="10"/><circle class="npc" cx="250" cy="86" r="10"/><circle class="npc" cx="262" cy="112" r="10"/><circle class="npc" cx="250" cy="138" r="10"/><circle class="npc" cx="330" cy="104" r="10"/><circle class="me" cx="222" cy="98" r="11"/><text class="b" x="222" y="82" text-anchor="middle">나</text><text class="s" x="120" y="92" text-anchor="middle">냄새나는 승객</text><text class="s" x="296" y="76" text-anchor="middle">비켜선 승객</text><text class="s" x="185" y="222" text-anchor="middle">안개가 다음에 갈 곳부터 깔림. 비켜선 승객이 길을 막음</text><text class="b" x="0" y="16">바꾸면</text></g></svg></figure>
+<div class="tw"><table>
+<tr><th>번호</th><th>무엇</th><th>지금은</th><th>바꾸면</th></tr>
+<tr><td class="id">11-14</td><td><b>돌아다님</b></td><td>곁에 와서 서 있기만 함. 좌석 세 칸 밖으로 물러나면 끝</td><td><ul><li>5초쯤 섰다가 내 쪽 빈 곳으로 옮겨 옴. 모두 네 번</li><li>걷는 빠르기는 나의 절반</li><li>옮기기 1초 전에 갈 곳부터 초록 안개가 깔림</li></ul></td></tr>
+<tr><td class="id">11-15</td><td><b>둘레 승객도 피함</b></td><td>선 승객은 반걸음 물러남. 앉은 승객은 둘까지 일어남</td><td><ul><li>안개가 깔리면 선 승객이 코를 막고 우르르 비킴. 그쪽 길이 잠깐 막힘</li><li>앉은 승객이 일어나 자리가 나는 것은 그대로. 숨을 참고 앉을지 고르게 됨</li></ul></td></tr>
+<tr><td class="id">11-16</td><td><b>피하다 끼치는 민폐</b></td><td>부딪히면 민폐</td><td><ul><li>부딪히는 값은 그대로</li><li>내가 밀친 승객이 안개 속으로 들어가면 "왜 저를 이쪽으로…". 민폐 +3 <span class="st mk">덧붙임</span></li></ul></td></tr>
+<tr><td class="id">11-17</td><td><b>숨이 터지면</b></td><td>4초를 넘기면 체력 -8</td><td>체력 -8에 "푸하!" 하고 둘레가 돌아봄. 민폐 +5 <span class="st mk">덧붙임</span></td></tr>
+<tr><td class="id">11-18</td><td><b>끝까지 피하면</b></td><td>얻는 것 없음</td><td>네 번 옮기는 동안 안개 속에 있은 시간이 모두 3초 아래면 +10P <span class="st mk">덧붙임</span></td></tr>
+</table></div>
+<ul><li>체력이 줄어드는 값(안개 속 초당 -1.5, 바로 곁 -2.5)과 내릴 때까지 냄새가 남는 것은 그대로</li></ul>
+
+<h2 id="c6">6. 출발 전 준비물</h2>
+<ul>
+<li>지금도 상점에서 산 소지품을 집에서 챙겨 나감. 칸은 맨몸 하나, 크로스백 둘, 백팩 셋</li>
+<li>여기에 둘을 새로 더하고, 이미 있는 셋도 놀이에 쓰이게. 해 보기의 "준비물 챙기고 하기"로 견줘 볼 수 있음</li>
+</ul>
+<div class="tw"><table>
+<tr><th>번호</th><th>준비물</th><th>어느 놀이가</th><th>얼마나 쉬워지나</th></tr>
+<tr><td class="id">11-19</td><td><b>물티슈</b> <span class="st pick">새로</span><br>상점 20P</td><td>구석구석 닦기</td><td>휴지가 1.6배 큼. 문지르는 횟수가 줄어듦</td></tr>
+<tr><td class="id">11-20</td><td><b>비닐봉지</b> <span class="st pick">새로</span><br>상점 20P</td><td>볼 눌러 넣기, 메아리 토닥이기</td><td><ul><li>볼 눌러 넣기: 새도 되는 수 둘 더</li><li>메아리: 틀려도 되는 수 셋 더</li></ul></td></tr>
+<tr><td class="id">11-21</td><td><b>목베개</b> <span class="st mk">덧붙임</span></td><td>줄줄이 졸기</td><td>틀려도 되는 수 둘 더</td></tr>
+<tr><td class="id">11-22</td><td><b>접이식 우산</b> <span class="st mk">덧붙임</span></td><td>국물 폭우</td><td>우산이 국물을 두 번 막아 줌</td></tr>
+<tr><td class="id">11-23</td><td><b>선글라스</b> <span class="st mk">덧붙임</span></td><td>딴 데 보기</td><td>눈이 마주치기까지 걸리는 시간 두 배</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>번호</th><th>무엇</th><th>어떻게</th></tr>
+<tr><td class="id">11-24</td><td><b>챙기는 대가</b></td><td><ul><li><b>추천</b>: 다른 소지품처럼 한 번 사면 계속 씀. 대신 칸 하나를 차지하니 이어폰이나 커피를 두고 가야 함</li><li>다른 안: 10P에 한 장씩, 쓰면 없어짐. 날마다 사야 해서 번거로움</li></ul></td></tr>
+<tr><td class="id">11-25</td><td><b>쓰인 것을 알려 주기</b></td><td>놀이 시작 알림에 초록 줄. 예: "챙겨 온 물티슈: 휴지가 1.6배 큼"</td></tr>
+<tr><td class="id">11-26</td><td><b>무엇을 챙길지 귀띔</b> <span class="st mk">덧붙임</span></td><td><ul><li>그날 만날 특수 승객 하나를 출근 전 화면에 한 줄로. 맞을 확률은 일기 예보처럼 70%</li><li>예: "어젯밤 회식이 많았다. 취객이 있을지도" → 비닐봉지</li><li>귀띔이 없으면 무엇을 챙길지 그냥 찍게 됨</li></ul></td></tr>
+</table></div>
+
+<h2 id="c7">7. 함께 여쭙는 것</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>무엇</th><th>지금은</th><th>바꾸면</th></tr>
+<tr><td class="id">11-27</td><td><b>얼룩 자리 앞 비우기</b></td><td>선 승객이 앞을 막아 아예 못 닦는 때가 많음. 열여섯 번 가운데 열 번은 20초 내내 막혀 있었음</td><td>얼룩이 있는 자리 바로 앞 한 칸에는 아무도 안 섬. "이유 있는 빈자리"다운 모습이기도 함</td></tr>
+<tr><td class="id">11-28</td><td><b>통로의 옛 놀이 둘 빼기</b></td><td>통로 판매의 "시선 떼기", 바닥에 누운 승객의 "넘어가기"</td><td>빼고 <a href="10_minigame_pool_v151.html">10</a>의 컵 섞기, 굴려서 치우기, 종점 방송 흉내로</td></tr>
+</table></div>
+
+<h2 id="c8">8. 만드는 차례</h2>
+<ol>
+<li><b>새 놀이 첫 묶음</b> (<a href="10_minigame_pool_v151.html">10</a>): 놀이 뽑기, 굴려서 치우기, 컵 섞기, 종점 방송 흉내. 지금 만드는 중</li>
+<li><b>새 놀이 나머지 넷</b>: 콧방울 불기, 몰래 한 입, 틈새 자세, 볼 눌러 넣기</li>
+<li><b>이 문서의 박자 셋</b></li>
+<li><b>바꾼 놀이 열</b>. 다섯씩 두 번</li>
+<li><b>준비물</b>, 그다음 <b>냄새나는 승객</b></li>
+</ol>
+<ul><li>지난번 다음 후보 가운데 림보, 춤 따라 하기, 턱걸이 대결은 이번 놀이에 들어감. 참참참과 만능 칼은 이 묶음 뒤에 다시</li></ul>
+<nav class="foot"><a href="10_minigame_pool_v151.html">← 10 미니게임 모음</a><a href="index.html">목록</a><a href="06_special_passengers_v151.html">06 특수 승객 →</a></nav>
+</div>
+<script>window.FUN_FIRST="nod";</script>
+<script src="fun_mock.js"></script><script src="fun_mock2.js"></script><script src="fun_mock3.js"></script><script src="fun_mock4.js"></script><script src="fun_mock5.js"></script>
+</body></html>
