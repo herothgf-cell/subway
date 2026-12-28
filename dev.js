@@ -382,6 +382,7 @@ tabs.scene=el=>{
        .concat(A.map(st=>["appt:"+st,"약속 "+st+" ("+eveLen(st,ch)+"정거장)"]),A.map(st=>["ask:"+st,"제안 "+st+" ("+eveLen(st,ch)+"정거장)"]),A.map(st=>["ot:"+st,"야근 겹침 "+st]),D.map(st=>["dine:"+st,"회식 "+st+" ("+eveDineLen(st,ch)+"정거장"+(EVE.dineDrunk.includes(st)?", 취객":"")+")"]),S.map(st=>["stop:"+st,"들르기 "+st+" ("+eveLen(st,ch)+"정거장)"]),S.map(st=>["sask:"+st,"들르기 연락 "+st]));   // v1.51 05-7 들렀다 가기: 미리 / 회사 카드 화면에서 연락   // 칸 폭에 맞게 짧게. 뜻은 아래 작은 글
      if(cur0&&!ls.some(o=>o[0]===cur0))ls.push([cur0,cur0.replace(/^\w+:/,"")+" (이 캐릭터의 장소 아님)"]);
      return sel("eve",ls,cur0)+`<small>${sc.field?"외근 날에는 쓰지 않습니다":/^dine:/.test(cur0)?"회식 카드를 고른 퇴근으로 시작 (회식한 곳 → 집)":/^ask:/.test(cur0)?(sc.leg==="pm"?"회사 카드 화면부터 \u201C오늘 저녁 어때?\u201D. 받으면 회사 → 약속 장소, 거절하면 평소 퇴근":"출근을 마치면 회사 카드에 \u201C오늘 저녁 어때?\u201D"):/^appt:/.test(cur0)?"그날 일정에 미리 잡힌 저녁 약속. 회사 → 약속 장소, 귀가는 건너뜀":/^ot:/.test(cur0)?"미리 잡힌 약속 날에 야근이 정해짐(팀장과 엘리베이터 다음 날). 회사 카드 화면부터: 다시 잡기 / 그냥 취소":/^stop:/.test(cur0)?"그날 일정에 미리 나온 들렀다 가기 (볼일은 무작위). 퇴근길 그 역에서 문 앞에 서 있으면 내림":/^sask:/.test(cur0)?(sc.leg==="pm"?"회사 카드 화면부터 \u201C집에서 온 연락\u201D. 퇴근길 그 역에서 문 앞에 서 있으면 내림":"출근을 마치면 회사 카드 화면에 \u201C집에서 온 연락\u201D"):"약속·제안·들르기: 회사에서 정거장 수. 회식: 집까지"}</small>`;})()):""}
+   ${/* v1.51 05-9 나의 오늘의 사정으로 바로 시작 */typeof MY_ON!=="undefined"&&MY_ON?row("오늘의 사정",sel("my",[["","없음"],["pres","발표 날"],["cake","케이크 상자"],["cold","감기"]],sc.my||"")+`<small>${sc.field&&/^(pres|cake)$/.test(sc.my||"")?"외근 날에는 쓰지 않습니다":sc.my==="pres"?(sc.leg==="am"?"그날을 발표 날로: 출근 동안 왼손에 자료 봉투, 충돌 수로 결과":"발표 날은 출근에만 (퇴근으로 시작하면 결과 없이)"):sc.my==="cake"?(sc.leg==="pm"?"회사 카드 화면부터 (거기서 케이크 상자를 안다). 퇴근 동안 두 손이 묶임":"그날 퇴근에 케이크 상자 (출근을 마치면 회사 카드 화면에서 안다)"):sc.my==="cold"?"몸살 날 = 감기 날: 최대 체력 -10, 20초에 한 번쯤 기침 (예고 때 Space로 참기)":"그 주에 무작위로 뽑힌 것은 그대로"}</small>`):""}
    ${row("압박",Object.keys(PRESS).map(k=>`<label>${PRESS[k].n.replace(" 주간","")} ${sel("press."+k,num(0,3),sc.press[k])}</label>`).join("")+`<button class="dvpress" title="이 주차까지의 압박으로 다시 채운다 (5주차부터는 다시 뽑는다)">주차대로</button>`)}
    ${row("체력",`<input type="text" data-f="sta" value="${sc.sta==="full"?"":sc.sta}" placeholder="가득" inputmode="numeric"><small>비우면 가득</small>`)}
    ${row("누적 피로",`<input type="text" data-f="fat" value="${sc.fat}" inputmode="numeric"><small>${FAT_STAGE[fatStage(sc.fat)]}</small>`)}
@@ -416,6 +417,7 @@ tabs.scene=el=>{
     else if(f==="mod"||f==="sta"||f==="fat"||f==="pts"||f==="fix")s[f]=v;
     else if(f==="field"||f==="fpm")s[f]=v;else if(f==="fvisit")s.fvisit=+v;   // v1.5 04 외근
     else if(f==="eve")s.eve=v;   // v1.51 05-7 퇴근 목적지
+    else if(f==="my")s.my=v;   // v1.51 05-9 오늘의 사정
     else if(f==="fixon")s.fix=v==="1"?(s.fix||1):0;   // 켜면 시드 1부터 (0은 끔)
     else if(f.startsWith("press."))s.press[f.slice(6)]=+v;
     else if(f==="skmode")s.skills=v==="custom"?Object.assign({},real.skills):v;
