@@ -5,15 +5,15 @@
 .play{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
 .play canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;outline:none;cursor:pointer}
 .play canvas:focus-visible{box-shadow:0 0 0 3px var(--g)}
-.gs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.gs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}.gs.sm{grid-template-columns:repeat(5,1fr)}.play h3{margin:14px 2px 0;font-size:17px}
 .gs button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:0 0 6px;font-family:inherit;font-size:14px;line-height:1.35;font-weight:700;cursor:pointer;overflow:hidden;text-align:left}
 .gs button img{display:block;width:100%;height:auto;margin-bottom:5px}.gs button span{display:block;padding:0 8px}.gs button small{display:block;padding:0 8px;font-weight:400;color:var(--sub);font-size:12.5px}
 .gs button.on,.gs button:hover{border-color:var(--g)}
-.gs #fall{background:var(--g);border-color:var(--g);color:#fff;text-align:center;padding:8px;font-size:16px}.gs #fall small{color:#fff}
+.gs [data-chain]{background:var(--g);border-color:var(--g);color:#fff;text-align:center;padding:8px;font-size:16px}.gs [data-chain] small{color:#fff}
 .kb{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}.kb button{min-width:46px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;touch-action:none;user-select:none}
 .play p{margin:8px 2px 0;font-size:14px;color:var(--sub)}.play label{cursor:pointer}
 @media (min-width:900px) and (hover:hover){.kb{display:none}}
-@media (max-width:640px){.gs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.gs,.gs.sm{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body><div class="wrap">
 <header class="doc"><div class="line"><span class="num">10</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">승인 대기</span><span class="tag">2026-12-28</span></div>
@@ -22,30 +22,60 @@
 <h2>1. 정해 주실 것</h2>
 <div class="tw"><table>
 <tr><th>차례</th><th>무엇</th><th>추천</th></tr>
-<tr><td class="id">하나</td><td><b>아래 해 보기의 일곱 놀이 가운데 넣을 것</b>. <a href="#play">2장</a></td><td>일곱 모두</td></tr>
+<tr><td class="id">하나</td><td><b>새 놀이 일곱 가운데 넣을 것</b>. 볼 눌러 넣기와 돌림판 방송은 이번에 바꾼 것. <a href="#play">2장</a></td><td>일곱 모두</td></tr>
 <tr><td class="id">둘</td><td><b>통로 판매의 "시선 떼기"와 바닥에 누운 승객의 "넘어가기"를 뺄지</b>. <a href="#c4">4장</a></td><td>둘 다 빼고 새 놀이로</td></tr>
 <tr><td class="id">셋</td><td><b>놀이를 뽑는 규칙과 연출 10-8 ~ 10-13</b>. <a href="#c5">5장</a></td><td>표대로</td></tr>
-<tr><td class="id">넷</td><td><b>다음에 해 보기로 만들 후보</b>. <a href="#c6">6장</a></td><td>림보, 춤 따라 하기, 참참참, 만능 칼</td></tr>
+<tr><td class="id">넷</td><td><b>지금 있는 놀이에도 한마디 명령과 빛살 결과를 쓸지</b>. 해 보기의 "새 놀이처럼 보기"로 견줘 보기. <a href="#c5">10-24</a></td><td>화면 전체인 열에만</td></tr>
+<tr><td class="id">다섯</td><td><b>다음에 해 보기로 만들 후보</b>. <a href="#c6">6장</a></td><td>림보, 춤 따라 하기, 참참참, 만능 칼</td></tr>
 </table></div>
 
 <h2 id="play">2. 해 보기</h2>
 <div class="play">
-<div class="gs">
-<button type="button" data-g="roll"><img src="img/fun/t_roll.jpg" alt=""><span>굴려서 치우기</span><small>바닥에 누운 승객</small></button>
-<button type="button" data-g="cups"><img src="img/fun/t_cups.jpg" alt=""><span>컵 섞기</span><small>통로 판매</small></button>
-<button type="button" data-g="snot"><img src="img/fun/t_snot.jpg" alt=""><span>콧방울 불기</span><small>호통치는 어르신</small></button>
-<button type="button" data-g="bite"><img src="img/fun/t_bite.jpg" alt=""><span>몰래 한 입</span><small>음식 먹는 승객</small></button>
-<button type="button" data-g="gap"><img src="img/fun/t_gap.jpg" alt=""><span>틈새 자세</span><small>문 앞에서 안 비키는 승객</small></button>
-<button type="button" data-g="bag"><img src="img/fun/t_bag.jpg" alt=""><span>봉지로 받기</span><small>토하는 취객</small></button>
-<button type="button" data-g="cast"><img src="img/fun/t_cast.jpg" alt=""><span>종점 방송 흉내</span><small>누운 승객 둘</small></button>
-<button type="button" id="fall">일곱 개<br>이어서 하기<small>1분 반쯤</small></button>
-</div>
-<canvas id="fc" width="1280" height="720" tabindex="0" aria-label="새 미니게임 해 보기"></canvas>
+<canvas id="fc" width="1280" height="720" tabindex="0" aria-label="미니게임 해 보기"></canvas>
 <div class="kb"><button type="button" data-k="KeyA">A</button><button type="button" data-k="KeyD">D</button><button type="button" data-k="KeyW">W</button><button type="button" data-k="KeyS">S</button><button type="button" data-k="KeyE">E</button><button type="button" data-k="Space">Space</button></div>
-<p>그림을 누르면 바로 시작합니다. 끝나면 Enter로 다시. <label><input type="checkbox" id="fsnd"> 소리 켜기</label></p>
+<p>아래 그림을 누르면 바로 시작합니다. 끝나면 Enter로 다시. <label><input type="checkbox" id="fsnd"> 소리 켜기</label></p>
+<h3>새 놀이 일곱</h3>
+<div class="gs">
+<button type="button" data-g="roll"><img src="img/fun/t_roll.jpg" alt="" loading="lazy"><span>굴려서 치우기</span><small>바닥에 누운 승객</small></button>
+<button type="button" data-g="cups"><img src="img/fun/t_cups.jpg" alt="" loading="lazy"><span>컵 섞기</span><small>통로 판매</small></button>
+<button type="button" data-g="snot"><img src="img/fun/t_snot.jpg" alt="" loading="lazy"><span>콧방울 불기</span><small>호통치는 어르신</small></button>
+<button type="button" data-g="bite"><img src="img/fun/t_bite.jpg" alt="" loading="lazy"><span>몰래 한 입</span><small>음식 먹는 승객</small></button>
+<button type="button" data-g="gap"><img src="img/fun/t_gap.jpg" alt="" loading="lazy"><span>틈새 자세</span><small>문 앞에서 안 비키는 승객</small></button>
+<button type="button" data-g="puff"><img src="img/fun/t_puff.jpg" alt="" loading="lazy"><span>볼 눌러 넣기 (바꿈)</span><small>토하는 취객</small></button>
+<button type="button" data-g="cast"><img src="img/fun/t_cast.jpg" alt="" loading="lazy"><span>종점 방송 흉내 (바꿈)</span><small>누운 승객 둘</small></button>
+<button type="button" data-chain="new">일곱 개<br>이어서 하기<small>1분 반쯤</small></button>
+</div>
+<h3>지금 있는 놀이 스물</h3>
+<p><label><input type="checkbox" id="fbig"> <b>새 놀이처럼 보기</b>: 한마디 명령과 빛살 결과. 끄면 <a href="09_minigame_focus_v151.html#c3">09</a>에서 정한 연출</label></p>
+<div class="gs sm">
+<button type="button" data-g="sleep"><img src="img/fun/t_sleep.jpg" alt="" loading="lazy"><span>자는 척</span><small>호통치는 어르신</small></button>
+<button type="button" data-g="wipe"><img src="img/fun/t_wipe.jpg" alt="" loading="lazy"><span>닦기</span><small>이유 있는 빈자리</small></button>
+<button type="button" data-g="coat"><img src="img/fun/t_coat.jpg" alt="" loading="lazy"><span>겉옷 덮어 주기</span><small>좌석에 누운 승객</small></button>
+<button type="button" data-g="stop"><img src="img/fun/t_stop.jpg" alt="" loading="lazy"><span>말리기</span><small>다투는 승객</small></button>
+<button type="button" data-g="hold"><img src="img/fun/t_hold.jpg" alt="" loading="lazy"><span>핸들 잡기</span><small>자전거를 끌고 탄 승객</small></button>
+<button type="button" data-g="soup"><img src="img/fun/t_soup.jpg" alt="" loading="lazy"><span>국물 피하기</span><small>음식 먹는 승객</small></button>
+<button type="button" data-g="chin"><img src="img/fun/t_chin.jpg" alt="" loading="lazy"><span>박자 맞추기</span><small>손잡이에서 운동하는 승객</small></button>
+<button type="button" data-g="clap"><img src="img/fun/t_clap.jpg" alt="" loading="lazy"><span>박수</span><small>구경거리 승객</small></button>
+<button type="button" data-g="pat"><img src="img/fun/t_pat.jpg" alt="" loading="lazy"><span>등 토닥이기</span><small>토하는 취객</small></button>
+<button type="button" data-g="exit"><img src="img/fun/t_exit.jpg" alt="" loading="lazy"><span>비집고 내리기</span><small>문 앞에서 안 비키는 승객</small></button>
+<button type="button" data-g="back"><img src="img/fun/t_back.jpg" alt="" loading="lazy"><span>숙여서 피하기</span><small>백팩</small></button>
+<button type="button" data-g="drunk"><img src="img/fun/t_drunk.jpg" alt="" loading="lazy"><span>균형 잡기</span><small>취객</small></button>
+<button type="button" data-g="smell"><img src="img/fun/t_smell.jpg" alt="" loading="lazy"><span>숨 참기</span><small>냄새나는 승객</small></button>
+<button type="button" data-g="loud"><img src="img/fun/t_loud.jpg" alt="" loading="lazy"><span>네, 아니요</span><small>큰 소리 승객</small></button>
+<button type="button" data-g="nail"><img src="img/fun/t_nail.jpg" alt="" loading="lazy"><span>파편 피하기</span><small>손발톱 깎는 승객</small></button>
+<button type="button" data-g="stare"><img src="img/fun/t_stare.jpg" alt="" loading="lazy"><span>노려보기</span><small>스피커로 영상 보는 승객</small></button>
+<button type="button" data-g="swat"><img src="img/fun/t_swat.jpg" alt="" loading="lazy"><span>가방 쳐내기</span><small>가방 던지는 승객</small></button>
+<button type="button" data-g="bar3"><img src="img/fun/t_bar3.jpg" alt="" loading="lazy"><span>타이밍 바</span><small>맞수</small></button>
+<button type="button" data-g="push3"><img src="img/fun/t_push3.jpg" alt="" loading="lazy"><span>엉덩이 밀기</span><small>맞수</small></button>
+<button type="button" data-g="first3"><img src="img/fun/t_first3.jpg" alt="" loading="lazy"><span>먼저 움직이기</span><small>맞수</small></button>
+</div>
+<div class="gs sm"><button type="button" data-chain="old">스물 이어서 하기<small>4분 안팎</small></button></div>
 </div>
 <ul>
 <li>인물과 차 안은 모두 게임의 모델을 그대로 찍은 것. 게임에도 이 모습 그대로 넣음</li>
+<li>지금 있는 놀이의 <b>규칙과 값은 지금 게임 그대로</b>. 연출만 새것. 게임에는 자는 척과 닦기부터 넣는 중</li>
+<li>해 보기에서만 짧은 것: 백팩은 25초 대신 가방 여섯 번, 냄새는 12초, 어르신이 서 있는 시간은 8초 대신 2~3초</li>
+<li>빼기로 추천한 "시선 떼기"(통로 판매)와 "넘어가기"(바닥에 누운 승객)는 없음</li>
 </ul>
 
 <h2 id="c3">3. 새 놀이 일곱</h2>
@@ -56,14 +86,14 @@
 <tr><td class="id">10-3</td><td><b>콧방울 불기</b><br>호통치는 어르신</td><td><ul><li><span class="k">Space</span>를 누르면 커지고 떼면 작아짐</li><li>초록 고리 크기로 모두 4초</li></ul></td><td><ul><li>+10P</li><li>너무 커지면 펑, 너무 작으면 의심이 참. 민폐 +18, 체력 -5</li></ul></td><td>자는 척을 하려고 콧방울까지 붊</td></tr>
 <tr><td class="id">10-4</td><td><b>몰래 한 입</b><br>음식 먹는 승객</td><td><ul><li>안 볼 때 <span class="k">E</span>로 한 입. 12초 안에 다섯 개</li><li>돌아보기 0.4초 전에 "음…" 하고 멈칫. 그러다 안 돌아볼 때도 있음</li></ul></td><td><ul><li>+5P</li><li>눈이 마주치면 국물이 날아옴. 체력 -5</li></ul></td><td>들킬 뻔하면 앞만 보고 휘파람</td></tr>
 <tr><td class="id">10-5</td><td><b>틈새 자세</b><br>문 앞에서 안 비키는 승객</td><td><ul><li>다가오는 승객 벽의 빈틈과 같은 자세. <span class="k">W</span> 만세, <span class="k">A</span> <span class="k">D</span> 기울기, <span class="k">S</span> 쪼그리기</li><li>세 번. 2.5초 → 2초 → 1.6초로 빨라짐</li></ul></td><td><ul><li>+5P, 제때 내림</li><li>틀리면 찌부. 민폐 +8, 체력 -3</li></ul></td><td>승객 스무 명이 벽이 되어 몰려옴</td></tr>
-<tr><td class="id">10-6</td><td><b>봉지로 받기</b><br>토하는 취객</td><td><ul><li><span class="k">A</span> <span class="k">D</span>로 움직여 아홉 번 받기</li><li>세 번까지는 흘려도 됨</li></ul></td><td><ul><li>+5P</li><li>네 번 흘리면 신발에. 체력 -12</li></ul></td><td>토는 무지개로 그림. 다 토하고는 "개운하다~!"</td></tr>
-<tr><td class="id">10-7</td><td><b>종점 방송 흉내</b><br>좌석에 누운 승객, 통로 바닥에 누운 승객</td><td><ul><li>이어질 말을 셋 가운데 골라 안내방송을 완성. 여섯 번, 14초 안에</li><li>한 번은 틀려도 됨</li></ul></td><td><ul><li>벌떡 일어나 내림. 좌석 +10P, 바닥 +5P</li><li>두 번 틀리면 들킴. 값은 그 승객의 지금 값 그대로</li></ul></td><td>2호선은 빙빙 도는데 종점이라는 말에 속음</td></tr>
+<tr><td class="id">10-6</td><td><b>볼 눌러 넣기</b><br>토하는 취객</td><td><ul><li>부풀어 오르는 곳을 눌러 넣기. <span class="k">A</span> 왼쪽 볼, <span class="k">S</span> 입, <span class="k">D</span> 오른쪽 볼</li><li>다음 역까지 9초. 갈수록 빨라짐</li><li>안 부푼 곳을 누르면 부푼 곳이 더 커짐</li></ul></td><td><ul><li>+5P. 문이 열리자마자 뛰어내림</li><li>세 번 새면 쏟아짐. 체력 -12</li></ul></td><td>취객 얼굴이 화면 가득. 새는 것은 무지개</td></tr>
+<tr><td class="id">10-7</td><td><b>종점 방송 흉내</b><br>좌석에 누운 승객, 통로 바닥에 누운 승객</td><td><ul><li>말 여섯이 적힌 판이 돎. 맞는 말이 바늘에 오면 <span class="k">Space</span></li><li>세 판: "이번 역은 <b>종점</b>" → "모두 <b>내려</b> 주시기 바랍니다" → "안녕히 <b>가십시오</b>"</li><li>한 바퀴에 2.5초 → 1.8초 → 1.4초. 모두 16초 안에</li></ul></td><td><ul><li>벌떡 일어나 내림. 좌석 +10P, 바닥 +5P</li><li>한 번은 틀려도 됨. 두 번이면 들킴. 값은 그 승객의 지금 값 그대로</li></ul></td><td>멈춘 말 그대로 방송이 나감. "이번 역은 김치찌개, 김치찌개역입니다"</td></tr>
 </table></div>
 
 <h2 id="c4">4. 승객마다 어떤 놀이가 나오나</h2>
 <div class="tw"><table>
 <tr><th>승객</th><th>지금 놀이</th><th>이번에 더함</th><th>다음 후보</th></tr>
-<tr><td><b>토하는 취객</b></td><td>등 토닥이기</td><td><b>봉지로 받기</b></td><td></td></tr>
+<tr><td><b>토하는 취객</b></td><td>등 토닥이기</td><td><b>볼 눌러 넣기</b></td><td></td></tr>
 <tr><td><b>통로 판매</b></td><td><s>시선 떼기</s> 뺌</td><td><b>컵 섞기</b></td><td>만능 칼</td></tr>
 <tr><td><b>좌석에 누운 승객</b></td><td>겉옷 덮어 주기</td><td><b>종점 방송 흉내</b></td><td></td></tr>
 <tr><td><b>통로 바닥에 누운 승객</b></td><td><s>넘어가기</s> 뺌</td><td><b>굴려서 치우기, 종점 방송 흉내</b></td><td></td></tr>
@@ -77,29 +107,30 @@
 <tr><td><b>냄새나는 승객</b></td><td>숨 참기</td><td></td><td>부채질</td></tr>
 <tr><td><b>가방 던지는 승객</b></td><td>쳐내기</td><td></td><td>골키퍼</td></tr>
 <tr><td><b>승객끼리 다툼</b></td><td>말리기</td><td></td><td>입에 사탕</td></tr>
-<tr><td><b>손발톱 깎는 승객</b></td><td>파편 피하기</td><td></td><td>종이컵으로 받기</td></tr>
 <tr><td><b>손잡이에서 운동하는 승객</b></td><td>박자 맞추기</td><td></td><td>턱걸이 대결</td></tr>
-<tr><td><b>큰 소리 승객, 이유 있는 빈자리, 자전거, 스피커</b></td><td>네·아니요, 닦기, 핸들 잡기, 노려보기</td><td></td><td>없음. 하나로 충분해 보임</td></tr>
+<tr><td><b>큰 소리 승객, 이유 있는 빈자리, 자전거, 스피커, 손발톱 깎는 승객</b></td><td>네·아니요, 닦기, 핸들 잡기, 노려보기, 파편 피하기</td><td></td><td>없음. 하나로 충분해 보임</td></tr>
 </table></div>
 <h3>놀이 방식이 얼마나 고르게 되나</h3>
 <div class="tw"><table>
 <tr><th>방식</th><th>지금 스물둘</th><th>일곱을 넣고 둘을 빼면 스물일곱</th></tr>
-<tr><td><b>순간에 맞춰 누르기</b></td><td>12<span class="bar"><i style="width:100%"></i></span></td><td>11<span class="bar"><i style="width:92%"></i></span></td></tr>
+<tr><td><b>순간에 맞춰 누르기</b></td><td>12<span class="bar"><i style="width:100%"></i></span></td><td>12<span class="bar"><i style="width:100%"></i></span></td></tr>
 <tr><td><b>번갈아 빨리 누르기</b></td><td>4<span class="bar"><i style="width:33%"></i></span></td><td>5<span class="bar"><i style="width:42%"></i></span></td></tr>
 <tr><td><b>누르고 버티기</b></td><td>2<span class="bar"><i style="width:17%"></i></span></td><td>2<span class="bar"><i style="width:17%"></i></span></td></tr>
 <tr><td><b>마우스로 보기</b></td><td>2<span class="bar"><i style="width:17%"></i></span></td><td>1<span class="bar"><i style="width:8%"></i></span></td></tr>
 <tr><td><b>균형, 크기 맞추기</b></td><td>1<span class="bar"><i style="width:8%"></i></span></td><td>2<span class="bar"><i style="width:17%"></i></span></td></tr>
-<tr><td><b>골라 맞추기</b></td><td>1<span class="bar"><i style="width:8%"></i></span></td><td>2<span class="bar"><i style="width:17%"></i></span></td></tr>
-<tr><td><b>눈썰미, 몰래 하기, 자세 맞추기, 받기</b></td><td>0<span class="bar"><i style="width:0"></i></span></td><td>하나씩 4<span class="bar"><i style="width:33%"></i></span></td></tr>
+<tr><td><b>골라 맞추기</b></td><td>1<span class="bar"><i style="width:8%"></i></span></td><td>1<span class="bar"><i style="width:8%"></i></span></td></tr>
+<tr><td><b>눈썰미, 몰래 하기, 자세 맞추기, 튀어나온 곳 누르기</b></td><td>0<span class="bar"><i style="width:0"></i></span></td><td>하나씩 4<span class="bar"><i style="width:33%"></i></span></td></tr>
 </table></div>
+<ul><li>돌림판 방송도 순간에 맞춰 누르기라 수는 열둘 그대로. 비율은 55%에서 44%로</li></ul>
 
 <h2 id="c5">5. 뽑는 규칙과 연출</h2>
 <div class="tw"><table>
 <tr><th>번호</th><th>무엇</th><th>어떻게</th></tr>
 <tr><td class="id">10-8</td><td><b>놀이 뽑기</b></td><td><ul><li>만날 때마다 그 승객의 놀이 가운데 하나</li><li>안 해 본 놀이가 먼저. 다 해 봤으면 바로 앞에 한 것만 빼고 고르게</li><li>예: 어르신을 처음 만나면 자는 척, 다음은 콧방울</li></ul></td></tr>
 <tr><td class="id">10-9</td><td><b>성공과 실패의 값</b> <span class="st mk">덧붙임</span></td><td><ul><li>놀이가 아니라 승객을 따름. 어느 놀이가 나와도 지금 값 그대로</li><li>통로 판매만 실패가 바뀜: "8초 내내 막힘" → 밀치고 지나가 체력 -5</li></ul></td></tr>
-<tr><td class="id">10-10</td><td><b>한마디 명령</b> <span class="st mk">덧붙임</span></td><td><ul><li>시작 알림(1.2초) 뒤에 화면 가득 "굴려라!" 0.7초</li><li>새 놀이 일곱에만. 지금 놀이는 <a href="09_minigame_focus_v151.html#c3">09</a>의 시작 그대로</li></ul></td></tr>
-<tr><td class="id">10-11</td><td><b>결과 화면</b> <span class="st mk">덧붙임</span></td><td><ul><li>만화 빛살 배경에 두 사람과 한마디. 성공은 노랑, 실패는 남색. 1.5초</li><li>역시 새 놀이 일곱에만</li></ul></td></tr>
+<tr><td class="id">10-10</td><td><b>한마디 명령</b> <span class="st mk">덧붙임</span></td><td><ul><li>시작 알림(1.2초) 뒤에 화면 가득 "굴려라!" 0.7초</li><li>새 놀이 일곱에. 지금 놀이에도 쓸지는 10-24</li></ul></td></tr>
+<tr><td class="id">10-11</td><td><b>결과 화면</b> <span class="st mk">덧붙임</span></td><td><ul><li>만화 빛살 배경에 두 사람과 한마디. 성공은 노랑, 실패는 남색. 1.5초</li><li>역시 새 놀이 일곱에. 지금 놀이는 10-24</li></ul></td></tr>
+<tr><td class="id">10-24</td><td><b>지금 놀이의 연출</b> <span class="st mk">덧붙임</span></td><td><ul><li><b>추천</b>: 화면 전체인 열에도 한마디 명령과 빛살 결과를 씀. 같은 어르신인데 "자는 척"과 "콧방울"의 연출이 다르면 어색함</li><li>걸으면서 하는 다섯(백팩, 취객, 냄새, 큰 소리, 손발톱)과 스피커, 가방, 맞수 셋은 09대로. 화면이 안 바뀌는 놀이라 빛살이 갑자기 끊는 느낌</li></ul></td></tr>
 <tr><td class="id">10-12</td><td><b>다른 표시</b></td><td>놀이 동안 모두 사라짐. <a href="09_minigame_focus_v151.html">09</a>와 같음. 급정거와 문 열림도 09-3과 같음</td></tr>
 <tr><td class="id">10-13</td><td><b>개발용 미니게임 탭</b> <span class="st mk">덧붙임</span></td><td>새 놀이도 하나씩 골라 바로 해 볼 수 있게</td></tr>
 </table></div>
@@ -107,7 +138,7 @@
 <li>지난번 안의 "떨이 흥정"과 "큰 걸음으로 넘기"는 뺌</li>
 </ul>
 
-<h2 id="c6">6. 다음 후보 열</h2>
+<h2 id="c6">6. 다음 후보 아홉</h2>
 <p>고르신 것을 다음번에 직접 눌러 보는 시안으로 만듭니다.</p>
 <div class="tw"><table>
 <tr><th>번호</th><th>놀이</th><th>승객</th><th>하는 법</th><th>웃음 포인트</th></tr>
@@ -119,7 +150,6 @@
 <tr><td class="id">10-19</td><td><b>부채질</b></td><td>냄새나는 승객</td><td><span class="k">A</span> <span class="k">D</span> 번갈아 초록 안개를 밀어냄</td><td>둘레 승객도 함께 부채질</td></tr>
 <tr><td class="id">10-20</td><td><b>골키퍼</b></td><td>가방 던지는 승객</td><td>날아오는 가방 셋을 왼쪽, 위, 오른쪽에서 막음</td><td>빈자리를 골대처럼 몸으로 막음</td></tr>
 <tr><td class="id">10-21</td><td><b>입에 사탕</b></td><td>승객끼리 다툼</td><td>소리치느라 벌린 입 쪽으로 <span class="k">A</span> 또는 <span class="k">D</span></td><td>오물오물하느라 조용해짐</td></tr>
-<tr><td class="id">10-22</td><td><b>종이컵으로 받기</b></td><td>손발톱 깎는 승객</td><td>봉지로 받기와 같은 방법으로 파편 받기</td><td>모은 것을 공손히 돌려줌</td></tr>
 <tr><td class="id">10-23</td><td><b>턱걸이 대결</b></td><td>손잡이에서 운동하는 승객</td><td><span class="k">W</span> <span class="k">S</span> 번갈아 열 개 먼저</td><td>둘레 승객이 숫자를 세어 줌</td></tr>
 </table></div>
 
@@ -127,11 +157,11 @@
 <ol>
 <li><b>장면의 틀, 자는 척, 닦기</b> (<a href="09_minigame_focus_v151.html">09</a>). 지금 만드는 중</li>
 <li><b>놀이 뽑기와 통로의 셋</b>: 굴려서 치우기, 컵 섞기, 종점 방송 흉내</li>
-<li><b>나머지 넷</b>: 콧방울 불기, 몰래 한 입, 틈새 자세, 봉지로 받기</li>
+<li><b>나머지 넷</b>: 콧방울 불기, 몰래 한 입, 틈새 자세, 볼 눌러 넣기</li>
 <li><b>지금 놀이들에 장면 입히기</b> (<a href="09_minigame_focus_v151.html#c5">09</a>)</li>
 <li><b>다음 후보에서 고르신 것</b></li>
 </ol>
 <nav class="foot"><a href="09_minigame_focus_v151.html">← 09 미니게임 장면</a><a href="index.html">목록</a><a href="06_special_passengers_v151.html">06 특수 승객 →</a></nav>
 </div>
-<script src="fun_mock.js"></script>
+<script src="fun_mock.js"></script><script src="fun_mock2.js"></script>
 </body></html>
