@@ -6120,7 +6120,8 @@ function endLeg(fail){
    ${diaryHTML(lastDiary)}
    <div class="btns"><button class="btn go" id="b1">${nextTxt}</button><button class="btn ghost" id="b2">여기서 퇴사 (스킬 찍기)</button>${devAgainBtn()}</div>`);
   $("sheet").classList.add("cc","arrsheet");devAgainBind();if(dI)dayPaper(true,dI.tod);   // v1.51 03-3: 정산 바탕
-  $("b1").onclick=run.needCard?showCard:lastLeg?()=>{showWeek(showWeekend,true);if(DAY_ON)dayEnd("week");}:we?nextWeekendDay:eA?()=>{showPlatform();if(DAY_ON)dayEnd("night");}:showPlatform;   // v1.51 05-7 저녁 약속 뒤: 집 카드 없이 다음 날로 (하루가 넘어가는 막은 그대로)$("b2").onclick=()=>finishRun("quit",null,0);$("bdiary").onclick=()=>diaryPNG(lastDiary);
+  $("b1").onclick=run.needCard?showCard:lastLeg?()=>{showWeek(showWeekend,true);if(DAY_ON)dayEnd("week");}:we?nextWeekendDay:eA?()=>{showPlatform();if(DAY_ON)dayEnd("night");}:showPlatform;   // v1.51 05-7 저녁 약속 뒤: 집 카드 없이 다음 날로 (하루가 넘어가는 막은 그대로)
+  $("b2").onclick=()=>finishRun("quit",null,0);$("bdiary").onclick=()=>diaryPNG(lastDiary);
 }
 function apptNote(){   // 08 금요일 저녁 약속 연락 (2026-12-04 결정: 알림만). 주를 마감한 퇴근 정산에 내일(쉬는 날 첫날) 약속 한 줄. 약속은 주 초 주간 일정에 이미 보이고, 나갈지는 그날 고른다
   const o=run.sched&&run.sched[run.day],a=o&&o.offer&&APP(o.offer.k);if(!a)return "";
@@ -7359,7 +7360,8 @@ function update(rdt){
   if(pl.seat){pl.phone=(!saOn(g)?!!keys.KeyR:g.sa==="phone")&&!(pl.sip>0);pl.handDrop=false;}   // v1.5 03-1: 앉아 있으면 R로 고른 "휴대폰 보기"(튜토리얼은 예전처럼 누르고 있는 동안)   // 휴대폰 보는 척: 게이지 ×0.3, 시야각 -50%, 이동 -30%. 서 있을 때는 위 handRule이 정한다 (20 손 두 개 규칙)
   if(g.coffeeT>0)g.coffeeT-=rdt;
   if(eq("pack")&&!pl.seat&&!pl.packFront&&g.phase==="run"){g.packBack=(g.packBack||0)+rdt;if(g.packBack>3)dpSet("packfront",false,"가방을 뒤로 멤");}   // "백팩은 앞으로"
-  updateGaze(rdt);updateSight(rdt);updateStare(rdt);updateSpecials(dt);if(DEBUG&&MGT.job)mgtTick(g,rdt);if(FB_ON)fbTick(g);if(STICK_ON){stickTick(g,rdt,dt);stkGUI(g);}   // v1.51 2026-12-28 개발용 미니게임 탭의 [해 보기] (mgtTick)if(MIX_ON&&g.mixEv)mixTick(g,rdt);seTick(rdt,dt);   // v1.5 03 앉아 있을 때
+  updateGaze(rdt);updateSight(rdt);updateStare(rdt);updateSpecials(dt);if(DEBUG&&MGT.job)mgtTick(g,rdt);if(FB_ON)fbTick(g);if(STICK_ON){stickTick(g,rdt,dt);stkGUI(g);}   // v1.51 2026-12-28 개발용 미니게임 탭의 [해 보기] (mgtTick)
+  if(MIX_ON&&g.mixEv)mixTick(g,rdt);seTick(rdt,dt);   // v1.5 03 앉아 있을 때
   if(!myPush&&!(pl.seat&&spSeat(pl.seat)&&!sickSeat(pl.seat))&&!(g.yieldEv&&g.yieldEv.active&&!g.yieldEv.slept&&g.yieldEv.fake!==1)&&!(STICK_ON&&loudOn(g)))g.nuis=Math.max(0,g.nuis-NUIS_DECAY*(1+.15*(stat("mental")-3))*rdt);   // 2026-12-01: 남이 와서 닿아 있는 동안에도 민폐는 줄어든다 (전에는 닿아 있기만 해도 줄지 않았다)
   if(pl.bt>0){pl.bt-=rdt;if(pl.bt<=0)pl.bubble=null;}
   for(let i=g.fx.length-1;i>=0;i--){g.fx[i].t+=rdt;if(g.fx[i].t>1.3)g.fx.splice(i,1);}
@@ -8632,7 +8634,8 @@ const ARRIVE_MUSIC={src:"audio/arrive_gwangju_D02.mp3",from:.4,len:7,fade:1.8}; 
 let arriveAud=null,arriveFadeT=null,arrivePre=null;
 function preloadArriveMusic(){try{if(!arrivePre){arrivePre=new Audio(ARRIVE_MUSIC.src);arrivePre.preload="auto";arrivePre.load();}}catch(e){}}
 function playArriveMusic(){
-  if(profile.voice===false||!napVol())return;   // v1.5 03-2: 눈을 감은 동안은 틀지 않는다stopArriveMusic();
+  if(profile.voice===false||!napVol())return;   // v1.5 03-2: 눈을 감은 동안은 틀지 않는다
+  stopArriveMusic();
   const a=arrivePre||new Audio(ARRIVE_MUSIC.src);arrivePre=null;a.volume=.8;arriveAud=a;
   try{a.currentTime=ARRIVE_MUSIC.from;}catch(e){}
   a.play().catch(()=>{if(arriveAud===a)arriveAud=null;});
