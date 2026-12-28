@@ -41,6 +41,7 @@ st.textContent=`
 #devpanel .dvck small{display:block;margin-left:22px;font-weight:600;font-size:11px;color:#7b8187}
 #devpanel .dvbtns{display:flex;flex-wrap:wrap;gap:6px}
 #devpanel .dvrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:700}
+#devpanel .dvmg{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;margin:6px 0}#devpanel .dvmg b{font-size:13px}#devpanel .dvmg small{display:block;font-weight:600;font-size:11px;color:#7b8187}#devpanel .dvmg .off{opacity:.45}   /* v1.51 2026-12-28 미니게임 탭 */
 #devpanel select,#devpanel .dvrow input{font:700 12.5px var(--font);border:2px solid #14181c;border-radius:6px;padding:1px 4px;background:#fff;user-select:text}
 #devpanel .dvpre{display:flex;align-items:stretch;gap:4px;margin:0 0 5px}
 #devpanel .dvpre .dvpb{flex:1;text-align:left;padding:4px 9px;line-height:1.3}
@@ -72,7 +73,7 @@ frame.appendChild(panel);frame.appendChild(badge);frame.appendChild(chip);frame.
 for(const ev of ["mousedown","mouseup","contextmenu"])chip.addEventListener(ev,e=>e.stopPropagation());   // 누른 것이 게임(마우스 잠금)으로 가지 않게
 chip.addEventListener("click",e=>{e.stopPropagation();toggle();});
 
-const TABS=[["scene","상황"],["tune","수치"],["show","표시"]];
+const TABS=[["scene","상황"],["tune","수치"],["show","표시"]].concat(typeof MGT_LIST!=="undefined"?[["mg","미니게임"]]:[]);   // v1.51 2026-12-28 미니게임 탭 (index.html MGT)
 const tabs={};   // 탭 내용: tabs.scene / tabs.tune / tabs.show = el => void (Task 4에서 등록)
 let isOpen=false,pausedByPanel=false;
 
@@ -346,6 +347,14 @@ function ctlHtml(){
 /* ---------- 상황 탭 (19 5장, 2단계): 프리셋, 상황 칸, 이 상황으로 시작, 지금 상황 가져오기, 달력 ---------- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sel=(f,opts,cur)=>`<select data-f="${f}">${opts.map(([v,n])=>`<option value="${v}"${String(v)===String(cur)?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
+/* v1.51 2026-12-28 기획자 지시: 미니게임을 종류별로 바로 해 보기 (index.html MGT_LIST·mgtGo). [해 보기]를 누르면 패널이 닫히고 조건을 대신 만들어 시작한다 */
+tabs.mg=el=>{const job=typeof MGT!=="undefined"&&MGT.job;
+  el.innerHTML=`<h4>미니게임<small>v1.51 dev · 스물두 가지 · 조건을 대신 만들어 바로 시작</small></h4>
+   <label class="dvck"><input type="checkbox" data-mgtfirst="1"${MGT.first?" checked":""}> 처음 만났을 때처럼<small>켜면 소개 장면(08-1)과 첫 차례의 느린 예고(07-9)까지. 끄면 알림 없이 바로. 어느 쪽이든 실제 만남 기록은 그대로 (그 통근에서 부른 유형에만)</small></label>
+   <div class="dvmg">${MGT_LIST.map(([k,n,w,key])=>{const off=mgtOff(k);return `<div class="${off?"off":""}"><b>${n}</b><small>${w} · ${key}${off?" · "+off:MGT_WHY[k]?" · "+MGT_WHY[k]:""}</small></div><button data-mgt="${k}"${off?" disabled":""}>해 보기</button>`;}).join("")}</div>
+   <p class="dvnote">통근 중이 아니면 상황 탭의 장면을 열고 이어서 시작합니다. 다른 만남·놀이 창은 정리하고, 결과(포인트·체력·민폐)는 게임 그대로입니다. 한 통근의 만남 수에는 세지 않습니다. 맞수 셋은 유리한 눈치 순간으로 엽니다.${job?" · 지금 준비 중: "+MGT_LIST.find(r=>r[0]===job.k)[1]:""}</p>`;
+  el.onchange=e=>{if(e.target.dataset.mgtfirst){MGT.first=e.target.checked;tabs.mg(el);}};
+  el.onclick=e=>{const b=e.target.closest("button[data-mgt]");if(!b||b.disabled)return;close();mgtGo(b.dataset.mgt);};};
 const SP_OPT=[["auto","확률대로"],["force","반드시"],["off","안 나옴"]],SP_DRUNK=[["auto","확률대로 (퇴근길)"],["force","반드시"],["sit","반드시 (앉아서)"],["stand","반드시 (서서)"],["off","안 나옴"]];
 tabs.scene=el=>{
   if(!DEV.scene.press){DEV.scene.press=devPressFor(DEV.scene.week);devSave();}   // 압박 칸은 늘 숫자로 보인다. 5주차부터의 무작위 겹은 칸을 채울 때 뽑는다
