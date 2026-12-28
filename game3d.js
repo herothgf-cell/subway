@@ -1436,10 +1436,11 @@ function fbOverlay(g,time){const M=typeof fbMarks==="function"?fbMarks(g):[];if(
     ctx.save();ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(ax+sd*14+j,y);ctx.lineTo(ax-sd*12+j,y-20);ctx.lineTo(ax-sd*12+j,y+20);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.font="800 15px "+FONT;const w=ctx.measureText(m.nm).width+26;fbPill(ctx,m.nm,ax-sd*(w/2+24),y);ctx.restore();}}
 function stopMarkDraw(g,time){const m=typeof stopDoorMark==="function"?stopDoorMark(g):null;if(!m)return;   // v1.51 2026-12-28 내릴 문 (기획자 승인, 시안 stop_exit): 보이면 문 위에 "내릴 문", 화면 밖이면 특수 승객(fbOverlay)처럼 가장자리 화살표, 바로 뒤쪽이면 화면 아래 가운데
-  const wx=X(m.x),wz=HW-.05,q=proj(wx,2.05,wz),v=R.v.set(wx,1.5,wz).applyMatrix4(R.cam.matrixWorldInverse),j=Math.sin(time*6)*4,nm="내릴 문";
+  const wx=X(m.x),wz=HW-.05,q=proj(wx,1.5,wz),v=R.v.set(wx,1.5,wz).applyMatrix4(R.cam.matrixWorldInverse),j=Math.sin(time*6)*4,nm="내릴 문";
+  const P=g.pl,me=P.seat?{x:P.seat.x,y:P.seat.y}:P,dx=m.x-me.x,dy=m.y1-me.y,back=(dx*Math.cos(P.gaze)+dy*Math.sin(P.gaze))/(Math.hypot(dx,dy)||1)<-.5;   // 몸이 보는 쪽에서 120° 넘게 돌아 있으면 "뒤쪽" (카메라는 문 가까이 물러나 있어 카메라로는 옆으로 잡힌다)
   ctx.save();ctx.lineJoin="round";
-  if(v.z<0&&q&&q[0]>=40&&q[0]<=W-40){fbPill(ctx,nm,q[0],clamp(q[1],150,H-170)+j,16);ctx.restore();return;}   // 위 노선·게이지 판과 아래 손 칸에 가리지 않게 (fbOverlay와 같은 범위)
-  if(v.z>0&&Math.abs(Math.atan2(v.x,v.z))<1){const y=H-100+j;fbPill(ctx,nm+" · 뒤쪽",W/2,y,16);ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2-12,y+20);ctx.lineTo(W/2+12,y+20);ctx.lineTo(W/2,y+34);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();return;}   // 몸 뒤 ±57°: 시안처럼 아래 가운데에 "뒤쪽"과 아래 화살표
+  if(v.z<0&&q&&q[0]>=40&&q[0]<=W-40){fbPill(ctx,nm,q[0],clamp(q[1],265,H-170)+j,16);ctx.restore();return;}   // 문 창 높이(1.5m). 위의 안내 칸(#stopCue)·노선 판과 아래 손 칸에 가리지 않게
+  if(back){const y=H-100+j;fbPill(ctx,nm+" · 뒤쪽",W/2,y,16);ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2-12,y+20);ctx.lineTo(W/2+12,y+20);ctx.lineTo(W/2,y+34);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();return;}   // 시안처럼 아래 가운데에 "뒤쪽"과 아래 화살표
   const sd=v.x<0?-1:1,y=H*.4,ax=sd<0?30:W-30,jx=Math.sin(time*9)*5*sd;   // 그 밖: 그쪽 가장자리 (특수 승객 화살표 H*.49 줄보다 위)
   ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax+sd*14+jx,y);ctx.lineTo(ax-sd*12+jx,y-20);ctx.lineTo(ax-sd*12+jx,y+20);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.font="800 16px "+FONT;const w=ctx.measureText(nm).width+26;fbPill(ctx,nm,ax-sd*(w/2+24),y,16);ctx.restore();}
