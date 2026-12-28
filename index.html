@@ -3816,9 +3816,7 @@ function ynTick(g,s,dt){const Y=s.yn;if(!Y)return;const q=Y.q,p=s.p;   // 곁에
   if(!stkRunOk(g)||g.ending!=null){ynDrop(s);return;}   // 정차 중·급정거 예고 동안은 말을 쉬고, 다음 질문까지도 세지 않는다
   if(q){q.t+=dt;if(q.t>=q.T){Y.q=null;Y.tip=0;Y.cd=STICK.ynLate;say(p,"왜 대답이 없어!");p.bt=STICK.ynLate;sfx("tick");}return;}   // 늦음: 민폐 없음
   if((Y.cd-=dt)>0)return;
-  let T=Math.max(STICK.ynMin,STICK.ynT0-STICK.ynDec*Y.n);if(Y.n===0)T*=Y.f1||1;   // 07-9 처음 만났으면 첫 질문만 ×mgSlow
-  if(FB_ON&&bpRoom(g)<T)return;   // v1.51 08-24 다음 급정거 예고나 정차까지 대답할 시간(그 질문의 대답 시간 전부)이 남아 있을 때만 묻는다. 모자라면 쉬었다가 그 일이 지나간 뒤에
-  const e=Y.list[Y.i++%Y.list.length];if(Y.n===0)mgMark("loud");   // 첫 질문이 뜨면 "만났음"
+  const e=Y.list[Y.i++%Y.list.length];let T=Math.max(STICK.ynMin,STICK.ynT0-STICK.ynDec*Y.n);if(Y.n===0){T*=Y.f1||1;mgMark("loud");}   // 07-9 처음 만났으면 첫 질문만 ×mgSlow, 첫 질문이 뜨면 "만났음"
   Y.n++;Y.q={txt:e[0],a:e[1],t:0,T};p.bubble=null;sfx("tick");}
 function ynAsk(g){const s=g&&g.stick;return STICK_ON&&s&&s.k==="loud"&&s.att&&s.stage==="on"&&s.yn&&s.yn.q&&!g.pl.seat&&!mgWait(g,MG_R.stick)?s:null;}   // 지금 대답을 받는 질문 (07-34: 이때만 A·D가 걷기로 안 쓰임)
 function ynKey(g,code,rep){if(code!=="KeyA"&&code!=="KeyD"||!stickOn(g)||g.nap)return false;const s=ynAsk(g);if(!s)return false;if(!rep)ynPress(g,s,code);return true;}   // keydown: 새로 누른 것만 대답 (질문이 뜨기 전부터 누르고 있던 키의 되풀이는 삼킴)

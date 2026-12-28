@@ -680,7 +680,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(p.lie&&hn.stage<1){   // v1.51 특수 승객 시험판 3차: 좌석 세 칸에 누워 폰을 본다 (새 모델 없이 몸을 눕힘. 내릴 낌새가 보이면 일어나 앉는다)
       C.setSit(p3,false);T.stand(p3,time);for(const l of p3.legs)l.th.rotation.z=0;
       const lx=(p.lie.dir||1)*(s.side==="top"?1:-1);p3.root.rotation.set(0,0,lx*Math.PI/2);p3.root.position.set(0,.58,-.06);   // 발이 발치 칸 쪽
-      const ap=u.ap||(u.ap=actProps(u,p3));for(const n in ap)ap[n].visible=false;if(u.hid)for(const m of u.hid)m.visible=false;u.actOn=true;
+      const ap=u.ap||(u.ap=actProps(u,p3));for(const n in ap)ap[n].visible=false;if(u.hid)for(const m of u.hid)m.visible=false;u.actOn=true;u.actK=null;   // 2026-12-28 actK도 비워 다음 actSync가 행동 소품을 다시 정하게 (같은 프레임 앞의 actSync가 u.hid를 비웠는데 actOn만 켜 두면 "u.hid is not iterable")
       PUT(ap.phone,[0,.42,.3],[-.3,0,0]);C.reach(p3.arms[1],V(.06,.36,.28));C.reach(p3.arms[-1],V(-.06,.36,.28));p3.neck.rotation.set(.25,0,0);}
     if(p.slide&&p.slide.occ&&p.slide.occ!=="player"&&hn.stage<1&&hint(p.slide.occ).stage>=.5){const w=Math.pow(Math.max(0,Math.sin(time*1.6+p.ph)),3);p3.neck.rotation.y+=Math.sign(p.slide.x-s.x)*(s.side==="top"?1:-1)*.75*w;}   // v1.5 01-6: 끝자리로 옮겨 앉을 승객은 끝자리 쪽을 흘끗 본다
     u.lx=p.x;u.ly=p.y;if(u.gh>0){u.gh=0;ghost(u,0);}
