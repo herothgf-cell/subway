@@ -1925,6 +1925,7 @@ function dayTomorrow(d){const n=d+1;if(!run.sched||n>6)return "내일: 다음 �
   if(o.field)it.push("외근("+o.field.st+")");if(o.event)it.push("행사("+o.event.st+")");if(o.fc)it.push("☂ 비 예보");
   if(EVE_ON&&o.eve&&o.eve.k==="appt"&&eveShown(o.eve))it.push("저녁 약속("+o.eve.st+" "+o.eve.t+")");   // v1.51 05-7: 미리 잡힌 약속만
   if(EVE_ON&&stopShown(o.stop))it.push(stopTxt(o.stop));   // 05-7 들렀다 가기: 미리 나온 것만
+  if(EVE_ON&&run.stopNext&&!(n>=5||o.hol))it.push("출근 체력 +"+run.stopNext+"(들렀다 온 덕분)");   // 05-7: 짐을 들고 온 다음 날
   return "내일: "+DAYS[n]+" · "+(it.length?it.join(" · "):"평소대로");}
 function dayBundle(dI){const f=DAYRT.first&&DAYRT.first.wk===dI.wk&&DAYRT.first.day===dI.day?DAYRT.first:null,p=x=>x.label+" "+(x.total>=0?"+":"")+x.total+"P"+(x.plan[1]?" · 계획 "+x.plan[0]+"/"+x.plan[1]:"");   // 퇴근 정산: 오늘 하루 묶음
   return "오늘 하루: "+(f?p(f)+" → ":"")+p(dI);}
@@ -2005,6 +2006,8 @@ function makeDiary(fail){
   const chosen=uniq.slice(0,uniq.length>2&&DIARY[uniq[2].k].pr<=3?3:2).sort((a,b)=>log.indexOf(a)-log.indexOf(b));   // 고른 뒤에는 일어난 순서대로 적는다
   const nextOff=run.day<6&&isOffDay(run.day+1),ri=n=>g.route.indexOf(n),cx={nextOff,up:n=>DIARY_UP.has(n)||DIARY_UP.has(g.route[ri(n)+1]),stay:!!(g.pl.seat&&g.pl.seat.narrow&&g.pl.seat.narrow.asked)};   // 그날의 사정 (DIARY_IF)
   const lines=chosen.map(e=>diaryFill(diaryPick(e.k,DIARY[e.k].t,diaryOK(e,cx)),Object.assign({from,to,arch:"승객",who:"유모차·휠체어 승객",what:"유모차·휠체어"},e,e.arch?{arch:DIARY_ARCH[e.arch]||"승객"}:{})));
+  {const S=g.stop,W=S&&{shop:["장을 봤다","장바구니","장을 봐야 했는데","장을 못 봤다"],pharm:["약을 샀다","약봉투","약을 사야 했는데","약을 못 샀다"],parcel:["택배를 찾았다","택배 상자","택배를 찾아야 했는데","택배를 못 찾았다"]}[S.it];   // v1.51 05-7 들렀다 가기 한 줄 (g.stop은 EVE_ON에서만)
+    if(W)lines.push(S.got?S.st+"역에서 내려 "+W[0]+". "+W[1]+"를 들고 다음 열차를 탔다.":S.res==="nap"?"눈을 붙인 사이 "+S.st+"역을 지나쳐 "+W[3]+".":S.st+"역에서 "+W[2]+" 내리지 않고 그냥 왔다.");}
   const am=g.legKey==="am",mk=modKind(g.mod);
   const fd=g.fw||null,fk=fd&&(am?(typeof FLD_ON!=="undefined"&&FLD_ON&&!fd.un?"amKnown":fd.visit<=1?"amNew":fd.un?"am2":"amKnown"):fd.late?"pmLate":"pmEarly");   // v1.5 04 외근 통근. v1.51 05-8: 처음 가는 거래처여도 지나는 구간이 다 익숙하면 "와 본 구간"
   const lb=fd?(am?fd.st+" 외근":"현지 퇴근"):am?"출근":g.legKey==="we"&&run.appt?(run.appt.dir==="go"?"약속 가는 길":"귀갓길"):g.eve&&g.eve.k==="appt"?"저녁 약속":"퇴근",t0=g.clock0||CLOCK0[g.legKey]||CLOCK0.pm;   // 주말 약속 통근은 약속 시각 기준
@@ -7237,7 +7240,7 @@ function update(rdt){
       for(const q of g.ps)if(q.state==="standing"&&q.dest===g.st+1&&q.delay==null&&!q.elder&&!q.grp){
         dropSlot(q);let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-q.x)<Math.abs(d.cx-q.x))d=o;
         const h={x:d.cx+rand(-34,34),y:BY1-rand(4,34)};constrain(h);q.hx=h.x;q.hy=h.y;q.wt=99;q.cool=30;}
-      if(g.st+1<g.N&&XFER[g.route[g.st+1]]==="S"){toast("곧 "+g.route[g.st+1]+"역(환승). 문 앞에 서 있으면 하차 인파에 쓸려 내릴 수 있습니다.");
+      if(g.st+1<g.N&&XFER[g.route[g.st+1]]==="S"&&!(EVE_ON&&g.stop&&!g.stop.got&&!g.stop.res&&g.stop.i===g.st+1)){toast("곧 "+g.route[g.st+1]+"역(환승). 문 앞에 서 있으면 하차 인파에 쓸려 내릴 수 있습니다.");   // v1.51 05-7: 들르는 날 그 역에서는 쓸려 내림 대신 들르기라 이 알림 대신 안내 칸
         if(!pl.seat&&pl.y>AY1)say(pl,g.route[g.st+1]+"이다. 문 앞은 위험해.");}}
     if(g.t>=runT()){arrive();}
   }else{
