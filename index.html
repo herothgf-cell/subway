@@ -124,6 +124,7 @@ body.cband #toasts{top:auto;bottom:168px;flex-direction:column-reverse}   /* 선
 #napfx.dark em{opacity:.75}#napfx em small{font-size:11px;opacity:.8}
 #sndm{position:absolute;right:8px;bottom:58px;z-index:9;display:none;font:700 11px var(--font);color:#fff;background:rgba(20,24,28,.75);border-radius:6px;padding:3px 7px;pointer-events:none}#sndm i{display:inline-block;height:7px;background:#2fe07a;margin-left:5px;vertical-align:middle;border-radius:2px}   /* 2026-12-14 개발용: 지금 소리가 나고 있는지 (?dev=1) */
 #solb{position:absolute;inset:0;pointer-events:none;z-index:7}#solb i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .14s}#solb i:first-child{top:0}#solb i:last-child{bottom:0}#solb.on i{height:70px}   /* v1.5 01-4 눈치 순간 도입: 위아래 검은 띠 (영화 화면비) */
+body.fbrv #gl,body.fbrv #cv{filter:blur(6px) brightness(.7);transition:filter .18s}   /* v1.51 08-12 맞수 놀이 동안 뒤를 흐리고 어둡게 (body.fbrv는 FB_ON일 때만 붙음) */
 #napwake{position:absolute;left:50%;top:176px;transform:translateX(-50%);z-index:8;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s;background:rgba(20,24,28,.86);color:#fff;padding:14px 26px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}   /* 03-2 눈을 뜬 순간: "○○에서 잠들었는데… 벌써 △△" */
 #napwake.on{opacity:1}#napwake b{display:block;font-size:26px;font-weight:900;letter-spacing:-.3px}#napwake small{display:block;margin-top:5px;font-size:15px;font-weight:700;color:#cfd6dd}#napwake.miss b{color:#ff8a80}
 .stop.missed{color:#E5484D!important}.stop.missed i{background:#E5484D!important;border-color:#E5484D!important}.stop.missed em{background:#E5484D!important}
@@ -4765,6 +4766,44 @@ function stickDev(k){   // 개발용 패널 "지금 붙이기": 통근마다 한
    08-8~08-11 냄새: 범위 세 칸(102), 한 칸 반(51) 안 초당 -2.5·바깥 -1.5, 초록 안개·화면 가장자리·체력 밑 글(game3d.js·#fbSm), 둘레 서 있는 승객이 반걸음 물러남.
    08-19 1주차 승객 수 ×0.9 (crowdTarget). 08-23 큰 소리 승객에게 답한 뒤 내 말풍선 0.6초 */
 const FB={introT:2.7,skipT:.5,cardT:1.6,gap:.3,near:230,tier:.5,smR:102,smNear:51,smIn:2.5,smOut:1.5,smBack:16,w1Crowd:.9,nodT:.6,meetFx:false};   // meetFx: 소개 장면이 나온 만남에도 지금의 만남 연출(둘레 어두움·큰 "!"·카메라 당김)을 둘지 (false = 뺌. 일곱 유형의 작은 칸 만남은 그대로)
+/* v1.51 08-12~08-18 맞수 (FB_ON 안, 2026-12-24 기획자 승인 "모두 추천대로"): 눈치 순간에서 고르는 단계(앉기·물러서기)를 없애고, 도입 연출 뒤 놀이 이름 0.7초 → 미니게임.
+   놀이는 타이밍 바(지금 것 그대로) / 엉덩이 밀기(A·D 번갈아) / 먼저 움직이기("지금!"에 E) 가운데 무작위. 바로 앞에 나온 것은 빼고 뽑는다(통근이 바뀌어도). 튜토리얼 연습은 타이밍 바만.
+   어렵고 쉬운 것: 초록 너비(soGreenW)를 기준 너비로 나눈 배수 k(0.6~1.5)를 셋에 똑같이. 밀기는 맞수의 힘 ÷ k, 먼저 움직이기는 "깔끔" 시간 × k. 결과는 지금의 네 가지(soResolve의 zone)로 정한다.
+   물러서기는 도입 동안 S(또는 2). 그림은 game3d.js fbRvDraw(#fbcv), 나와 맞수의 얼굴 칸은 fbRvShot */
+const RV={nameT:.7,pushT:3.5,pushStep:.062,pushOpp:.25,pushClean:2,goMin:1,goMax:3,feintN:2,feintGap:.5,feintSep:.4,firstClean:.4,firstShove:.25,kLo:.6,kHi:1.5,last:"",pick:""};   // last: 바로 앞에 나온 놀이, pick: 개발용 패널에서 고른 놀이 ("" 무작위)
+const RV_NM={bar:"타이밍 바",push:"엉덩이 밀기",first:"먼저 움직이기"};
+const rvK=(g,so)=>clamp(soGreenW(g,so)/TUNE.soGreen,RV.kLo,RV.kHi);   // 08-16 유리할수록 크다 (눈짓·정면·성격·거리·스킬·피로가 모두 들어간 초록 너비)
+const rvOn=so=>FB_ON&&!!so&&!!so.mg;   // 놀이 이름이 뜬 뒤 (도입 동안은 아님)
+function rvBegin(g,so){   // 도입이 끝남 → 놀이 이름 (08-12). 튜토리얼 연습은 타이밍 바만 (08-18)
+  let m=so.tut?"bar":RV.pick;if(!m){const a=["bar","push","first"].filter(k=>k!==RV.last);m=a[Math.floor(Math.random()*a.length)];}
+  if(!so.tut)RV.last=m;so.mg=m;so.stage="name";so.nm=RV.nameT;so.armed=false;sfx("tick");}
+function rvGo(g,so){   // 놀이 이름이 끝남 → 놀이 시작
+  so.bt=.2;so.flash=.45;sfx("soGo");
+  if(so.mg==="bar"){so.stage="run";return;}   // 타이밍 바: 지금의 바늘 (soU·soJudge 그대로)
+  so.stage="play";so.pt=0;
+  if(so.mg==="push"){so.f=.5;so.pk=null;so.hit=-9;return;}
+  const go=RV.goMin+Math.random()*(RV.goMax-RV.goMin),n=Math.floor(Math.random()*(RV.feintN+1)),fe=[];   // 먼저 움직이기: "지금!"은 1~3초 뒤, 그 앞에 "움찔" 0~2번 ("지금!"과 0.5초 넘게, 서로 0.4초 넘게 떨어짐)
+  for(let i=0;i<n;i++){const lo=.3,hi=go-RV.feintGap;if(hi<=lo)break;for(let j=0;j<6;j++){const t=lo+Math.random()*(hi-lo);if(fe.every(x=>Math.abs(x-t)>=RV.feintSep)){fe.push(t);break;}}}
+  so.go=go;so.fe=fe.sort((a,b)=>a-b);so.fi=0;}
+function rvEnd(so,r){so.rvR=r;soResolve("press",r==="clean"?"green":r==="shove"?"late":r==="early"?"tooEarly":"miss");}   // 결과 네 가지는 지금 함수 그대로 (기록 이름도 그대로)
+function rvTick(g,so,rdt){   // 놀이 동안 (실제 시간)
+  so.pt+=rdt;const k=rvK(g,so);
+  if(so.mg==="push"){so.f=Math.max(0,so.f-RV.pushOpp/k*rdt);   // 맞수가 밀어낸다 (유리하면 약하게)
+    if(so.f<=0){rvEnd(so,"lost");return;}
+    if(so.pt>=RV.pushT){rvEnd(so,so.f>.5?"shove":"lost");return;}   // 시간이 다 되면 반을 넘었을 때 밀치고 앉음, 아니면 맞수가 앉음
+    so.bt=(so.bt||0)-rdt;if(so.bt<=0){sfx("beat");so.bt=.3;}return;}
+  if(so.mg==="first"){while(so.fi<so.fe.length&&so.pt>=so.fe[so.fi]){so.fi++;sfx("beat");}   // 움찔
+    if(!so.goT&&so.pt>=so.go){so.goT=1;sfx("soGo");}
+    if(so.pt>so.go+RV.firstClean*k+RV.firstShove)rvEnd(so,"lost");}}   // 늦으면 맞수가 앉음
+function rvPush(g,so,code){if(code===so.pk)return;so.pk=code;so.f=Math.min(1,so.f+RV.pushStep);so.hit=so.pt;sfx("tick");   // 같은 키를 연달아 누른 것은 세지 않음
+  if(so.f>=1)rvEnd(so,so.pt<=RV.pushClean?"clean":"shove");}
+function rvFirst(g,so){const d=so.pt-so.go,c=RV.firstClean*rvK(g,so);so.rvD=d;rvEnd(so,d<0?"early":d<=c?"clean":d<=c+RV.firstShove?"shove":"lost");}
+function rvKey(g,code,rep){   // keydown: 놀이 이름·놀이 동안의 A·D(밀기, 걷지 않음)와 E·Space·1(먼저 움직이기·타이밍 바). 도입 동안은 받지 않는다 (S·2 물러서기는 soResolve)
+  const so=g.so;if(!rvOn(so)||g.pl.seat)return false;const ad=code==="KeyA"||code==="KeyD",go=code==="KeyE"||code==="Space"||code==="Digit1"||code==="Numpad1";
+  if(!ad&&!go)return false;if(rep)return true;   // 누르고 있던 키의 되풀이는 삼킴 (도입에서 누르고 있던 키는 놀이가 받지 않음)
+  if(so.stage==="play"&&so.mg==="push"){if(ad)rvPush(g,so,code);return true;}
+  if(go&&(so.stage==="play"||so.stage==="run"))soResolve("press");
+  return true;}
 if(FB_ON)STICK.smR=FB.smR;   // 08-8 냄새가 닿는 범위 68 → 102 (세 칸). 숨 게이지·코 막기·걸어 나가기·물러서는 자리가 모두 이 값을 따른다
 const FB_T={   // 08-1·08-2 글 (06 문서의 이름과 미니게임 설명에서): n 이름(게임 안 이름표와 같게), s 무슨 일인지 한 줄, r 소개 장면의 두 줄 [키, 할 일], c 작은 칸의 "키: 할 일"
   backpack:{n:"백팩 승객",s:"큰 가방을 뒤로 메고 곁에 선다. 몸을 돌릴 때마다 가방이 온다",r:[["Space","누르고 있으면 숙여서 피함. 25초 버티면 +10P"],["벗어나기","자리에 앉거나 옆 칸으로"]],c:["Space","누르고 있기: 숙여서 피하기"]},
@@ -5852,6 +5891,8 @@ function tutSoGo(t,g){   // 09-2: 둘째 자리가 비고 내가 그 앞 가까�
   o.contend=s;o.ct=1;soStart(s,o,playerSlot()===s,"open");g.so.tut=true;}
 function tutSoTxt(t){const so=G.so;
   if(!so)return "자리가 비었습니다. 초록 원 안에서 E를 눌러 앉으세요.";
+  if(so.stage==="intro"&&FB_ON)return so.tMsg==="back"?`물러서면 자리를 내주는 대신 +${TUNE.soBackPts}P를 받습니다. 지친 날엔 그것도 좋은 수입니다. 연습이니 이번에는 그대로 미니게임을 해 보세요.`:"눈치 순간! 빈자리를 두고 맞수와 눈이 마주쳤습니다. 이때는 시간이 느려집니다. 곧 미니게임이 시작됩니다(지금 S를 누르면 물러서기).";   // v1.51 08-18 고르는 단계 없이 타이밍 바만
+  if(so.stage==="name")return "타이밍 바! 바늘이 왼쪽에서 출발합니다. 초록에 올 때 1(또는 E)을 누르세요.";
   if(so.stage==="intro")return "눈치 순간! 빈자리를 두고 맞수와 눈이 마주쳤습니다. 이때는 시간이 느려집니다.";
   if(so.stage==="choose")return so.tMsg==="back"?`물러서면 자리를 내주는 대신 +${TUNE.soBackPts}P를 받습니다. 지친 날엔 그것도 좋은 수입니다. 이번에는 1(또는 E)로 앉아 보세요.`:`앉을까, 물러설까? 화면 아래 띠에서 1(또는 E) 앉기, 2(또는 S) 물러서기. 실제로는 ${TUNE.soChoose}초 안에 골라야 하지만 지금은 기다립니다.`;
   const m={early:"조금 일렀습니다. 실제라면 밀치고 앉아 민폐가 오릅니다. 다시!",late:"조금 늦었습니다. 실제라면 밀치고 앉아 민폐가 오릅니다. 다시!",tooEarly:"너무 일렀습니다. 실제라면 부딪혀 못 앉고 민폐가 오릅니다. 다시!",miss:"놓쳤습니다. 실제라면 맞수가 먼저 앉습니다. 다시!"}[so.tMsg];
@@ -6299,6 +6340,7 @@ function soJudge(u,w,c=SO_C){const z=soZones(w,c);return u<z.e0?"tooEarly":u<z.g
 const soU=so=>Math.min(1,so.u0+so.t/so.T);
 function soPhase(so){if(!so)return {n:0,f:1,t:0};   // 2026-12-14 두 단계(기획자 의견: 고를 시간을 주고, 앉기를 누르면 그때 타이밍): 도입 1 카메라, 2 눈 마주침, 3 정적 → 고르기(3과 같은 그림) → 4 준비 → 0 바늘
   if(so.stage==="choose")return {n:3,f:1,t:0,choose:true};
+  if(so.stage==="name"||so.stage==="play")return {n:3,f:1,t:0};   // v1.51 08-12 놀이 이름·엉덩이 밀기·먼저 움직이기: 3D의 맞수는 정적(서로 보는 채)의 몸짓
   if(so.stage==="ready"){const T=so.rdT||1;return {n:4,f:clamp(1-so.rd/T,0,1),t:T-so.rd};}
   if(so.stage!=="intro")return {n:0,f:1,t:0};
   const el=so.introT-so.intro,P=so.ph;let a=0;for(let i=0;i<3;i++){if(el<a+P[i]||i===2)return {n:i+1,f:P[i]>0?clamp((el-a)/P[i],0,1):1,t:el-a};a+=P[i];}}
@@ -6307,7 +6349,8 @@ function soStart(s,o,front,kind){const g=G,xf=sk("xfer")>=2&&g.phase==="dwell"&&
   const T=TUNE.soGauge*(o.per==="bold"||desperate(o)?TUNE.soBoldFast:o.per==="shy"||o.per==="kind"?TUNE.soShySlow:1)*(1+TUNE.soSelfT*soSelf(o).t)*(1+TUNE.soRollT*(Math.random()*2-1));   // 2026-12-14: 소심한 상대는 조금 느리고, 승객마다 타고난 빠르기가 다르고, 그때그때 또 다르다
   const ph0=[TUNE.soIntroCam,TUNE.soIntroEye,TUNE.soIntroHold],full=ph0.reduce((a,b)=>a+b,0),pk=(g.soN||0)>=1&&full>0?Math.min(1,TUNE.soIntro2/full):1,ph=ph0.map(v=>v*pk),it=full*pk;   // 2026-12-14 두 번째 플레이 의견(눈 마주침과 게이지 시작 사이가 너무 빠르다): 도입을 네 박자로 나눈다. 같은 통근의 두 번째부터는 같은 비율로 짧게
   g.so={s,opp:o,t:0,look:0,xf,front,kind,T,intro:it,introT:it,ph,pn:1,stage:"intro",flash:0,u0:Math.random()*.05,cr:Math.random(),dd:hyp(o.x-s.fx,o.y-s.fy)-hyp(g.pl.x-s.fx,g.pl.y-s.fy)};   // 바늘의 시작을 매번 조금씩 달리하고, 초록 자리도 매번 다르다(soC)
-  g.soN=(g.soN||0)+1;g.soRes=null;sfx("soIn");}   // 2026-12-14: 긴장을 올리는 소리와 눈 마주침
+  g.soN=(g.soN||0)+1;g.soRes=null;sfx("soIn");   // 2026-12-14: 긴장을 올리는 소리와 눈 마주침
+  if(FB_ON&&g.fbCur&&!g.fbCur.intro){g.fbCur=null;g.fbGap=FB.gap;}}   // v1.51 08 알림의 작은 칸이 떠 있으면 닫는다 (맞수 얼굴 칸과 같은 자리. 다음 알림은 눈치 순간이 끝날 때까지 기다림)
 function soMaybe(s,mine){
   const g=G,P=g.pl;if(!TUNE.soOn||g.tut||g.so||P.seat||g.melt>0||g.ending!=null||spSeat(s)||(g.soCd||0)>0||s.soDone===g.st)return;   // 2026-12-10: 눈치 순간 사이 최소 간격, 같은 자리는 같은 구간에서 한 번
   const me=mine===s||meChal(s)||canReach(s,true);if(!me)return;
@@ -6334,7 +6377,9 @@ function soTick(rdt,dt){
   const beat=iv=>{so.bt=(so.bt||0)-rdt;if(so.bt<=0){sfx("beat");so.bt=iv;}};
   if(so.stage==="intro"){so.intro-=rdt;const ph=soPhase(so);if(ph.n!==so.pn){so.pn=ph.n;if(ph.n===2)sfx("soEye");if(ph.n===3)so.bt=.15;}   // 도입: 눈이 마주치면 "팅", 정적에는 박동만
     if(ph.n>=3)beat(.6);
-    if(!(so.intro>0)){so.intro=0;so.stage="choose";so.ch=so.chT=TUNE.soChoose;sfx("tick");}}   // 고르는 단계로: 앉기 / 물러서기
+    if(!(so.intro>0)){so.intro=0;if(FB_ON)rvBegin(g,so);else{so.stage="choose";so.ch=so.chT=TUNE.soChoose;sfx("tick");}}}   // 고르는 단계로: 앉기 / 물러서기 (v1.51 08-12: 고르는 단계 없이 놀이 이름으로)
+  else if(so.stage==="name"){so.nm-=rdt;soArm(so);beat(.5);if(so.nm<=0)rvGo(g,so);}   // v1.51 08-12 놀이 이름 0.7초 (타이밍 바는 그동안 게이지가 흐리게 보여 지금의 준비 몫을 함)
+  else if(so.stage==="play"){rvTick(g,so,rdt);if(g.so!==so)return;}   // v1.51 08-14·08-15 엉덩이 밀기·먼저 움직이기
   else if(so.stage==="choose"){if(!so.tut)so.ch-=rdt;beat(.6);if(so.ch<=0){soResolve("hesi");return;}}   // 안 고르면 머뭇거린 것 (09-2 튜토리얼 연습은 시간 제한 없이 기다린다)
   else if(so.stage==="ready"){so.rd-=rdt;soArm(so);beat(.5);if(so.rd<=0){so.stage="run";so.flash=.45;so.bt=.2;sfx("soGo");}}   // 준비 끝: 신호와 함께 바늘 출발
   else{soArm(so);so.t+=rdt;beat(.42-.26*soU(so));}   // 바늘이 가는 동안 빨라지는 박동
@@ -6344,8 +6389,9 @@ function soTick(rdt,dt){
 }
 function soResolve(ch,zone){   // ch: "press"(E·1, zone은 시뮬레이션 봇이 정할 때만) · "back"(S·2) · "away"(떠남)
   const g=G,so=g.so;if(!so)return;
+  if(ch==="press"&&!zone&&rvOn(so)&&so.stage!=="run"){if(so.stage==="play"&&so.mg==="first")rvFirst(g,so);return;}   // v1.51 08-15 먼저 움직이기의 E. 놀이 이름 동안과 엉덩이 밀기는 받지 않는다
   if(ch==="press"&&!zone){if(so.stage==="intro"||so.stage==="ready")return;if(so.stage==="choose"){so.stage="ready";so.rd=so.rdT=TUNE.soIntroReady;so.armed=false;sfx("tick");return;}if(!so.armed)return;}   // 도입·준비 중 E는 받지 않는다. 고르는 단계의 E는 "앉기": 준비로. 바늘은 고른 키를 뗀 뒤에 누른 것만
-  if(ch==="back"&&so.stage!=="choose")return;   // 물러서기는 고르는 단계에서만 (앉기로 정한 뒤에는 받지 않는다)
+  if(ch==="back"&&so.stage!==(FB_ON?"intro":"choose"))return;   // 물러서기는 고르는 단계에서만 (앉기로 정한 뒤에는 받지 않는다). v1.51 08-17: 도입 동안 S(또는 2), 놀이가 시작되면 받지 않는다
   if(so.tut){   // v1.5 09-2 튜토리얼 연습: 물러서기는 알려 주고 다시 고르게, 초록이 아니면 바늘이 다시 돈다. 머뭇거림·떠남은 없다. 벌(민폐)은 없다
     if(ch==="back"){so.tMsg="back";sfx("tick");return;}
     if(ch!=="press")return;
@@ -6388,10 +6434,12 @@ function yieldGoTick(dt){
 }
 function yieldSide(dir){const g=G,y=g.yieldGo,P=g.pl;if(!y||P.seat)return;const s=y.s;P.x=s.fx+dir*30;P.y=s.fy;constrain(P);P.vx=0;P.face=dir>0?Math.PI:0;sfx("tick");}   // 양보한 자리 옆 어느 쪽에 설지
 let soLast="";
+const soWho=so=>{const al=ARCH[so.opp.arch];return [(al&&al.label)||"승객",(so.kind==="approach"?"같은 빈자리로":"자리가 비었다")+" · "+(so.front?"내가 정면 칸":"옆에서 도전")+(so.dd>=8?" · 내가 더 가까움":so.dd<=-8?" · 상대가 더 가까움":"")];};   // 맞수 이름과 그 순간의 사정 (v1.51 08 맞수 그림도 씀)
 function soUI(g){   // 눈치 순간 표시 (2026-12-10 타이밍): 가로 게이지(너무 이름·이름·초록·늦음·놓침)와 바늘. 결과는 잠깐 글자로
   const so=g.so;let h="";
-  if(so){const gw=soGreenW(g,so),z=soZones(gw,soC(so,gw)),u=soU(so),pc=v=>(clamp(v,0,1)*100).toFixed(1)+"%",seg=(c,a,b)=>`<i class="${c}" style="left:${pc(a)};width:${pc(Math.max(0,b-a))}"></i>`;
-    const al=ARCH[so.opp.arch],who=(al&&al.label)||"승객",why=(so.kind==="approach"?"같은 빈자리로":"자리가 비었다")+" · "+(so.front?"내가 정면 칸":"옆에서 도전")+(so.dd>=8?" · 내가 더 가까움":so.dd<=-8?" · 상대가 더 가까움":"");
+  if(so&&FB_ON){}   // v1.51 08-12 맞수: 도입·놀이는 game3d.js fbRvDraw가 그린다 (이 띠는 결과 글만)
+  else if(so){const gw=soGreenW(g,so),z=soZones(gw,soC(so,gw)),u=soU(so),pc=v=>(clamp(v,0,1)*100).toFixed(1)+"%",seg=(c,a,b)=>`<i class="${c}" style="left:${pc(a)};width:${pc(Math.max(0,b-a))}"></i>`;
+    const [who,why]=soWho(so);
     const st=so.stage,segs=z=>`${seg("z0",0,z.e0)}${seg("z1",z.e0,z.gs)}${seg("z2",z.gs,z.ge)}${seg("z1",z.ge,z.l1)}${seg("z3",z.l1,1)}`;
     const gz=st==="choose"?`<span class="pvw"><small>이번 초록</small><span class="gz pv" style="width:${TUNE.soPrevW}px">${segs(z)}</span></span>`:`<span class="gz${st==="intro"?" hid":st==="ready"?" dim":so.flash>0?" go":""}">${segs(z)}<i class="nd" style="left:${pc(u)}"></i></span>`;   // 고르는 단계: 이번 초록을 작게 미리 (눈짓을 하면 넓어지는 것이 보인다)
     h=`<span class="t">눈치</span><span class="vs"><b>vs ${who}</b><small>${why}${st==="choose"?" · 앉을까, 물러설까?":st==="ready"?" · 준비":""}${so.tut?" · 연습":""}</small></span>${gz}${cbHtml(choiceOpts(g))}${st==="choose"&&!so.tut?`<span class="bar"><i style="width:${(clamp(so.ch/so.chT,0,1)*100).toFixed(1)}%"></i></span>`:""}`;}
@@ -6403,6 +6451,7 @@ function soUI(g){   // 눈치 순간 표시 (2026-12-10 타이밍): 가로 게�
    3D 둘러보기로 마우스가 잠겨 있으면 번호 키만 받는다(잠금을 풀었다 다시 걸면 시점이 튀고 둘러보기가 끊긴다). 예전 키(E·Q·S)도 그대로 받는다 */
 function choiceOpts(g){   // 지금 떠 있는 띠의 선택지. 띠가 없으면 null, 띠는 있는데 고를 수 없으면 []
   if(!g)return null;const P=g.pl;
+  if(g.so&&FB_ON){const so=g.so,st=so.stage;if(st==="intro")return [{t:"앉기",off:1},{t:"물러서기",k:"S",fn:()=>soResolve("back")}];if(st==="name"||st==="play"&&so.mg==="push")return [];if(st==="play")return [{t:"먼저 앉기",k:"E",fn:()=>soResolve("press")}];}   // v1.51 08-12 맞수 (띠는 그리지 않고 번호 키만): 도입 동안 2 물러서기, 먼저 움직이기는 1도 E처럼
   if(g.so){const st=g.so.stage;if(st==="intro"||st==="choose")return [{t:"앉기",k:"E",off:st==="intro",fn:()=>soResolve("press")},{t:"물러서기",k:"S",off:st==="intro",fn:()=>soResolve("back")}];return [{t:"앉기 (초록에서)",k:TRIAL_ON?"E 또는 Space":"E",fn:()=>soResolve("press")}];}   // 2026-12-14: 도입 중에는 흐리게, 고르는 단계에서 앉기·물러서기, 앉기로 정한 뒤에는 바늘 누르기만   // 2026-12-10 타이밍: E·1 앉기, S·2 물러서기
   if(g.se){const se=g.se,o=SE_TXT[se.k];if(se.wait>0)return [];
     const out=[{t:o.end,fn:()=>seResolve(null)},{t:o.say,k:"Q",fn:()=>seResolve("say")}];
@@ -7136,6 +7185,7 @@ function update(rdt){
       const hr=handRule(g,pl,ok||grip,!!pl.phoneOn);if(pl.phoneOn&&!hr.phone&&!(pl.sip>0))pl.phoneOn=false;   // 2026-12-15 기획자 의견: 서 있을 때 휴대폰은 R을 누를 때마다 켜고 끈다. 서류 가방 날 손잡이를 나중에 잡으면 휴대폰을 넣는다(꺼짐)
       pl.brace=ok&&hr.hold;pl.grip=grip&&hr.hold;pl.phone=hr.phone;}   // 휴대용 손잡이 (10): 손잡이가 없는 곳에서 절반 효과. 손이 모자라면 손잡이나 휴대폰 중 하나가 꺼진다 (20)
     let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iy=(keys.KeyS?1:0)-(keys.KeyW?1:0);
+    if(FB_ON&&rvOn(g.so))ix=0;   // v1.51 08-14 맞수 놀이 동안 A·D로 걷지 않음 (W·S는 그대로: 걸어서 떠나면 지금처럼 "away")
     if(STICK_ON&&ynAsk(g))ix=0;   // v1.51 2026-12-24 07-34 큰 소리 승객의 질문이 떠 있는 동안만 A·D로 걷지 않음 (W·S는 그대로. 질문이 뜨기 전부터 누르고 있던 키도 그동안은 멈추고, 끝나면 바로 다시 걸음)
     if(view==="q"){const fw=-iy,rt=ix,gc=Math.cos(pl.gaze),gs=Math.sin(pl.gaze);ix=gc*fw-gs*rt;iy=gs*fw+gc*rt;if(Math.abs(ix)<1e-6)ix=0;if(Math.abs(iy)<1e-6)iy=0;}   // 3D: W는 시선 방향으로
     if(pl.brace||pl.grip||g.soWalk||brInNow(g)||brMashNow(g)||balNow(g)||stainPinNow(g))ix=iy=0;   // v1.51 시험판 6차: 싸움에 휘말린 3초는 조작 불가. 말리기 창(번갈아 누르기)이 떠 있는 동안도 제자리
@@ -7855,7 +7905,8 @@ function toast(t,c,ms){   // ms: 떠 있는 시간 (기본 2.6초). 처음 안�
 function hud(){
   if(mode!=="play"){for(const id of["sa","se","so","stkG"]){const el=$(id);if(el&&el.style.display!=="none"){el.style.display="none";el.dataset.v="";}}seLast=soLast="";if(STICK_ON)stkGLast="";}   // 2026-12-10 오류 수정: 앉은 채 도착하면 "앉아서" 표시가 정산 화면 위에 남았다
   const g=G;if(!g)return;
-  {const lb=mode==="play"&&!!g.so&&(g.so.stage==="intro"||g.so.stage==="choose")&&!g.pl.seat,el=$("solb");if(el&&el.classList.contains("on")!==lb)el.classList.toggle("on",lb);}   // v1.5 01-4 눈치 순간 도입의 검은 띠
+  {const lb=mode==="play"&&!!g.so&&(FB_ON||g.so.stage==="intro"||g.so.stage==="choose")&&!g.pl.seat,el=$("solb");if(el&&el.classList.contains("on")!==lb)el.classList.toggle("on",lb);}   // v1.5 01-4 눈치 순간 도입의 검은 띠 (v1.51 08-12 맞수: 놀이 동안에도)
+  if(FB_ON){const on=mode==="play"&&!paused&&rvOn(g.so)&&!g.pl.seat;if(document.body.classList.contains("fbrv")!==on)document.body.classList.toggle("fbrv",on);}   // v1.51 08-12 놀이 이름·놀이 동안 뒤의 3D·2D 그림을 흐리고 어둡게 (얼굴 칸과 놀이 창은 #fbcv)
   if(DEBUG){const el=$("sndm"),on=mode==="play"&&!!g.nap;if(on){const db=sndLevel(),w=Math.round(clamp((db+70)/60,0,1)*70),C=NAP_SPEECH;el.innerHTML="소리 "+(db<-98?"없음":Math.round(db)+"dB")+"<i style=\"width:"+w+"px\"></i> · 말 "+C.start+"/"+C.asked;}if(el.style.display!==(on?"block":"none"))el.style.display=on?"block":"none";}   // 개발용 소리 크기 표시 (눈 붙인 동안)
   carHud(g);if(g.napRev&&mode==="play")napRevTick(g);else{const nw=$("napwake");if(nw&&nw.classList.contains("on"))nw.classList.remove("on");}   // v1.5 03-2 눈을 뜬 순간의 연출 (통근이 끝나면 지운다)   // v1.5 07-5 열차 안의 내 위치
   {const on=mode==="play"&&!!choiceOpts(g);if(document.body.classList.contains("cband")!==on)document.body.classList.toggle("cband",on);}   // 선택 띠가 떠 있는 동안 알림을 위로
@@ -8226,11 +8277,11 @@ function showPlanner(){   // 통근 전: 후보 5개 중 0~3개를 오늘의 계
 /* ========== 가이드 (개선점: 가이드 버튼). 화면에 표시하지 않는 규칙(자리 등급 등)은 여기에서만 알려 준다 ==========
    v1.5 09-9 (2026-12-15): "눈치 순간과 맞수"·"외근" 항목, 조작에 선택 띠·눈치 순간·연결문·눈 뜨기. 수치가 든 항목은 함수로 두어 지금 조정값을 읽는다. 처음 안내(09-6·09-7)의 글도 "칸 옮기기"·"앉아 있을 때"에 */
 const GUIDE=[
- ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 "+(TRIAL_ON?"Shift":"Shift·Space")+"로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, V는 1인칭 / 어깨 너머 시점(서 있을 때, 슬롯에 기억), Esc는 일시정지. 화면 아래 선택 띠(눈치 순간·앉아서 할 일·옆자리 사건·양보)는 번호 키 1~9로 고른다(마우스 커서가 보이면 클릭도). 눈치 순간에는 1(또는 E) 앉기 · 2(또는 S) 물러서기, 앉기를 골랐으면 바늘이 초록에 올 때 1(또는 E). 객차 양 끝 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다. 눈을 붙인 동안은 E(또는 Space)로 눈을 뜬다. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). "+(EXC_ON?"처음 탈락한 뒤에 얻는 “잠시만요”는 Q로 쓰고(만원인 날은 얻기 전에도)":"스킬 “잠시만요”를 찍었으면 Q로 쓰고")+", 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
+ ["조작","WASD 이동, 마우스로 둘러보기(화면 클릭). 보고 있는 승객을 F로 찜하고, E로 앉기·일어서기·양보. 마우스 오른쪽 버튼(누르고 있는 동안)이나 "+(TRIAL_ON?"Shift":"Shift·Space")+"로 손잡이를 잡고, Tab으로 계획표를 접고 편다. M은 안내방송 끄기, V는 1인칭 / 어깨 너머 시점(서 있을 때, 슬롯에 기억), Esc는 일시정지. 화면 아래 선택 띠(눈치 순간·앉아서 할 일·옆자리 사건·양보)는 번호 키 1~9로 고른다(마우스 커서가 보이면 클릭도). "+(FB_ON?"눈치 순간에는 도입 동안 S(또는 2)로 물러설 수 있고, 그 뒤 미니게임이 하나 뜬다(타이밍 바는 초록에서 E, 엉덩이 밀기는 A·D 번갈아, 먼저 움직이기는 “지금!”에 E). ":"눈치 순간에는 1(또는 E) 앉기 · 2(또는 S) 물러서기, 앉기를 골랐으면 바늘이 초록에 올 때 1(또는 E). ")+"객차 양 끝 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다. 눈을 붙인 동안은 E(또는 Space)로 눈을 뜬다. 앉아 있는 동안은 시간이 빨리 가고, 휠이나 −/= 키로 배속(×1~×8)을 고른다. 앉아 있을 때 X를 누르면 도착까지 건너뛴다(양보할 일이 생기면 멈춘다). "+(EXC_ON?"처음 탈락한 뒤에 얻는 “잠시만요”는 Q로 쓰고(만원인 날은 얻기 전에도)":"스킬 “잠시만요”를 찍었으면 Q로 쓰고")+", 화면 왼쪽 아래 스킬 칸에서 다시 쓸 수 있을 때까지 남은 시간이 보인다. 커피(C)·백팩(T)을 챙긴 날은 그 옆에 칸이 생기고, 다 마신 커피와 앞으로 멘 백팩이 그 칸에 보인다. F2로 지금 화면을 찍어 표시하고 저장할 수 있다(오류 제보용)."],
  ["곧 내릴 사람 읽기","앉은 승객은 내리기 전에 몸짓(낌새)을 보인다. 짐을 챙기거나 휴대폰을 넣는 식이다. 낌새가 보이기 전에 찜해 두고 그 자리에 앉으면 '계획대로', 끝자리를 계획대로 앉으면 '완벽한 계획대로'. 페이크 동작에 속지 말 것. 오래 빤히 보면 눈이 마주쳐 민폐가 오른다."],
  ["자리마다 다르다","끝자리(칸막이 옆 양 끝)는 앉아 있을 때 회복이 가장 좋지만, 비면 모두가 노려서 경쟁이 가장 세다. 넓게 앉은 승객 옆의 좁은 자리는 회복이 절반이다. 임산부 배려석(분홍)에 앉으면 시선이 따갑고 민폐가 오른다. 객차 양 끝의 노약자석(주황)은 민폐가 더 빨리 오르고 어르신이 타면 바로 비켜야 한다. 대신 노약자석 앞은 덜 붐벼 손잡이를 잡고 쉬어 가기 좋다. 나머지는 보통 자리."],
  ["자리 잡는 법","마우스로 시선을 돌려 앉은 승객의 몸짓을 본다. 휴대폰을 넣거나 가방을 끌어안으면 곧 내린다. 보고 있는 승객에게 F를 누르면 그 자리를 찜한다. 앞자리 사람이 일어나면 A/D로 몸을 90도 돌려 길을 터 준다. 빈자리가 나면 E로 앉는다. 자리마다 앞사람 말고도 그 자리를 노리는 맞수가 있어, 빈자리를 두고 겨루면 눈치 순간이 뜬다(아래 “눈치 순간과 맞수”). 앉은 채 A/D로 옆 빈자리로 옮겨 앉을 수 있다."],
- ["눈치 순간과 맞수",()=>"맞수: 자리마다 앞사람 말고도 그 자리를 노리는 사람이 한 명 있다. 대개 좌석 사이 고리 아래(사이 칸)에 선 사람이고, 끝자리는 문 옆 기둥에 선 사람이다. 정면에 서면 유리할 뿐 독차지는 아니다. 서 있는 사람이 몸과 발끝을 어느 자리 쪽으로 두고 그 자리를 힐끗거리거나 가방을 끌어안으면 그 자리를 노리는 낌새다. 성격은 글자로 나오지 않고 자세로만 보인다(뻔뻔하면 빠르고 시선에 둔하며, 소심하면 느리다). 눈치 순간: 빈자리가 날 때나 빈자리에 봇과 함께 다가갈 때 시간이 느려지고 맞수와 눈이 마주친다. 그다음 화면 아래 띠에서 "+TUNE.soChoose+"초 안에 1(E) 앉기 또는 2(S) 물러서기를 고른다. 안 고르면 머뭇거리는 사이 맞수가 앉는다(벌은 없다). 물러서면 +"+TUNE.soBackPts+"P. 앉기를 고르면 바늘이 한 번 지나가고, 초록에서 1(E"+(TRIAL_ON?" 또는 Space":"")+")을 누르면 깔끔하게 앉는다. 조금 이르거나 늦으면 밀치고 앉아 민폐 +"+TUNE.soGrabNuis+"(지친 사람·어르신이 상대면 ×"+TUNE.soGrabNuisK+"), 너무 이르면 부딪혀 못 앉고 민폐 +"+TUNE.soEarlyNuis+", 끝까지 늦으면 맞수가 앉는다. 초록은 정면 칸·찜·소심한 상대·눈짓 준비(미리 맞수를 쳐다보기)·스킬로 넓어지고, 사이 칸에서 도전·뻔뻔한 상대·피로로 좁아진다. 바늘 빠르기는 상대마다, 그때마다 조금씩 다르다. 첫 출근 튜토리얼에서 탈락 걱정 없이 연습한다."],
+ ["눈치 순간과 맞수",()=>"맞수: 자리마다 앞사람 말고도 그 자리를 노리는 사람이 한 명 있다. 대개 좌석 사이 고리 아래(사이 칸)에 선 사람이고, 끝자리는 문 옆 기둥에 선 사람이다. 정면에 서면 유리할 뿐 독차지는 아니다. 서 있는 사람이 몸과 발끝을 어느 자리 쪽으로 두고 그 자리를 힐끗거리거나 가방을 끌어안으면 그 자리를 노리는 낌새다. 성격은 글자로 나오지 않고 자세로만 보인다(뻔뻔하면 빠르고 시선에 둔하며, 소심하면 느리다). 눈치 순간: 빈자리가 날 때나 빈자리에 봇과 함께 다가갈 때 시간이 느려지고 맞수와 눈이 마주친다. "+(FB_ON?"도입 동안 S(또는 2)를 누르면 물러선다(+"+TUNE.soBackPts+"P, 맞수가 앉는다). 도입이 끝나면 미니게임 셋 가운데 하나가 뜬다(바로 앞과 같은 것은 안 나옴). 타이밍 바: 바늘이 한 번 지나가고, 초록에서 1(E 또는 Space)을 누르면 깔끔하게 앉는다. 조금 이르거나 늦으면 밀치고 앉아 민폐 +"+TUNE.soGrabNuis+", 너무 이르면 부딪혀 못 앉고 민폐 +"+TUNE.soEarlyNuis+", 끝까지 늦으면 맞수가 앉는다. 엉덩이 밀기: A와 D를 번갈아 눌러 "+RV.pushT+"초 안에 막대를 끝까지 밀면 앉는다("+RV.pushClean+"초 안이면 깔끔, 더 걸리면 밀치고 앉음). 시간이 다 되면 반을 넘겼을 때만 밀치고 앉고, 끝까지 밀리면 맞수가 앉는다. 먼저 움직이기: “지금!”이 뜨면 E(또는 Space). "+RV.firstClean+"초 안이면 깔끔, 조금 늦으면 밀치고 앉음, 더 늦으면 맞수가 앉는다. 맞수의 “움찔”에 속아 먼저 누르면 너무 이른 것(민폐 +"+TUNE.soEarlyNuis+"). 지친 사람·어르신을 밀치면 민폐 ×"+TUNE.soGrabNuisK+". 정면 칸·찜·소심한 상대·눈짓 준비(미리 맞수를 쳐다보기)·스킬로 유리해지면 초록이 넓고, 맞수가 덜 세게 밀고, “지금!” 뒤 깔끔한 시간이 길다. 사이 칸에서 도전·뻔뻔한 상대·피로면 그 반대. ":"그다음 화면 아래 띠에서 "+TUNE.soChoose+"초 안에 1(E) 앉기 또는 2(S) 물러서기를 고른다. 안 고르면 머뭇거리는 사이 맞수가 앉는다(벌은 없다). 물러서면 +"+TUNE.soBackPts+"P. 앉기를 고르면 바늘이 한 번 지나가고, 초록에서 1(E"+(TRIAL_ON?" 또는 Space":"")+")을 누르면 깔끔하게 앉는다. 조금 이르거나 늦으면 밀치고 앉아 민폐 +"+TUNE.soGrabNuis+"(지친 사람·어르신이 상대면 ×"+TUNE.soGrabNuisK+"), 너무 이르면 부딪혀 못 앉고 민폐 +"+TUNE.soEarlyNuis+", 끝까지 늦으면 맞수가 앉는다. 초록은 정면 칸·찜·소심한 상대·눈짓 준비(미리 맞수를 쳐다보기)·스킬로 넓어지고, 사이 칸에서 도전·뻔뻔한 상대·피로로 좁아진다. ")+"바늘 빠르기는 상대마다, 그때마다 조금씩 다르다. 첫 출근 튜토리얼에서 탈락 걱정 없이 연습한다."],
  ["서 있을 때","출입문 옆 칸막이에 기대 서면 덜 지친다. 다만 그 자리는 내리는 사람이 지나는 곳이라 환승역에서 쓸려 내리기 쉽다. 손잡이는 좌석 앞 손잡이 줄과 출입문 양옆 기둥에서만 잡을 수 있고, 잡을 수 있는 곳은 바닥에 옅은 초록으로 보인다(Esc 화면의 설정에서 끈다). 좌석 앞 고리를 다른 승객들이 모두 쥐고 있으면 잡을 수 없으니 빈 고리 아래나 기둥으로 간다(설정 “다른 승객이 쥔 손잡이는 못 잡음”, 기본 켬). 급정거 경고가 뜨면 손잡이를 잡을 것. 화면 위 노선도의 열차 표지가 노랗게 바뀌면 곧 역에 서며 흔들린다. 손은 두 개다: 화면 왼쪽 아래에 왼손·오른손에 쥔 것이 보인다. 서류 가방은 왼손을 늘 차지해서, 그날은 손잡이를 잡은 채 휴대폰을 보면(R) 손잡이를 놓고, 휴대폰을 보다가 손잡이를 잡으면 휴대폰을 넣는다."],
  ["앉아 있을 때",()=>"앉으면 화면 아래 띠에서 번호로 할 일을 한 번 고른다(고르기 전에는 둘러보기, 고르면 일어설 때까지 그대로. 같은 역 구간에서 다시 앉아도 그대로, 다음 역을 지나 앉으면 새로 고른다): 1 둘러보기(주변을 보며 다음 자리를 준비) · 2 휴대폰 보기(미리 일하기: 업무 메일을 "+TUNE.workSt+"정거장쯤 붙잡고 있으면 끝나 출근길이면 오늘 회사 카드 +1장, 퇴근길이면 다음 출근 여유 +1대. 하는 동안 회복이 절반이고 주변이 잘 안 보이며 양보할 일도 늦게 알아챈다. 옆 사람이 내 화면을 흘끗거리기도 한다) · 3 눈 붙이기(한 통근에 한 번, 내릴 역까지 2정거장 이상 남았을 때. 눈을 감고 귀로 읽는다: 화면이 어두워진 채 시간이 고르지 않게 흐르고 체력이 빨리 돌아온다. 얕게 자다 깊게 자다 해서 얼마나 잤는지 알 수 없고, 깊은 잠에서는 소리도 먹먹하다. 끊겨 들리는 방송·흐릿한 자막·눈꺼풀 너머 밝기·정차의 덜컹으로 짐작해 E(또는 Space)로 눈을 뜬다. 깊은 잠 한가운데에서는 바로 떠지지 않는다. 눈을 떴을 때 이미 내릴 역을 지났거나 끝까지 안 뜨면 지나친 것이고, 지나치면 그 잠으로 얻은 회복이 사라지고(잠들기 전 체력 - "+TUNE.napMissSta+") 도착 시한 여유 "+TUNE.napMissSlack+"대를 잃는다. 여유가 없어 지각이면 누적 피로도 쌓인다. 지나친 통근은 지각이 아니어도 착석·찜·양보 포인트의 70%만 받는다. 처음 눈을 붙인 통근에서는 내릴 역 한 정거장 전 방송이 또렷하게 한 번 들린다). 옆자리에서 일이 생기면(화면 흘끗, 소리 켠 영상, 말 거는 어르신, 화장하는 옆자리, 기대어 잠든 승객) 화면 아래 띠에서 번호 키(마우스 커서가 보이면 클릭도)로 고른다: 1 참기(대가는 작다, 가만히 있어도 참기), 2 한마디(Q), 3 눈치 주기(고르면 알아서 쳐다본다), 4 자리 옮기기(E). 양보할 분이 앞에 서도 같은 띠에 1 양보하기, 2 자는 척이 뜬다. 상대의 성격에 따라 통하기도 하고 무시당하기도 한다. 몸살 기운이 있는 날에는 노약자석에 앉아도 민폐가 오르지 않는다. 양보할 분이 앞에 서면 S로 자는 척할 수도 있지만, 예민한 승객이 보고 있으면 들킨다."],
  ["칸 옮기기",()=>"열차는 10칸이고 칸마다 붐비는 정도가 다르다. 승강장에서 문을 고를 때 칸도 함께 고른다: 10칸 띠에서 칸을 누르면 아래 문 네 개가 그 칸 것으로 바뀐다. 막대 셋은 그 칸의 붐빔이고, “끝 칸”(1·10번)은 한산하며, “환승 계단” 칸은 붐비지만 환승역에서 한꺼번에 빈다. ▲ 계단은 내릴 역 계단 앞 칸이다. 타고 나서도 객차 양 끝(노약자석 사이) 연결문 앞에서 E를 누르면 옆 칸으로 옮긴다(한 통근에 "+TUNE.carMoveMax+"번, 맨 끝 칸은 한쪽만). 연결문 가까이에서 창 너머를 쳐다보면 옆 칸에 서 있는 사람 수(붐빔)만 보이고, 빈자리와 낌새는 가 봐야 안다. 옮기면 지금 칸에서 본 것과 찜은 버리고, 막 들어간 칸에서는 잠깐("+TUNE.carBlindT+"초) 둘러보느라 낌새가 보이지 않는다. 연결 통로에는 손잡이가 없어 지나는 동안 덜컹하면 체력이 "+TUNE.carGangSta+" 빠지고, 캐리어나 뒤로 멘 백팩을 끌고 붐비는 칸을 지나면 민폐가 오른다. 화면 왼쪽 위의 10칸 띠에 내 칸(노랑)과 내릴 역 계단 앞 칸(▲)이 보인다. 계단에서 "+TUNE.carFarN+"칸 이상 먼 칸에서 내리면 계단까지 "+TUNE.carFarSec+"초쯤 더 걸어, 열차 여유를 다 쓴 날에는 그것만으로 지각이 된다."],
@@ -8455,7 +8506,7 @@ function showItemShop(after){   // 상점: 진열 4개 (런이 끝날 때마다 
 function setPause(v){
   if(mode!=="play")return;paused=v;annPause(v);
   if(v&&STICK_ON){const el=$("stkG");if(el){el.style.display="none";stkGLast="";}}   // v1.51 특수 승객 놀이 창이 일시정지 화면 위에 남지 않게 (풀면 다음 프레임에 다시 그림)
-  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · 눈치 순간 초록에서 앉기"+(TRIAL_ON?" (Space도)":"")+" · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"+(STICK_ON?" · v1.51 dev 굴러오는 자전거는 2초 누르고 있기":"")],["S","눈치 순간 물러서기 · 앉아서 자는 척"+(STICK_ON?" · v1.51 dev 호통치는 어르신 앞에서는 초록에서 누르고 끝까지":"")],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],...(STICK_ON?[["A·D 번갈아","v1.51 dev 다툼 말리기·얼룩 닦기·문 앞 비집기: A와 D를 번갈아"],["A·D 누르고 있기","v1.51 dev 취객 균형 잡기: 바늘을 초록 칸에"],["A 또는 D","v1.51 dev 파편·국물 피하기: 날아오는 쪽의 반대 키를 한 번"],["Q (문 앞)","v1.51 dev 내릴 역에서 문 앞 승객에게 잠시만요"]]:[]),...(TRIAL_ON?[["우클릭 / Shift","손잡이"],["Space","타이밍과 숨: 눈치 순간의 바늘, v1.51 dev의 바늘·원·박자·누르다 떼기·숨 놀이 · 눈 붙인 동안 눈 뜨기"]]:[["우클릭 / Shift·Space","손잡이"]]),["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). 눈치 순간은 1 앉기 · 2 물러서기"],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(excLv()?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
+  if(v){const keys=[["WASD","이동"],["마우스","시선"],["F","보고 있는 자리 찜"],["E","앉기·일어서기·양보 · 눈 붙인 동안 눈 뜨기 · "+(FB_ON?"눈치 순간 타이밍 바는 초록에서, 먼저 움직이기는 “지금!”에":"눈치 순간 초록에서 앉기")+(TRIAL_ON?" (Space도)":"")+" · 객차 끝 연결문 앞에서 옆 칸으로 (한 통근 "+TUNE.carMoveMax+"번)"+(STICK_ON?" · v1.51 dev 굴러오는 자전거는 2초 누르고 있기":"")],["S",(FB_ON?"눈치 순간 도입 동안 물러서기":"눈치 순간 물러서기")+" · 앉아서 자는 척"+(STICK_ON?" · v1.51 dev 호통치는 어르신 앞에서는 초록에서 누르고 끝까지":"")],["A/D","앉은 채 옆 빈자리로 · 양보 뒤 서는 쪽"],...(STICK_ON?[["A·D 번갈아","v1.51 dev 다툼 말리기·얼룩 닦기·문 앞 비집기"+(FB_ON?"·맞수 엉덩이 밀기":"")+": A와 D를 번갈아"],["A·D 누르고 있기","v1.51 dev 취객 균형 잡기: 바늘을 초록 칸에"],["A 또는 D","v1.51 dev 파편·국물 피하기: 날아오는 쪽의 반대 키를 한 번"],["Q (문 앞)","v1.51 dev 내릴 역에서 문 앞 승객에게 잠시만요"]]:[]),...(TRIAL_ON?[["우클릭 / Shift","손잡이"],["Space","타이밍과 숨: 눈치 순간의 바늘"+(FB_ON?"·“지금!”":"")+", v1.51 dev의 바늘·원·박자·누르다 떼기·숨 놀이 · 눈 붙인 동안 눈 뜨기"]]:[["우클릭 / Shift·Space","손잡이"]]),["R","서 있을 때 휴대폰 보는 척 (누르면 켜고, 다시 누르면 끔. 앉아서 할 일은 앉을 때 번호로 한 번 고름)"],["V","1인칭 / 어깨 너머 시점 (서 있을 때)"],["1~4","선택 띠 고르기: 옆자리 일 · 양보 · 앉아서 할 일 (커서가 보이면 클릭도). "+(FB_ON?"눈치 순간은 도입 동안 2 물러서기":"눈치 순간은 1 앉기 · 2 물러서기")],["Q (앉아서)","옆자리 일에 한마디 · 실례합니다"],["Tab","계획표 접기"],["X","앉은 채 건너뛰기"]].concat(excLv()?[["Q","잠시만요"]]:[],eq("pack")?[["T","가방 앞으로"]]:[],eq("coffee")?[["C","커피"]]:[]);
     sheet(`<span class="tag">일시정지</span><h2>잠깐 멈췄습니다</h2><div class="pkeys">${keys.map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join("")}</div>
     <div class="pset"><h4>설정</h4><label><input type="checkbox" id="pzone"${zonesOn()?" checked":""}><i class="sw"></i><i class="zsw"></i><span>손잡이 영역 표시<small>${DEBUG?"개발용 주소에서는 개발용 패널 표시 탭의 \"손잡이 영역\" 칸이 우선합니다":"바닥의 초록 영역에서 손잡이를 잡을 수 있습니다. 끄면 손잡이 키를 누르는 동안과 흔들림 예고 때만 보입니다"}</small></span><b class="st" id="pzst">${zonesOn()?"켬":"끔"}</b></label>
       <label><input type="checkbox" id="pring"${ringBlock()?" checked":""}><i class="sw"></i><span>다른 승객이 쥔 손잡이는 못 잡음<small>켜면 가까운 고리를 승객들이 모두 쥐고 있을 때 잡을 수 없습니다. 끄면 초록 영역 안에서 늘 잡힙니다</small></span><b class="st" id="prst">${ringBlock()?"켬":"끔"}</b></label>
@@ -8896,6 +8947,7 @@ addEventListener("keydown",e=>{
   if(e.code==="F2"){e.preventDefault();shotTake();return;}   // 스크린샷 (오류 제보용)
   if(STA_ON&&mode==="play"&&G&&G.staDown&&e.code!=="Escape"&&e.code!=="KeyP"){e.preventDefault();return;}   // v1.51 02-6 탈락하는 순간: 조작 불가 (일시정지만)
   if(["Tab","Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+  if(FB_ON&&mode==="play"&&!paused&&G&&G.so&&rvKey(G,e.code,e.repeat))return;   // v1.51 08-12~08-15 맞수 놀이: A·D 밀기(걷지 않음), E·Space·1 (다른 놀이 키보다 먼저)
   if(e.code==="Space"&&STICK_ON&&mode==="play"&&!paused&&G&&stkSpace(G,true,e.repeat))return;   // v1.51 특수 승객 시험판: 타이밍 놀이·숨 참기 (시험판에서 Space는 타이밍과 숨 전용)
   if(STA_ON&&e.code===BR.key&&!paused&&staBrKey(G,true,e.repeat))return;   // v1.51 02-10 멘붕 심호흡
   if(TRIAL_ON&&e.code==="Space"&&!e.repeat&&mode==="play"&&!paused&&G&&G.so&&G.so.stage==="run"&&!G.pl.seat){soResolve("press");return;}   // v1.51 키 정리: 눈치 순간의 바늘은 시험판에서 Space로도 (앉기를 고르는 키는 E·1, 물러서기는 S 그대로)

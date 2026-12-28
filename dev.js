@@ -139,7 +139,7 @@ addEventListener("keydown",e=>{   // 캡처 단계: 게임의 키 처리보다 �
   if(e.code==="Backquote"||e.key==="`"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)toggle();return;}   // 키 코드가 비어 오는 환경도 있어 글자로도 받는다
   if(!isOpen)return;
   if(typeof G!=="undefined"&&G&&G.nap&&typeof NAP_KEYS!=="undefined"&&NAP_KEYS.includes(e.code)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){e.preventDefault();e.stopImmediatePropagation();close();napWakeTry();return;}   // 2026-12-14 오류 수정(E 눈 뜨기가 안 눌림): 패널이 열려 있으면 게임이 멈추고 키도 막혔다. 눈을 붙인 동안 눈 뜨기 키를 누르면 패널을 닫고 눈을 뜬다 (입력 칸에 글자를 칠 때는 빼고)
-  if(typeof G!=="undefined"&&G&&G.so&&["KeyE","KeyS","Digit1","Digit2","Numpad1","Numpad2"].includes(e.code)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){close();return;}   // 2026-12-14: 눈치 순간 키를 누르면 패널을 닫고 그 키는 게임으로 (패널이 열려 있으면 게임이 멈춘다)
+  if(typeof G!=="undefined"&&G&&G.so&&(["KeyE","KeyS","Digit1","Digit2","Numpad1","Numpad2"].includes(e.code)||typeof FB_ON!=="undefined"&&FB_ON&&["KeyA","KeyD","Space"].includes(e.code))&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){close();return;}   // 2026-12-14: 눈치 순간 키를 누르면 패널을 닫고 그 키는 게임으로 (패널이 열려 있으면 게임이 멈춘다)
   if(e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();close();return;}
   e.stopImmediatePropagation();   // 패널이 열려 있는 동안 키는 게임으로 보내지 않는다 (입력 칸의 글자는 그대로 들어간다)
 },true);
@@ -214,6 +214,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
    ${typeof MIX_ON!=="undefined"&&MIX_ON?`<h4>05 첫 묶음<small>v1.51 dev · 본 것 기록은 v1.51 dev 전용 저장</small></h4><div class="dvbtns"><button data-a="mix_clear">본 것 지우기</button></div><p class="dvnote">${mixDevLine()}</p>`:""}
    <h4>지금 일으키기</h4>
    <div class="dvbtns">${[["jolt","급정거","1초 뒤에 흔들린다. 달리는 중에만 (도착 직전 제외)"],["next","다음 역으로","화면 없이 게임 계산을 다음 역 도착까지 빨리 감는다. 체력·피로·계획표·타고 내림이 평소대로 일어난다"],["yield","다음 역에서 어르신 양보","앉아 있을 때만 (배려석 제외). 다음 역에서 어르신이 탄다"],["so_good","눈치 순간 (유리)","가까운 좌석을 비우고 정면 칸에서, 소심한 상대와. 서 있을 때만"],["so_bad","눈치 순간 (불리)","가까운 좌석을 비우고 사이 칸에서, 뻔뻔한 상대와. 서 있을 때만"]].map(([a,n,t])=>`<button data-a="${a}" title="${t}"${devCan(a)?"":" disabled"}>${n}</button>`).join("")}</div>
+   ${typeof FB_ON!=="undefined"&&FB_ON?`<div class="dvrow">맞수 놀이 <select data-rvpick="1">${[["","무작위"],["bar","타이밍 바"],["push","엉덩이 밀기"],["first","먼저 움직이기"]].map(([v,n])=>`<option value="${v}"${RV.pick===v?" selected":""}>${n}</option>`).join("")}</select> <small style="font-weight:400">v1.51 08-13 · 다음 눈치 순간부터(위 두 단추도) · 무작위는 바로 앞에 나온 것을 빼고 · 저장하지 않음</small></div>`:""}
    <h4>칸 이동<small>v1.5 07</small></h4>
    <div class="dvbtns">${[["carL","왼쪽 연결문 앞으로","서 있을 때. 왼쪽 끝 연결문 앞으로 옮기고 그 문을 본다. E로 옆 칸"],["carR","오른쪽 연결문 앞으로","서 있을 때. 오른쪽 끝 연결문 앞으로"],["carIn","옆 칸 승객 들어옴","옆 칸에서 승객 한 명이 연결문으로 들어온다 (자리를 찾는 경쟁자)"],["carOut","승객 옆 칸으로 나감","서 있던 승객 한 명이 연결문으로 나간다"]].map(([a,n,t])=>`<button data-a="${a}" title="${t}"${devCan(a)?"":" disabled"}>${n}</button>`).join("")}</div>
    <h4>창밖<small>v1.5 08</small></h4>
@@ -230,6 +231,7 @@ tabs.show=el=>{const on=mode==="play"&&!!G,mk=k=>DEV.show[k]!==DEV_SHOW_DEF[k]?"
     if(t.dataset.stb){const k=t.dataset.stb,v=parseFloat(t.value);if(isFinite(v))STICK[k]=["bpPre","bpPost","vgFol","mgLong","mgShort"].includes(k)?Math.max(0,Math.round(v)):k==="ynN"||k==="nlWin"?Math.max(1,Math.round(v)):k==="fwT"?Math.max(.1,v):k==="mgSlow"?Math.max(1,v):k==="thrP"||k==="mgLongP"?Math.min(1,Math.max(0,v)):Math.max(0,v);tabs.show(el);refresh();return;}   // 백팩 숙여서 피하기·나머지 붙는 승객 (v1.51 07): 저장하지 않음. 2026-12-24 07-28·07-30 비율은 0~1
     if(t.dataset.stbc){STICK[t.dataset.stbc]=t.checked?1:0;tabs.show(el);refresh();return;}
     if(t.dataset.stkk){STK_K=t.value;tabs.show(el);refresh();return;}
+    if(t.dataset.rvpick){RV.pick=t.value;tabs.show(el);refresh();return;}   // v1.51 08-13 맞수 놀이 고르기 (저장하지 않음)
     if(t.dataset.crm){CRUSH.mode=t.value;tabs.show(el);refresh();return;}   // 만원 지하철 켜는 날: 다음에 시작하는 통근부터 (startLeg에서 g.cruDay를 정할 때 읽는다)
     if(t.dataset.cr){const k=t.dataset.cr,v=t.type==="checkbox"?(t.checked?1:0):parseFloat(t.value);if(isFinite(v))CRUSH[k]=Math.max(0,v);tabs.show(el);refresh();return;}   // 만원 지하철 시험판 (v1.51 90-1): 저장하지 않음
     if(t.dataset.rt==="staLock"){DEV_RT.staLock=t.checked;if(G)G.devSta=G.stamina;tabs.show(el);refresh();return;}   // 켠 때의 체력에서 멈춘다

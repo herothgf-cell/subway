@@ -1357,7 +1357,7 @@ function soPasses(g){const r=R.renderer,F=R.soFx;R.pRect=null;if(!F||R.soHi<=.01
   const bg=R.scene.background;R.scene.background=null;r.autoClear=false;r.clearDepth();
   const o=R.soOppId!=null&&R.units.get(R.soOppId);if(o&&F.ring.visible)F.ring.position.set(o.hold.position.x,.02,o.hold.position.z);
   R.cam.layers.set(1);r.render(R.scene,R.cam);R.cam.layers.set(0);
-  const S=R.soState;if(S&&S.intro&&o&&o.hold.visible&&S.ph.n>=2&&S.ph.n<=4){   // 도입: 오른쪽에서 맞수 얼굴 컷이 밀려 들어왔다 나간다
+  const S=R.soState;if(S&&S.intro&&o&&o.hold.visible&&S.ph.n>=2&&S.ph.n<=4&&!(typeof FB_ON!=="undefined"&&FB_ON)){   // 도입: 오른쪽에서 맞수 얼굴 컷이 밀려 들어왔다 나간다 (v1.51 08-12 맞수는 fbRvDraw가 나와 맞수의 칸을 #fbcv에)
     const B=S.ph,k=B.n<2?0:B.n===2?Math.min(1,B.t/.18):B.n===3?1:Math.max(0,1-B.t/.15),pw=300,ph=230,x=Math.round(W-(pw+28)*k*(k*(3-2*k))),ty=196;
     const hd=new THREE.Vector3();o.p3.neck.getWorldPosition(hd);hd.y+=.08;let dx=R.camPos.x-hd.x,dz=R.camPos.z-hd.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
     const pc=F.pcam;pc.position.set(hd.x+dx*1.2-dz*.18,hd.y+.06,hd.z+dz*1.2+dx*.18);pc.lookAt(hd.x,hd.y-.12,hd.z);pc.aspect=pw/ph;pc.updateProjectionMatrix();
@@ -1458,8 +1458,80 @@ function fbCardDraw(x,c){const T=FB_T[c.k],t=c.t,D=FB.cardT,u=t<.25?fbEo(t/.25):
     fbBox(x,X0,Y0+h+8,w,bh,8,"rgba(20,26,34,.95)",FBYEL,2.5);x.textAlign="left";x.textBaseline="alphabetic";x.font="800 13px "+FONT;x.fillStyle=FBYEL;x.fillText("처음 보는 승객",X0+14,Y0+h+8+22);x.font="600 15px "+FONT;x.fillStyle="#fff";L.forEach((s,i)=>x.fillText(s,X0+14,Y0+h+8+44+i*20));}}
 function fbDraw(g){   // HUD 위 캔버스 (#fbcv, z-index 8): 소개 장면·작은 칸
   if(!FBC){const fr=document.getElementById("frame");if(!fr)return;const cv2=document.createElement("canvas");cv2.id="fbcv";cv2.width=W;cv2.height=H;cv2.style.zIndex="8";cv2.style.pointerEvents="none";fr.appendChild(cv2);FBC={x:cv2.getContext("2d"),on:false};}
-  const x=FBC.x,c=g&&g.fbCur,show=!!c&&mode==="play"&&!paused;if(!show&&!FBC.on)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);FBC.on=show;if(!show)return;
+  const x=FBC.x,c=g&&g.fbCur,rv=!c&&fbRvLive(g),show=(!!c||rv)&&mode==="play"&&!paused;if(!show&&!FBC.on)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);FBC.on=show;if(!show)return;
+  if(rv){fbRvDraw(x,g);return;}   // 08-12 맞수 (눈치 순간이 뜨면 작은 칸은 닫혀 겹치지 않는다)
   if(c.intro)fbIntroDraw(x,c);else fbCardDraw(x,c);}
+/* ---------- v1.51 08-12~08-18 맞수 미니게임 (index.html RV, ?dev=1) ----------
+   도입: 왼쪽에서 나, 오른쪽에서 맞수의 얼굴 칸(300×230)이 밀려 들어오고 아래 작은 창에 "vs 맞수 · 사정 · [S] 물러서기"와 남은 도입.
+   놀이 이름·놀이: 두 칸이 380×290으로 커져 마주 보고(08 문서 시안의 자리), 뒤는 흐리고 어둡게(index.html body.fbrv), 아래 창에 그 놀이.
+   엉덩이 밀기는 막대에 따라 두 칸이 밀리고, 먼저 움직이기는 "움찔"에 맞수 칸이 움찔한다. 카메라 연출 "줄임"이면 떨림을 끈다.
+   얼굴 칸: 그 몸만 레이어 3으로 켜 따로 둔 카메라로, 본 장면을 그리기 전에 같은 WebGL 캔버스 한쪽에 그려 2D로 옮긴다(fbShot과 같은 방법). 30fps쯤으로 다시 그림 */
+const RVW=380,RVH=290,RV_ME="#2f6fdb",RV_OP="#d93a7c";
+const fbRvLive=g=>typeof FB_ON!=="undefined"&&FB_ON&&!!g&&!!g.so&&!g.pl.seat&&mode==="play";
+function fbRvShot(u,side,keep){   // 한 사람의 얼굴 칸 (side -1 나: 오른쪽을 봄, +1 맞수: 왼쪽을 봄). keep: 다시 쓸 캔버스
+  const r=R.renderer,F=R.rvF||(R.rvF={cam:new THREE.PerspectiveCamera(30,RVW/RVH,.05,30),col:new THREE.Color(),bg:{"-1":new THREE.Color("#2c3f63"),"1":new THREE.Color("#4a2b45")},v:new THREE.Vector3(),d:new THREE.Vector3()});
+  if(!R.rvLit){R.rvLit=1;R.scene.traverse(o=>{if(o.isLight)o.layers.enable(3);});}
+  const hd=F.v;u.p3.neck.getWorldPosition(hd);u.p3.neck.getWorldDirection(F.d);let fx=F.d.x,fz=F.d.z;const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;   // 고개가 향한 쪽
+  const a=side*.62,ca=Math.cos(a),sa=Math.sin(a),ex=fx*ca-fz*sa,ez=fx*sa+fz*ca,pc=F.cam;   // 얼굴 쪽에서 35도쯤 돌린 비스듬한 앞 (서로 마주 보게)
+  const dn=Math.min(0,F.d.y);pc.position.set(hd.x+ex*1.45,hd.y+.16+dn*.9,hd.z+ez*1.45);pc.lookAt(hd.x,hd.y+.09+dn*.15,hd.z);pc.layers.set(3);   // 머리와 어깨 (목에서 조금 위를 보아 머리가 잘리지 않게. 고개를 숙이면(소심한 맞수) 그만큼 낮은 데서 얼굴을)
+  const vis=u.hold.visible,gh=!!u.ghOn;u.hold.visible=true;if(gh)ghost(u,0);for(const L of[u.d1,u.d2,u.outl])if(L)for(const o of L)o.visible=true;u.hold.traverse(o=>o.layers.enable(3));
+  const bg=R.scene.background;R.scene.background=null;r.getClearColor(F.col);const cA=r.getClearAlpha();
+  r.setScissorTest(true);r.setScissor(0,H-RVH,RVW,RVH);r.setViewport(0,H-RVH,RVW,RVH);r.setClearColor(F.bg[side],1);r.clear(true,true,true);
+  r.render(R.scene,pc);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(F.col,cA);R.scene.background=bg;
+  u.hold.traverse(o=>o.layers.disable(3));u.hold.visible=vis;if(u.lod>=1)for(const o of u.d1)o.visible=false;if(u.lod>=2)for(const o of u.d2)o.visible=false;if(u.far)for(const o of u.outl)o.visible=false;if(gh){u.ghOn=false;ghost(u,1);}
+  const pr=r.getPixelRatio(),out=keep||document.createElement("canvas");if(out.width!==Math.round(RVW*pr)){out.width=Math.round(RVW*pr);out.height=Math.round(RVH*pr);}
+  out.getContext("2d").drawImage(r.domElement,0,0,out.width,out.height,0,0,out.width,out.height);return out;}
+function fbRvShots(g){   // 본 장면을 그리기 바로 앞 (draw3D): 나와 맞수의 얼굴
+  if(!fbRvLive(g)){R.rvImg=null;return;}const n=performance.now();if(R.rvImg&&R.rvImg.so===g.so&&n-R.rvImg.t<32)return;
+  const so=g.so,o=R.units.get(so.opp.id),me=R.me,P=g.pl,I=R.rvImg&&R.rvImg.so===so?R.rvImg:{so,me:null,op:null};I.t=n;
+  if(o&&o.hold.parent)I.op=fbRvShot(o,1,I.op);
+  if(me&&me.p3){const hv=me.hold.visible,px=me.hold.position.clone(),ry=me.hold.rotation.y;   // 1인칭이면 내 몸이 숨어 있어 그 자리·시선으로 잠깐 세운다
+    if(!hv){me.hold.position.set(X(P.x),0,Z(visY(P.x,P.y)));me.hold.rotation.y=Math.atan2(Math.cos(P.gaze),Math.sin(P.gaze));me.hold.updateMatrixWorld(true);}
+    I.me=fbRvShot(me,-1,I.me);if(!hv){me.hold.position.copy(px);me.hold.rotation.y=ry;me.hold.visible=false;}}
+  R.rvImg=I;}
+function fbRvFace(x,im,X0,Y0,w,h,lab,col,bg,rot){   // 얼굴 칸 하나: 노란 테두리, 왼쪽 아래 이름표
+  x.save();x.translate(X0+w/2,Y0+h/2);if(rot)x.rotate(rot);x.translate(-w/2,-h/2);x.save();x.beginPath();x.roundRect(0,0,w,h,4);x.clip();x.fillStyle=bg;x.fillRect(0,0,w,h);
+  if(im)x.drawImage(im,0,0,w,h);x.restore();x.lineWidth=5;x.strokeStyle=FBYEL;x.strokeRect(0,0,w,h);
+  x.font="900 18px "+FONT;const lw=x.measureText(lab).width+28;x.fillStyle=col;x.fillRect(-2,h-30,lw,32);x.fillStyle="#fff";x.textAlign="center";x.textBaseline="alphabetic";x.fillText(lab,lw/2-2,h-8);x.restore();}
+function fbRvWord(x,t,cx,cy,sz,col,rot,a){if(a<=0)return;x.save();x.globalAlpha=a;x.translate(cx,cy);if(rot)x.rotate(rot);x.font="900 "+Math.round(sz)+"px "+FONT;x.textAlign="center";x.textBaseline="alphabetic";x.lineJoin="round";x.lineWidth=sz/5;x.strokeStyle=FBINK;x.strokeText(t,0,0);x.fillStyle=col;x.fillText(t,0,0);x.restore();}
+function fbRvKey(x,k,X0,Y0,w,on){fbBox(x,X0,Y0,w,30,6,on?FBYEL:"#fff");x.font="800 16px "+FONT;x.fillStyle="#1d2320";x.textAlign="center";x.textBaseline="alphabetic";x.fillText(k,X0+w/2,Y0+21);}
+function fbRvLine(x,X0,Y0,w,f,col){x.fillStyle="rgba(255,255,255,.22)";x.fillRect(X0,Y0,w,4);x.fillStyle=col||"#fff";x.fillRect(X0,Y0,w*Math.max(0,Math.min(1,f)),4);}
+function fbRvStar(x,cx,cy,r,k){x.save();x.translate(cx,cy);x.rotate(k*.6);x.beginPath();for(let i=0;i<20;i++){const an=i/20*TAU,q=i%2?r*.7:r;x.lineTo(Math.cos(an)*q*1.25,Math.sin(an)*q*.8);}x.closePath();x.fillStyle="#e5484d";x.fill();x.lineWidth=7;x.strokeStyle="#fff";x.stroke();x.restore();}
+function fbRvGame(x,g,so,a){   // 아래 놀이 창 (08 문서 시안 자리: 330,532 620×100). a: 흐림(놀이 이름 동안은 미리 보기로 흐리게)
+  const m=so.mg,st=so.stage,t=st==="play"?so.pt:0,X1=560,BW=366;x.save();x.globalAlpha=a;
+  fbBox(x,330,532,620,100,12,"rgba(20,26,34,.96)",FBYEL,3);x.font="900 22px "+FONT;x.fillStyle=FBYEL;x.textAlign="left";x.textBaseline="alphabetic";x.fillText(RV_NM[m],354,570);
+  const sub=s=>{x.font="600 14px "+FONT;x.fillStyle="#c9d2da";x.textAlign="left";x.fillText(s,354,604);};
+  if(m==="push"){const f=st==="play"?so.f:.5;fbBox(x,X1,556,BW,26,13,RV_OP);x.save();x.beginPath();x.roundRect(X1,556,BW,26,13);x.clip();x.fillStyle=RV_ME;x.fillRect(X1,556,BW*f,26);x.restore();
+    x.fillStyle="rgba(255,255,255,.5)";x.fillRect(X1+BW/2-1,552,2,34);x.fillStyle="#fff";x.fillRect(X1+BW*f-3,548,6,42);
+    x.font="800 15px "+FONT;x.fillStyle="#fff";x.textAlign="left";x.fillText("나",X1+10,575);x.textAlign="right";x.fillText("맞수",X1+BW-10,575);
+    sub("번갈아");fbRvKey(x,"A",406,583,34,so.pk!=="KeyA");fbRvKey(x,"D",448,583,34,so.pk!=="KeyD");fbRvLine(x,X1,604,BW,1-t/RV.pushT);}
+  else if(m==="first"){const go=st==="play"&&so.pt>=so.go;x.font="800 20px "+FONT;x.fillStyle=go?"#2fe07a":"#fff";x.textAlign="left";x.fillText(go?"지금! 먼저 앉기":"신호를 기다리기",X1,578);
+    x.font="600 14px "+FONT;x.fillStyle="#c9d2da";x.fillText("먼저 누르면 부딪힘 · 맞수의 움찔에 속지 않기",X1,604);fbRvKey(x,"E",868,560,40,go);}
+  else{const w=soGreenW(g,so),gc=soC(so,w),z=soZones(w,gc),u=st==="run"?soU(so):so.u0,seg=(p,q,col)=>{const l=Math.max(0,Math.min(1,p)),rr=Math.max(0,Math.min(1,q));if(rr>l){x.fillStyle=col;x.fillRect(X1+BW*l,558,BW*(rr-l),26);}};
+    x.save();x.beginPath();x.roundRect(X1,558,BW,26,8);x.clip();seg(0,z.e0,"#7a2730");seg(z.e0,z.gs,"#d9902a");seg(z.gs,z.ge,"#18b25a");seg(z.ge,z.l1,"#d9902a");seg(z.l1,1,"#4a525c");x.restore();
+    if(so.flash>0){x.strokeStyle="rgba(255,255,255,"+Math.min(1,so.flash/.45)+")";x.lineWidth=3;x.beginPath();x.roundRect(X1-3,555,BW+6,32,10);x.stroke();}
+    x.fillStyle="#fff";x.fillRect(X1+BW*Math.max(0,Math.min(1,u))-3,550,6,42);sub("초록에서");fbRvKey(x,"E",424,583,40,false);}
+  x.restore();}
+function fbRvDraw(x,g){   // #fbcv (z-index 8)
+  const so=g.so,st=so.stage,P=soPhase(so),time=performance.now()/1000,red=typeof CTred==="function"&&CTred(),[who,why]=soWho(so),im=R.rvImg&&R.rvImg.so===so?R.rvImg:{};
+  if(st==="intro"){const k=P.n<2?0:P.n===2?Math.min(1,P.t/.18):1,e=k*k*(3-2*k),y=196,el=so.introT-so.intro;   // 도입: 지금의 맞수 컷처럼 눈이 마주칠 때 밀려 들어온다 (나는 왼쪽에서)
+    if(e>0){fbRvFace(x,im.me,Math.round(26-330*(1-e)),y,300,230,"나",RV_ME,"#2c3f63");fbRvFace(x,im.op,Math.round(W-328+330*(1-e)),y,300,230,"맞수",RV_OP,"#4a2b45");}
+    const a=fbEo(el/.25);x.save();x.globalAlpha=a;fbBox(x,300,574,680,56,12,"rgba(20,26,34,.96)",FBYEL,3);x.textBaseline="alphabetic";x.textAlign="left";x.font="900 20px "+FONT;x.fillStyle=FBYEL;const vs="vs "+who;x.fillText(vs,324,609);const vw=x.measureText(vs).width;
+    {const wx=324+vw+16,wm=862-wx,t=why+(so.tut?" · 연습":"");let fs=16;x.font="600 "+fs+"px "+FONT;while(fs>12&&x.measureText(t).width>wm){fs--;x.font="600 "+fs+"px "+FONT;}x.fillStyle="#fff";x.fillText(t,wx,609);}   // 긴 사정은 글을 줄여 키 칸과 안 겹치게
+    fbRvKey(x,"S",874,587,30,false);x.font="600 14px "+FONT;x.fillStyle="#9aa5b1";x.textAlign="left";x.fillText("물러서기",910,608);   // 08-17 안내는 아래 줄의 작은 글로만
+    fbRvLine(x,314,622,652,so.intro/(so.introT||1),FBYEL);x.restore();return;}
+  const big=st==="name"?fbEo((RV.nameT-so.nm)/.2):1,lerp2=(p,q)=>p+(q-p)*big;let off=0,jx=0,jy=0,oj=0;
+  if(st==="play"&&so.mg==="push"){off=(so.f-.5)*150;if(!red){jx=Math.sin(time*46)*3;jy=Math.cos(time*39)*2;}}   // 막대만큼 두 칸이 밀린다
+  if(st==="play"&&so.mg==="first"){const t=so.pt;for(const f of so.fe)if(t>f&&t<f+.3)oj=Math.sin((t-f)/.3*Math.PI)*-26;if(t>so.go)oj=-70*fbEo((t-so.go)/.5);}   // 움찔하면 맞수 칸이 나 쪽으로 튀었다 돌아감, "지금!"이면 앞으로
+  const w=lerp2(300,RVW),h=lerp2(230,RVH),y=lerp2(196,160),mx=lerp2(26,150)+off,ox=lerp2(W-328,750)+off;
+  fbRvFace(x,im.me,mx+jx,y+jy,w,h,"나",RV_ME,"#2c3f63");fbRvFace(x,im.op,ox-jx+oj,y-jy,w,h,"맞수",RV_OP,"#4a2b45");
+  if(st==="name"){fbRvGame(x,g,so,.55);const q=1+.5*Math.max(0,1-(RV.nameT-so.nm)*5);fbRvWord(x,RV_NM[so.mg]+"!",640,520,58*q,FBYEL,-.04,1);return;}
+  fbRvGame(x,g,so,1);
+  if(so.mg==="push"){const q=Math.max(0,1-(so.pt-(so.hit||-9))*6);if(q>0)fbRvWord(x,"끙!",mx+w+40,250,26+10*q,"#fff",-.1,1);
+    if(q>.5){x.strokeStyle="#fff";x.lineWidth=4;for(let i=0;i<4;i++){x.beginPath();x.moveTo(mx+w+18,330+i*26);x.lineTo(mx+w+46,322+i*30);x.stroke();}}}
+  else if(so.mg==="first"&&st==="play"){const t=so.pt,fe=so.fe.some(f=>t>f&&t<f+.45);
+    if(t>=so.go){const k=t-so.go;fbRvStar(x,640,300,130+(red?0:20*Math.sin(k*30)),red?0:k);fbRvWord(x,"지금!",640,322,70,FBYEL,-.06,1);}
+    else if(fe)fbRvWord(x,"움찔",ox+oj+w/2,150,32,"#fff",.06,1);else fbRvWord(x,"…",640,310,60,"#fff",0,1);}}
 /* ---------- 한 프레임 ---------- */
 let lastT=0;
 window.__r3=()=>R;
@@ -1525,7 +1597,7 @@ window.draw3D=function(time){
   {const fovT=(P.phone?54:R.soState&&!CTred()?(R.soState.intro?64:70):CT()&&!CTred()&&ctlLooking()&&!P.seat?CTL.lookFov:74)*(typeof stkZoom==="function"&&!CTred()?stkZoom(G):1);if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다   // 조작 개선 시험 01-3: 자세히 보는 동안 조금 당겨 본다(서 있을 때, 줄임이면 안 함). 01-6 줄임이면 눈치 순간에도 그대로
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   reflSync(g);   // v1.5 08-7 창문 반사 시선
-  if(typeof FB_ON!=="undefined"&&FB_ON)fbPortrait(g);   // v1.51 08-1·08-2 소개 장면·작은 칸의 그 승객 (본 장면보다 먼저 그려 옮긴다)
+  if(typeof FB_ON!=="undefined"&&FB_ON){fbPortrait(g);fbRvShots(g);}   // v1.51 08-1·08-2 소개 장면·작은 칸의 그 승객, 08-12 맞수 놀이의 나와 맞수 얼굴 (본 장면보다 먼저 그려 옮긴다)
   R.renderer.render(R.scene,R.cam);
   if(CT()&&CTL.pick)ctlPickNow(g);else if(g.ctlPick)g.ctlPick=null;   // 조작 개선 시험: 가운데 점 아래의 승객 (방금 그린 위치로)
   focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
