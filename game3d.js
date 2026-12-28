@@ -713,6 +713,7 @@ function syncPerson(p,dt,time,camX,camZ,fx,fz){
     if(p.showO&&u.spd>.05){legs(p3,u.walk,Math.min(1.7,u.spd*1.6));p3.torso.rotation.x-=.08;p3.neck.rotation.x-=.12;}   // v1.51 시험판 5차 구경거리 승객: 당당한 걸음 (다리를 크게, 가슴을 펴고)
     if(p.flrLeg>0){legs(p3,u.walk,1.6);p3.root.position.y+=.04;}   // v1.51 시험판 4차: 바닥에 누운 승객을 넘으며 다리를 높이 든다
     if(lean)p3.torso.rotation.x+=.2*lean;
+    {const k=typeof fcPose==="function"?fcPose(p):0;u.fcL=(u.fcL||0)+(k-(u.fcL||0))*Math.min(1,dt*10);if(u.fcL>.005){const e=u.fcL*u.fcL*(3-2*u.fcL);p3.torso.rotation.x+=.72*e;p3.neck.rotation.x-=.22*e;p3.root.position.y-=.03*e;}}   // v1.51 09-9 자는 척의 신호: 어르신이 허리를 숙여 얼굴을 들이민다
     u.yk=p.yieldT>0?Math.min(1,(u.yk||0)+dt*6):Math.max(0,(u.yk||0)-dt*4);if(u.yk)p3.torso.rotation.x+=(p.slot?.24:.1)*u.yk;   // 잠시만요: 손잡이 잡은 사람은 좌석 쪽으로 상체를 젖히고, 비켜 선 사람은 살짝 숙인다 (2026-12-01)
     // 손잡이 잡은 승객 (2026-11-30): 좌석 앞에 선 승객은 그 좌석 위 고리를 잡는다(한 손이 비는 차림만, 80%). 내릴 준비(p.prep)나 두리번(p.fk) 중에는 손을 놓는다.
     // 2026-12-01 개편: 몸은 옮기지 않는다(옆으로 미끄러지듯 움직였다). 몸을 잡는 손 반대쪽으로 조금 기울이고, 손은 잡는 쪽 어깨 앞 위로 뻗어 고리를 통로 쪽으로 당겨 잡는다.
@@ -966,6 +967,9 @@ function restStrap(o){o.st.quaternion.identity();o.belt.scale.y=1;o.belt.positio
 function syncMe(g,dt,time){
   if(R.me.charK!==profile.char){const me=R.me;R.me.charK=profile.char;if(me.p3){me.hold.remove(me.p3.root);}me.p3=makeMe();me.hold.add(me.p3.root);me.mats=null;me.bag=null;me.bagK=null;me.phone=null;me.stM=null;me.stK=null;}   // 캐릭터가 바뀌면 다시 만든다
   const P=g.pl,me=R.me,p3=me.p3;p3.root.rotation.set(0,0,0);p3.torso.rotation.set(0,0,0);
+  const fcS=typeof fcVis==="function"&&fcVis(g),fcK=fcS?g.fc.k:null;if(R.fcTis)R.fcTis.visible=false;   // v1.51 09 미니게임 장면: 앉아 있어도 내 몸을 그린다
+  if(P.seat&&fcS){fcMeSit(g,P,me,p3,time,dt);me.lx=P.x;me.ly=P.y;return;}
+  if(me.fcEye){me.fcEye=0;me.fcSh=0;p3.eyes(p3.o.eyes||"open");}
   if(P.seat||me.hide){me.hold.visible=false;me.lx=P.x;me.ly=P.y;R.me.ring=null;return;}                                                                     // 앉으면 1인칭
   me.hold.visible=true;me.hold.position.set(X(P.x),0,Z(visY(P.x,P.y)));
   // 장착한 가방 (10): 백팩은 등(T로 앞), 크로스백·에코백은 옆구리, 서류 가방은 손
@@ -1086,7 +1090,66 @@ function syncMe(g,dt,time){
     if(v<10&&!g.staDown){const sw=Math.sin(time*2.6)*.07+Math.sin(time*4.1)*.03,th=me.hold.rotation.y;p3.root.rotation.z+=sw;me.hold.position.x+=Math.cos(th)*sw*.9;me.hold.position.z-=Math.sin(th)*sw*.9;}
     const D=g.staDown;if(D&&!P.seat){const c=Math.min(1,D.t/STA.downKnee),e=1-Math.pow(1-c,3);   // v1.51 02-6 탈락하는 순간: 무릎이 꺾여 주저앉음 (그 뒤 그대로)
       for(const l of p3.legs){l.th.rotation.x=-1.35*e;l.shn.rotation.x=2.3*e;}p3.root.position.y-=.5*e;p3.torso.rotation.x+=.35*e;p3.neck.rotation.x+=.45*e;for(const sd of[1,-1])C.reach(p3.arms[sd],V(sd*.2,lerp(-.2,-.32,e),lerp(.1,.24,e)));}}
+  if(fcK==="wipe")fcMeWipe(g,P,me,p3,time);   // v1.51 09-6 닦기: 숙여서 문지르는 몸짓 (장면 동안)
 }
+/* ---------- v1.51 09 미니게임 장면 (index.html FC): 옆에서 본 나와 상대. 카메라는 장면마다 한 번 정하고 장면 동안 움직이지 않는다 ---------- */
+let FCP=null;
+const fcParts=()=>{if(FCP)return FCP;FCP=[];for(const c of SEAT_SECS)for(const side of[-1,1])for(const ex of[-1,1])FCP.push({x:X(c.x+c.w/2)+ex*(c.w*S/2+.02),z:side*(HW-27*S)});return FCP;};   // 좌석 구간 끝의 칸막이 (높이 .26~.98m, 앞뒤 .62m. init과 같은 자리)
+function seg3(c,t,px,py,pz){const vx=t[0]-c.x,vy=t[1]-c.y,vz=t[2]-c.z,L=vx*vx+vy*vy+vz*vz||1,u=clamp(((px-c.x)*vx+(py-c.y)*vy+(pz-c.z)*vz)/L,0,1);return Math.hypot(c.x+vx*u-px,c.y+vy*u-py,c.z+vz*u-pz);}
+const fcRay=new THREE.Raycaster();
+function fcOcc(c,t,objs){const o=V(c.x,c.y,c.z),d=V(t[0]-c.x,t[1]-c.y,t[2]-c.z),L=d.length();d.normalize();fcRay.set(o,d);fcRay.camera=R.cam;fcRay.near=0;fcRay.far=Math.max(.1,L-.14);return fcRay.intersectObjects(objs,true).some(h=>visUp(h.object,null));}   // c에서 t까지 앉은 승객의 몸이 가리나 (실제 모양으로)
+function fcCam(g){const F=g.fc,pr=typeof fcPair==="function"?fcPair(g):null;if(!F||!pr)return null;if(R.fcC&&R.fcC.id===F.id)return R.fcC;   // 통로 가운데 쪽에서 두 사람을 비스듬히 (시안: 시야 37~44도, 거리 2.6~3.1m, 높이 1.4~1.6m, 보는 높이 약 1m)
+  const A={x:X(pr.a.x),z:Z(pr.a.y)},B={x:X(pr.b.x),z:Z(pr.b.y)},M={x:(A.x+B.x)/2,z:(A.z+B.z)/2},wz=Math.sign(Z(pr.seat.y))||1,cy=pr.cy||1.5,ty=pr.look||1;   // wz: 그 좌석의 벽 쪽
+  const T=[[A.x,pr.a.h1,A.z],[A.x,(pr.a.h0+pr.a.h1)/2,A.z],[B.x,pr.b.h1,B.z],[B.x,(pr.b.h0+pr.b.h1)/2,B.z]],PT=fcParts(),SO=[];T[2].st=T[3].st=1;   // 보여야 할 곳: 두 사람의 머리와 몸 (st: 상대 쪽)
+  for(const p of g.ps){if(p.state!=="seated"||p===pr.p)continue;const u=R.units.get(p.id);if(u&&u.hold.visible){u.hold.updateMatrixWorld(true);SO.push(u.hold);}}
+  let best=null;
+  for(const sx of[1,-1])for(const an of pr.ans||[.7,.56,.84])for(const d of[2.85,2.6,3.1]){   // 좌우 두 쪽 × 비스듬한 정도 × 거리: 기둥·칸막이·앉은 승객이 덜 가리는 것 (벽 밖은 안 됨)
+    const c={x:M.x+sx*Math.cos(an)*d,y:cy,z:M.z-wz*Math.sin(an)*d};let pen=Math.abs(an-(pr.ans?pr.ans[0]:.7))*2+Math.abs(d-2.85)+(sx<0?.01:0);
+    if(Math.abs(c.x)>HL-.45)pen+=60;if(Math.abs(c.z)>HW-.4)pen+=60;
+    for(const s of g.seats)if(s.occ&&s.occ!=="player"&&s!==pr.seat&&Math.hypot(X(s.x)-c.x,Z(s.y)-c.z)<1.7)pen+=.5;   // 카메라 바로 옆에 앉은 승객이 화면을 크게 차지하지 않게
+    for(const t of T){
+      for(const q of R.poles)if(segD(c.x,c.z,t[0],t[2],q.position.x,q.position.z)<.16)pen+=5;   // 문 옆 기둥
+      for(const e of PT){const u=(e.x-c.x)/((t[0]-c.x)||1e-6);if(u<=0||u>=1)continue;const zl=c.z+u*(t[2]-c.z),yl=c.y+u*(t[1]-c.y);if(Math.abs(zl-e.z)<.33&&yl<1.02)pen+=3;}   // 칸막이
+      if(fcOcc(c,t,SO))pen+=2;   // 앉은 승객의 몸
+      if(t.st&&pr.k==="wipe")for(const [k,hy] of[[0,.85],[.33,.95],[.55,.75]])if(seg3(c,t,A.x+(B.x-A.x)*k,hy,A.z+(B.z-A.z)*k)<.22)pen+=2;}   // 닦기: 숙인 내 몸(엉덩이·등·머리)이 얼룩을 가림
+    if(!best||pen<best.pen)best={pen,c};}
+  const c=best.c,hp=new Set();for(const q of R.poles)for(const t of T)if(segD(c.x,c.z,t[0],t[2],q.position.x,q.position.z)<.3)hp.add(q);   // 그래도 가리는 기둥(시선에서 .3m 안)은 장면 동안 숨김
+  return R.fcC={id:F.id,c,t:{x:M.x,y:ty,z:M.z},fov:typeof FC!=="undefined"?FC.fov:40,T,hp,pen:best.pen};}
+function fcHide(g,C){const pr=fcPair(g),op=pr&&pr.p;   // 09-2: 두 사람을 가리는 선 승객은 장면 동안 그리지 않는다 (게임에서는 그대로)
+  for(const p of g.ps){if(p===op||p.state==="seated"||p.state==="gone")continue;const u=R.units.get(p.id);if(!u||!u.hold.visible)continue;const x=u.hold.position.x,z=u.hold.position.z;
+    let hit=Math.hypot(x-C.c.x,z-C.c.z)<1.1;   // 카메라 바로 앞
+    for(const t of C.T){if(hit)break;const vx=t[0]-C.c.x,vz=t[2]-C.c.z,L=vx*vx+vz*vz||1,uu=((x-C.c.x)*vx+(z-C.c.z)*vz)/L;if(uu>0&&uu<1.08&&segD(C.c.x,C.c.z,t[0],t[2],x,z)<.42)hit=true;}
+    if(hit)u.hold.visible=false;}}
+function fcMeSit(g,P,me,p3,time,dt){const s=P.seat;   // 장면에서 앉은 내 몸 (평소 앉으면 1인칭이라 안 그림). 자는 척: S를 누르면 바로 눈을 감고 고개를 떨굼
+  me.hold.visible=true;me.hold.position.set(X(s.x),0,Z(s.y));me.hold.rotation.y=s.side==="top"?0:Math.PI;R.me.ring=null;
+  C.setSit(p3,true);p3.root.position.set(0,.53,.02);p3.torso.rotation.set(0,0,0);
+  C.reach(p3.arms[1],V(.12,.2,.3));C.reach(p3.arms[-1],V(-.12,.2,.3));   // 두 손은 무릎 위
+  const sh=typeof eyesShut==="function"&&eyesShut();me.fcSh=(me.fcSh||0)+((sh?1:0)-(me.fcSh||0))*Math.min(1,dt*14);const k=me.fcSh;
+  p3.eyes(sh?"closed":"open");me.fcEye=1;p3.neck.rotation.set(-.1+.68*k+.04*k*Math.sin(time*2.2),0,.14*k);p3.torso.rotation.x=.07*k;}
+function fcMeWipe(g,P,me,p3,time){const s=g.fc&&g.fc.seat;if(!s)return;const rub=typeof fcRub==="function"?fcRub(g):0,top=s.side==="top",fz=top?1:-1;   // 09-6 닦기: 좌석 쪽으로 허리를 숙이고, 휴지를 쥔 오른손으로 얼룩을 문지른다 (누르는 동안)
+  me.hold.rotation.y=top?Math.PI:0;p3.torso.rotation.set(.9,0,0);p3.neck.rotation.set(-.32,0,0);p3.root.position.y-=.06;for(const l of p3.legs){l.th.rotation.x=-.3;l.shn.rotation.x=.45;}
+  me.hold.updateMatrixWorld(true);
+  const sx=X(s.x),sz=Z(s.y)+fz*.06,w=rub?Math.sin(time*15):0,hd=V(sx+.08*w,.53,sz+fz*.035*Math.cos(time*15)*rub);
+  C.reach(p3.arms[-1],p3.torso.worldToLocal(hd.clone()));C.reach(p3.arms[1],p3.torso.worldToLocal(V(sx-fz*.24,.52,sz+fz*.14)));   // 왼손은 좌석 끝을 짚음
+  if(!R.fcTis){R.fcTis=C.box(.12,.03,.09,"#ffffff");R.scene.add(R.fcTis);}R.fcTis.visible=true;R.fcTis.position.copy(hd);R.fcTis.rotation.set(0,me.hold.rotation.y+.3*w,0);   // 휴지
+  if(R.gripV)R.gripV.rg.visible=false;}
+function fcPill(t,cx,cy,bg,ink,sz){ctx.font="900 "+(sz||17)+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=Math.max(40,ctx.measureText(t).width+28),h=(sz||17)+15;ctx.fillStyle=bg;ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,h/2);ctx.fill();ctx.stroke();ctx.fillStyle=ink;ctx.fillText(t,cx,cy+1);}
+function fcBub(t,hx,hy,dir,think){ctx.save();ctx.font="800 19px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+34,h=42,x=clamp(hx+dir*(w/2+62),w/2+12,W-w/2-12),y=clamp(hy-6,90,H-240);   // 장면의 말풍선: 머리 옆 (dir -1 왼쪽, 1 오른쪽). 속생각("(…)")은 점선
+  ctx.fillStyle="#fff";ctx.strokeStyle="#1f2a44";ctx.lineWidth=3;if(think)ctx.setLineDash([7,5]);ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+  const ex=x-dir*(w/2-6);ctx.beginPath();ctx.moveTo(ex,y+6);ctx.lineTo(ex-dir*14,y+16);ctx.lineTo(ex+dir*2,y+14);ctx.fill();
+  ctx.fillStyle="#1f2a44";ctx.fillText(t,x,y+1);ctx.restore();}
+function fcOverlay(g,time){const pr=typeof fcPair==="function"?fcPair(g):null;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);if(!pr)return;   // 09-1 장면 동안의 덧그림: 두 이름(나 파랑, 상대 노랑)과 말풍선만. 다른 이름표·화살표·가운데 점은 그리지 않는다
+  const P=g.pl,op=pr.p,hd=p3=>{p3.neck.updateMatrixWorld(true);OLV.set(0,.2,0);p3.neck.localToWorld(OLV);return [proj(OLV.x,OLV.y,OLV.z),proj(OLV.x,OLV.y+.2,OLV.z)];};   // 머리 가운데와 그 위 (숙여도 머리를 따라감)
+  let mh=null,mq=null,oh=null,oq=null;if(R.me.hold.visible&&R.me.p3)[mh,mq]=hd(R.me.p3);
+  if(op){const u=R.units.get(op.id);if(u&&u.hold.visible)[oh,oq]=hd(u.p3);if(!oq)oq=oh=proj(X(op.x),1.9,Z(visY(op.x,op.y)));}else oq=proj(X(pr.seat.x),.95,Z(pr.seat.y));
+  if(mq)mq[1]=Math.max(34,mq[1]);if(oq)oq[1]=Math.max(34,oq[1]);
+  for(const m of(typeof stkMarks==="function"?stkMarks(g):[]))if(m.k==="elYell"){const q=headQ(m.p,.3)||proj(X(m.p.x),1.9,Z(visY(m.p.x,m.p.y)));if(!q)continue;const u=m.t/STICK.elYellT,shk=CT()?CTL.shake:1,j=(1-u)*12*shk,pop=u<.12?.6+u/.12*.5:1.1-Math.min(.1,(u-.12)*.4);   // 호통 (큰 말풍선, 지금 그림 그대로)
+    ctx.save();ctx.globalAlpha=u<.8?1:Math.max(0,1-(u-.8)/.2);ctx.translate(clamp(q[0]+190,230,W-230)+(Math.random()-.5)*j,clamp(q[1]+30,200,H*.55)+(Math.random()-.5)*j);ctx.scale(pop,pop);spikyB(ctx,0,0,m.txt,32,"#fff","#1f2a44");ctx.restore();}
+  const sd=mq&&oq?(mq[0]<oq[0]?-1:1):-1;   // 내 말풍선은 상대 반대쪽, 상대 말풍선은 내 반대쪽
+  if(op&&op.bubble&&oh&&!(g.eld&&g.eld.p===op&&g.eld.yell))fcBub(op.bubble,oh[0],oh[1],-sd,false);   // 머리 옆 (이름표와 겹치지 않게)
+  if(P.bubble&&mh)fcBub(P.bubble,mh[0],mh[1],sd,/^\(/.test(P.bubble));
+  if(mq)fcPill("나",mq[0],mq[1]-8,"#2f6fd6","#fff");
+  if(oq)fcPill(pr.nm,oq[0],oq[1]-8,"#F2B705","#1f2a44");}
 /* ---------- 덧그림 (말풍선, 표시) ---------- */
 function spikyB(ctx,x,y,txt,fs,fill,ink){ctx.save();ctx.font="900 "+fs+"px "+FONT;ctx.textAlign="center";const w=ctx.measureText(txt).width/2+fs*.7,h=fs*.95,n=14;   // v1.51 시험판 6차: 뾰족한 만화 말풍선 ("#@!", 호통)
   ctx.beginPath();for(let i=0;i<=n*2;i++){const a=i/(n*2)*TAU,r=i%2?1:1.22,px=x+Math.cos(a)*w*r,py=y+Math.sin(a)*h*r;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.closePath();
@@ -1602,12 +1665,15 @@ window.draw3D=function(time){
       let c2x,c2y,c2z,t2y;if(R.fp>.5){const ap=.1+.3*(R.soLean||0);c2x=px+ax*ap;c2y=1.6;c2z=pz+az*ap;t2y=.95;}
       else{const cd=1.5+.5*Math.min(2,sep),ls=S0?(X(S0.x)-px)*bx+(Z(S0.y)-pz)*bz:1,off=.85*(ls<0?-1:1);c2x=px-ax*cd+bx*off;c2y=1.95;c2z=pz-az*cd+bz*off;t2y=1.02;c2x=clamp(c2x,-HL+.2,HL-.2);c2z=clamp(c2z,-HW+.16,HW-.16);}   // 내 몸이 빈자리를 가리지 않게 빈자리 쪽으로 비켜 선다
       cx+=(c2x-cx)*k;cy+=(c2y-cy)*k;cz+=(c2z-cz)*k;tx+=(mx-tx)*k;ty+=(t2y-ty)*k;tz+=(mz-tz)*k;}}
-  {let lk=P.seat?.35:.3;if(CT()){const ss=!!P.seat;if(R.ctlSs!==ss){if(R.ctlSs!=null)R.ctlTrT=time;R.ctlSs=ss;}if(time-(R.ctlTrT||-9)<CTL.sitT)lk=Math.min(1,dt*3/CTL.sitT);}   // 조작 개선 시험 01-7: 앉기·일어서기는 sitT초에 걸쳐 옮긴다
-    R.camPos.lerp(V(cx,cy,cz),lk);}R.me.hide=!P.seat&&R.fp>.5;
+  const fcS=typeof fcVis==="function"&&fcVis(g)?fcCam(g):null;   // v1.51 09 미니게임 장면: 옆에서 본 나와 상대로 툭 바뀌고, 끝나면 원래 시점으로 툭 돌아온다 (도는 움직임 없음)
+  if(fcS){R.camPos.set(fcS.c.x,fcS.c.y,fcS.c.z);tx=fcS.t.x;ty=fcS.t.y;tz=fcS.t.z;R.fcOn=1;}
+  else if(R.fcOn){R.fcOn=0;R.fcFov=1;R.camPos.set(cx,cy,cz);}
+  else{let lk=P.seat?.35:.3;if(CT()){const ss=!!P.seat;if(R.ctlSs!==ss){if(R.ctlSs!=null)R.ctlTrT=time;R.ctlSs=ss;}if(time-(R.ctlTrT||-9)<CTL.sitT)lk=Math.min(1,dt*3/CTL.sitT);}   // 조작 개선 시험 01-7: 앉기·일어서기는 sitT초에 걸쳐 옮긴다
+    R.camPos.lerp(V(cx,cy,cz),lk);}R.me.hide=!P.seat&&R.fp>.5&&!fcS;
   const shk=CT()?CTL.shake:1;if(CT()){const sv=Math.max(g.shake||0,(R.oppSh||0)*.1);if(shk===0&&sv>(R.ctlSh||0)+.05&&typeof ctlFlash==="function")ctlFlash();R.ctlSh=sv;}   // 조작 개선 시험 01-8: 흔들림 끔이면 흔들리는 대신 가장자리가 한 번 번쩍
   const sh=g.shake>0?(Math.random()-.5)*g.shake*.12*shk:0,osh=R.oppSh>0?R.oppSh*.012*shk:0;   // v1.5 08-2: 반대편 열차가 스칠 때 살짝 흔들림 (연출만)
   R.cam.position.set(R.camPos.x+sh+(Math.random()-.5)*osh,R.camPos.y+(Math.random()-.5)*osh*.6,R.camPos.z+(Math.random()-.5)*osh);R.cam.lookAt(tx,ty,tz);
-  for(const q of R.poles){const dx=q.position.x-R.camPos.x,dz=q.position.z-R.camPos.z;q.visible=dx*dx+dz*dz>.5;}   // 카메라 바로 앞의 봉은 숨긴다
+  for(const q of R.poles){const dx=q.position.x-R.camPos.x,dz=q.position.z-R.camPos.z;q.visible=dx*dx+dz*dz>.5&&!(fcS&&fcS.hp.has(q));}   // 카메라 바로 앞의 봉은 숨긴다
   const cfl=Math.hypot(tx-R.camPos.x,tz-R.camPos.z)||1,cfx=(tx-R.camPos.x)/cfl,cfz=(tz-R.camPos.z)/cfl;   // 카메라가 보는 방향
   R.pd=P.seat?0:(px-R.camPos.x)*cfx+(pz-R.camPos.z)*cfz;                                                    // 카메라에서 나까지의 거리
   // 문
@@ -1619,21 +1685,23 @@ window.draw3D=function(time){
   const alive=new Set();
   for(const p of g.ps){if(p.state==="gone")continue;alive.add(p.id);syncPerson(p,dt,time,R.camPos.x,R.camPos.z,cfx,cfz);}
   for(const [id,u] of[...R.units])if(!alive.has(id))release(id,u);
+  if(fcS)fcHide(g,fcS);   // v1.51 09-2 두 사람을 가리는 선 승객
   if(typeof STICK_ON!=="undefined"&&STICK_ON)s6Sync(g,time);   // v1.51 2026-12-21 남은 여섯: 자전거
   syncMe(g,dt,time);soMe(g,P,dt,time);   // v1.5 01-4 눈치 순간: 내 몸이 좌석 쪽으로 기운다
   for(const o of R.rings)if(o.moved&&o.held!==R.frame&&o!==R.me.ring)restStrap(o);   // 아무도 쥐지 않은 고리는 제자리로
   {const zm=zoneMode(g);R.zoneG.visible=zm>0;if(zm)R.zoneG.userData.m.opacity=ZONE_A[zm];}   // 손잡이 영역 (20, 7단계): 늘 옅게(일시정지 설정으로 끔), 손잡이 키를 누르는 동안·흔들림 예고·튜토리얼·개발용은 진하게
-  {const fovT=(P.phone?54:R.soState&&!CTred()?(R.soState.intro?64:70):CT()&&!CTred()&&ctlLooking()&&!P.seat?CTL.lookFov:74)*(typeof stkZoom==="function"&&!CTred()?stkZoom(G):1);if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다   // 조작 개선 시험 01-3: 자세히 보는 동안 조금 당겨 본다(서 있을 때, 줄임이면 안 함). 01-6 줄임이면 눈치 순간에도 그대로
+  if(fcS){if(R.cam.fov!==fcS.fov){R.cam.fov=fcS.fov;R.cam.updateProjectionMatrix();}}else   // v1.51 09 장면의 시야 (끝나면 아래에서 바로 돌아감)
+  {const fovT=(P.phone?54:R.soState&&!CTred()?(R.soState.intro?64:70):CT()&&!CTred()&&ctlLooking()&&!P.seat?CTL.lookFov:74)*(typeof stkZoom==="function"&&!CTred()?stkZoom(G):1);if(R.fcFov){R.fcFov=0;R.cam.fov=fovT;R.cam.updateProjectionMatrix();}else if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다   // 조작 개선 시험 01-3: 자세히 보는 동안 조금 당겨 본다(서 있을 때, 줄임이면 안 함). 01-6 줄임이면 눈치 순간에도 그대로
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
   {const m=typeof stopDoorMark==="function"?stopDoorMark(g):null;R.stopF.visible=!!m;if(m){R.stopF.position.set(X(m.x),.035,Z((m.y0+m.y1)/2));R.stopF.material.opacity=.42+.16*Math.sin(time*4);}}   // v1.51 2026-12-28 내릴 문 앞 바닥 (안내 칸이 떠 있는 동안)
   reflSync(g);   // v1.5 08-7 창문 반사 시선
   if(typeof FB_ON!=="undefined"&&FB_ON){fbPortrait(g);fbRvShots(g);}   // v1.51 08-1·08-2 소개 장면·작은 칸의 그 승객, 08-12 맞수 놀이의 나와 맞수 얼굴 (본 장면보다 먼저 그려 옮긴다)
   R.renderer.render(R.scene,R.cam);
   if(CT()&&CTL.pick)ctlPickNow(g);else if(g.ctlPick)g.ctlPick=null;   // 조작 개선 시험: 가운데 점 아래의 승객 (방금 그린 위치로)
-  focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
-  if(typeof STICK_ON!=="undefined"&&STICK_ON){s6Outline(g);bpOutline(g);if(typeof FB_ON!=="undefined"&&FB_ON)fbOutline(g);}   // v1.51 08-5 노란 테두리   // v1.51 2026-12-21 문 앞 승객: 내릴 역이 가까우면 붉은 테두리. 2026-12-24 백팩 예고: 가방 테두리
-  soPasses(g);   // v1.5 01-4: 어둡게 덮은 위에 맞수·빈자리 빛·나를 다시, 도입이면 맞수 얼굴 컷
-  overlay(g,time);
+  if(!fcS)focusOutline(g);   // 조작 개선 시험: 보고 있는 승객의 테두리
+  if(typeof STICK_ON!=="undefined"&&STICK_ON&&!fcS){s6Outline(g);bpOutline(g);if(typeof FB_ON!=="undefined"&&FB_ON)fbOutline(g);}   // v1.51 08-5 노란 테두리   // v1.51 2026-12-21 문 앞 승객: 내릴 역이 가까우면 붉은 테두리. 2026-12-24 백팩 예고: 가방 테두리
+  if(!fcS)soPasses(g);   // v1.5 01-4: 어둡게 덮은 위에 맞수·빈자리 빛·나를 다시, 도입이면 맞수 얼굴 컷
+  overlay(g,time);if(fcS)fcOverlay(g,time);   // v1.51 09 장면 동안은 두 이름과 말풍선만 (overlay가 3D 상태를 맞춘 뒤 덧그림을 지우고 다시)
   if(typeof FB_ON!=="undefined"&&FB_ON)fbDraw(g);   // v1.51 08-1·08-2 소개 장면·작은 칸 (HUD 위)
 };
 })();
