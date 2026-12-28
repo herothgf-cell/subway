@@ -1928,6 +1928,8 @@ function dayTomorrow(d){const n=d+1;if(!run.sched||n>6)return "내일: 다음 �
   if(EVE_ON&&o.eve&&o.eve.k==="appt"&&eveShown(o.eve))it.push("저녁 약속("+o.eve.st+" "+o.eve.t+")");   // v1.51 05-7: 미리 잡힌 약속만
   if(EVE_ON&&stopShown(o.stop))it.push(stopTxt(o.stop));   // 05-7 들렀다 가기: 미리 나온 것만
   if(EVE_ON&&run.stopNext&&!(n>=5||o.hol))it.push("출근 체력 +"+run.stopNext+"(들렀다 온 덕분)");   // 05-7: 짐을 들고 온 다음 날
+  if(MY_ON&&o.my&&o.my.k==="pres"&&!(n>=5||o.hol))it.push("발표 날");   // v1.51 05-9 (케이크는 그날 회사에서 알아 미리 적지 않음)
+  if(MY_ON&&run.myNext&&!(n>=5||o.hol))it.push("출근 체력 +"+run.myNext+"(케이크 덕분)");   // 05-9: 케이크를 들고 온 다음 날 (금요일이면 월요일 출근에)
   return "내일: "+DAYS[n]+" · "+(it.length?it.join(" · "):"평소대로");}
 function dayBundle(dI){const f=DAYRT.first&&DAYRT.first.wk===dI.wk&&DAYRT.first.day===dI.day?DAYRT.first:null,p=x=>x.label+" "+(x.total>=0?"+":"")+x.total+"P"+(x.plan[1]?" · 계획 "+x.plan[0]+"/"+x.plan[1]:"");   // 퇴근 정산: 오늘 하루 묶음
   return "오늘 하루: "+(f?p(f)+" → ":"")+p(dI);}
@@ -2010,6 +2012,14 @@ function makeDiary(fail){
   const lines=chosen.map(e=>diaryFill(diaryPick(e.k,DIARY[e.k].t,diaryOK(e,cx)),Object.assign({from,to,arch:"승객",who:"유모차·휠체어 승객",what:"유모차·휠체어"},e,e.arch?{arch:DIARY_ARCH[e.arch]||"승객"}:{})));
   {const S=g.stop,W=S&&{shop:["장을 봤다","장바구니","장을 봐야 했는데","장을 못 봤다"],pharm:["약을 샀다","약봉투","약을 사야 했는데","약을 못 샀다"],parcel:["택배를 찾았다","택배 상자","택배를 찾아야 했는데","택배를 못 찾았다"]}[S.it];   // v1.51 05-7 들렀다 가기 한 줄 (g.stop은 EVE_ON에서만)
     if(W)lines.push(S.got?S.st+"역에서 내려 "+W[0]+". "+W[1]+"를 들고 다음 열차를 탔다.":S.res==="nap"?"눈을 붙인 사이 "+S.st+"역을 지나쳐 "+W[3]+".":S.st+"역에서 "+W[2]+" 내리지 않고 그냥 왔다.");}
+  {const M=g.my,C=g.myC;   // v1.51 05-9·05-10 나의 오늘의 사정 한 줄 (g.my·g.myC·g.myCure는 MY_ON에서만)
+    if(M&&M.res==="ok")lines.push(M.k==="pres"?"오늘은 발표 날. 자료 봉투를 구김 없이 지켜 왔고 발표도 잘 끝냈다.":"케이크 상자를 두 손으로 들고 왔다. 상자는 멀쩡했다.");
+    else if(M&&M.res==="meh")lines.push("오늘은 발표 날. 자료 봉투가 조금 구겨졌지만 발표는 무난했다.");
+    else if(M&&M.res==="bad")lines.push(g.late?"오늘은 발표 날이었는데, 늦게 도착해 구겨진 자료로 급히 발표했다.":"오늘은 발표 날. 몇 번 부딪히는 사이 자료가 구겨져 버렸다.");
+    else if(M&&M.res==="dent")lines.push("케이크 상자를 들고 오는 사이 한쪽이 찌그러졌다.");
+    else if(M&&M.res==="crush")lines.push("케이크 상자가 부딪히고 밀리다 결국 뭉개졌다.");
+    if(C&&(C.n||C.held))lines.push(!C.n?"감기 기운에 목이 간질거릴 때마다 기침을 꾹 참았다.":!C.held?"감기 기운에 기침이 "+C.n+"번 터져 나왔다. 곁에 선 사람이 슬쩍 물러났다.":"기침을 "+C.held+"번 참고 "+C.n+"번은 못 참았다.");
+    if(g.myCure)lines.push("반차를 내고 병원에 다녀오니 감기가 한결 나았다.");}
   const am=g.legKey==="am",mk=modKind(g.mod);
   const fd=g.fw||null,fk=fd&&(am?(typeof FLD_ON!=="undefined"&&FLD_ON&&!fd.un?"amKnown":fd.visit<=1?"amNew":fd.un?"am2":"amKnown"):fd.late?"pmLate":"pmEarly");   // v1.5 04 외근 통근. v1.51 05-8: 처음 가는 거래처여도 지나는 구간이 다 익숙하면 "와 본 구간"
   const lb=fd?(am?fd.st+" 외근":"현지 퇴근"):am?"출근":g.legKey==="we"&&run.appt?(run.appt.dir==="go"?"약속 가는 길":"귀갓길"):g.eve&&g.eve.k==="appt"?"저녁 약속":"퇴근",t0=g.clock0||CLOCK0[g.legKey]||CLOCK0.pm;   // 주말 약속 통근은 약속 시각 기준
@@ -3381,7 +3391,8 @@ function myLegStart(g){   // startLeg에서 (G를 만든 뒤): 이번 통근의 
   g.my=null;if(g.tut)return;const p=myPresAm(),c=myCakePm();
   if(p)g.my={k:"pres"};
   else if(c){g.my={k:"cake",jp:0};c.told=1;}   // jp: 급정거에 밀린 수 (눈을 붙인 동안은 MY.napK배)
-  g.myC=myColdNow()?{t:myGap(),w:0,n:0,held:0,back:0}:null;   // 감기: t 다음 예고까지(실제 초), w 예고가 남은 초, n 기침, held 참음, back 물러난 승객
+  g.myC=myColdNow()?{t:myGap(),w:0,n:0,held:0,back:0}:null;
+  g.myCure=run.leg==="pm"&&!!run.sched&&!!run.sched[run.day]&&!!run.sched[run.day].myCure;   // 반차 내고 병원을 고른 날의 퇴근 (일기 한 줄)   // 감기: t 다음 예고까지(실제 초), w 예고가 남은 초, n 기침, held 참음, back 물러난 승객
   {const o=run.leg==="pm"&&!fieldNow()?myOf(run.day):null;if(o&&o.k==="pres"&&o.res==="ok")g.cfx=Object.assign({},g.cfx,{speed:(g.cfx.speed||1)*MY.presSpd});}}   // 발표 성공한 날의 퇴근: 이동 속도 +10% (run.fx는 바꾸지 않음)
 function myLegToast(g){if(!g.my)return;   // startLeg 끝의 알림 (첫 사정은 주인공의 독백도)
   if(g.my.k==="pres"){toast("발표 날: 왼손에 자료 봉투. 부딪힘 "+MY.pres[0]+"번까지면 발표 성공(+"+MY.presPts+"P, 퇴근길 걸음 +10%), "+(MY.pres[1]+1)+"번부터나 지각이면 구겨진 자료(회사 카드마다 체력 -"+MY.presSta+"). 앉으면 무릎 위에.",null,5200);
@@ -5411,6 +5422,8 @@ function mixItems(o,w,today){const it=[];if(!o)return it;   // today: 오늘 통
   if(o.field)it.push("외근("+o.field.st+")");if(o.event)it.push("행사("+o.event.st+")");if(w%4===0&&o.d===4)it.push("월급날");
   if(EVE_ON&&eveShown(o.eve))it.push((o.eve.k==="appt"?"저녁 약속(":"회식(")+o.eve.st+")");   // v1.51 05-7: 받기 전의 "오늘 저녁 어때?"는 보이지 않는다
   if(EVE_ON&&stopShown(o.stop))it.push(stopTxt(o.stop));   // 05-7 들렀다 가기 "장보기(사당)": 갑자기 생긴 것은 회사 카드 화면 뒤부터
+  if(MY_ON&&o.my&&(o.my.k==="pres"||o.my.told))it.push(o.my.k==="pres"?"발표 날":"케이크 상자");   // v1.51 05-9 나의 오늘의 사정: 발표 날은 미리, 케이크는 회사 카드 화면 뒤부터
+  if(MY_ON&&today&&run.sick&&o.d===run.day&&(run.leg==="am"||run.leg==="pm"))it.push("감기");   // 05-10: 아침에 앎 (병원에 다녀오면 퇴근길에는 없음)
   if(today&&run.leg==="we"&&run.appt)it.push("약속: "+run.appt.n+"("+run.appt.dest+")");
   if(today){const fl=run.leg!=="we"||run.appt?flowNow():null;   // 05-5: 내리는 흐름이 평소와 다른 날은 늘 (본편은 60%의 날에만 한 줄. 규칙은 그대로, 표시만)
     if(fl){if(fl.fri)it.push("금요일 저녁: 강남·홍대에서 안 내림");if(fl.txt.some(t=>t.includes("환승역")))it.push("비: 환승역에서 갈아타는 사람이 많음");if(fl.vac)it.push("방학: 대학가 역이 한산");}
