@@ -78,11 +78,12 @@ function init(){
   const tutM=new THREE.Group();tutM.visible=false;scene.add(tutM);   // 튜토리얼 목표 지점: 큰 초록 원과 옅은 바닥
   {const ring=new THREE.Mesh(new THREE.TorusGeometry(34*S,.045,8,36),basic("#00c060"));ring.rotation.x=Math.PI/2;tutM.add(ring);
     const disc=new THREE.Mesh(new THREE.CircleGeometry(34*S,36),basic("#00c060",{transparent:true,opacity:.22,depthWrite:false}));disc.rotation.x=-Math.PI/2;tutM.add(disc);}   // 튜토리얼 목표 지점
+  const stopF=new THREE.Mesh(new THREE.BoxGeometry(DOOR_W*1.5*S,.02,(CAR.y+CAR.h-8-AY1+20)*S),basic("#F2C200",{transparent:true,opacity:.5,depthWrite:false}));stopF.visible=false;scene.add(stopF);   // v1.51 2026-12-28 들렀다 가기: 내릴 문 앞 바닥 (index.html stopDoorMark, 내리는 판정 자리 stopZone과 같은 크기)
   // 나
   const meP=makeMe();
   const meHold=new THREE.Group();meHold.add(meP.root);scene.add(meHold);
   const ringKey=new Map(rings.map(o=>[o.b+"|"+o.k+"|"+o.side,o]));   // 좌석(구간·번호·쪽) → 고리
-  R={renderer,scene,cam,doors,poles,rings,ringKey,zoneG,tutM,ends,units:new Map(),pool:{},me:{p3:meP,hold:meHold,walk:0,lx:0,ly:0},camPos:V(0,1.7,0),fp:0,fr:0,pd:0,g:null,v:new THREE.Vector3()};
+  R={renderer,scene,cam,doors,poles,rings,ringKey,zoneG,tutM,stopF,ends,units:new Map(),pool:{},me:{p3:meP,hold:meHold,walk:0,lx:0,ly:0},camPos:V(0,1.7,0),fp:0,fr:0,pd:0,g:null,v:new THREE.Vector3()};
   if(typeof DEBUG!=="undefined"&&DEBUG)window.__R3=R;   // 개발용 주소에서만: 3D 상태 확인용
   if(typeof DEBUG!=="undefined"&&DEBUG)window.R3D=R;   // 개발용(?debug=1): 콘솔에서 3D 장면 확인
   buildOut();   // v1.5 08 창밖 연출
@@ -1305,6 +1306,7 @@ function overlay(g,time){
     ctx.fillStyle=m.cd?"#8a949e":m.f<.3?"#E5484D":"#4FC3F7";ctx.beginPath();ctx.roundRect(x-w/2,y-4,Math.max(0,w*m.f),8,4);ctx.fill();
     if(m.hold){ctx.strokeStyle="#4FC3F7";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2-34,y-11,w+46,22,11);ctx.stroke();}ctx.restore();}
   if(typeof FB_ON!=="undefined"&&FB_ON&&typeof STICK_ON!=="undefined"&&STICK_ON)fbOverlay(g,time);   // v1.51 08-5 이름표·화면 밖 화살표
+  stopMarkDraw(g,time);   // v1.51 2026-12-28 들렀다 가기: "내릴 문" 이름표·화살표
   // 앉을 수 있는 자리
   const can=!P.seat?nearestFreeSeat():null;
   if(can){const q=proj(X(can.x),.62,Z(can.y));if(q){ctx.fillStyle="#00A84D";ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],19,0,TAU);ctx.fill();ctx.stroke();
@@ -1424,6 +1426,14 @@ function fbOverlay(g,time){const M=typeof fbMarks==="function"?fbMarks(g):[];if(
     const v=R.v.set(wx,1.5,wz).applyMatrix4(R.cam.matrixWorldInverse),sd=q&&v.z<0?(q[0]<W/2?-1:1):v.x<0?-1:1,y=H*.49+(sd<0?nl++:nr++)*64,ax=sd<0?30:W-30,j=Math.sin(time*9)*5*sd;
     ctx.save();ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(ax+sd*14+j,y);ctx.lineTo(ax-sd*12+j,y-20);ctx.lineTo(ax-sd*12+j,y+20);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.font="800 15px "+FONT;const w=ctx.measureText(m.nm).width+26;fbPill(ctx,m.nm,ax-sd*(w/2+24),y);ctx.restore();}}
+function stopMarkDraw(g,time){const m=typeof stopDoorMark==="function"?stopDoorMark(g):null;if(!m)return;   // v1.51 2026-12-28 내릴 문 (기획자 승인, 시안 stop_exit): 보이면 문 위에 "내릴 문", 화면 밖이면 특수 승객(fbOverlay)처럼 가장자리 화살표, 바로 뒤쪽이면 화면 아래 가운데
+  const wx=X(m.x),wz=HW-.05,q=proj(wx,2.05,wz),v=R.v.set(wx,1.5,wz).applyMatrix4(R.cam.matrixWorldInverse),j=Math.sin(time*6)*4,nm="내릴 문";
+  ctx.save();ctx.lineJoin="round";
+  if(v.z<0&&q&&q[0]>=40&&q[0]<=W-40){fbPill(ctx,nm,q[0],clamp(q[1],150,H-170)+j,16);ctx.restore();return;}   // 위 노선·게이지 판과 아래 손 칸에 가리지 않게 (fbOverlay와 같은 범위)
+  if(v.z>0&&Math.abs(Math.atan2(v.x,v.z))<1){const y=H-100+j;fbPill(ctx,nm+" · 뒤쪽",W/2,y,16);ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2-12,y+20);ctx.lineTo(W/2+12,y+20);ctx.lineTo(W/2,y+34);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();return;}   // 몸 뒤 ±57°: 시안처럼 아래 가운데에 "뒤쪽"과 아래 화살표
+  const sd=v.x<0?-1:1,y=H*.4,ax=sd<0?30:W-30,jx=Math.sin(time*9)*5*sd;   // 그 밖: 그쪽 가장자리 (특수 승객 화살표 H*.49 줄보다 위)
+  ctx.fillStyle=FBYEL;ctx.strokeStyle=FBINK;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax+sd*14+jx,y);ctx.lineTo(ax-sd*12+jx,y-20);ctx.lineTo(ax-sd*12+jx,y+20);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.font="800 16px "+FONT;const w=ctx.measureText(nm).width+26;fbPill(ctx,nm,ax-sd*(w/2+24),y,16);ctx.restore();}
 const FB_PUFF=Array.from({length:14},(_,i)=>({a:i*2.399,r:.2+.75*((i*7%14)/14),s:.75+.5*((i*5%11)/11),p:(i*11%14)/14}));
 function fbFog(m,time){const c=m.p,cy=visY(c.x,c.y),cx=c.x;   // 08-10 사람 키만큼 피어오르는 초록 안개, 범위 바닥의 옅은 초록, 머리 위 냄새 줄 (바닥 물결 대신)
   const ring=(r,col)=>{ctx.beginPath();let on=false;for(let j=0;j<=28;j++){const a=j/28*TAU,q=proj(X(cx+Math.cos(a)*r),.03,Z(cy+Math.sin(a)*r));if(!q){on=false;continue;}if(on)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);on=true;}}ctx.closePath();ctx.fillStyle=col;ctx.fill();};
@@ -1605,6 +1615,7 @@ window.draw3D=function(time){
   {const zm=zoneMode(g);R.zoneG.visible=zm>0;if(zm)R.zoneG.userData.m.opacity=ZONE_A[zm];}   // 손잡이 영역 (20, 7단계): 늘 옅게(일시정지 설정으로 끔), 손잡이 키를 누르는 동안·흔들림 예고·튜토리얼·개발용은 진하게
   {const fovT=(P.phone?54:R.soState&&!CTred()?(R.soState.intro?64:70):CT()&&!CTred()&&ctlLooking()&&!P.seat?CTL.lookFov:74)*(typeof stkZoom==="function"&&!CTred()?stkZoom(G):1);if(Math.abs(R.cam.fov-fovT)>.05){R.cam.fov+=(fovT-R.cam.fov)*Math.min(1,dt*10);R.cam.updateProjectionMatrix();}}   // 휴대폰 보는 척: 화각이 좁아진다   // 조작 개선 시험 01-3: 자세히 보는 동안 조금 당겨 본다(서 있을 때, 줄임이면 안 함). 01-6 줄임이면 눈치 순간에도 그대로
   {const m=g.tut&&g.tut.mark;R.tutM.visible=!!m;if(m){R.tutM.position.set(X(m.x),.05,Z(m.y));const k=1+Math.sin(time*5)*.12;R.tutM.scale.set(k,k,k);}}
+  {const m=typeof stopDoorMark==="function"?stopDoorMark(g):null;R.stopF.visible=!!m;if(m){R.stopF.position.set(X(m.x),.035,Z((m.y0+m.y1)/2));R.stopF.material.opacity=.42+.16*Math.sin(time*4);}}   // v1.51 2026-12-28 내릴 문 앞 바닥 (안내 칸이 떠 있는 동안)
   reflSync(g);   // v1.5 08-7 창문 반사 시선
   if(typeof FB_ON!=="undefined"&&FB_ON){fbPortrait(g);fbRvShots(g);}   // v1.51 08-1·08-2 소개 장면·작은 칸의 그 승객, 08-12 맞수 놀이의 나와 맞수 얼굴 (본 장면보다 먼저 그려 옮긴다)
   R.renderer.render(R.scene,R.cam);

@@ -3236,10 +3236,14 @@ function stopCardNote(){const o=stopOf(run.day);if(!o||o.no||fieldNow())return "
 const stopHand=g=>EVE_ON&&!!g&&!!g.stop&&g.stop.got?g.stop.it:null;   // 왼손에 든 짐 (다시 탄 뒤 집까지): 서류 가방과 같은 왼손 규칙(handRule·togglePlan). 앉으면 무릎이라 문제없음(handsNow)
 const stopHere=g=>EVE_ON&&!!g&&!!g.stop&&!g.stop.got&&!g.stop.res&&g.st===g.stop.i;   // 지금 들르는 역에 서 있는 열차 (아직 안 내림)
 function stopZone(g){const P=g.pl;if(P.seat||P.into||g.pass)return false;let dr=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-P.x)<Math.abs(dr.cx-P.x))dr=o;return Math.abs(P.x-dr.cx)<DOOR_W*.75&&P.y>AY1-20;}   // 문 앞: 쓸려 내림과 같은 곳 (내리는 쪽 출입문 앞, 문 폭 1.5배)
+function stopDoorMark(g){   // 2026-12-28 ⓪ 내릴 문 알려 주기 (기획자 승인): 안내 칸이 떠 있는 동안 나(앉아 있으면 그 자리)에게 가장 가까운 열리는 문(아래쪽)과 그 앞 바닥(stopZone과 같은 곳). 눈을 붙이는 동안은 없음
+  const S=EVE_ON&&g&&g.stop;if(!S||!S.cue||mode!=="play")return null;const P=g.pl,mx=P.seat?P.seat.x:P.x;let dr=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-mx)<Math.abs(dr.cx-mx))dr=o;
+  return {x:dr.cx,i:dr.i,x0:dr.cx-DOOR_W*.75,x1:dr.cx+DOOR_W*.75,y0:AY1-20,y1:CAR.y+CAR.h-8};}
 function stopCue(k,html){const el=$("stopCue");if(!el||el.dataset.k===k)return;el.dataset.k=k;el.style.display=k?"block":"none";if(k)el.innerHTML=html;}
 function stopTick(g,rdt){const S=g.stop;   // update에서: 들르는 역 앞 구간의 뒤쪽부터 안내 칸(승인 가), 그 역에서 문이 열려 있는 동안 문 앞에 서 있으면 내린다
   const pre=!S.got&&!S.res&&g.phase==="run"&&g.st===S.i-1&&g.t>=runT()*.5,at=stopHere(g)&&g.phase==="dwell"&&g.doorOpen,I=EVE.stopIt[S.it];
-  stopCue((pre||at)&&!g.nap&&g.ending==null?(at?"a":"p")+S.i:"",`<b>${at?"":"곧 "}${S.st}역 · ${I.n}</b><i>내리려면 문 앞에 서기</i><small>그대로 있으면 집으로 갑니다</small>`);
+  S.cue=(pre||at)&&!g.nap&&g.ending==null;   // 2026-12-28 ⓪ 안내 칸이 떠 있는 동안: 가장 가까운 내릴 문의 이름표·화살표와 노란 바닥 (stopDoorMark → game3d.js)
+  stopCue(S.cue?(at?"a":"p")+S.i:"",`<b>${at?"":"곧 "}${S.st}역 · ${I.n}</b><i>내리려면 노란 문 앞에 서기</i><small>그대로 있으면 집으로 갑니다</small>`);
   if(at&&!g.nap&&g.ending==null&&stopZone(g)){if((S.zt=(S.zt||0)+rdt)>=EVE.stopT)stopOff(g);}else S.zt=0;}
 function stopOff(g){const S=g.stop,P=g.pl,I=EVE.stopIt[S.it];   // 내린다: 볼일을 보고 짐이 생기고, 다음 열차가 와서 문을 고른다. 체력·민폐·계획 칸은 그대로, 찜만 풀린다.
   // 쓸려 내림(swept)의 체력 -8·붕괴 스택·늦은 열차(run.trains)·쓸려 내린 횟수·계획 실패는 하지 않는다 (승인: 늦은 열차로 세지 않음)
