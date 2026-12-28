@@ -963,7 +963,7 @@ function pullStrap(o,hand){const c=V(hand.x,hand.y+.02+RR,hand.z).sub(o.pivot),L
   o.st.quaternion.setFromUnitVectors(DOWN,c.normalize());o.belt.scale.y=Math.max(.2,(L-RR)/BELT);o.belt.position.y=-(L-RR)/2;o.ring.position.y=-L;o.moved=true;}
 function restStrap(o){o.st.quaternion.identity();o.belt.scale.y=1;o.belt.position.y=-BELT/2;o.ring.position.y=-BELT-RR;o.moved=false;}
 function syncMe(g,dt,time){
-  if(R.me.charK!==profile.char){const me=R.me;R.me.charK=profile.char;if(me.p3){me.hold.remove(me.p3.root);}me.p3=makeMe();me.hold.add(me.p3.root);me.mats=null;me.bag=null;me.bagK=null;me.phone=null;}   // 캐릭터가 바뀌면 다시 만든다
+  if(R.me.charK!==profile.char){const me=R.me;R.me.charK=profile.char;if(me.p3){me.hold.remove(me.p3.root);}me.p3=makeMe();me.hold.add(me.p3.root);me.mats=null;me.bag=null;me.bagK=null;me.phone=null;me.stM=null;me.stK=null;}   // 캐릭터가 바뀌면 다시 만든다
   const P=g.pl,me=R.me,p3=me.p3;p3.root.rotation.set(0,0,0);p3.torso.rotation.set(0,0,0);
   if(P.seat||me.hide){me.hold.visible=false;me.lx=P.x;me.ly=P.y;R.me.ring=null;return;}                                                                     // 앉으면 1인칭
   me.hold.visible=true;me.hold.position.set(X(P.x),0,Z(visY(P.x,P.y)));
@@ -979,6 +979,14 @@ function syncMe(g,dt,time){
     else if(bk==="brief"){g3.add(C.box(.09,.28,.38,"#3a2a20"));g3.position.set(.3,-.62,0);p3.torso.add(g3);}
     if(g3.children.length){me.bag=g3;me.mats=null;}}
    if(me.bag&&me.bagK==="pack")me.bag.position.z=P.packFront?.25:-.25;}
+  {const it=typeof stopHand==="function"?stopHand(g):null;   // v1.51 05-7 들렀다 가기: 왼손에 든 짐 (서류 가방 자리. 서류 가방도 들었으면 그 앞쪽에). 앉으면 1인칭이라 그리지 않음
+   if(me.stK!==it){if(me.stM)me.stM.parent.remove(me.stM);me.stM=null;me.stK=it;
+     if(it){const g3=new THREE.Group(),add=(w,h,d,c,x,y,z)=>{const m=C.box(w,h,d,c);m.position.set(x||0,y||0,z||0);g3.add(m);return m;};
+       if(it==="shop"){add(.1,.22,.3,"#e8d39a");add(.012,.12,.012,"#8a6a3a",0,.16,-.06);add(.012,.12,.012,"#8a6a3a",0,.16,.06);add(.03,.17,.03,"#5aa04a",.01,.17,.09);add(.05,.07,.06,"#f4f1e8",-.01,.13,-.07);}   // 장바구니: 손잡이, 위로 대파와 우유갑
+       else if(it==="pharm"){add(.06,.2,.16,"#f6f6f2");add(.066,.07,.022,"#2e9e58",0,.02,0);add(.066,.022,.07,"#2e9e58",0,.02,0);add(.01,.06,.01,"#c9c9c0",0,.13,0);}   // 약봉투: 흰 봉투에 초록 십자
+       else{add(.2,.2,.26,"#b98a55");add(.206,.03,.266,"#e2cf9e");}   // 택배 상자: 가운데 테이프 한 줄
+       p3.torso.add(g3);me.stM=g3;me.mats=null;}}
+   if(me.stM)me.stM.position.set(me.stK==="parcel"?.33:.3,-.6,me.bagK==="brief"?.26:0);}
   {const want=!!(typeof run!=="undefined"&&run&&run.leg==="we"&&run.appt&&run.appt.carrier);   // 본가 방문 (04): 끌고 탄 캐리어를 오른쪽 뒤에 보인다 (2026-12-01)
     // 2026-12-04: 캐리어는 내 몸에 붙은 그림이 아니라 뒤에 끌려오는 물건이다(index.html myCar, P.car). 손잡이를 길게 뽑아 오른손으로 잡는다
     if(want&&!me.car){const c=new THREE.Group();c.add(C.box(.36,.54,.24,"#3f63a0"));for(const x of[-.09,.09]){const hd=C.box(.022,.4,.022,"#22262b");hd.position.set(x,.46,-.09);c.add(hd);}const bar=C.box(.22,.035,.04,"#22262b");bar.position.set(0,.66,-.09);c.add(bar);R.scene.add(c);me.car=c;}
@@ -1007,7 +1015,8 @@ function syncMe(g,dt,time){
   // 손 두 개 규칙 (20, 2026-12-01 결정): 손을 바꿔 잡지 않는다. 손잡이는 잡은 손 그대로(me.hoHa), 휴대폰·커피는 꺼낼 때 빈 손에 쥐고 넣을 때까지 그 손(me.phHa).
   // 차림마다 먼저 쓰는 손: 가방이 왼쪽에 있으면(크로스백·에코백) 손잡이는 오른손·휴대폰은 왼손, 가방이 없거나 백팩이면 손잡이는 왼손·휴대폰은 오른손.
   // 서류 가방은 왼손을 늘 차지하고 내려놓지 않는다: 손잡이도 휴대폰도 오른손뿐이라 둘 중 하나만 된다 (어느 쪽을 끌지는 index.html handRule)
-  let ha=1,brief=me.bagK==="brief",sideBag=["cross","eco","brief"].includes(me.bagK);
+  const stK=typeof stopHand==="function"?stopHand(g):null;   // v1.51 05-7 들렀다 가기의 짐: 서류 가방처럼 왼손을 늘 차지한다
+  let ha=1,brief=me.bagK==="brief"||!!stK,sideBag=["cross","eco","brief"].includes(me.bagK);
   const car=!!(me.car&&me.car.visible);if(car&&!brief)sideBag=false;   // 캐리어를 끄는 날: 오른손은 캐리어. 손잡이와 휴대폰은 왼손부터 쓰고, 둘 다 쓰면 캐리어를 세워 두고 오른손을 쓴다 (2026-12-04)
   if(!on)me.hoHa=0;
   if(!(P.phone||P.sip>0))me.phHa=0;else if(!me.phHa)me.phHa=brief?-1:me.hoHa?-me.hoHa:sideBag||car?1:-1;
@@ -1040,7 +1049,7 @@ function syncMe(g,dt,time){
     for(const o of R.rings){if(o===ring&&hand)pullStrap(o,hand);else if(o.moved&&o.held!==R.frame)restStrap(o);}   // 승객이 이번 화면에 쥔 고리는 그대로 둔다
     R.me.ring=ring&&hand?ring:null;
     const gv=R.gripV;gv.rg.visible=!!(on&&P.grip&&hand);if(gv.rg.visible){gv.rg.position.set(hand.x,hand.y+.03,hand.z);gv.rg.rotation.set(0,me.hold.rotation.y,0);}
-    {const h={L:brief?"brief":null,R:null},nm=a=>a>0?"L":"R";if(on)h[nm(ha)]=P.grip?"grip":pole?"pole":"ring";if(pa&&!(on&&pa===ha))h[nm(pa)]=P.sip>0?"cup":"phone";if(car&&!h.R)h.R="carrier";P.hands=h;}}   // HUD 손 아이콘 (20). 서류 가방은 늘 왼손에 든 채 (전에는 발치에 내려놓았다)
+    {const h={L:stK||(brief?"brief":null),R:null},nm=a=>a>0?"L":"R";if(on)h[nm(ha)]=P.grip?"grip":pole?"pole":"ring";if(pa&&!(on&&pa===ha))h[nm(pa)]=P.sip>0?"cup":"phone";if(car&&!h.R)h.R="carrier";P.hands=h;}}   // HUD 손 아이콘 (20). 서류 가방은 늘 왼손에 든 채 (전에는 발치에 내려놓았다)
   // 휴대폰 보는 척 (07): 빈 손에 휴대폰을 들고 고개를 숙인다
   if(P.phone&&!me.phone){const ph=new THREE.Group();ph.add(C.box(.09,.17,.018,"#15181c"));const sc=new THREE.Mesh(new THREE.PlaneGeometry(.07,.14),basic("#8fd0ff"));sc.position.z=-.011;sc.rotation.y=Math.PI;ph.add(sc);
     ph.position.set(-.07,.2,.37);ph.rotation.set(-.95,0,.12);p3.torso.add(ph);me.phone=ph;}

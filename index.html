@@ -651,7 +651,7 @@ body.v3d #card{left:auto!important;right:28px!important;top:auto!important;botto
 .sheet.cc .cstat{margin:0 0 12px}
 .sheet .cinfo{background:#E3EEFB;border-left:6px solid #3a7bd5;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:800;color:#1F3A66;margin:0 0 10px}
 .sheet.cc .cev{background:#FFF4D6;border-left:6px solid #d99a00;border-radius:8px;padding:9px 14px;font-size:14.5px;font-weight:800;color:#5a4300;margin:0 0 12px}
-.chip.cst{background:#F2C200;color:#14181c}#route .stc{display:block;width:max-content;margin:2px auto 0;font-style:normal;background:#F2C200;color:#14181c;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:800;white-space:nowrap}   /* v1.51 05-7 들렀다 가기: 주간 일정 칩, 노선 띠의 들르는 역 */
+.chip.cst{background:#F2C200;color:#14181c}#stopCue{position:absolute;left:50%;top:158px;transform:translateX(-50%);background:#1d2433;color:#fff;border-radius:10px;padding:8px 22px 9px;text-align:center;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.35)}#stopCue b{display:block;font-size:19px;font-weight:900}#stopCue i{display:block;font-style:normal;color:#FFD84D;font-weight:800;font-size:15px;margin-top:2px}#stopCue small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:1px}#route .stc{display:block;width:max-content;margin:2px auto 0;font-style:normal;background:#F2C200;color:#14181c;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:800;white-space:nowrap}   /* v1.51 05-7 들렀다 가기: 주간 일정 칩, 노선 띠의 들르는 역 */
 .sheet.cc .ccards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:12px}
 .sheet.cc .ccard{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#FFFDF4;border:0;border-radius:10px;padding:0;overflow:hidden;font:inherit;color:#1F2A44;box-shadow:0 0 0 2px #E6E1D3,0 4px 0 rgba(0,0,0,.12);border-top:8px solid var(--ax);min-height:290px;transition:transform .12s}
 .sheet.cc .ccard:hover:not(:disabled),.sheet.cc .ccard:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 3px var(--hl),0 8px 0 rgba(0,0,0,.14);outline:0}
@@ -882,7 +882,7 @@ body.exblk #skillbar{z-index:7}body.exblk #toasts{bottom:232px}
       </div>
       <div class="plate" id="ptplate"><small>보유 포인트</small><b id="pts">0</b></div>
     </div>
-    <div id="skillbar"><div id="hands" title="손 두 개: 쥔 것은 놓을 때까지 그 손에 있습니다"><div class="hd" id="hdL"><small>왼손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div><div class="hd" id="hdR"><small>오른손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div></div><div class="sk" id="skQ" style="display:none"><kbd>Q</kbd><svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg><b>잠시만요</b><i class="cd"></i><span class="cs"></span></div><div class="sk sit" id="skC" style="display:none"><kbd>C</kbd><svg viewBox="0 0 24 24"><path d="M6 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 2v3M13 2v3"/></svg><b>커피</b><i class="cd"></i><span class="cs"></span></div><div class="sk sit" id="skT" style="display:none"><kbd>T</kbd><svg viewBox="0 0 24 24"><path d="M8 7V5a4 4 0 0 1 8 0v2M6 7h12a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1zM9 13h6v4H9z"/></svg><b>뒤로 멤</b><i class="cd"></i><span class="cs"></span></div></div><div id="lockhint">화면을 클릭하면 마우스로 둘러볼 수 있습니다</div><div id="dplan"></div><div id="banner"></div><div id="toasts"></div><div id="stamp"></div><div id="prompt"></div><div id="so"></div><div id="se"></div><div id="sa"></div><div id="card"></div><div id="tutmemo"></div><div id="tutcard"></div>
+    <div id="skillbar"><div id="hands" title="손 두 개: 쥔 것은 놓을 때까지 그 손에 있습니다"><div class="hd" id="hdL"><small>왼손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div><div class="hd" id="hdR"><small>오른손</small><svg viewBox="0 0 24 24"><path/></svg><b></b></div></div><div class="sk" id="skQ" style="display:none"><kbd>Q</kbd><svg viewBox="0 0 34 30"><path d="M4 3h26a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M9 12.5h4M15 12.5h4M21 12.5h4" stroke="#1d2320" stroke-width="2.6" stroke-linecap="round"/></svg><b>잠시만요</b><i class="cd"></i><span class="cs"></span></div><div class="sk sit" id="skC" style="display:none"><kbd>C</kbd><svg viewBox="0 0 24 24"><path d="M6 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 2v3M13 2v3"/></svg><b>커피</b><i class="cd"></i><span class="cs"></span></div><div class="sk sit" id="skT" style="display:none"><kbd>T</kbd><svg viewBox="0 0 24 24"><path d="M8 7V5a4 4 0 0 1 8 0v2M6 7h12a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1zM9 13h6v4H9z"/></svg><b>뒤로 멤</b><i class="cd"></i><span class="cs"></span></div></div><div id="lockhint">화면을 클릭하면 마우스로 둘러볼 수 있습니다</div><div id="dplan"></div><div id="banner"></div><div id="stopCue" style="display:none"></div><div id="toasts"></div><div id="stamp"></div><div id="prompt"></div><div id="so"></div><div id="se"></div><div id="sa"></div><div id="card"></div><div id="tutmemo"></div><div id="tutcard"></div>
     <div id="bottom">
       <!-- 22 UI 컨셉 C (2026-12-01 기획자 결정): 키 안내는 6칸. 마우스 둘러보기·Tab 계획표는 뺌(Tab은 계획표 머리에 있음). 손잡이는 마우스 우클릭·Shift 아이콘 -->
       <span><kbd>WASD</kbd>이동</span><span><kbd>F</kbd>자리 찜</span><span><kbd>E</kbd>앉기 · 일어서기</span>
@@ -3198,7 +3198,8 @@ const EVE={
   // 05-7 뒷부분 들렀다 가기 (승인 2026-12-21, 세부 2026-12-28 "모두 추천대로"): 퇴근 도중 가운데 역에서 내려 볼일을 보고, 왼손에 짐을 든 채 다음 열차에 다시 탄다
   stop:{han:["사당","낙성대"],oh:["사당","서울대입구"],yu:["이대","신촌"],jung:["왕십리","성수"]},   // 승인 바: 들르는 역(회사에서 정거장 수) 한계획 사당 4·낙성대 5, 오신입 사당 5·서울대입구 7, 유감각 이대 3·신촌 4, 정부장 왕십리 7·성수 10. 둘 가운데 하나가 무작위로
   stopIt:{shop:{n:"장보기",h:"장바구니",done:"장을 봤습니다",ask:"오는 길에 우유 좀"},pharm:{n:"약국",h:"약봉투",done:"약을 샀습니다",ask:"오는 길에 약 좀 사다 줘"},parcel:{n:"택배",h:"택배 상자",done:"택배를 찾았습니다",ask:"오는 길에 택배 좀 찾아다 줘"}},   // 승인: 장보기·약국·택배는 이름과 손에 든 그림만 다름. 장보기의 연락 글은 기획서 그대로, 나머지 글과 손에 든 것의 이름은 하위 세션이 정함
-  stopPts:30,stopSta:5    // 승인 나: 짐을 집까지 들고 가면 +30P, 다음 날 출근 체력 +5
+  stopPts:30,stopSta:5,   // 승인 나: 짐을 집까지 들고 가면 +30P, 다음 날 출근 체력 +5
+  stopT:.3                // 하위 세션이 정함: 그 역에서 문이 열린 동안 문 앞(쓸려 내림과 같은 곳)에 이만큼(초) 서 있으면 내린다. 지나가다 스치는 것은 빼려고 (쓸려 내림은 0.4초)
 };
 const eveOf=d=>EVE_ON&&!!run&&!!run.sched&&!!run.sched[d]&&run.sched[d].eve||null;   // 그날 일정의 퇴근 목적지 칸
 const eveShown=e=>!!e&&(e.k==="dine"||e.k==="appt"&&!e.no&&(!e.ask||!!e.acc));   // 화면에 보이는 것: 미리 잡힌 약속, 받은 약속, 회식 장소 (받기 전·거절한 "오늘 저녁 어때?", 야근으로 취소된 약속은 아님)
@@ -3229,6 +3230,60 @@ const stopTxt=o=>EVE.stopIt[o.it].n+"("+o.st+")";   // "장보기(사당)"
 function stopChoose(c){const o=stopOf(run.day);if(!o||o.no||fieldNow())return;if(["overtime","halfday","dinner"].includes(c.k))o.no=1;else o.told=1;}   // 회사 카드를 고른 뒤: 반차·회식·야근으로 퇴근이 바뀌면 그날은 없던 일로 (승인. 시차 퇴근은 시각만 바뀌어 그대로)
 function stopCardNote(){const o=stopOf(run.day);if(!o||o.no||fieldNow())return "";const I=EVE.stopIt[o.it];o.told=1;   // 회사 카드 화면 위 안내 한 줄 (카드 자리는 쓰지 않음). 갑자기 생긴 것은 여기서 처음 안다
   return `<div class="cev">${o.ask?"집에서 온 연락: “"+I.ask+".” ":"오늘은 "}퇴근길 ${o.st}에서 ${I.n} (회사에서 ${eveLen(o.st)}정거장). 문 앞에 서 있으면 내립니다. 집까지 들고 가면 +${EVE.stopPts}P, 내일 출근 체력 +${EVE.stopSta}. 야근·반차·회식을 고르면 없던 일로.</div>`;}
+const stopHand=g=>EVE_ON&&!!g&&!!g.stop&&g.stop.got?g.stop.it:null;   // 왼손에 든 짐 (다시 탄 뒤 집까지): 서류 가방과 같은 왼손 규칙(handRule·togglePlan). 앉으면 무릎이라 문제없음(handsNow)
+const stopHere=g=>EVE_ON&&!!g&&!!g.stop&&!g.stop.got&&!g.stop.res&&g.st===g.stop.i;   // 지금 들르는 역에 서 있는 열차 (아직 안 내림)
+function stopZone(g){const P=g.pl;if(P.seat||P.into||g.pass)return false;let dr=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-P.x)<Math.abs(dr.cx-P.x))dr=o;return Math.abs(P.x-dr.cx)<DOOR_W*.75&&P.y>AY1-20;}   // 문 앞: 쓸려 내림과 같은 곳 (내리는 쪽 출입문 앞, 문 폭 1.5배)
+function stopCue(k,html){const el=$("stopCue");if(!el||el.dataset.k===k)return;el.dataset.k=k;el.style.display=k?"block":"none";if(k)el.innerHTML=html;}
+function stopTick(g,rdt){const S=g.stop;   // update에서: 들르는 역 앞 구간의 뒤쪽부터 안내 칸(승인 가), 그 역에서 문이 열려 있는 동안 문 앞에 서 있으면 내린다
+  const pre=!S.got&&!S.res&&g.phase==="run"&&g.st===S.i-1&&g.t>=runT()*.5,at=stopHere(g)&&g.phase==="dwell"&&g.doorOpen,I=EVE.stopIt[S.it];
+  stopCue((pre||at)&&!g.nap&&g.ending==null?(at?"a":"p")+S.i:"",`<b>${at?"":"곧 "}${S.st}역 · ${I.n}</b><i>내리려면 문 앞에 서기</i><small>그대로 있으면 집으로 갑니다</small>`);
+  if(at&&!g.nap&&g.ending==null&&stopZone(g)){if((S.zt=(S.zt||0)+rdt)>=EVE.stopT)stopOff(g);}else S.zt=0;}
+function stopOff(g){const S=g.stop,P=g.pl,I=EVE.stopIt[S.it];   // 내린다: 볼일을 보고 짐이 생기고, 다음 열차가 와서 문을 고른다. 체력·민폐·계획 칸은 그대로, 찜만 풀린다.
+  // 쓸려 내림(swept)의 체력 -8·붕괴 스택·늦은 열차(run.trains)·쓸려 내린 횟수·계획 실패는 하지 않는다 (승인: 늦은 열차로 세지 않음)
+  S.got=true;S.res="got";S.zt=0;g.sweptNow=false;g.sweepT=0;g.plans.length=0;g.claims.length=0;stopCue("");
+  P.brace=P.grip=false;P.phone=false;P.sip=0;
+  stopBuild(g);   // 다음 열차 (그 역에서 타는 평소 열차, 같은 칸 번호. 빈자리 없이)
+  sfx("good");mode="reboard";
+  const cnt=DOORS.map(d=>g.ps.filter(p=>p.state!=="seated"&&p.state!=="gone"&&Math.abs(p.x-d.cx)<110).length);
+  const av=cnt.reduce((a,b)=>a+b,0)/cnt.length,lab=n=>n<av*.85?["덜 붐빔","c0"]:n>av*1.15?["혼잡","c2"]:["보통","c1"];   // 쓸려 내림과 같은 표시
+  sheet(`<span class="tag">${S.st}역 승강장</span><h2>${I.done}</h2>
+   <p class="sub">왼손에 <b>${I.h}</b>가 생겼습니다. 집까지 들고 가면 +${EVE.stopPts}P, 내일 출근 체력 +${EVE.stopSta}.<br>다음 열차가 왔습니다. 어느 문으로 탈까요? 집까지 ${g.N-g.st}정거장.</p>
+   <div class="doors">${cnt.map((n,i)=>`<button class="door" data-i="${i}"><span class="n">${i+1}</span>번 문<br><span class="c ${lab(n)[1]}">${lab(n)[0]}</span></button>`).join("")}</div>`);
+  document.querySelectorAll(".door").forEach(b=>b.onclick=()=>stopBoard(+b.dataset.i));}
+function stopBuild(g){   // 다음 열차를 칸째 새로: carBuild(07-3)와 같은 차례로 채우되 같은 칸 번호이고, 빈자리를 두지 않는다. 통근 상태(체력·민폐·포인트·지나온 역·기록·계획표)는 그대로
+  const P=g.pl,st=g.st,rt=g.route,L=g.L,c=g.car,nb={c,k:carK(c),n:carStand(Math.round((g.carBase||40)*rand(.88,1.12)),c),z:[0,1,2].map(()=>({w:rand(.5,1.7)}))};
+  g.so=null;g.yieldEv=null;g.yieldGo=null;g.talk=null;g.se=null;g.seAt=null;
+  g.carrier=null;g.vend=null;g.runr=null;g.hike=null;g.field=null;g.hurtP=null;g.strollP=null;g.strollBlk=null;g.myRing=null;g.leftSeat=null;g.exitBlock=false;g.mvCd=0;g.npcIn=null;g.npcOut=null;
+  if(STICK_ON)stickCar(g);   // 붙어 있던 특수 승객은 내릴 때 떨어진다 (칸에 딸린 것은 옛 열차에 남는다)
+  focus=null;focusT=0;g.nbc={};g.crowd=nb.z;g.target=nb.n;g.peekK=0;g.peekDir=0;g.peekNb=null;
+  P.vx=P.vy=P.wx=P.wy=0;P.turn=null;P.screen=null;P.into=null;P.car=null;
+  g.seats=makeSeats();g.ps=[];
+  const mk=a=>{const p=makePerson(a,st);p.dest=sampleDest(a,g.legKey,rt,st,{err:p.err});assignHints(p);return p;};
+  for(const s of g.seats){
+    if(s.pink){if(Math.random()<.4)seatPerson(mk("mom"),s);continue;}
+    if(s.elder){if(Math.random()<.7)seatPerson(mk(pick(["elder","hiker"])),s);continue;}
+    seatPerson(mk(carArch(rt[st])),s);}
+  makePairs(g);
+  const zw=nb.z.map(q=>q.w),zt=zw.reduce((a,b)=>a+b,0);let placed=0;g.gaps=makeGaps(g.seats);
+  const cru=crushOn(g),nN=cru?Math.round(clamp(nb.n,CRUSH.min,CRUSH.cap)):nb.n;if(cru)g.target=nN;
+  for(const s of g.seats){const fill=s.elder?clamp(.3+.03*L,.3,.6):cru?CRUSH.slotFill:clamp(.62+.05*L+.18*(zw[s.zone]-1),.5,.97);
+    if(placed>=nN||Math.random()>fill)continue;
+    const p=mk(carArch(rt[st]));takeSlot(p,s);p.x=p.hx;p.y=p.hy;p.face=slotFace(s);g.ps.push(p);placed++;}
+  if(cru)placed+=crushRows(g,nN-placed,()=>mk(carArch(rt[st])));
+  for(const q0 of cru?[]:g.gaps){if(!gapOn(q0.ring)||placed>=nb.n||Math.random()>clamp(.45+.05*L+.18*(zw[q0.b]-1),.35,.9))continue;
+    const p=mk(carArch(rt[st]));takeSlot(p,q0);p.x=p.hx;p.y=p.hy;p.face=q0.side==="top"?-Math.PI/2:Math.PI/2;g.ps.push(p);placed++;}
+  for(let i=placed;i<nN;i++){let r=Math.random()*zt,z=0;for(;z<3;z++){r-=zw[z];if(r<=0)break;}
+    const p=mk(carArch(rt[st])),sp=freeSpot(z);p.x=p.hx=sp.x;p.y=p.hy=sp.y;p.face=rand(0,TAU);g.ps.push(p);}
+  spawnSpecials();
+  for(const p of g.ps)if(p.dest!==99&&p.dest<=st){if(p.grp&&p.grp.st<=st)p.grp.st=Math.min(g.N,st+irand(1,2));p.dest=p.grp?p.grp.st:Math.min(g.N,st+irand(1,3));assignHints(p);}
+  petSpawn(g);xferPrep(st+1);xferPrep(st+2);ringsTick(g);
+  ev("stopGot",{st,it:g.stop.it});g.carLog=(g.carLog||[]).concat(["다음 열차 "+c]);}
+function stopBoard(i){const g=G,P=g.pl;   // 고른 문으로 다시 탄다. 출발역에서 탈 때(startLeg)처럼 함께 타는 경쟁 승객이 있고 3.2초 뒤 출발
+  P.x=DOORS[i].cx;P.y=BY1-6;P.vx=P.vy=P.wx=P.wy=0;P.gaze=P.gazeT=P.face=-Math.PI/2;
+  g.phase="dwell";g.doorOpen=true;g.dwell=TUNE.tDwell;g.t=TUNE.tDwell-3.2;g.sweepSafe=2.5;g.xferStand=false;g.inFlow=false;
+  for(let k=0;k<3+Math.min(4,Math.floor(g.L/2));k++)spawnBoarder(rand(.3,1.6),null);
+  mode="play";$("ov").classList.remove("on");buildRoute();
+  toast("다시 탔습니다. 왼손에 "+EVE.stopIt[g.stop.it].h+": 손잡이를 잡는 동안 찜할 수 없고, 휴대폰을 보면 손잡이를 놓습니다. 앉으면 무릎 위에.",null,4200);}
 const eveDineOk=()=>EVE_ON&&!!run&&run.leg==="pm"&&!fieldNow()&&!!run.sched&&!!run.sched[run.day]&&!run.sched[run.day].event&&eveDineList().length>0;   // 회식 카드가 출발역을 바꾸는 날 (행사일은 막음: 행사 역이 퇴근 구간에 있어야 해서)
 function eveDinePick(){const key=run.week+"-"+run.day;if(!run.dineNext||run.dineNext.key!==key){const L=eveDineList();run.dineNext={key,st:L.length?pick(L):null};}return run.dineNext.st;}   // 회식 카드가 나올 때 장소를 정하고, 그 카드 화면 동안 그대로
 const eveDineTxt=st=>st+"에서 집으로 ("+eveDineLen(st)+"정거장"+(EVE.dineDrunk.includes(st)?", 취객이 많다":"")+")";
@@ -5591,6 +5646,7 @@ function startLeg(doorIdx){
   const route=legRoute();
   const hang=am&&run.hangover||0;   // 회식 숙취 (08, 2026-11-30): 다음 출근을 시작할 때 체력 -8. 상한에 먹히지 않고, 금요일 회식이면 월요일 출근에 붙는다
   if(hang){run.stamina=Math.max(1,run.stamina-hang);run.hangover=0;}
+  let stopUp=0;if(EVE_ON&&am&&run.stopNext){stopUp=Math.min(maxSta(),run.stamina+run.stopNext)-run.stamina;run.stamina+=stopUp;run.stopNext=0;}   // v1.51 05-7 들렀다 가기: 짐을 집까지 들고 간 다음 날 출근 체력 +EVE.stopSta (가득이면 그만큼만)
   G={route,legKey:run.leg,N:route.length-1,st:0,phase:"dwell",t:TUNE.tDwell-3.2,door:1,doorOpen:true,
     seats:makeSeats(),ps:[],pl:{x:DOORS[doorIdx].cx,y:BY1-6,vx:0,vy:0,seat:null,brace:false,face:-Math.PI/2,walk:0,gaze:-Math.PI/2,gazeT:-Math.PI/2,gazeHold:0},
     stamina:run.stamina,nuis:0,plans:[],jolts:[],timers:[],bumps:0,bumpCd:0,pts:0,seatStops:0,planHits:0,yields:0,
@@ -5674,6 +5730,8 @@ function startLeg(doorIdx){
   mode="play";paused=false;$("ov").classList.remove("on");$("intro").classList.remove("on");$("toasts").innerHTML="";$("tutmemo").style.display=$("tutcard").style.display="none";
   buildRoute();if(!DAY_ON||g.tut)toast("목표: "+route[route.length-1]+"역("+(am||g.eve&&g.eve.k==="appt"?goalName():"집")+")까지 "+(route.length-1)+"정거장. 도착 전에 체력이 바닥나면 탈락.");   // v1.51 03-1: 제목 카드가 대신함 (튜토리얼은 그대로)
   if(hang)toast("회식 다음 출근: 체력 -"+hang,"bad");
+  if(stopUp>0)toast("어제 들렀다 온 덕분에 출근 체력 +"+stopUp,"good");
+  if(EVE_ON)stopCue("");
   if(run.sick&&!g.tut)toast("몸살 기운: 오늘은 노약자석(객차 양 끝 주황)에 앉아도 민폐가 오르지 않습니다. 어르신이 타시면 양보하세요.");   // v1.5 03-10
   if(g.game)toast("오늘은 종합운동장에서 경기가 있습니다. 그 역에서 관중이 많이 타고 내립니다.");
   if(run.leg==="we"&&run.appt&&run.appt.carrier)toast("캐리어를 끌고 탑니다. 뒤에 끌려오는 캐리어가 사람에 부딪히면 민폐가 오릅니다 (도착하면 체력 +"+run.appt.sta+").");   // 본가 방문 (04): 3D에서는 내 오른쪽 뒤에 캐리어가 보인다
@@ -5866,6 +5924,7 @@ function carNpcOut(g,force){   // 서 있던 승객 하나가 가까운 쪽 연�
 function depart(){
   if(devFixWrap("d",depart))return;   // 개발용 승객 배치 고정 (19 3-B): 환승역 하차 정하기, 덜컹 시각
   const g=G;
+  if(stopHere(g)){g.stop.res=g.nap?"nap":"pass";stopCue("");if(!g.nap)toast(g.stop.st+"에서 내리지 않았습니다. 그냥 집으로 갑니다.");}   // v1.51 05-7 들렀다 가기: 앉아 있었거나 안쪽이었음(벌 없음), 눈을 붙이다 지나침
   if(XFER[g.route[g.st]]==="S"&&g.st>0&&g.st<g.N&&g.xferStand&&g.bumps===g.xferBumps){addPts(15,"물살 타기");ev("surf");}
   if(!g.route.some((n,i)=>i>g.st&&i<g.N&&XFER[n]))dpSet("xfer",false,"환승역이 지남");
   g.phase="run";g.t=0;g.doorOpen=false;g.xferMoved=false;sePlan(g);   // v1.5 03-3: 이번 구간에 앉아서 생길 사건
@@ -6104,6 +6163,10 @@ function endLeg(fail){
   if(!fail&&run.leg==="we"){if(pen)rows.push([run.appt.n+" 약속 ("+pw+" 없음)","0"]);else{rows.push([run.appt.n+" 약속","+"+run.appt.bonus]);total+=run.appt.bonus;}}
   const eA=!!(g.eve&&g.eve.k==="appt");   // v1.51 05-7 저녁 약속 가는 길 (EVE_ON에서만 g.eve가 있다)
   if(!fail&&eA){if(pen)rows.push(["저녁 약속 "+g.eve.t+" ("+pw+" 없음)","0"]);else{rows.push(["저녁 약속 "+g.eve.t+" 제시간","+"+EVE.pts]);total+=EVE.pts;}}   // 주말 약속처럼 늦지 않으면
+  if(EVE_ON)stopCue("");
+  if(!fail&&g.stop){const S=g.stop,I=EVE.stopIt[S.it],nm=I.n+" ("+S.st+")";   // v1.51 05-7 들렀다 가기: 짐을 집까지 들고 오면 +EVE.stopPts(역을 지나친 날은 약속처럼 없음), 다음 날 출근 체력은 들고 오면
+    if(S.got){run.stopNext=EVE.stopSta;if(pen)rows.push([nm+" · "+I.h+" ("+pw+" 없음)","0"]);else{rows.push([nm+" · "+I.h+"를 집까지","+"+EVE.stopPts]);total+=EVE.stopPts;}}
+    else rows.push([nm+" · "+(S.res==="nap"?"눈을 붙이다 지나침":"내리지 않음"),"0"]);}
   if(!fail&&fl){if(run.leg==="am"&&!pen){rows.push(["거래처 약속 "+fl.t+" 제시간","+"+TUNE.fieldPts]);total+=TUNE.fieldPts;}   // v1.5 04-5 약속 시각
     const ex=g.N-fl.usualN;if(ex>0&&TUNE.fieldPtsPer){const b=ex*TUNE.fieldPtsPer;if(pen)rows.push(["외근 구간 ("+pw+" 없음)","0"]);else{rows.push(["외근 구간 (평소보다 "+ex+"정거장 김)","+"+b]);total+=b;}}}   // 04-4 길면 도착 보상이 크다
   g.late=!fail&&!dayHome()&&run.trains+g.carFarT>slackN();   // v1.51 03-7: 집으로 가는 길(퇴근, 현지 퇴근, 귀갓길)에는 지각이 없다
@@ -7050,7 +7113,7 @@ function trySit(target,force){   // force: 눈치 순간(v1.5 01-4)에서 이긴
 function togglePlan(s){
   const g=G;if(g.pl.seat||!s.occ||s.occ==="player"||spSeat(s))return;
   if(g.melt>0){toast("멘붕 중에는 찜할 수 없습니다.");return;}
-  if(eq("brief")&&(g.pl.brace||g.pl.grip)){toast("두 손이 다 찼습니다(서류 가방, 손잡이). 손잡이를 놓아야 찜할 수 있습니다.");return;}   // 20 손 두 개 규칙
+  {const sh=stopHand(g);if((eq("brief")||sh)&&(g.pl.brace||g.pl.grip)){toast("두 손이 다 찼습니다("+(sh?EVE.stopIt[sh].h:"서류 가방")+", 손잡이). 손잡이를 놓아야 찜할 수 있습니다.");return;}}   // v1.51 05-7: 들렀다 가기의 짐도   // 20 손 두 개 규칙
   const i=g.plans.findIndex(p=>p.seat===s);
   if(i>=0){const ci=g.claims.findIndex(c=>c.pid===g.plans[i].pid);if(ci>=0)g.claims.splice(ci,1);g.plans.splice(i,1);dpSet("planA",false,"찜을 취소함");return;}
   const max=1+sk("plan");if(g.plans.length>=max)g.plans.shift();
@@ -7112,18 +7175,21 @@ function handRule(g,pl,wantHold,wantPhone){
   g.handN=g.handN||0;
   if(wantHold&&!pl.hWas)pl.hAt=++g.handN;if(wantPhone&&!pl.pWas)pl.pAt=++g.handN;pl.hWas=wantHold;pl.pWas=wantPhone;   // 누른 순서
   const sip=pl.sip>0;let hold=wantHold,phone=wantPhone&&!sip,drop=false;
-  if(eq("brief")&&hold&&(phone||sip)){if(sip||(pl.pAt||0)>(pl.hAt||0)){hold=false;drop=true;}else phone=false;}
-  if(drop&&!pl.handDrop){g.handFlash=.7;if(!g.handTold){g.handTold=true;toast("손이 모자라 손잡이를 놓았습니다 (왼손 서류 가방, 오른손 "+(sip?"커피":"휴대폰")+").","bad");}}
+  const sh=stopHand(g);   // v1.51 05-7 들렀다 가기: 짐도 서류 가방과 같은 왼손 규칙
+  if((eq("brief")||sh)&&hold&&(phone||sip)){if(sip||(pl.pAt||0)>(pl.hAt||0)){hold=false;drop=true;}else phone=false;}
+  if(drop&&!pl.handDrop){g.handFlash=.7;if(!g.handTold){g.handTold=true;toast("손이 모자라 손잡이를 놓았습니다 (왼손 "+(sh?EVE.stopIt[sh].h:"서류 가방")+", 오른손 "+(sip?"커피":"휴대폰")+").","bad");}}
   pl.handDrop=drop;
   return {hold,phone};
 }
 const HAND_IC={carrier:["캐리어","M7 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM10 8V3h4v5M9 20v1.5M15 20v1.5"],brief:["서류 가방","M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 9V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"],
   ring:["손잡이","M12 2v7M12 9a5.5 5.5 0 1 0 .01 0z"],pole:["기둥","M12 2v20M8 9h8M8 13h8"],grip:["휴대용 손잡이","M12 2v7M12 9a5.5 5.5 0 1 0 .01 0z"],
-  phone:["휴대폰","M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"],cup:["커피","M6 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 2v3M13 2v3"]};
+  phone:["휴대폰","M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"],
+  shop:["장바구니","M4 10h16l-2 9H6zM8 10l3-5M16 10l-3-5M9 13v3M12 13v3M15 13v3"],pharm:["약봉투","M6 7h12v13H6zM9 7V5h6v2M12 11v6M9 14h6"],parcel:["택배 상자","M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"],   // v1.51 05-7 들렀다 가기의 짐 (왼손)
+  cup:["커피","M6 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 2v3M13 2v3"]};
 function handsNow(g){   // HUD의 손 아이콘에 보일 것. 3D가 정한 손(pl.hands)이 있으면 그대로, 없으면(화면 없는 시험) 차림대로
   const pl=g.pl;if(pl.seat)return {L:null,R:pl.sip>0?"cup":pl.phone?"phone":null};
   if(pl.hands)return pl.hands;
-  const b=profile.equip.bag,side=["cross","eco","brief"].includes(b),h={L:b==="brief"?"brief":null,R:null},hh=side?"R":"L",ph=b==="brief"||!side?"R":"L";
+  const b=profile.equip.bag,sh=stopHand(g),side=["cross","eco","brief"].includes(b),h={L:sh||(b==="brief"?"brief":null),R:null},hh=side||sh?"R":"L",ph=b==="brief"||sh||!side?"R":"L";   // v1.51 05-7: 들렀다 가기의 짐은 왼손
   if(pl.brace||pl.grip)h[hh]=pl.grip?"grip":"ring";if(pl.sip>0)h[ph]="cup";else if(pl.phone)h[ph]="phone";return h;
 }
 
@@ -7429,7 +7495,8 @@ function update(rdt){
     if(DEV_RT.staLock&&g.devSta!=null&&g.stamina<g.devSta)g.stamina=g.devSta;
     g.devSta=g.stamina;}
   if(STA_ON&&g.staFx)staTick(g,rdt,s0);   // v1.51 02 체력 표현 (체력 고정 뒤의 값으로)
-  if(g.sweptNow){g.sweptNow=false;swept();return;}
+  if(EVE_ON&&g.stop){stopTick(g,rdt);if(mode!=="play")return;}   // v1.51 05-7 들렀다 가기: 안내 칸, 문 앞에 서 있으면 내림
+  if(g.sweptNow){g.sweptNow=false;if(stopHere(g))stopOff(g);else swept();return;}   // 05-7: 들르는 날 그 역에서는 쓸려 내림 대신 들르기로
   if(g.ending==null){
     if(g.stamina<=0&&lineB("body",7)&&!g.lastStand){g.lastStand=true;g.stamina=15;toast("버텼다. 다리가 풀릴 뻔했지만 한 번 더 버팁니다 (체력 15).","good");sfx("good");}   // 몸 계열 7단계
   if(g.tut&&g.stamina<20)g.stamina=20;   // 튜토리얼은 탈락하지 않는다
