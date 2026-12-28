@@ -3818,14 +3818,15 @@ function ynInit(g,s){const p=s.p,L=mgShuf(LOUD_YN.KeyA.map(t=>[t,"KeyA"]).concat
   s.yn={hit:0,q:null,cd:STICK.ynFirst,n:0,i:0,list:L,tip:0,f1:mgSlowK("loud")};mgTipSet(g,"yesno",s.yn);say(p,"어이! 거기, 내 말 좀 들어 봐!");p.bt=1.4;}   // hit: 맞춘 수(모두 합쳐), q: 떠 있는 질문 {txt,a,t,T}, cd: 다음 질문까지, n: 물은 수(대답할 시간이 줄어드는 셈), f1: 07-9 처음 만났으면 첫 질문의 시간 배수
 function ynDrop(s){const Y=s.yn;if(!Y||!Y.q)return;Y.q=null;Y.n=Math.max(0,Y.n-1);Y.cd=STICK.ynGap;}   // 떠 있던 질문을 없던 것으로 (벌 없음, 대답할 시간도 줄지 않음. 그 질문은 다시 묻지 않음)
 function ynTick(g,s,dt){const Y=s.yn;if(!Y)return;const q=Y.q,p=s.p;   // 곁에 붙어 있는 동안 (눈치 순간·앞선 놀이 창·떨어져 있는 동안은 부르지 않음)
-  if(!stkRunOk(g)||g.ending!=null){ynDrop(s);return;}   // 정차 중·급정거 예고 동안은 말을 쉬고, 다음 질문까지도 세지 않는다
+  if(!stkRunOk(g)||g.ending!=null){if(FB_ON&&q&&g.ending==null){q.held=1;q.t=0;return;}ynDrop(s);return;}   // 정차 중·급정거 예고 동안은 말을 쉬고, 다음 질문까지도 세지 않는다. v1.51 08-24 (2026-12-28 기획자 "가. 멈췄다가 다시"): 떠 있던 질문은 없애지 않고 멈춰 둠 (통근이 끝날 때만 없앰, 떨어지면 지금처럼 ynDrop)
+  if(q&&q.held){q.held=0;q.t=0;p.bubble=null;sfx("tick");return;}   // 다시 달리면 같은 질문을 대답 시간 처음부터
   if(q){q.t+=dt;if(q.t>=q.T){Y.q=null;Y.tip=0;Y.cd=STICK.ynLate;say(p,"왜 대답이 없어!");p.bt=STICK.ynLate;sfx("tick");}return;}   // 늦음: 민폐 없음
   if((Y.cd-=dt)>0)return;
   const e=Y.list[Y.i++%Y.list.length];let T=Math.max(STICK.ynMin,STICK.ynT0-STICK.ynDec*Y.n);if(Y.n===0){T*=Y.f1||1;mgMark("loud");}   // 07-9 처음 만났으면 첫 질문만 ×mgSlow, 첫 질문이 뜨면 "만났음"
   Y.n++;Y.q={txt:e[0],a:e[1],t:0,T};p.bubble=null;sfx("tick");}
-function ynAsk(g){const s=g&&g.stick;return STICK_ON&&s&&s.k==="loud"&&s.att&&s.stage==="on"&&s.yn&&s.yn.q&&!g.pl.seat&&!mgWait(g,MG_R.stick)?s:null;}   // 지금 대답을 받는 질문 (07-34: 이때만 A·D가 걷기로 안 쓰임)
+function ynAsk(g){const s=g&&g.stick;return STICK_ON&&s&&s.k==="loud"&&s.att&&s.stage==="on"&&s.yn&&s.yn.q&&!s.yn.q.held&&!g.pl.seat&&!mgWait(g,MG_R.stick)?s:null;}   // 지금 대답을 받는 질문 (07-34: 이때만 A·D가 걷기로 안 쓰임). 08-24 멈춘 질문은 대답으로 받지 않음
 function ynKey(g,code,rep){if(code!=="KeyA"&&code!=="KeyD"||!stickOn(g)||g.nap)return false;const s=ynAsk(g);if(!s)return false;if(!rep)ynPress(g,s,code);return true;}   // keydown: 새로 누른 것만 대답 (질문이 뜨기 전부터 누르고 있던 키의 되풀이는 삼킴)
-function ynSt(g,s,res){const Y=s.yn,q=Y&&Y.q;return {stop:g.phase==="dwell",hit:Y?Y.hit:0,t:s.t,dur:s.dur,q:!!q,f:q?Math.max(0,1-q.t/q.T):null,res:res||null,tip:Y&&Y.tip&&!res?1:0};}   // 놀이 창에 그릴 것 (mgHtml "yesno")
+function ynSt(g,s,res){const Y=s.yn,q=Y&&Y.q&&!Y.q.held?Y.q:null;return {stop:g.phase==="dwell",hit:Y?Y.hit:0,t:s.t,dur:s.dur,q:!!q,f:q?Math.max(0,1-q.t/q.T):null,res:res||null,tip:Y&&Y.tip&&!res?1:0};}   // 놀이 창에 그릴 것 (mgHtml "yesno")
 function ynPress(g,s,code){const Y=s.yn,q=Y.q,P=g.pl,p=s.p,ok=code===q.a;Y.q=null;Y.tip=0;Y.cd=STICK.ynGap;g.ynBob={k:code==="KeyA"?"y":"n",t:0};   // 끄덕·절레 몸짓 (game3d.js)
   if(ok){Y.hit++;say(P,code==="KeyA"?"(끄덕끄덕)":"(절레절레)");P.bt=FB_ON?FB.nodT:1.2;
     if(Y.hit>=STICK.ynN){mgPostSet(g,"yesno",ynSt(g,s,"ok"));say(p,"역시 말이 통하네!");p.bt=2.2;mgPay(g,p,"loud",STICK.mgPts,"네, 아니요");sfx("good");stkEnd(g,"nod");return;}   // 떠남 (그 승객은 다시 통로를 걷고 이번 통근에는 다시 붙지 않음)
@@ -4690,7 +4691,7 @@ function stkMarks(g){   // game3d.js가 그리는 것: 만남 연출(dark 둘레
   if(g.vomFx)out.push(Object.assign({k:"vdrop"},g.vomFx));
   {const p=g.loudP;if(p&&g.ps.includes(p)&&!(s&&s.p===p)&&p.loudLook)out.push({k:"leye",p,x:p.loudLook.x,y:p.loudLook.y,me:p.loudLook.me});   // 5차: 머리 위 붉은 눈 (보는 쪽)
     if(g.loudFlash)out.push({k:"lflash",p:g.loudFlash.p,f:g.loudFlash.t/.45});   // 눈이 마주친 순간 두 눈 사이에 번쩍이는 선
-    if(loudOn(g)){const q=s.yn&&s.yn.q,tx=q?q.txt:s.p.bubble;if(tx)out.push({k:"lbub",p:s.p,txt:tx,full:tx,ask:!!q});}}   // 2026-12-24 07-33 그 승객의 말풍선(머리 위): 떠 있는 질문, 그 밖에는 그 승객의 말("그렇지!", "왜 대답이 없어!" 등). ask: 질문이면 그 승객이 카메라 뒤에 있어도 화면 가장자리에 그림. 둘레의 말풍선은 그대로 묻힘
+    if(loudOn(g)){const q=s.yn&&s.yn.q,tx=q?q.txt:s.p.bubble;if(tx)out.push({k:"lbub",p:s.p,txt:tx,full:tx,ask:!!q,held:!!(q&&q.held)});}}   // held: v1.51 08-24 멈춰 둔 질문 (흐리게 그대로 남겨 다시 뜰 때 같은 질문임을 알게). 2026-12-24 07-33 그 승객의 말풍선(머리 위): 떠 있는 질문, 그 밖에는 그 승객의 말("그렇지!", "왜 대답이 없어!" 등). ask: 질문이면 그 승객이 카메라 뒤에 있어도 화면 가장자리에 그림. 둘레의 말풍선은 그대로 묻힘
   {const S=g.show;if(S&&S.stage==="walk"&&S.p){out.push({k:"spark",p:S.p});out.push({k:"showTop",f:Math.max(0,1-S.t/STICK.showT)});}}   // 5차 구경거리 승객: 반짝이, 화면 위 "모두 저쪽을 본다"와 남은 시간 고리   // 4차: 토할 때 물방울 모양 효과 (가려서 그림)
   {const B=g.brawl;if(brLive(B)&&g.ps.includes(B.a)&&g.ps.includes(B.b)){const pp=B.pp,w0=STICK.intro+STICK.warn;   // 6차 다툼: 만남 연출(말다툼이 시작될 때 한 번), 이름표, "#@!" 말풍선, 먼지구름, 안내
     if(B.stage==="argue"&&B.it<w0+.35&&!B.fbI){const a=B.it<w0?Math.min(1,B.it/(STICK.intro*.5)):Math.max(0,1-(B.it-w0)/.35);if(a>0)out.push({k:"dark",p:pp,a});if(B.it<w0)out.push({k:"warn",p:pp,s:stkPop(B.it)});}
