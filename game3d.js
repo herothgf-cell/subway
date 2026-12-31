@@ -993,11 +993,11 @@ function syncMe(g,dt,time){
        else{add(.2,.2,.26,"#b98a55");add(.206,.03,.266,"#e2cf9e");}   // 택배 상자: 가운데 테이프 한 줄
        p3.torso.add(g3);me.stM=g3;me.mats=null;}}
    if(me.stM)me.stM.position.set(me.stK==="parcel"?.33:.3,-.6,me.bagK==="brief"?.26:0);}
-  {const mk=typeof myHand==="function"?myHand(g):null,cr=mk==="env"?Math.min(6,g.bumps|0):0,key=mk?mk+cr:null;   // v1.51 05-9 나의 오늘의 사정: 발표 날의 자료 봉투(왼손, 서류 가방 자리. 부딪힐 때마다 조금씩 구겨짐), 케이크 상자(두 손으로 몸 앞에)
+  {const mk=typeof myHand==="function"?myHand(g):null,cr=mk==="env"?Math.min(6,(g.bumps|0)>>1):0,key=mk?mk+cr:null;   // v1.51 05-9 나의 오늘의 사정: 발표 날의 자료 봉투(왼손, 서류 가방 자리. 부딪힐 때마다 조금씩 구겨짐), 케이크 상자(두 손으로 몸 앞에)
    if(me.myK!==key){if(me.myM)me.myM.parent.remove(me.myM);me.myM=null;me.myK=key;
      if(mk){const g3=new THREE.Group(),add=(w,h,d,c,x,y,z,rx,rz)=>{const m=C.box(w,h,d,c);m.position.set(x||0,y||0,z||0);m.rotation.set(rx||0,0,rz||0);g3.add(m);return m;};
        if(mk==="env"){const t=cr/6;add(.018,.33,.24,t>.5?"#b58b56":"#c9a26b",0,0,0,t*.18,0);add(.02,.07,.24,"#b08a58",0,.13,0);   // 누런 서류 봉투와 덮개
-         for(let i=0;i<cr;i++)add(.022,.012,.2-.02*(i%3),"#7d5d36",0,-.12+i*.045,(i%2?.02:-.02),0,(i%2?.35:-.3));}   // 구겨진 자국 (부딪힌 수만큼, 여섯까지)
+         for(let i=0;i<cr;i++)add(.022,.012,.2-.02*(i%3),"#7d5d36",0,-.12+i*.045,(i%2?.02:-.02),0,(i%2?.35:-.3));}   // 구겨진 자국: 두 번 부딪힐 때마다 한 단계, 열두 번에 여섯 단계 다 (v1.51 11-29, 발표 결과 0~4 성공 · 5~11 아무 일 없음 · 12부터 구겨진 자료와 맞춤. 전에는 한 번에 한 단계)
        else{add(.3,.17,.28,"#fbf6ee");add(.302,.03,.282,"#e58aa0",0,.03,0);add(.012,.172,.282,"#e58aa0");add(.08,.05,.03,"#e58aa0",0,.1,0);}   // 흰 케이크 상자, 분홍 끈과 매듭
        p3.torso.add(g3);me.myM=g3;me.mats=null;}}
    if(me.myM){if(me.myK.startsWith("env"))me.myM.position.set(.3,-.58,me.bagK==="brief"||me.stK?(me.stK?.5:.26):0);else me.myM.position.set(0,-.12,.33);}}

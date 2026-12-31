@@ -4387,9 +4387,18 @@ function stainSpawn(g,force){   // 이유 있는 빈자리: 내 둘레 좌석 �
   const P=g.pl,ok=s=>typeof s.zone==="number"&&!spSeat(s)&&!s.tut&&s.occ!=="player"&&!s.exiting&&!s.yg&&!s.narrow&&!s.lean&&!(s.occ&&(s.occ.sp||s.occ.fixed||s.occ.grp||s.occ.kid||s.occ.pet||s.occ.lie||s.occ.mate||s.occ.delay!=null)),d=s=>hyp(s.fx-P.x,s.fy-P.y);
   const c=g.seats.filter(ok);let pool=force?c.filter(s=>d(s)>20&&d(s)<200).sort((a,b)=>d(a)-d(b)):c.filter(s=>d(s)>100&&d(s)<320);if(!pool.length)pool=c;if(!pool.length)return null;
   const s=force?pool[0]:pick(pool);stkVacate(g,s,160);s.stain=true;s.yg=true;   // s.yg: 본편 "양보한 자리"처럼 다른 승객은 앉지 않는다 (나는 nearestFreeSeat에서 따로)
-  g.stain={s,seen:false,lookT:0,glT:rand(STICK.stGl[0],STICK.stGl[1]),wet:false,clear:false};return s;}
+  g.stain={s,seen:false,lookT:0,glT:rand(STICK.stGl[0],STICK.stGl[1]),wet:false,clear:false};stFrontClear(g,s,true);return s;}   // v1.51 11-27 이미 그 앞에 서 있던 승객은 옆으로 옮겨 둠
+/* v1.51 11-27 얼룩 자리 앞 비우기 (SC_ON = FC_ON이나 MP_ON, 곧 ?dev=1. 기획자 승인 2026-12-28 "모두 추천대로", plan/v1.51/11_minigame_remake_v151.html):
+   얼룩이 있는 동안 그 좌석 바로 앞 한 칸(좌석 너비)에는 서 있는 승객이 자리를 잡지 않는다. 새로 타는 승객·자리를 옮기는 승객·칸을 만들 때 서 있던 승객 모두 같게:
+   서려는 곳(목표 hx,hy)이 그 칸이면 옆으로 비켜 서고, 그 좌석 앞 자리(슬롯)는 아무도 맡지 않는다(채우기에서도 뺌). 지나가는 것은 됨. 닦이거나 누가 앉으면 풀림. 붙은 특수 승객·단체·고정된 승객은 그대로 */
+const ST_FRONT={hw:29,hy:24,out:36};   // 한 칸: 좌석 앞 자리에서 옆으로 29px 안(옆 좌석 앞 자리 34px는 남김), 앞뒤 24px 안. 비켜 설 때는 좌석 가운데에서 36px 옆
+function stFrontClear(g,s,warp){if(!SC_ON||!s||!s.stain||s.occ)return;const H=ST_FRONT,inC=(x,y)=>Math.abs(x-s.fx)<H.hw&&Math.abs(y-s.fy)<H.hy;   // warp: 얼룩이 생길 때 이미 그 칸에 선 승객은 그 자리에서 옮김
+  if(s.holder){const q=s.holder;s.holder=null;if(q.slot===s)q.slot=null;}
+  for(const q of g.ps){if(q.state!=="standing"||q.stkOn||q.fixed||q.grp||q.delay!=null)continue;const on=warp&&inC(q.x,q.y);if(!on&&!inC(q.hx,q.hy))continue;
+    const h={x:s.fx+((on?q.x:q.hx)>=s.fx?1:-1)*H.out,y:on?q.y:q.hy};constrain(h);q.hx=h.x;q.hy=h.y;if(on){q.x=h.x;q.y=h.y;}}}
 function stainTick(g,rdt){const t=g.stain;if(!t)return;const s=t.s,P=g.pl;
   if(!s.stain){g.stain=null;g.wipe=null;return;}
+  stFrontClear(g,s,false);   // v1.51 11-27 그 좌석 앞 한 칸은 서 있는 승객이 자리를 잡지 않음 (dev)
   const look=CTL_ON&&ctlLooking()&&!P.seat&&hyp(P.x-s.x,P.y-s.y)<STICK.stLookR&&Math.abs(angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.gaze))<STICK.stLookA;   // 조작 개선의 "자세히 보기"로 그 자리를 봄
   if(look){t.lookT+=rdt;if(t.lookT>=STICK.stLookT&&!t.seen){t.seen=true;addPts(STICK.stainPts,"눈썰미");say(P,"…저 자리, 젖어 있다");P.bt=2;sfx("good");}}else t.lookT=0;   // 알아채면 눈썰미 +3P (한 번)
   t.clear=!P.seat&&(hyp(P.x-s.fx,P.y-s.fy)<=STICK.stainNear*SEAT_W||look);   // 두 칸 안이거나 자세히 보기면 또렷
@@ -7717,7 +7726,7 @@ function update(rdt){
   if(g.seek<=0){g.seek=g.tut?rand(1.6,3.2):rand(.8,1.6);   // 2026-12-08 플레이 의견(더 세게): 둘러보는 간격을 절반으로(가정값). 튜토리얼은 그대로
     const mine=playerSlot();
     for(const s of g.seats){   // 빈 좌석 앞 자리는 근처 사람이 다시 채운다
-      if(s.holder||s===mine||s.resv>0||s.vacT>0||(g.tut&&s.tut&&!g.tut.skip)||Math.random()>(s.elder?.2:.45))continue;   // 노약자석 앞은 덜 채운다. 방금 비운 좌석 앞 자리(vacT)는 잠깐 비워 둔다
+      if(s.holder||s===mine||s.resv>0||s.vacT>0||(g.tut&&s.tut&&!g.tut.skip)||Math.random()>(s.elder?.2:.45)||SC_ON&&s.stain&&!s.occ)continue;   // v1.51 11-27 얼룩 자리 앞은 채우지 않음 (난수 뒤에 보아 차례는 그대로)   // 노약자석 앞은 덜 채운다. 방금 비운 좌석 앞 자리(vacT)는 잠깐 비워 둔다
       let best=null,bd=150;
       for(const q of g.ps)if(q.state==="standing"&&!q.slot&&!q.elder&&!q.fixed&&q.delay==null&&!(q.cool>0)){const d=hyp(q.x-s.fx,q.y-s.fy);if(d<bd){bd=d;best=q;}}
       if(best)takeSlot(best,s);
