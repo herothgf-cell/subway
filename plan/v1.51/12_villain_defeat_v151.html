@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12 빌런 퇴치와 난이도 v1.51 | 계획대로, 2호선</title><link rel="stylesheet" href="style.css">
+<style>
+.play{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.play canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;outline:none;cursor:pointer}
+.play canvas:focus-visible{box-shadow:0 0 0 3px var(--g)}
+.gs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}.gs.sm{grid-template-columns:repeat(5,1fr)}.play h3{margin:14px 2px 0;font-size:17px}
+.gs button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:0 0 6px;font-family:inherit;font-size:14px;line-height:1.35;font-weight:700;cursor:pointer;overflow:hidden;text-align:left}
+.gs button img{display:block;width:100%;height:auto;margin-bottom:5px}.gs button span{display:block;padding:0 8px}.gs button small{display:block;padding:0 8px;font-weight:400;color:var(--sub);font-size:12.5px}
+.gs button i{display:block;padding:0 8px;font-style:normal;color:#b98a00;font-size:12.5px;letter-spacing:1px}
+.gs button.on,.gs button:hover{border-color:var(--g)}
+.lv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 2px 4px;font-size:15px}
+.lv button{min-width:58px;padding:7px 14px;border:2px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.lv button.on{background:var(--y);border-color:var(--y);color:#1d2320}.lv button:focus-visible{outline:3px solid var(--g)}
+.lv label{color:var(--sub);font-size:14px;margin-left:6px;cursor:pointer}
+.kb{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}.kb button{min-width:46px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;touch-action:none;user-select:none}
+.play p{margin:8px 2px 0;font-size:14px;color:var(--sub)}.play label{cursor:pointer}
+@media (min-width:900px) and (hover:hover){.kb{display:none}}
+@media (max-width:640px){.gs,.gs.sm{grid-template-columns:repeat(2,1fr)}}
+.ends{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}.ends figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}.ends img{display:block;width:100%;height:auto;border-radius:5px}.ends figcaption{font-size:13px;color:var(--sub);margin-top:4px}
+@media (max-width:640px){.ends{grid-template-columns:repeat(2,1fr)}}
+.was{color:var(--sub)}.t3 td:nth-child(n+3){min-width:150px}
+</style></head>
+<body><div class="wrap">
+<header class="doc"><div class="line"><span class="num">12</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">정해 주실 것 있음</span><span class="tag">2026-12-31</span></div>
+<h1>빌런 퇴치와 난이도</h1><p>빌런을 쫓아내는 놀이 일곱, 고친 놀이 둘, 놀이마다 세 단계와 여러 패턴</p></header>
+
+<h2>1. 무엇을 왜</h2>
+<div class="tw"><table>
+<tr><th>의견</th><th>이렇게</th></tr>
+<tr><td>빌런을 퇴치하는 미니게임이 필요</td><td>쫓아내는 놀이 일곱 <a href="#c3">3장</a></td></tr>
+<tr><td>자전거 질주, 나란히 턱걸이: 놀이 방식은 좋은데 빌런과 똑같이 노는 것이 맞나</td><td><ul><li>방식은 그대로, 하는 일을 퇴치로</li><li>자전거는 문밖으로 내보내기, 턱걸이는 겨드랑이 간지럼</li></ul></td></tr>
+<tr><td>겉옷 낙하산 수정</td><td>빼고 겉옷 김밥으로</td></tr>
+<tr><td>승객 건너기는 조금 더 어렵게</td><td>다섯 줄로, 더 빠르게, 가다가 멈칫 <a href="#c4">4장</a></td></tr>
+<tr><td>춤추는 대로 박수는 너무 어렵고 어떻게 하는지 모르겠음</td><td>느리게, 동작 둘부터, 연습 먼저, 칠 때를 미리 보여 줌 <a href="#c4">4장</a></td></tr>
+<tr><td>놀이마다 난이도와 패턴이 다양했으면</td><td>세 단계, 할 때마다 다른 패턴 <a href="#c5">5장</a></td></tr>
+</table></div>
+<p class="note"><span class="st mk">덧붙임</span> 표시는 의견에 없던 것을 기획 세션이 더한 것</p>
+
+<h2 id="play">2. 해 보기</h2>
+<div class="play">
+<canvas id="fc" width="1280" height="720" tabindex="0" aria-label="미니게임 해 보기"></canvas>
+<div class="kb"><button type="button" data-k="KeyA">A</button><button type="button" data-k="KeyD">D</button><button type="button" data-k="KeyW">W</button><button type="button" data-k="KeyS">S</button><button type="button" data-k="Space">Space</button></div>
+<div class="lv"><b>단계</b><button type="button" data-lv="1">1</button><button type="button" data-lv="2">2</button><button type="button" data-lv="3">3</button><label><input type="checkbox" id="fauto" checked> 성공하면 한 단계 위로, 실패하면 한 단계 아래로</label></div>
+<p>아래 그림을 누르면 바로 시작합니다. 끝나면 Enter로 다시. 단계를 누르면 모든 놀이가 그 단계로 바뀌고 지금 놀이가 다시 시작됩니다.</p>
+<p><label><input type="checkbox" id="fsnd" checked> 소리 켜기</label> &nbsp; <label><input type="checkbox" id="fkit"> <b>준비물 챙기고 하기</b>: 비닐봉지, 접이식 우산, 선글라스, 물티슈, 목베개 (퇴치 놀이에는 아직 없음)</label></p>
+<h3>퇴치 놀이 일곱</h3>
+<div class="gs">
+<button type="button" data-g="kimbap"><img src="img/fun/t_kimbap.jpg" alt="" loading="lazy"><span>겉옷 김밥</span><small>좌석에 누운 승객</small><i></i></button>
+<button type="button" data-g="ride"><img src="img/fun/t_ride.jpg" alt="" loading="lazy"><span>자전거 내보내기</span><small>자전거를 끌고 탄 승객</small><i></i></button>
+<button type="button" data-g="lane"><img src="img/fun/t_lane.jpg" alt="" loading="lazy"><span>겨드랑이 간지럼</span><small>손잡이에서 운동하는 승객</small><i></i></button>
+<button type="button" data-g="shush"><img src="img/fun/t_shush.jpg" alt="" loading="lazy"><span>다 같이 쉿!</span><small>큰 소리 승객</small><i></i></button>
+<button type="button" data-g="plug"><img src="img/fun/t_plug.jpg" alt="" loading="lazy"><span>이어폰 꽂기</span><small>스피커로 영상 보는 승객</small><i></i></button>
+<button type="button" data-g="bag"><img src="img/fun/t_bag.jpg" alt="" loading="lazy"><span>가방 앞으로</span><small>백팩 승객</small><i></i></button>
+<button type="button" data-g="report"><img src="img/fun/t_report.jpg" alt="" loading="lazy"><span>몰래 신고하기</span><small>손발톱 깎는 승객</small><i></i></button>
+</div>
+<h3>고친 놀이 둘</h3>
+<div class="gs">
+<button type="button" data-g="cross"><img src="img/fun/t_cross.jpg" alt="" loading="lazy"><span>승객 건너기</span><small>문 앞에서 안 비키는 승객</small><i></i></button>
+<button type="button" data-g="cue"><img src="img/fun/t_cue.jpg" alt="" loading="lazy"><span>춤추는 대로 박수</span><small>구경거리 승객</small><i></i></button>
+</div>
+<h3>단계만 나눈 놀이 여덟</h3>
+<div class="gs">
+<button type="button" data-g="nod"><img src="img/fun/t_nod.jpg" alt="" loading="lazy"><span>줄줄이 졸기</span><small>호통치는 어르신</small><i></i></button>
+<button type="button" data-g="rub"><img src="img/fun/t_rub.jpg" alt="" loading="lazy"><span>구석구석 닦기</span><small>이유 있는 빈자리</small><i></i></button>
+<button type="button" data-g="words"><img src="img/fun/t_words.jpg" alt="" loading="lazy"><span>욕은 막고 사과는 보내고</span><small>다투는 승객</small><i></i></button>
+<button type="button" data-g="echo"><img src="img/fun/t_echo.jpg" alt="" loading="lazy"><span>메아리 토닥이기</span><small>토하는 취객</small><i></i></button>
+<button type="button" data-g="rain"><img src="img/fun/t_rain.jpg" alt="" loading="lazy"><span>국물 폭우</span><small>음식 먹는 승객</small><i></i></button>
+<button type="button" data-g="rope"><img src="img/fun/t_rope.jpg" alt="" loading="lazy"><span>가방 줄넘기</span><small>백팩 승객</small><i></i></button>
+<button type="button" data-g="gaze"><img src="img/fun/t_gaze.jpg" alt="" loading="lazy"><span>딴 데 보기</span><small>큰 소리 승객</small><i></i></button>
+<button type="button" data-g="sumo"><img src="img/fun/t_sumo.jpg" alt="" loading="lazy"><span>엉덩이 스모</span><small>맞수</small><i></i></button>
+</div>
+</div>
+
+<h2 id="c3">3. 퇴치 놀이</h2>
+<h3>규칙</h3>
+<div class="tw"><table>
+<tr><th>번호</th><th>무엇</th><th>어떻게</th></tr>
+<tr><td class="id">12-1</td><td><b>놀이의 갈래 셋</b> <span class="st mk">덧붙임</span></td><td><ul><li><b>퇴치</b>: 쫓아냄. 이 문서의 일곱</li><li><b>버티기</b>: 지나갈 때까지 견딤. 가방 줄넘기, 딴 데 보기, 국물 폭우, 줄줄이 졸기</li><li><b>달래기</b>: 도와주거나 말림. 메아리 토닥이기, 욕은 막고 사과는 보내고</li></ul></td></tr>
+<tr><td class="id">12-2</td><td><b>빌런마다 퇴치 놀이 하나는</b> <span class="st mk">덧붙임</span></td><td><ul><li>지금 일곱 유형에 있음</li><li>몰래 신고하기는 통로 판매, 음식 먹는 승객 같은 다른 빌런에게도 함께 쓸 수 있음</li></ul></td></tr>
+<tr><td class="id">12-3</td><td><b>퇴치에 성공하면</b> <span class="st mk">덧붙임</span></td><td><ul><li>"퇴치!" 도장, +15P</li><li>그 빌런은 다음 역에서 내리고, 그 통근에는 다시 안 나옴</li></ul></td></tr>
+<tr><td class="id">12-4</td><td><b>실패하면</b></td><td>그 승객의 지금 값 그대로 (<a href="06_special_passengers_v151.html">06</a>)</td></tr>
+<tr><td class="id">12-5</td><td><b>언제 나오나</b> <span class="st mk">덧붙임</span></td><td><ul><li>처음 만난 빌런은 버티기부터</li><li>두 번째 만날 때부터 퇴치가 섞여 나옴</li></ul></td></tr>
+</table></div>
+<h3>놀이 일곱</h3>
+<div class="ends">
+<figure><img src="img/defeat_kimbap.jpg" alt="겉옷 김밥에 성공한 화면" loading="lazy"><figcaption>겉옷 김밥</figcaption></figure>
+<figure><img src="img/defeat_ride.jpg" alt="자전거 내보내기에 성공한 화면" loading="lazy"><figcaption>자전거 내보내기</figcaption></figure>
+<figure><img src="img/defeat_lane.jpg" alt="겨드랑이 간지럼에 성공한 화면" loading="lazy"><figcaption>겨드랑이 간지럼</figcaption></figure>
+<figure><img src="img/defeat_shush.jpg" alt="다 같이 쉿!에 성공한 화면" loading="lazy"><figcaption>다 같이 쉿!</figcaption></figure>
+<figure><img src="img/defeat_plug.jpg" alt="이어폰 꽂기에 성공한 화면" loading="lazy"><figcaption>이어폰 꽂기</figcaption></figure>
+<figure><img src="img/defeat_bag.jpg" alt="가방 앞으로에 성공한 화면" loading="lazy"><figcaption>가방 앞으로</figcaption></figure>
+<figure><img src="img/defeat_report.jpg" alt="몰래 신고하기에 성공한 화면" loading="lazy"><figcaption>몰래 신고하기</figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th>번호</th><th>놀이</th><th>하는 법</th><th>성공과 실패</th><th>웃음 포인트</th></tr>
+<tr><td class="id">12-6</td><td><b>겉옷 김밥</b><br>좌석에 누운 승객<br><small class="was">앞서: 겉옷 낙하산</small></td><td><ul><li><span class="k">D</span>를 누르고 있으면 겉옷으로 돌돌 말림. 말수록 잠이 얕아짐</li><li><span class="k">S</span>로 토닥이면 다시 깊이 잠듦</li><li>알람이 울리면 <span class="k">Space</span>로 끄기. 안내 방송 동안은 더 쉽게 깸. 뒤척일 때 말면 풀림</li></ul></td><td><ul><li>+15P. 세 자리가 한 자리로</li><li>깨면 민폐 +8</li></ul></td><td>김밥처럼 말린 채 서서 계속 잠</td></tr>
+<tr><td class="id">12-7</td><td><b>자전거 내보내기</b><br>자전거를 끌고 탄 승객<br><small class="was">앞서: 자전거 질주</small></td><td><ul><li>통로를 막은 자전거를 몰고 <span class="k">A</span> <span class="k">D</span>로 승객 피하기</li><li>부딪힐수록 뒤쫓는 주인이 가까워짐. 화면 위 거울에 보임</li><li>끝에서 문 셋 가운데 열린 문에 맞추기</li></ul></td><td><ul><li>+15P</li><li>잡히거나 닫힌 문에 부딪히면 체력 -8</li></ul></td><td>주인이 "내 자전거~!!" 하며 따라 내림</td></tr>
+<tr><td class="id">12-8</td><td><b>겨드랑이 간지럼</b><br>손잡이에서 운동하는 승객<br><small class="was">앞서: 나란히 턱걸이</small></td><td><ul><li>흘러오는 깃털이 고리에 겹칠 때 <span class="k">Space</span></li><li>긴 것은 누르고 있기</li><li>노래 끝 무렵에 한 번 빨라짐</li></ul></td><td><ul><li>+15P</li><li>다섯 번(1단계는 여섯 번) 틀리면 걷어차임. 체력 -3</li></ul></td><td>개수를 세다가 "그, 그마안…". 웃다가 떨어져 항복</td></tr>
+<tr><td class="id">12-9</td><td><b>다 같이 쉿!</b><br>큰 소리 승객</td><td><ul><li>앉은 승객들이 차례로 눈짓. 그 차례 그대로 <span class="k">A</span> <span class="k">S</span> <span class="k">D</span>로 "쉿!"</li><li>세 번 맞추면 끝. 갈수록 길어짐</li><li>3단계는 나도 끼어 <span class="k">Space</span>까지 넷</li></ul></td><td><ul><li>+15P</li><li>세 번 틀리면 민폐 +5</li></ul></td><td>맞출 때마다 큰 소리 승객이 작아짐. 끝에는 "…실례했습니다"</td></tr>
+<tr><td class="id">12-10</td><td><b>이어폰 꽂기</b><br>스피커로 영상 보는 승객</td><td><ul><li>흔들리는 휴대폰을 <span class="k">W</span> <span class="k">A</span> <span class="k">S</span> <span class="k">D</span>나 마우스로 겨눔. 고리가 다 차면 <span class="k">Space</span></li><li>소리 줄이기, 멈춤, 이어폰 구멍 차례로 세 번</li></ul></td><td><ul><li>+15P</li><li>네 번(1단계는 다섯 번) 빗나가거나 시간이 다 되면 소리만 커짐. 잃는 것 없음</li></ul></td><td>빗나갈수록 음표가 커져 화면을 가림. "어… 고마워요?"</td></tr>
+<tr><td class="id">12-11</td><td><b>가방 앞으로</b><br>백팩 승객</td><td><ul><li><span class="k">W</span> <span class="k">D</span> <span class="k">S</span> <span class="k">A</span>를 둥글게 차례로 눌러 등의 가방을 앞으로 돌림</li><li>통화하던 승객이 돌아서면 반대로 돌려야 함</li><li>틀리거나 손을 놓으면 가방이 되돌아감</li></ul></td><td><ul><li>+15P</li><li>시간이 다 되면 도는 가방에 맞음. 체력 -9</li></ul></td><td>통화는 끝까지 안 끊음</td></tr>
+<tr><td class="id">12-12</td><td><b>몰래 신고하기</b><br>손발톱 깎는 승객<br><small class="was">다른 빌런도 함께 씀</small></td><td><ul><li>뜨는 글자 <span class="k">W</span> <span class="k">A</span> <span class="k">S</span> <span class="k">D</span>를 차례로 눌러 보안관에게 문자 보내기</li><li>느낌표가 뜨면 <span class="k">Space</span>를 눌러 폰 숨기기</li></ul></td><td><ul><li>+15P</li><li>들키거나 시간이 다 되면 체력 -3. 1단계는 한 번 봐줌</li></ul></td><td>문자를 다 보내자마자 보안관 둘이 등장</td></tr>
+</table></div>
+
+<h2 id="c4">4. 고친 놀이</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>놀이</th><th>앞서</th><th>바꾸면</th></tr>
+<tr><td class="id">12-13</td><td><b>승객 건너기</b></td><td>네 줄, 늘 같은 빠르기로 오감. 15초</td><td><ul><li>2단계부터 다섯 줄, 20% 빠르게, 14초</li><li>가다가 멈칫했다가 따라잡는 승객. 머리 위에 "멈칫"</li><li>3단계는 둘이 나란히 걷는 승객도</li><li>1단계는 네 줄. 앞서보다 조금 빠름</li></ul></td></tr>
+<tr><td class="id">12-14</td><td><b>춤추는 대로 박수</b></td><td>동작 넷이 처음부터 섞여 나옴. 연습 없음</td><td><ul><li>1단계는 동작 둘(폴짝 한 번, 빙그르르 두 번)과 느린 노래</li><li>동작마다 "따라 해 보기"를 한 번씩 먼저. 틀려도 안 셈</li><li>고리가 조여들어 손에 닿을 때가 박수 칠 때</li><li>아래 줄에 지금 동작만 크게, 박수 칠 자리를 미리 보여 줌</li><li>2단계에 흔들흔들, 3단계에 멈칫(치지 않기)이 더해짐</li></ul></td></tr>
+</table></div>
+
+<h2 id="c5">5. 난이도 단계와 패턴</h2>
+<div class="tw"><table>
+<tr><th>번호</th><th>무엇</th><th>어떻게</th></tr>
+<tr><td class="id">12-15</td><td><b>세 단계</b></td><td><ul><li>놀이마다 1·2·3단계. 시작 알림 위에 별로 보임</li><li>1단계는 쉽게, 2단계는 <a href="11_minigame_remake_v151.html">11</a>에서 정한 빠르기쯤, 3단계는 능숙한 사람용</li></ul></td></tr>
+<tr><td class="id">12-16</td><td><b>단계가 오르내림</b> <span class="st mk">덧붙임</span></td><td><ul><li>놀이마다 따로 기억. 처음은 1단계</li><li>성공하면 다음에 한 단계 위, 실패하면 한 단계 아래</li></ul></td></tr>
+<tr><td class="id">12-17</td><td><b>단계 보너스</b> <span class="st mk">덧붙임</span></td><td>2단계를 성공하면 +3P, 3단계는 +5P 더</td></tr>
+<tr><td class="id">12-18</td><td><b>패턴</b></td><td><ul><li>놀이마다 셋이나 넷 가운데 하나. 바로 앞에 나온 것은 안 나옴</li><li>패턴 이름도 시작 알림에 함께</li><li>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모는 아직 단계만 있음</li></ul></td></tr>
+</table></div>
+<h3>놀이마다의 값</h3>
+<div class="tw"><table class="t3">
+<tr><th>놀이</th><th>패턴</th><th>1단계</th><th>2단계</th><th>3단계</th></tr>
+<tr><td><b>겉옷 김밥</b></td><td>알람이 울리는 날, 안내 방송이 긴 날, 잠꼬대가 심한 날</td><td>17초, 방해 두 번</td><td>15초, 방해 세 번</td><td>14.5초, 방해 네 번. 더 빨리 깸</td></tr>
+<tr><td><b>자전거 내보내기</b></td><td>지그재그, 두 줄 막힘, 끼어들기</td><td>아홉 줄, 느리게</td><td>열두 줄</td><td>열다섯 줄, 1단계의 1.6배까지 빨라짐</td></tr>
+<tr><td><b>겨드랑이 간지럼</b></td><td>씩씩한 행진곡, 빙글빙글 왈츠(3박), 쿵짝쿵짝 뽕짝(엇박)</td><td>1분에 96박. 긴 것은 한둘</td><td>1분에 116박</td><td>1분에 134박. 반 박이 이어짐</td></tr>
+<tr><td><b>다 같이 쉿!</b></td><td>차례대로, 갔다가 되돌아오기, 두 명씩 빠르게</td><td>셋이서 3·3·4개</td><td>셋이서 3·4·5개</td><td>나까지 넷이서 4·5·6개</td></tr>
+<tr><td><b>이어폰 꽂기</b></td><td>왔다 갔다, 빙빙, 8자 그리기, 덜컹덜컹</td><td>18초, 0.45초 겨누기</td><td>15초, 0.7초 겨누기</td><td>13.5초, 0.8초 겨누기. 1.6배 빠르게 흔들림</td></tr>
+<tr><td><b>가방 앞으로</b></td><td>한 방향으로 묵직하게, 한 번 돌아섬, 두 번 돌아섬</td><td>13초, 열여섯 번</td><td>11.5초, 스물네 번</td><td>10초, 서른 번</td></tr>
+<tr><td><b>몰래 신고하기</b></td><td>힐끔힐끔, 빤히 한참, 보는 척만</td><td>열네 글자, 예고 0.8초. 한 번 봐줌</td><td>스물한 글자, 예고 0.58초</td><td>스물네 글자, 예고 0.46초</td></tr>
+<tr><td><b>승객 건너기</b></td><td>줄마다 엇갈려, 한쪽으로 우르르, 밀려왔다 밀려가는 물결</td><td>네 줄, 15초</td><td>다섯 줄, 멈칫하는 승객, 14초</td><td>다섯 줄, 둘이 나란히 걷는 승객</td></tr>
+<tr><td><b>춤추는 대로 박수</b></td><td>번갈아, 같은 춤 두 번씩, 제멋대로</td><td>동작 둘, 연습 있음, 한 박 0.6초</td><td>동작 셋, 연습 있음, 한 박 0.54초</td><td>멈칫까지 넷, 연습 없음, 한 박 0.47초</td></tr>
+<tr><td><b>줄줄이 졸기</b></td><td>제멋대로 졸기, 양옆으로 출렁, 둘씩 짝지어</td><td>아홉 번, 느리게</td><td>열두 번</td><td>열다섯 번, 10% 빠르게</td></tr>
+<tr><td><b>구석구석 닦기</b></td><td>커피 웅덩이, 점점이 튄 커피, 길게 흐른 커피</td><td>15초, 컵 하나</td><td>13초, 컵 둘</td><td>11.5초, 컵 셋</td></tr>
+<tr><td><b>욕은 막고 사과는 보내고</b></td><td>서로 제멋대로, 한쪽이 몰아붙임, 주거니 받거니</td><td>사과 넷, 돌변 없음</td><td>사과 다섯</td><td>사과 여섯, 돌변이 잦음</td></tr>
+<tr><td><b>메아리 토닥이기</b></td><td>또박또박, 딸꾹 엇박, 몰아서 우욱</td><td>한 박 0.56초, 쉬운 마디만</td><td>한 박 0.5초</td><td>한 박 0.45초, 어려운 마디부터</td></tr>
+<tr><td><b>국물 폭우</b></td><td class="was">없음</td><td>16% 뜸하고 천천히 떨어짐</td><td>지금 그대로</td><td>9% 잦게</td></tr>
+<tr><td><b>가방 줄넘기</b></td><td class="was">없음</td><td>열한 번, 가방 하나</td><td>열네 번, 가방 둘</td><td>열여섯 번, 더 빠르게</td></tr>
+<tr><td><b>딴 데 보기</b></td><td class="was">없음</td><td>볼 것 다섯, 얼굴 하나</td><td>볼 것 여섯, 셋을 보면 얼굴 둘</td><td>볼 것 일곱, 둘을 보면 얼굴 둘</td></tr>
+<tr><td><b>엉덩이 스모</b></td><td class="was">없음</td><td>미는 힘이 약함, 척하기 없음</td><td>지금 그대로</td><td>미는 힘이 20% 셈, 척하기가 잦음</td></tr>
+</table></div>
+<h3>자동으로 눌러 잰 성공률</h3>
+<ul><li>조금 늦게 움직이고 실수도 하는 자동 손으로 단계마다 스무 번씩. 사람과 다를 수 있어 대략의 값</li><li>칸마다 <b>능숙한 손 / 서툰 손</b></li></ul>
+<div class="tw"><table>
+<tr><th>놀이</th><th>1단계</th><th>2단계</th><th>3단계</th></tr>
+<tr><td>겉옷 김밥</td><td>95 / 95%</td><td>80 / 90%</td><td>65 / 20%</td></tr>
+<tr><td>자전거 내보내기</td><td>100 / 100%</td><td>100 / 85%</td><td>60 / 65%</td></tr>
+<tr><td>겨드랑이 간지럼</td><td>100 / 85%</td><td>100 / 60%</td><td>95 / 20%</td></tr>
+<tr><td>다 같이 쉿!</td><td>100 / 100%</td><td>100 / 100%</td><td>100 / 40%</td></tr>
+<tr><td>이어폰 꽂기</td><td>100 / 100%</td><td>100 / 20%</td><td>75 / 0%</td></tr>
+<tr><td>가방 앞으로</td><td>100 / 100%</td><td>100 / 45%</td><td>65 / 0%</td></tr>
+<tr><td>몰래 신고하기</td><td>100 / 100%</td><td>100 / 25%</td><td>85 / 0%</td></tr>
+<tr><td>승객 건너기</td><td>50 / 55%</td><td>60 / 50%</td><td>60 / 30%</td></tr>
+<tr><td>춤추는 대로 박수</td><td>100 / 95%</td><td>100 / 65%</td><td>100 / 65%</td></tr>
+</table></div>
+<ul>
+<li><b>다 같이 쉿!</b>: 자동 손은 차례를 안 잊으므로 사람에게는 더 어려울 것. 해 보고 정해야 함</li>
+<li><b>승객 건너기</b>: 자동 손이 서둘러 건너는 편이라(평균 5초) 1단계에서도 절반만 성공하고 단계 차이가 잘 안 보임. 이것도 해 보고 정해야 함</li>
+</ul>
+
+<h2 id="c6">6. 정해 주실 것</h2>
+<div class="tw"><table>
+<tr><th>무엇</th><th>추천</th></tr>
+<tr><td><b>퇴치 놀이 일곱</b>: 넣을 것, 고칠 것, 뺄 것 (12-6 ~ 12-12)</td><td>일곱 다</td></tr>
+<tr><td><b>고친 둘</b>: 승객 건너기와 박수의 난이도가 맞는지 (12-13, 12-14)</td><td>이대로</td></tr>
+<tr><td><b>퇴치의 값</b>: +15P, 그 통근에 다시 안 나옴 (12-3)</td><td>이대로. 버티기는 +5P나 +10P라 퇴치가 더 남음</td></tr>
+<tr><td><b>처음은 버티기, 두 번째부터 퇴치</b> (12-5)</td><td>이대로. 빌런이 어떤 승객인지 먼저 겪고 나서 쫓아냄</td></tr>
+<tr><td><b>단계가 저절로 오르내리는 것</b> (12-16)과 보너스 +3P·+5P (12-17)</td><td>이대로</td></tr>
+<tr><td><b>퇴치가 있는 승객의 옛 놀이</b>: 백팩은 가방 줄넘기, 큰 소리는 딴 데 보기가 버티기로 남음. 나머지 다섯은 퇴치만 있음</td><td><ul><li>스피커는 지금의 노려보기, 손발톱은 지금의 피하기를 버티기로 함께 씀</li><li>누운 승객, 자전거, 운동하는 승객은 처음부터 퇴치</li></ul></td></tr>
+<tr><td><b>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모에도 패턴을 셋씩</b> 만들지</td><td>만들기. 정해 주시면 여기에 더함</td></tr>
+</table></div>
+<nav class="foot"><a href="11_minigame_remake_v151.html">← 11 미니게임 다시 짜기</a><a href="index.html">목록</a><a href="06_special_passengers_v151.html">06 특수 승객 →</a></nav>
+</div>
+<script>window.FUN_FIRST="kimbap";</script>
+<script src="fun_mock.js"></script><script src="fun_mock3.js"></script><script src="fun_mock4.js"></script><script src="fun_mock5.js"></script><script src="fun_mock6.js"></script>
+</body></html>
