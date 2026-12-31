@@ -107,6 +107,17 @@ const joy=(a,s)=>spr("cheer",a,650,s||300,{sy:1+Math.sin(T*14)*.03}),tag=(s,a,b,
 function heart(a,b,s,c){x.save();x.translate(a,b);x.scale(s,s);x.beginPath();x.moveTo(0,9);x.bezierCurveTo(-22,-6,-12,-22,0,-11);x.bezierCurveTo(12,-22,22,-6,0,9);x.closePath();x.lineWidth=5;x.strokeStyle=I;x.stroke();x.fillStyle=c;x.fill();x.restore();}
 function lives(n,N,a,b){a=a==null?640:a;b=b==null?44:b;x.fillStyle="rgba(20,26,34,.82)";rr(a-N*21-14,b-30,N*42+28,54,27);x.fill();for(let i=0;i<N;i++)heart(a+(i-(N-1)/2)*42,b,1.25,i<n?"#ff5a6e":"#4a5264");}   // 남은 기회
 function feather(a,b,c){x.save();x.translate(a,b);x.fillStyle=c;x.strokeStyle=I;x.lineWidth=5;x.beginPath();x.arc(0,0,28,0,TAU);x.fill();x.stroke();x.rotate(.7);x.fillStyle="#fff";x.lineWidth=3;x.beginPath();x.ellipse(0,-4,8,17,0,0,TAU);x.fill();x.stroke();x.beginPath();x.moveTo(0,-14);x.lineTo(0,21);x.stroke();x.restore();}
+/* 2026-12-31 자리에서 하는 놀이 다섯의 소품 (시안 fun_mock3.js·fun_mock4.js 그대로) */
+function sit(n,a,b,m,rot,lift){x.save();x.translate(a,b-.5*m-(lift||0));x.rotate(rot||0);spr(n,0,.5*m,m);x.restore();}
+function spiky(a,b,w,h2,n,c,sw){x.beginPath();for(let i=0;i<n*2;i++){const q=i/(n*2)*TAU,k=i%2?.8:1.12;x.lineTo(a+Math.cos(q)*w*k,b+Math.sin(q)*h2*k);}x.closePath();x.fillStyle=c;x.fill();x.lineWidth=sw||5;x.strokeStyle=I;x.stroke();}
+function arrow(a,b,d,c,k){x.save();x.translate(a,b);x.rotate(d);x.scale(k||1,k||1);x.fillStyle=c||Y;x.strokeStyle=I;x.lineWidth=5;x.lineJoin="round";x.beginPath();x.moveTo(-34,-12);x.lineTo(6,-12);x.lineTo(6,-30);x.lineTo(40,0);x.lineTo(6,30);x.lineTo(6,12);x.lineTo(-34,12);x.closePath();x.stroke();x.fill();x.restore();}
+function bum(a,b,r,c,sq){sq=sq||0;x.fillStyle=c;x.strokeStyle=I;x.lineWidth=8;for(const d of[-1,1]){x.beginPath();x.ellipse(a+d*r*.56*(1-sq*.2),b,r*.66*(1-sq*.16),r*.72*(1+sq*.14),d*.1,0,TAU);x.fill();x.stroke();}x.save();x.beginPath();x.ellipse(a,b-r*.3,r*.9,r*.5,0,0,TAU);x.clip();x.fillStyle=c;x.fillRect(a-r*1.3,b-r*1.2,r*2.6,r*.98);x.restore();x.lineWidth=7;x.beginPath();x.moveTo(a,b-r*.24);x.quadraticCurveTo(a+3,b+r*.2,a,b+r*.52);x.stroke();}
+function cupUp(a,b){x.save();x.translate(a,b);x.lineJoin="round";x.strokeStyle=I;x.lineWidth=6;x.fillStyle="#fff";x.beginPath();x.moveTo(-28,-44);x.lineTo(28,-44);x.lineTo(20,36);x.lineTo(-20,36);x.closePath();x.fill();x.stroke();x.fillStyle="#2fb36a";x.fillRect(-23,-18,46,26);x.fillStyle="#8a5a2b";rr(-32,-56,64,14,6);x.fill();x.stroke();x.restore();}
+function cupLie(a,b,r){x.save();x.translate(a,b);x.rotate(Math.PI/2+Math.sin(r)*.5);x.lineJoin="round";x.strokeStyle=I;x.lineWidth=6;x.fillStyle="#fff";x.beginPath();x.moveTo(-26,-38);x.lineTo(26,-38);x.lineTo(19,36);x.lineTo(-19,36);x.closePath();x.fill();x.stroke();x.fillStyle="#2fb36a";x.fillRect(-21,-14,42,24);x.fillStyle="#6b3f1a";x.beginPath();x.ellipse(0,-38,26,9,0,0,TAU);x.fill();x.stroke();x.restore();}
+function bowl(a,b,sl){x.save();x.translate(a,b);x.lineJoin="round";x.fillStyle="#e5484d";x.strokeStyle=I;x.lineWidth=6;x.beginPath();x.moveTo(-58,-6);x.lineTo(58,-6);x.lineTo(40,52);x.lineTo(-40,52);x.closePath();x.fill();x.stroke();x.fillStyle="#fff";x.font="900 24px sans-serif";x.textAlign="center";x.fillText("컵라면",0,34);x.fillStyle="#d8621e";x.beginPath();x.ellipse(0,-8,58,15,0,0,TAU);x.fill();x.stroke();for(let i=0;i<3;i++)cloud(-30+i*30+Math.sin(T*3+i)*8,-46-((T*40+i*20)%40),9,.6);x.restore();}
+const DC=document.createElement("canvas");DC.width=144;DC.height=68;   // 얼룩 그림 (구석구석 닦기)
+const ax=()=>(MK.KeyD?1:0)-(MK.KeyA?1:0),ay=()=>(MK.KeyS?1:0)-(MK.KeyW?1:0),DIR={KeyA:"a",KeyD:"d",KeyS:"s",KeyW:"w"},DN={a:"A",d:"D",s:"S",w:"W"};
+const RAIN_P=[["나만 따라오는 국물","c"],["빈틈 찾기 소나기","g"],["면발 채찍 연타","w"]];   // 국물 폭우의 패턴 (12-27, 기획자가 아직 안 정함). 빼려면 여기서 하나를 지움
 const tall=()=>CF&&CF.p&&lookOf(CF.p).o.h||1;   // 그 승객의 키 (매달린 손이 봉에 닿게)
 
 /* ---------- 놀이 (시안 fun_mock.js 그대로. 바꾼 곳: end()의 값 칸은 실제로 적용된 값(index.html mpOut), 승객 이름표는 그 승객의 이름, 판매원의 팔 색은 그 승객의 소매 색, 좌석에 누운 승객은 좌석 위에) ---------- */
@@ -296,18 +307,123 @@ lane:{beat:1,out:[640,300],name:"겨드랑이 간지럼",say:"봉에 매달려 �
   x.restore();x.lineWidth=7;x.strokeStyle=g.h>0?Y:"#fff";x.beginPath();x.arc(HX,HY,34+(g.h>0?6:0),0,TAU);x.stroke();if(g.t<1.1)tag("여기에 겹칠 때!",HX+30,HY-62,"#fff",30);else judge(g,HX-60,HY-66);
   if(g.fs&&g.t>g.fs-.3&&g.t<g.fs+1.3)tag("더 빨리!",1000,440,Y,46);
   lives(g.mx+1-g.miss,g.mx+1,190,150);box(this,cl((g.t-1.15)/(g.T-1.15),0,1),"#4fb6ff",g.pn||"노래 끝까지");},
- res(ok){if(ok){joy(400);spr("puf",860,560+Math.abs(Math.sin(T*12))*-10,300,{rot:Math.sin(T*24)*.04});for(let i=0;i<3;i++)tag("하하",[700,1040,1060][i],[260,250,360][i]+Math.sin(T*12+i*2)*10,"#fff",[34,42,30][i]);bub("항복! 내릴게요, 내릴게요!",860,130,{z:30});}else{spr("oops",400,650,300,{rot:-.35});for(let i=0;i<4;i++)star(400+Math.cos(T*3+i*1.6)*110,170+Math.sin(T*3+i*1.6)*36,20);spr("pu1",870,650,300);bub("간지럼 안 탑니다! 스물!",880,86,{z:30});}}}
+ res(ok){if(ok){joy(400);spr("puf",860,560+Math.abs(Math.sin(T*12))*-10,300,{rot:Math.sin(T*24)*.04});for(let i=0;i<3;i++)tag("하하",[700,1040,1060][i],[260,250,360][i]+Math.sin(T*12+i*2)*10,"#fff",[34,42,30][i]);bub("항복! 내릴게요, 내릴게요!",860,130,{z:30});}else{spr("oops",400,650,300,{rot:-.35});for(let i=0;i<4;i++)star(400+Math.cos(T*3+i*1.6)*110,170+Math.sin(T*3+i*1.6)*36,20);spr("pu1",870,650,300);bub("간지럼 안 탑니다! 스물!",880,86,{z:30});}}},
+/* 2026-12-31 자리에서 하는 놀이 다섯 (11의 4장, 12의 3·5장. 시안 fun_mock3.js·fun_mock4.js·fun_mock6.js 그대로, 준비물은 뒤 묶음) */
+nod:{name:"줄줄이 졸기",say:"누가 안 자는지 한 명씩 살핀다",cmd:"같이 졸아라!",keys:[kA,kD,{t:"옆으로"},kS,{t:"푹"},kW,{t:"뒤로"}],N:12,
+ X:j=>104+j*148,L:["sl2","sl0","sl3","sl1","sl4","slm","sl0"],
+ start(g){g.mx=3;g.w=[];g.N=lv(g,[9,12,15]);const P=pat(g,"nod",[["제멋대로 졸기","r"],["양옆으로 출렁","z"],["둘씩 짝지어","p"]]),k=lv(g,[1.16,1,.9]);let s=.5,l=null,l2=null;for(let i=0;i<g.N;i++){let d;if(P==="p"&&i%2)d=l;else if(P==="z"&&i%4<3)d=i%2?"d":"a";else do d=pick(["a","d","s","w"]);while(d===l&&(i<4||d===l2||P==="p"));l2=l;l=d;const p=(.33-.0125*Math.min(i,12))*k;g.w.push({s,p,d,T:s+5*p,st:0});s+=Math.max(.62,1.5-.095*i)*k;}g.bad=0;g.mp=null;g.mt=9;g.e=9;},
+ key(g,c){const d=DIR[c];if(!d)return;g.mp=d;g.mt=0;SFX.step();let b=null;for(const w of g.w)if(!w.st&&Math.abs(g.t-w.T)<.3&&(!b||Math.abs(g.t-w.T)<Math.abs(g.t-b.T)))b=w;if(!b)return;if(b.d===d){b.st=1;pop(pick(["꾸벅","쿨…","음냐"]),this.X(5),210,GR,38);}else{b.st=2;this.miss(g,"반대로 졸았다");}},
+ miss(g,s){g.bad++;g.e=0;SFX.bad();pop(s,this.X(5),210,RD,34);if(g.bad>=g.mx)end(0,"혼자만 안 졸았다!","어르신과 눈이 마주쳤다");},
+ tick(g,dt){g.mt+=dt;g.e+=dt;for(const w of g.w)if(!w.st&&g.t>w.T+.3){w.st=2;this.miss(g,"안 졸았다");if(CF.ph!=="play")return;}const z=g.w[g.w.length-1];if(z.st&&g.t>z.T+.75)return end(1,"다 같이 푹 잤다!","어르신이 혀를 차며 갔다");},
+ pose(g,j){if(j===5)return g.mt<.32?g.mp:null;for(const w of g.w){const u=g.t-(w.s+j*w.p);if(u>=0&&u<Math.max(.26,w.p*.95)&&(j<5||w.st===1))return w.d;}return null;},
+ draw(g){bg(.05);x.fillStyle="#7fb6ea";x.fillRect(0,468,W,170);x.fillStyle="#a5d8ff";x.fillRect(0,452,W,34);x.fillStyle=I;x.fillRect(0,448,W,5);x.fillStyle="rgba(255,240,150,.34)";x.beginPath();x.ellipse(this.X(5),590,92,34,0,0,TAU);x.fill();
+  for(let j=0;j<7;j++){const d=this.pose(g,j),n=this.L[j],a=this.X(j);sit(n+(d==="s"?"f":d==="w"?"b":"n"),a,618+(d==="s"?6:0),262,(d==="a"?-.42:d==="d"?.42:0)+Math.sin(T*2+j)*.012);if(d&&j<5)tag("꾸벅",a+(d==="a"?-34:d==="d"?34:0),182,"#fff",24);}
+  let nx=null;for(const w of g.w)if(!w.st&&g.t>w.s&&(!nx||w.T<nx.T))nx=w;const a=this.X(5);pill("나",a,g.mt<.32?150:166,1);
+  if(nx&&g.w.indexOf(nx)<3){const u=cl((g.t-nx.s)/(nx.T-nx.s),0,1);x.lineWidth=7;x.strokeStyle="#fff";x.beginPath();x.arc(a,250,30+(1-u)*70,0,TAU);x.stroke();key(DN[nx.d],a-24,226,u>.9,26);}
+  const s=cl(g.bad/g.mx,0,1),lk=g.e<1.1;spr(lk?"eld1":"eld0",1186-s*24+(lk?Math.sin(T*40)*3:0),646,300);if(lk)bub(pickN(["음?!","거기 자네!","안 자지?"],g.bad),1150,96,{z:26,d:30});else tag("흐음…",1180,150,"#fff",26);
+  lives(g.mx-g.bad,g.mx);box(this,g.w.filter(w=>w.st).length/g.N,"#7be0a4","옆에서 오는 대로");},
+ res(ok){if(ok){for(let j=0;j<4;j++){const u=(T*1.6+j*.25)%2;sit(["sl2","sl3","slm","sl4"][j]+(u<.5?"b":"n"),190+j*170,640,270,Math.sin(T*2.2+j*.8)*.16);tag("Z",230+j*170+Math.sin(T*3+j)*8,150-((T*40+j*30)%60),"#fff",38);}spr("eld3",1010,650,300,{rot:Math.sin(T*6)*.02});bub("다들 고생이 많구먼…",1000,120,{z:26});}else{sit("sl2n",170,640,280,.1);sit("sl3f",330,640,280,0);sit("wake",560,640,290,Math.sin(T*34)*.03);spr("eld2",920,650,340);bub("자네만 안 졸잖아!!!",900,110,{z:34});}}},
+rub:{name:"구석구석 닦기",say:"커피가 쏟아져 있다. 누가 앉으려 한다",cmd:"문질러라!",keys:[kW,kA,kS,kD,{t:"또는 마우스로 문지르기"}],lim:13,GW:144,GH:68,X0:280,Y0:236,C:5,
+ start(g){g.D=new Float32Array(this.GW*this.GH);g.sum=0;g.x=640;g.y=430;g.vx=g.vy=0;g.r=58;g.ax=g.x;g.ay=g.y;g.mm=0;g.cup=null;g.cn=0;g.up=0;g.lim=lv(g,[15,13,11.5]);g.cm=lv(g,[1,2,3]);const P=pat(g,"rub",[["커피 웅덩이","p"],["점점이 튄 커피","d"],["길게 흐른 커피","l"]]);if(P==="p"){for(const [a,b,r] of[[150,110,74],[rnd(300,420),rnd(200,250),80],[570,rnd(90,150),70],[rnd(440,520),285,46],[rnd(210,260),285,44]])this.spill(g,a,b,r,1);}else if(P==="d"){for(let i=0;i<13;i++)this.spill(g,70+(i%5)*145+rnd(-34,34),60+(i/5|0)*108+rnd(-26,26),rnd(26,40),1);}else{const u=rnd(0,6);for(let i=0;i<22;i++)this.spill(g,40+i*31,170+Math.sin(i*.42+u)*104,30,1);}for(let i=0;i<7;i++)this.spill(g,rnd(40,680),rnd(30,310),rnd(12,24),1);g.sum=this.left(g);g.f=0;},
+ spill(g,a,b,r,k){const C=this.C;for(let j=0;j<this.GH;j++)for(let i=0;i<this.GW;i++){const X=i*C+C/2,Q=j*C+C/2,q=Math.atan2(Q-b,X-a),d=Math.hypot(X-a,Q-b),e=r*(1+.17*Math.sin(q*3+a)+.1*Math.sin(q*5+b));if(d<e)g.D[j*this.GW+i]=Math.max(g.D[j*this.GW+i],k*(d<e*.55?1.7:1));}},
+ left(g){let s=0;for(const v of g.D)s+=v>.08?1:0;return s;},key(){},
+ mouse(g,dx,dy){if(MK.KeyA||MK.KeyD||MK.KeyW||MK.KeyS)return;g.ax=cl(g.ax+dx,290,990);g.ay=cl(g.ay+dy,244,572);g.mm=.5;},   // 마우스를 움직인 만큼 손이 따라감 (시안의 커서 자리 대신. 빠르기는 시안과 같은 1500)
+ tick(g,dt){let a=ax(),b=ay();const q=Math.hypot(a,b)||1;g.vx+=(a/q*760-g.vx)*Math.min(1,dt*13);g.vy+=(b/q*620-g.vy)*Math.min(1,dt*13);let dx=g.vx*dt,dy=g.vy*dt;if(a||b)g.mm=0;if(!a&&!b&&(g.mm-=dt)>0){const ex=g.ax-g.x,ey=g.ay-g.y,l=Math.hypot(ex,ey),s=Math.min(l,1500*dt);if(l>1){dx=ex/l*s;dy=ey/l*s;}}
+  const ox=g.x,oy=g.y;g.x=cl(g.x+dx,290,990);g.y=cl(g.y+dy,244,572);if(!(g.mm>0)){g.ax=g.x;g.ay=g.y;}const mv=Math.hypot(g.x-ox,g.y-oy),C=this.C;g.w=(g.w||0)+mv;if(g.w>150){g.w=0;pop(pick(["쓱","싹","뽀득"]),g.x+rnd(-30,30),g.y-60,"#fff",30);SFX.step();}
+  if(mv>.5){const n=Math.ceil(mv/14);for(let k=1;k<=n;k++){const X=ox+(g.x-ox)*k/n-this.X0,Q=oy+(g.y-oy)*k/n-this.Y0,dec=mv/n/g.r*1.2;for(let j=Math.max(0,(Q-g.r)/C|0);j<Math.min(this.GH,(Q+g.r)/C+1);j++)for(let i=Math.max(0,(X-g.r)/C|0);i<Math.min(this.GW,(X+g.r)/C+1);i++){const d=Math.hypot(i*C+C/2-X,j*C+C/2-Q);if(d<g.r){const e=j*this.GW+i;if(g.D[e]>0)g.D[e]-=dec;}}}}
+  if(!g.cup&&g.cn<g.cm&&g.t>[2.1,5.6,8.4][g.cn]){g.cn++;const d=pick([-1,1]);g.cup={x:d>0?300:980,y:rnd(320,520),v:d*rnd(150,190),r:0,t:0};SFX.tick();pop("덜컹!",640,220,"#fff",46);shake=.2;}
+  if(g.cup){const c=g.cup;c.t+=dt;c.x+=c.v*dt;c.y+=Math.sin(c.t*3)*60*dt;c.r+=c.v*dt*.03;this.spill(g,c.x-this.X0,c.y-this.Y0,20,1);if(Math.hypot(c.x-g.x,c.y-g.y)<g.r*.55+30){g.cup=null;g.up=1;pop("컵을 세웠다!",c.x,c.y-70,GR,38);SFX.pop();}else if(c.x<270||c.x>1010)g.cup=null;}
+  g.n=this.left(g);if(g.n<g.sum*.03)return end(1,"반짝반짝!","내가 먼저 앉았다");if(g.t>g.lim)return end(0,"철퍽!","남은 얼룩이 다 튀었다");},
+ draw(g){bg(.45);const X=this.X0,Q=this.Y0,w=this.GW*this.C,hh=this.GH*this.C;x.fillStyle=I;rr(X-24,Q-24,w+48,hh+48,46);x.fill();x.fillStyle="#7fb6ea";rr(X-16,Q-16,w+32,hh+32,40);x.fill();x.fillStyle="#a5d8ff";rr(X,Q,w,hh,30);x.fill();x.strokeStyle="rgba(29,35,32,.16)";x.lineWidth=4;for(const a of[.333,.666]){x.beginPath();x.moveTo(X+w*a,Q+8);x.lineTo(X+w*a,Q+hh-8);x.stroke();}
+  const c=DC.getContext("2d"),im=c.createImageData(this.GW,this.GH);for(let i=0;i<g.D.length;i++){const v=g.D[i];if(v>.08){im.data[i*4]=v>1?92:128;im.data[i*4+1]=v>1?54:82;im.data[i*4+2]=v>1?24:38;im.data[i*4+3]=255*cl(v*.95,0,.95);}}c.putImageData(im,0,0);x.save();rr(X,Q,w,hh,30);x.clip();x.imageSmoothingEnabled=true;x.drawImage(DC,X,Q,w,hh);x.restore();
+  const f=cl(g.t/g.lim,0,1),by=-150+300*f*f+Math.sin(T*5)*6;x.fillStyle="rgba(20,24,40,"+(.08+.3*f)+")";x.beginPath();x.ellipse(640,406,150+170*f,60+70*f,0,0,TAU);x.fill();
+  if(g.up)cupUp(1040,300);if(g.cup)cupLie(g.cup.x,g.cup.y,g.cup.r);
+  arm(640,770,g.x,g.y+26,meCol().arm,78);x.fillStyle="#dfeafa";x.strokeStyle=I;x.lineWidth=5;x.save();x.translate(g.x,g.y);x.rotate(cl(g.vx/2600,-.3,.3));rr(-g.r*.95,-g.r*.62,g.r*1.9,g.r*1.24,16);x.fill();x.stroke();x.restore();mitt(g.x,g.y+4,1.25,meCol().hand);
+  x.save();x.translate(0,by);x.fillStyle="#4a4f8a";x.strokeStyle=I;x.lineWidth=8;x.fillRect(480,-260,320,330);x.strokeRect(480,-260,320,330);bum(640,90,180,"#4a4f8a");x.restore();if(f>.12)bub(f>.7?"앉는다~!":"어이구, 자리 났네~",930,112+f*40,{z:26,d:-120,dx:-40});
+  box(this,1-(g.n==null?g.sum:g.n)/g.sum,"#7be0a4","닦은 만큼");clock(1-f);},
+ res(ok){if(ok){joy(400);x.fillStyle="#a5d8ff";x.strokeStyle=I;x.lineWidth=8;rr(620,430,480,150,30);x.fill();x.stroke();for(let i=0;i<5;i++)star(680+i*90,470+(i%2)*60,14+10*Math.sin(T*6+i));bub("어라, 벌써 임자가…",860,250,{z:28});}else{spr("sad",300,650,300);x.fillStyle="#a5d8ff";x.strokeStyle=I;x.lineWidth=8;rr(520,470,560,130,30);x.fill();x.stroke();const s=Math.abs(Math.sin(T*9))*10;for(let i=0;i<9;i++){x.fillStyle="#80522a";x.beginPath();x.ellipse(800+Math.cos(i*.7)*(230+s*2),500-Math.abs(Math.sin(i*1.3))*120,18,13,i,0,TAU);x.fill();x.stroke();}x.fillStyle="#4a4f8a";x.fillRect(690,60,220,240);x.strokeRect(690,60,220,240);bum(800,390+s,170,"#4a4f8a",.4);bub("뭐, 뭐야! 축축해!!",960,150,{z:32,d:-80});}}},
+words:{name:"욕은 막고 사과는 보내고",say:"사과가 다섯 번 건너가면 화해한다",cmd:"말을 가려라!",keys:[kA,{t:"왼쪽 막기"},kD,{t:"오른쪽 막기"}],lim:26,N:5,
+ BD:["야!!","뭐요?!","밀었잖아!","어딜 봐!","#@!%","미안하면 다냐!","너 몇 살이야!","비켜!"],GD:["죄송해요…","제가 좀…","미안합니다","제 탓이에요","괜찮으세요?"],
+ start(g){g.N=lv(g,[4,5,6]);this.say="사과가 "+lv(g,["네","다섯","여섯"])+" 번 건너가면 화해한다";g.vk=lv(g,[.86,1,1.14]);g.fk=lv(g,[0,.45,.6]);g.P=pat(g,"words",[["서로 제멋대로","r"],["한쪽이 몰아붙임","b"],["주거니 받거니","z"]]);g.bs=pick([-1,1]);g.B=[];g.ok=0;g.rage=0;g.nx=.4;g.n=0;g.side=0;g.fl=[9,9];g.lk=[0,0];g.lg=0;},
+ key(g,c){if(c==="KeyA")g.side=-1;else if(c==="KeyD")g.side=1;},
+ tick(g,dt){for(let i=0;i<2;i++){g.fl[i]+=dt;}if(g.side===-1&&!MK.KeyA)g.side=MK.KeyD?1:0;if(g.side===1&&!MK.KeyD)g.side=MK.KeyA?-1:0;if(!g.side)g.side=MK.KeyA?-1:MK.KeyD?1:0;
+  g.nx-=dt;if(g.nx<=0){const sp=Math.min(1,g.n/14),v=(370+250*sp)*g.vk,good=g.n>1&&(g.lg>=2||Math.random()<.42)&&g.lg>-1;let d=g.P==="z"?(g.n%2?1:-1):g.P==="b"?(Math.random()<.78?g.bs:-g.bs):pick([-1,1]);if(g.P==="b"&&g.n%7===6)g.bs*=-1;const l=g.B[g.B.length-1];g.lg=good?0:g.lg+1;const o={d,good,v:v*rnd(.92,1.1),x:d<0?250:1030,y:250+rnd(-26,70),s:good?pick(this.GD):pick(this.BD),r:rnd(-.08,.08)};if(l&&l.d!==d&&l.good===o.good&&!good&&Math.abs((640-Math.abs(o.x-640))/o.v-(Math.abs(l.x-640))/l.v)<.3)o.d=d,o.v*=.8;if(good&&g.n>6&&Math.random()<g.fk){o.fp=1;o.s="죄송한데…";o.v*=.82;}g.B.push(o);g.fl[d<0?0:1]=0;g.lk[d<0?0:1]=good?1:0;g.n++;g.nx=rnd(.88,1.05)-.42*sp;good?beep(620,.1,"triangle",.07,820):beep(200,.12,"sawtooth",.05,130);}
+  for(let i=g.B.length-1;i>=0;i--){const b=g.B[i],o=b.x;b.x-=b.d*b.v*dt;if(b.fp&&Math.abs(b.x-640)<310){b.fp=0;b.good=false;b.s="네가 먼저 쳤잖아!";pop("돌변!",b.x,b.y-60,RD,36);SFX.tick();}const gate=640+b.d*120;if((o-gate)*(b.x-gate)<=0&&!b.p){b.p=1;if(g.side===b.d){if(b.good){pop("앗, 사과였는데!",gate,170,RD,34);SFX.bad();b.dead=1;}else{pop(pick(["탁!","철벽!","막았다!"]),gate,190,GR,44);SFX.pop();b.dead=1;shake=.08;}}}
+   if(!b.dead&&(b.d<0&&b.x>1030||b.d>0&&b.x<250)){b.dead=1;if(b.good){g.ok++;pop("훈훈",b.x,180,GR,46);SFX.yum();if(g.ok>=g.N)return end(1,"극적으로 화해했다!","둘이 어깨동무하고 내렸다");}else{g.rage++;pop("발끈!",b.x,180,RD,50);SFX.bang();shake=.3;if(g.rage>=3)return end(0,"싸움에 휘말렸다!","욕이 세 번이나 건너갔다");}}
+   if(b.dead)g.B.splice(i,1);}
+  if(g.t>this.lim)return end(0,"싸움에 휘말렸다!","끝내 화해하지 못했다");},
+ draw(g){bg(.12);const q=Math.floor(T*5)%2,a=g.rage/3,jx=Math.sin(T*40)*a*5;spr(g.lk[0]&&g.fl[0]<.6?"fa2":g.fl[0]<.4?"fa1":"fa"+(a>.4?q:0),150+a*70+jx,668,315);spr(g.lk[1]&&g.fl[1]<.6?"fb2":g.fl[1]<.4?"fb1":"fb"+(a>.4?1-q:0),1130-a*70-jx,668,315);if(a>.2)for(const s of[-1,1])for(let i=0;i<3;i++)cloud(640+s*(490-a*70)+Math.sin(T*3+i)*30,110-((T*70+i*40)%80),16,.7*a);
+  spr(g.side?"mblk":"mblk0",640,676,315,{flip:g.side<0});pill("나",640,118,1);
+  for(const b of g.B){F_(26,900);const w=x.measureText(b.s).width/2+26;if(b.good){x.fillStyle="#d8f7e2";x.strokeStyle=I;x.lineWidth=5;rr(b.x-w,b.y-30,w*2,60,30);x.fill();x.stroke();t(b.s,b.x,b.y+10,26,"#1a7f47",{w:900});heart(b.x+w-4,b.y-30,1,"#ff8fa3");}else{x.save();x.translate(b.x,b.y);x.rotate(b.r+Math.sin(T*30)*.03);spiky(0,0,w*1.12,44,11,"#ff5a5f");t(b.s,0,10,26,"#fff",{w:900,st:6});x.restore();}}
+  for(const s of[-1,1])if(g.side===s){x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=8;x.beginPath();x.arc(640+s*70,300,130,s>0?-.7:Math.PI-.7,s>0?.7:Math.PI+.7);x.stroke();}
+  lives(3-g.rage,3);box(this,g.ok/g.N,"#7be0a4","건너간 사과 "+g.ok+" / "+g.N);},
+ res(ok){if(ok){spr("fa2",440,650,300,{rot:.06});spr("fb2",620,650,300,{rot:-.06});heart(530,150+Math.sin(T*5)*10,3,"#ff5a6e");joy(960);bub("형님이라고 불러도 됩니까!",470,80,{z:26});}else{for(let i=0;i<7;i++)cloud(640+Math.cos(T*3+i)*170,400+Math.sin(T*4+i*2)*90,80,.95,"#e9e4d8");spr("oops",640,560,240,{rot:T*2});for(let i=0;i<5;i++)star(640+Math.cos(T*2+i*1.3)*260,380+Math.sin(T*2+i*1.3)*150,26);bub("#@!!",420,170,{z:34,nt:1});bub("@#%!",880,180,{z:34,nt:1});}}},
+rain:{name:"국물 폭우",say:"덜컹거릴 때마다 라면 국물이 솟구친다",cmd:"옷을 지켜라!",keys:[kA,kD,{t:"달리기"},kS,{t:"면발은 숙이기"}],lim:12.6,
+ SAY:{c:"달리는 쪽으로 따라온다. 앞질러 떨어지기도 한다",g:"한꺼번에 쏟아진다. 빈 곳은 한 군데뿐",w:"면발이 양쪽에서 연달아 날아온다"},
+ /* 나오는 것: d 나를 겨눔 · l 달리는 앞을 겨눔 · f 한 군데만 비우고 쏟아짐 · a 정한 자리 · w 면발 */
+ start(g){g.x=640;g.v=0;g.hit=0;g.mx=3;g.inv=0;g.D=[];g.W=[];g.f=1;g.L=[];g.i=0;const P=g.P=pat(g,"rain",RAIN_P);this.say=this.SAY[P];
+  const d2=pick([-1,1]),one=(s,o,d)=>g.L.push([s,"d",o||0,d||.95]),chase=(s,n,e)=>{for(let i=0;i<n;i++)one(s+i*e);},ahead=s=>g.L.push([s,"l",0,.95]),fan=s=>g.L.push([s,"f",0,1.1]),whip=(s,d)=>g.L.push([s,"w",d]),sweep=(s,d)=>{for(let i=0;i<8;i++)g.L.push([s+i*.13,"a",d>0?120+i*120:1160-i*120,.95]);};
+  if(P==="c"){chase(.5,4,.42);ahead(2.5);ahead(3.1);whip(3.9,d2);chase(5,5,.36);ahead(7);one(7.6,-130);one(7.6,130);whip(8.2,-d2);chase(9.2,5,.33);ahead(11.1);}
+  else if(P==="g"){fan(.5);one(1.8);fan(2.4);one(3.7);whip(4.1,d2);fan(5.5);fan(6.9);one(8.1);sweep(8.5,d2);fan(10.3);}
+  else{whip(.5,d2);whip(1.25,-d2);one(2.3);one(2.65);whip(3.3,-d2);whip(3.95,d2);whip(4.6,-d2);one(5.8);one(5.8,120);one(6.5);whip(6.95,d2);one(8);whip(8.45,-d2);whip(9.1,d2);one(10.2);one(10.55);one(10.9);}
+  const k=lv(g,[1.16,1,.91]),q=lv(g,[1.12,1,1]);for(const e of g.L){e[0]*=k;if(e[1]!=="w")e[3]*=q;}g.lim=lv(g,[13.6,12.6,11.6]);g.L.sort((a,b)=>a[0]-b[0]);},
+ /* 빈틈: 지금 자리에서 달려야 닿는 곳에 */
+ gap(g){const c=[2,3,4,5].map(i=>[i,Math.abs(150+(i+.5)*140-g.x)]),o=c.filter(e=>e[1]>170&&e[1]<400);return pick(o.length?o:c.filter(e=>e[1]<400))[0];},
+ key(){},ow(g,s){g.hit++;g.inv=.9;SFX.bad();shake=.25;pop(s,g.x,330,RD,48);if(g.hit>=g.mx)end(0,"옷이 라면이 됐다!","회사까지 국물 냄새가 따라온다");},
+ tick(g,dt){g.inv-=dt;g.dk=!!MK.KeyS;const a=g.dk?0:ax();if(a)g.f=a;g.v+=(a*520-g.v)*Math.min(1,dt*14);g.x=cl(g.x+g.v*dt,110,1170);
+  while(g.i<g.L.length&&g.L[g.i][0]<g.t){const e=g.L[g.i++],y=e[1];if(y==="w"){g.W.push({d:e[2],t:0});SFX.tick();continue;}const h2=y==="f"?this.gap(g):0,X=y==="f"?[0,1,2,3,4,5,6,7].filter(i=>i!==h2&&i!==h2+1).map(i=>150+i*140):[y==="d"?g.x+e[2]+g.v*.25:y==="l"?g.x+g.v*e[3]*.95:e[2]];
+   for(const a2 of X)g.D.push({x0:640+rnd(-20,20),tx:cl(a2,110,1170),t:0,d:e[3],h:rnd(210,290),r:rnd(15,24)});g.sl=.25;SFX.step();}
+  g.sl=(g.sl||0)-dt;for(const q of g.D){q.t+=dt;if(q.t>=q.d&&!q.p){q.p=1;if(Math.abs(q.tx-g.x)<q.r+30&&g.inv<=0){this.ow(g,"앗 뜨거!");if(CF.ph!=="play")return;}}}g.D=g.D.filter(q=>q.t<q.d+.3);
+  for(const w of g.W){w.t+=dt;const u=w.t-.85;if(u>0&&u<.34){const a2=w.d>0?-60+u/.34*1400:1340-u/.34*1400;if(Math.abs(a2-g.x)<70&&!g.dk&&g.inv<=0){this.ow(g,"찰싹!");if(CF.ph!=="play")return;}}}g.W=g.W.filter(w=>w.t<1.25);
+  if(g.t>g.lim)return end(1,"한 방울도… 거의 안 튀었다!","면치기의 달인에게서 살아남았다");},
+ draw(g){bg(.16);const sl=g.sl>0,j=sl?Math.sin(T*40)*4:0;x.fillStyle="rgba(20,24,40,.22)";x.beginPath();x.ellipse(640,462,105,22,0,0,TAU);x.fill();spr(sl?"eat1":Math.floor(T*5)%2?"eat0":"eat1",640+j,470,262);bowl(640+j,278,sl);pill(who()||"음식 먹는 승객",640,66);tag(sl?"후루룩!!":"후룩…",800,170,"#fff",32);
+  for(const q of g.D){const u=cl(q.t/q.d,0,1);x.save();x.lineWidth=5;x.strokeStyle=RR;x.fillStyle="rgba(229,72,77,"+(.12+.3*u)+")";x.beginPath();x.ellipse(q.tx,582,(q.r+26)*(.35+.65*u),15*(.35+.65*u),0,0,TAU);x.fill();x.stroke();x.restore();}
+  const run=Math.abs(g.v)>60,b=584;x.save();if(g.inv>0&&Math.floor(T*14)%2)x.globalAlpha=.45;spr(g.dk?"mduck":run?(Math.floor(T*10)%2?"mrun":"mrunb"):"mblk0",g.x,b,g.dk?196:186,{flip:g.dk||run?g.f<0:false});x.restore();for(let i=0;i<g.hit;i++){x.fillStyle="#d8621e";x.beginPath();x.ellipse(g.x+[-14,16,2,-20,20][i],b-(g.dk?100:172)+[0,28,50,36,-6][i],13,10,i,0,TAU);x.fill();}pill("나",g.x,b-(g.dk?230:342),1);
+  for(const q of g.D){const u=q.t/q.d;if(u<=1){const a=q.x0+(q.tx-q.x0)*u,c=266+(562-266)*u-Math.sin(u*Math.PI)*q.h;x.fillStyle="#d8621e";x.strokeStyle=I;x.lineWidth=4;x.beginPath();x.arc(a,c,q.r,0,TAU);x.fill();x.stroke();x.fillStyle="#ffb36b";x.beginPath();x.arc(a-q.r*.3,c-q.r*.3,q.r*.3,0,TAU);x.fill();}else{const v=(u-1)*q.d/.3;x.save();x.globalAlpha=1-v;x.fillStyle="#d8621e";for(let i=0;i<5;i++){x.beginPath();x.arc(q.tx+Math.cos(i*1.26)*50*v,578-Math.abs(Math.sin(i*1.26))*40*v,8,0,TAU);x.fill();}x.restore();}}
+  for(const w of g.W){const u=w.t-.85,yy=b-250;if(u<0){x.save();x.globalAlpha=.35+.3*Math.sin(T*26);x.fillStyle=RR;x.fillRect(0,yy-26,W,52);x.restore();arrow(w.d>0?90:1190,yy,w.d>0?0:Math.PI,Y,1.4);tag("숙여!",w.d>0?230:1050,yy+14,"#fff",44);}else{const a=w.d>0?-60+u/.34*1400:1340-u/.34*1400;x.lineCap="round";for(let i=0;i<4;i++){for(const [w2,c] of[[16,I],[9,"#ffe08a"]]){x.lineWidth=w2;x.strokeStyle=c;x.beginPath();for(let k=0;k<=14;k++){const X=a-w.d*k*62,Q=yy+(i-1.5)*14+Math.sin(k*.9+T*20+i)*16;k?x.lineTo(X,Q):x.moveTo(X,Q);}x.stroke();}}}}
+  lives(g.mx-g.hit,g.mx,1090);box(this,g.t/g.lim,"#4fb6ff","다 먹을 때까지");},
+ res(ok){if(ok){joy(420);spr("eat1",860,640,310);bub("캬~ 잘 먹었다!",860,130,{z:30});}else{spr("sad",420,650,300);for(let i=0;i<9;i++){x.fillStyle="#d8621e";x.beginPath();x.ellipse(370+(i%3)*48,320+(i/3|0)*52,18,13,i,0,TAU);x.fill();}for(const s of[-1,1]){x.lineCap="round";for(const [w,c] of[[14,I],[8,"#ffe08a"]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(430,170);x.quadraticCurveTo(430+s*70,150,430+s*74,270);x.stroke();}}spr("eatlook",860,640,310);bub("어머, 국물 아까워라",860,120,{z:28});}}},
+kimbap:{out:[570,300],name:"겉옷 김밥",say:"세 자리를 차지하고 잔다. 겉옷으로 돌돌 말아 한 자리로",cmd:"말아 버려라!",keys:[kD,{t:"누르고 말기"},kS,{t:"토닥토닥"},kSp,{t:"알람 끄기"}],
+ start(g){g.lim=lv(g,[17,15,14.5]);g.p=0;g.a=.1;g.ro=0;g.c3=0;g.ev=[];g.al=null;g.an=0;g.tw=null;g.ps=9;g.hd=0;const l=g.lv||2,P=pat(g,"kimbap",[["알람이 울리는 날","al"],["안내 방송이 긴 날","an"],["잠꼬대가 심한 날","tw"]]);
+  const at=[[3,8],[2.6,6.2,9.8],[2.2,4.8,7.4,10]][l-1];at.forEach((s,i)=>g.ev.push([s+rnd(-.3,.5),l===3&&i===2||l===2&&i===1&&Math.random()<.5?pick(["al","an","tw"].filter(q=>q!==P)):P]));},
+ key(g,c){if(c==="Space"){if(g.al){g.al=null;pop("알람 끔!",330,170,GR,44);SFX.pop();}else{g.a+=.05;pop("톡?",330,220,"#fff",26);}}else if(c==="KeyS")SFX.step();},
+ tick(g,dt){const s=!!MK.KeyS,d=!!MK.KeyD&&!s;g.dn=d;g.sn=s;
+  while(g.ev.length&&g.ev[0][0]<g.t){const e=g.ev.shift()[1];if(e==="al")g.al={t:0};else if(e==="an"){g.an=2.8;beep(660,.25,"sine",.08);setTimeout(()=>beep(520,.4,"sine",.08),250);}else g.tw={t:0};}
+  if(g.al){g.al.t+=dt;g.a+=dt*.13;if(Math.floor(g.al.t*7)!==Math.floor((g.al.t-dt)*7))beep(g.al.t*7%2<1?1200:950,.06,"square",.04);if(g.al.t>lv(g,[2,1.6,1.3])){g.al=null;g.a+=.4;pop("삐비비빅!!",330,170,RD,52);shake=.3;}}
+  g.an-=dt;
+  if(g.tw){const w=lv(g,[.95,.75,.62]),u=g.tw.t;g.tw.t+=dt;if(u<w&&g.tw.t>=w){if(d){g.p=Math.max(0,g.p-.16);g.a+=.24;pop("풀렸다!",700,250,RD,50);shake=.25;SFX.bad();g.tw.bad=1;}else if(s){g.a=Math.max(0,g.a-.12);pop("쓰담쓰담",700,250,GR,40);}}if(g.tw.t>w+.6)g.tw=null;}
+  if(d){g.hd+=dt;const o=g.p;g.p+=dt*lv(g,[.118,.125,.132]);g.ro+=dt*8.5;g.a+=dt*lv(g,[.15,.19,.23])*(1+Math.min(g.hd,2)*.35)*(g.an>0?2.3:1);if(Math.floor(o*14)!==Math.floor(g.p*14)){SFX.step();if(Math.random()<.5)pop(pick(["돌돌","데굴","꽁꽁"]),rnd(560,760),300,"#fff",30);}
+   const n=Math.floor(g.p*3+.001);if(n>g.c3){g.c3=n;if(n<3){pop("한 자리 확보!",[0,1000,790][n],380,GR,46);SFX.yum();}}}else{g.hd=Math.max(0,g.hd-dt*3);g.a-=dt*(s?lv(g,[.62,.55,.52]):.07);}
+  g.a=Math.max(0,g.a);
+  if(g.p>=1)return end(1,"김밥 한 줄 완성!","두 자리가 바로 비었다. 다음 역에서 말린 채로 내린다");if(g.a>=1)return end(0,"깨 버렸다!","겉옷에 말린 채로 눈을 떴다");if(g.t>g.lim)return end(0,"덜 말렸는데 깼다!","다음 역 안내에 눈을 떴다");},
+ draw(g){bg(.18);const by=505,m=330,P=g.p,X0=[330,600,850],st=Math.min(2,Math.floor(P*3+.001));
+  for(let i=0;i<3;i++){const fr=i>0&&st>=3-i;x.fillStyle=fr?"rgba(123,224,164,.55)":"rgba(229,72,77,.16)";x.strokeStyle=fr?GR:"rgba(255,255,255,.8)";x.lineWidth=5;x.setLineDash(fr?[]:[14,10]);rr(238+i*250,by-74,238,84,16);x.fill();x.stroke();x.setLineDash([]);if(fr)tag("빈자리",357+i*250,by-22,"#fff",30);}
+  /* 누운 사람: 마는 만큼 겉옷이 감기고, 한 자리 비울 때마다 몸이 선다 */
+  const an=[0,.5,1.02][st]+(P*3-st)*.06,dn=[0,24,96][st],wob=g.tw?Math.sin(T*38)*(g.tw.t<.95?5:1):0,bx=600+[0,-100,-190][st],q=((Math.floor(g.ro)%8)+8)%8;
+  x.save();x.translate(bx+wob,by+4+dn-Math.sin(an)*250);x.rotate(an);const hop=g.dn?Math.abs(Math.sin(g.ro*Math.PI))*9:0;spr("kl"+q,0,-hop,m);
+  const x1=300,x0=300-P*500,hh=.44*m;if(P>.02){x.save();x.translate(0,-hop);x.fillStyle="#31533f";x.strokeStyle=I;x.lineWidth=7;rr(x0,-hh-16,x1-x0-40,hh+26,20);x.fill();x.stroke();x.clip();x.lineWidth=7;x.strokeStyle="#4c7a5e";const o=(g.ro*22)%64;for(let i=-3;i<14;i++){x.beginPath();x.moveTo(x0+i*64+o,14);x.lineTo(x0+i*64+o+46,-hh-22);x.stroke();}x.fillStyle="#fff";x.fillRect(x0,-hh-16,12,hh+26);x.restore();}x.restore();
+  /* 나 */
+  const ma=1130,push=g.dn?Math.sin(T*16)*8:0,tx=bx+Math.cos(an)*150,ty=by+dn-Math.sin(an)*100-70;arm(980,780,g.sn?bx-60:tx-50,g.sn?ty-60+Math.sin(T*18)*16:ty+push,meCol().arm,70);mitt(g.sn?bx-60:tx-50,g.sn?ty-60+Math.sin(T*18)*16:ty+push,1.25,meCol().hand);arm(1120,780,tx+80,ty+20-push,meCol().arm,70);mitt(tx+80,ty+20-push,1.25,meCol().hand);
+  /* 잠 깊이 */
+  const a=g.a;x.fillStyle="rgba(20,26,34,.95)";rr(360,24,560,64,18);x.fill();x.lineWidth=4;x.strokeStyle=a>.7?RR:"#fff";x.stroke();t("쿨쿨",412,65,24,"#9fd8ff",{w:900});t("번쩍",868,65,24,a>.7?RD:"#fff",{w:900});x.fillStyle="#3a4766";rr(460,44,360,24,12);x.fill();x.fillStyle=a<.45?"#4fb6ff":a<.7?Y:RR;rr(460,44,Math.max(24,360*cl(a,0,1)),24,12);x.fill();
+  if(a>.7)tag("으음…?",bx-160+Math.sin(T*30)*3,Math.max(190,by-230-Math.sin(an)*140),RD,40);else for(let i=0;i<3;i++)tag("Z",bx-290+i*34+Math.sin(an)*170,Math.max(120,by-150-Math.sin(an)*160)-i*42+dn-((T*24)%20),"#fff",26+i*8);
+  if(g.an>0){x.fillStyle="#1c2f58";x.strokeStyle="#fff";x.lineWidth=4;rr(230,108,820,58,12);x.fill();x.stroke();t("♪ 이번 역은… 내리실 문은…  (소리에 잠이 얕아짐)",640,147,26,"#ffe066",{w:900});}
+  if(g.al){const j=Math.sin(T*60)*7;x.save();x.translate(330+j,250);x.rotate(j*.02);x.fillStyle="#15151c";x.strokeStyle="#fff";x.lineWidth=5;rr(-44,-74,88,148,16);x.fill();x.stroke();x.fillStyle=Math.floor(T*8)%2?RR:Y;rr(-34,-60,68,116,8);x.fill();t("알람",0,8,28,"#fff",{w:900,st:6});x.restore();key("Space",410,216+Math.sin(T*20)*5,0,32);tag("꺼!",470,200,"#fff",34);}
+  if(g.tw&&!g.tw.bad&&g.tw.t<.95){bub(pickN(["엄마… 김밥…","내 돈가스…","부장님 싫어…"],g.ev.length),bx+120,by-250-Math.sin(an)*60,{z:30,d:-60});tag("뒤척!  말기 멈춰!",bx+150,by-320-Math.sin(an)*60,Y,36);}
+  box(this,P,"#7be0a4","말린 만큼");clock(1-g.t/g.lim);},
+ res(ok){if(ok){joy(270);for(const [n,a] of[["sh1n",1150],["sh0n",1010]])spr(n,a,640,260);spr("kst0",845,640+Math.sin(T*3)*2,250,{rot:Math.sin(T*2)*.05});tag("쿨…",990,215+Math.sin(T*3)*8,"#fff",38);bub("음냐… 따뜻해…",845,150,{z:26});}else{spr("oops",430,650,300);spr("kst1",850+Math.sin(T*36)*5,650,300,{rot:Math.sin(T*36)*.03});bub("뭐, 뭐예요?!",850,110,{z:36});}}}
 };
 const mgOf=k=>MG[k==="castL"?"cast":k];
 
 /* ---------- 놀이의 차례 (index.html fcTick·mpKey가 부름) ---------- */
-window.mpInit=function(g,F){const d=F.d={t:0,seat:F.k==="castL",lv:F.lv||0};CG=g;CF=F;FX.length=0;shake=0;mgOf(F.k).start(d);SFX.go();};   // 장면을 열 때 (시안 begin)
+window.mpInit=function(g,F){const d=F.d={t:0,seat:F.k==="castL",lv:F.lv||0};CG=g;CF=F;FX.length=0;shake=0;if(F.k==="nod")mpPrep(g,F.p,"nod");mgOf(F.k).start(d);SFX.go();};   // 장면을 열 때 (시안 begin)
 window.mpTick=function(g,F,rdt){const d=F.d;if(!d)return;CG=g;CF=F;const M=mgOf(F.k);if(M.beat){let q=beatDt(d,rdt);if(d.pz){beatBack(d);q=0;}rdt=q;}d.t+=rdt;M.tick(d,rdt);};   // 하는 동안 (끊긴 동안·시작 알림·한마디 명령·결과 동안은 부르지 않음)
 window.mpKeyDown=function(g,F,code){MK[code]=true;const d=F.d;if(!d)return;CG=g;CF=F;const M=mgOf(F.k);if(M.beat){const q=beatDt(d,0);if(d.pz)return;d.t+=q;}M.key(d,code);};   // 박자 놀이는 누른 바로 그 순간의 소리 시계로 판정
+window.mpMouse=function(g,F,dx,dy){const M=mgOf(F.k),k=W/(document.getElementById("frame").clientWidth||W);if(F.ph==="play"&&F.d&&M.mouse)M.mouse(F.d,dx*k,dy*k);};   // 마우스로 하는 놀이 (구석구석 닦기): 움직인 만큼 (index.html mousemove)
 window.mpHush=function(){hushAt(0);};window.mpResume=function(g,F){if(F.d)F.d.pz=1;};   // 끊김 (index.html fcTick·fcResume)
 addEventListener("keyup",e=>{MK[e.code]=false;});addEventListener("blur",()=>{for(const k in MK)MK[k]=false;});
-addEventListener("keydown",e=>{if(!e.repeat&&e.code==="Space")MK.Space=true;},true);   // v1.51 10-3 콧방울 불기는 Space를 누르고 있는지를 본다: 명령이 뜨기 전부터 누르고 있던 것도 (게임의 keys는 놀이 키를 받지 않음)
-window.MPG={roll:1,cups:1,cast:1,snot:1,bite:1,gap:1,puff:1,echo:{lv:1},cue:{lv:1},lane:{lv:1}};   // 그릴 수 있는 새 놀이 (index.html mpHas). lv: 단계와 패턴이 있는 놀이 (index.html lvGame). 다음 묶음은 여기와 MG에 놀이를 하나씩 더한다
+addEventListener("keydown",e=>{if(!e.repeat&&["Space","KeyW","KeyA","KeyS","KeyD"].includes(e.code))MK[e.code]=true;},true);   // v1.51 10-3 콧방울 불기는 Space를 누르고 있는지를 본다: 명령이 뜨기 전부터 누르고 있던 것도. 달리기·문지르기·막기·말기의 W A S D도 같음 (게임의 keys는 놀이 키를 받지 않음)
+window.MPG={roll:1,cups:1,cast:1,snot:1,bite:1,gap:1,puff:1,echo:{lv:1},cue:{lv:1},lane:{lv:1},nod:{lv:1},rub:{lv:1},words:{lv:1},rain:{lv:1},kimbap:{lv:1}};   // 그릴 수 있는 새 놀이 (index.html mpHas). lv: 단계와 패턴이 있는 놀이 (index.html lvGame). 다음 묶음은 여기와 MG에 놀이를 하나씩 더한다
 
 /* ---------- 한 프레임 (game3d.js draw3D 끝) ---------- */
 window.mpDraw=function(g,dt){const F=g&&g.fc,on=!!F&&!!FC_G[F.k]&&!!FC_G[F.k].two&&mode==="play"&&(!paused||typeof SHOT!=="undefined"&&SHOT.busy)&&fcVis(g);   // F2 스크린샷을 찍는 동안(잠깐 멈춤)에도 그림
@@ -412,6 +528,27 @@ function pRoll(p,i,drunk,yaw,cam){const q=pas(p,drunk?{blush:true}:null);q.eyes(
 function pUp(p,drunk){const q=pas(p,drunk?{blush:true,brow:"angry"}:{brow:"angry"});q.eyes("wide");R(q,1,[.36,.72,.1]);R(q,-1,[-.36,.72,.1]);return shot(st(q,0),[4.2,1.7,1.1,30],520,680);}   // 벌떡 일어남
 function pVend(p,i){const q=pas(p,{mouth:"smile"});if(i<2){q.arms[1].sh.visible=q.arms[-1].sh.visible=false;}   // 판매원 (손은 2D로 그림)
   if(i===0)q.neck.rotation.x=.12;else if(i===1){q.eyes("closed");q.neck.rotation.set(-.35,0,.15);q.torso.rotation.x=-.12;}else{q.eyes("wide");R(q,1,[.3,.82,.12]);R(q,-1,[-.3,.82,.12]);}return shot(st(q,0),[4.2,1.6,.93,28],560,760);}
+function meSl(q){const p=me();return slp(p,q);}
+function slp(p,q){p.eyes("closed");R(p,1,[.1,.02,.34]);R(p,-1,[-.1,.02,.34]);if(q==="n")p.neck.rotation.set(.2,0,0);else if(q==="f"){p.torso.rotation.x=.42;p.neck.rotation.set(.62,0,0);}else{p.torso.rotation.x=-.1;p.neck.rotation.set(-.62,0,0);mouth(p,1.7);}return shot(si(p,0),PS,480,576);}   // 줄줄이 졸기의 앉아 조는 사람: 바로(n), 앞으로 푹(f), 뒤로(b)
+function mouth(p,s){const m=C.sph(.036,"#7a1f2b");m.scale.set(1.1,s,.5);m.position.set(0,.078,.121);p.neck.add(m);}
+function meRun(i){const p=me();p.eyes("wide");p.torso.rotation.x=.35;p.neck.rotation.x=-.25;const s=i?-1:1;R(p,s,[s*.2,.3,.36]);R(p,-s,[-s*.24,.1,-.2]);if(i)legs(p,[.6,.9],[-1.1,1.0]);else legs(p,[-1.1,1.0],[.6,.9]);return shot(st(p,MYAW),PC,700,720);}
+Object.assign(ME_POSE,{   // 2026-12-31 자리에서 하는 놀이 다섯 (노트 remake-tools/cut.js의 값)
+  slmn:()=>meSl("n"),slmf:()=>meSl("f"),slmb:()=>meSl("b"),mrun:()=>meRun(0),mrunb:()=>meRun(1),
+  mblk:()=>{const p=me();p.eyes("wide");R(p,1,[.62,.5,.1]);C.hang(p,-1);p.torso.rotation.z=-.08;return shot(st(p,0),PC,640,720);},
+  mblk0:()=>{const p=me();p.eyes("wide");F2(p,[.2,.36,.3]);return shot(st(p,0),PC,640,720);},
+  mduck:()=>{const p=me(),g=st(p,MYAW);p.eyes("closed");p.torso.rotation.x=.75;p.neck.rotation.x=.25;F2(p,[.12,.72,.16]);legs(p,[-1.25,1.5],[-.9,1.5]);p.root.position.y=.6;return shot(g,PC,700,720);}});
+function pFight(p,b,i){const q=pas(p,{brow:i<2?"angry":undefined});if(i===2){q.eyes("closed");q.neck.rotation.set(.3,b?.3:-.3,0);F2(q,[.1,.02,.25]);return shot(st(q,b?.5:-.5),PC,700,720);}   // 다투는 두 사람 (b: 오른쪽): 삿대질(0·1), 머쓱해 고개 숙임(2)
+  const j=b?1-i:i;mouth(q,1+.7*j);q.eyes("wide");q.torso.rotation.x=.15;R(q,1,[.2,j?.75:.55,j?.2:.42]);R(q,-1,b?[-.2,j?.5:.75,j?.42:.2]:[-.2,j?.4:.7,j?.44:.2]);if(b)R(q,1,[.2,j?.75:.45,j?.2:.44]);return shot(st(q,b?-PI/2+.35:PI/2-.3),PC,700,720);}
+function pKl(p,i){const q=pas(p);q.eyes("closed");R(q,1,[.2,-.05,.05]);R(q,-1,[-.2,-.05,.05]);q.root.rotation.y=i*PI/4;const a=G3();a.add(q.root);a.rotation.z=PI/2;a.position.set(.12,.24,0);return shot(a,[4.4,.9,.35,30],900,520);}   // 좌석에 누워 구르는 몸 (겉옷 김밥)
+function pKst(p,i){const q=pas(p,i?{brow:"sad"}:null);q.eyes(i?"wide":"closed");q.arms[1].sh.visible=q.arms[-1].sh.visible=false;const g=st(q,.12),k=C.cyl(.3,1.18,"#2c4a3a"),r=C.cyl(.285,.05,"#fffdf5");k.position.y=.62;g.add(k);r.position.y=1.225;g.add(r);   // 김밥이 되어 선 승객: 잠(0), 깸(1)
+  for(const [a,b,c] of[[0,.2,"#f2b705"],[.16,.12,"#e8622c"],[-.16,.12,"#2fb36a"]]){const e=C.cyl(.045,.06,c);e.position.set(a,1.25,b);g.add(e);}q.legs.forEach(l=>{l.th.visible=false;});q.root.position.y=.62;return shot(g,PC,640,720);}
+const pSh=i=>()=>{const q=pas(i?{arch:"shopper",id:2}:{arch:"office",id:1},{brow:"angry"});R(q,1,[.1,.02,.34]);R(q,-1,[-.1,.02,.34]);q.neck.rotation.set(0,0,0);return shot(si(q,0),PS,480,620);};   // 옆에 앉은 두 사람 (겉옷 김밥 성공)
+/* 줄줄이 졸기의 옆자리 다섯: 내 자리에서 가까운 앉은 승객의 차림. 모자라면 시안의 보통 승객 */
+const NOD={j:[4,1,3,0,2],fill:[["office",2],["hiker",1],["shopper",2],["student",2],["plain",0]]},NODK={};   // j: 가까운 승객부터 놓는 그림 번호 (내 바로 왼쪽이 sl4)
+function nodPlan(g,p){const s=g.pl.seat||g.eld&&g.eld.s,L=!s?[]:g.ps.filter(q=>q!==p&&q.state==="seated"&&q.seat&&q.seat.side===s.side&&!q.lie&&!q.kid&&!q.pet&&Math.abs(q.seat.x-s.x)<260).sort((a,b)=>Math.abs(a.seat.x-s.x)-Math.abs(b.seat.x-s.x)).slice(0,5),out=[];
+  NOD.j.forEach((n,i)=>{const f=NOD.fill[n];out[n]=L[i]||{arch:f[0],id:f[1]};});return out;}
+function nodPrep(g,p){const L=nodPlan(g,p),h="p"+p.id+":sl",k=L.map(q=>q.arch+q.id).join();if(NODK[p.id]!==k){NODK[p.id]=k;for(const s in SPR)if(s.startsWith(h))delete SPR[s];for(let i=Q.length-1;i>=0;i--)if(Q[i].k.startsWith(h))Q.splice(i,1);}   // 자리를 옮겨 옆 사람이 바뀌었으면 다시 찍음
+  L.forEach((q,i)=>{for(const e of["n","f","b"])want(h+i+e,o=>slp(pas(o),e),q);});}
 const P_POSE={   // 그 승객의 그림: 놀이(장면 키)마다
   cups:{vend0:p=>pVend(p,0),vend1:p=>pVend(p,1),vend2:p=>pVend(p,2)},
   roll:Object.assign({floorup:p=>pUp(p,1)},...[0,1,2,3,4,5,6,7].map(i=>({["roll"+i]:p=>pRoll(p,i,1,.66,[3.6,2.9,.12,32])}))),
@@ -421,14 +558,20 @@ const P_POSE={   // 그 승객의 그림: 놀이(장면 키)마다
   bite:{eat0:p=>pEat(p,0),eat1:p=>pEat(p,1),eatlook:p=>pEat(p,2),eatmad:p=>pEat(p,3)},
   gap:{},   // 승객 벽은 mpPrep에서 한 사람씩 (crowdPlan)
   puff:{face0:p=>pFace(p,0),face1:p=>pFace(p,1),dr2:pDr2,run:pRun},
-  echo:{dr0:p=>pDr(p,0),dr1:p=>pDr(p,1),dr2:pDr2},cue:{dn0:p=>pDn(p,0),dn1:p=>pDn(p,1),dn2:p=>pDn(p,2)},lane:{pu0:p=>pPu(p,0),pu1:p=>pPu(p,1),pul0:p=>pPu(p,2),pul1:p=>pPu(p,3),puf:p=>pPu(p,4)}};
+  echo:{dr0:p=>pDr(p,0),dr1:p=>pDr(p,1),dr2:pDr2},cue:{dn0:p=>pDn(p,0),dn1:p=>pDn(p,1),dn2:p=>pDn(p,2)},lane:{pu0:p=>pPu(p,0),pu1:p=>pPu(p,1),pul0:p=>pPu(p,2),pul1:p=>pPu(p,3),puf:p=>pPu(p,4)},
+  nod:{eld0:p=>pEld(p,0),eld1:p=>pEld(p,1),eld2:p=>pEld(p,2),eld3:p=>pEld(p,3)},rub:{},   // 옆자리 다섯은 mpPrep에서 (nodPrep)
+  words:{fa0:p=>pFight(p,0,0),fa1:p=>pFight(p,0,1),fa2:p=>pFight(p,0,2)},   // 둘째 승객도 mpPrep에서
+  rain:{eat0:p=>pEat(p,0),eat1:p=>pEat(p,1),eatlook:p=>pEat(p,2)},
+  kimbap:Object.assign({kst0:p=>pKst(p,0),kst1:p=>pKst(p,1),sh0n:pSh(0),sh1n:pSh(1)},...[0,1,2,3,4,5,6,7].map(i=>({["kl"+i]:p=>pKl(p,i)})))};
 const ME_OF={cups:["cheer","sad"],roll:["push0","push1","cheer","oops"],cast:["mic","cheer","sad"],castL:["mic","cheer","sad"],
-  snot:["nap","wake"],bite:["innocent","bite","caught","cheer","sad"],gap:["pw","pd","pa","ps","p0","cheer"],puff:["cheer","sad"],echo:["mpat0","mpat1","cheer","sad"],cue:["mcl0","mcl1","sad"],lane:["mtk0","mtk1","cheer","oops"]};
+  snot:["nap","wake"],bite:["innocent","bite","caught","cheer","sad"],gap:["pw","pd","pa","ps","p0","cheer"],puff:["cheer","sad"],echo:["mpat0","mpat1","cheer","sad"],cue:["mcl0","mcl1","sad"],lane:["mtk0","mtk1","cheer","oops"],
+  nod:["slmn","slmf","slmb","wake"],rub:["cheer","sad"],words:["mblk","mblk0","cheer","oops"],rain:["mblk0","mrun","mrunb","mduck","cheer","sad"],kimbap:["cheer","oops"]};
 const SPR={},Q=[];let SG=null;
 function sprOf(n){if(!CF)return null;return SPR[(ME_POSE[n]?meKey():"p"+(CF.p&&CF.p.id))+":"+n]||null;}
 function want(k,f,arg){if(SPR[k]||Q.some(j=>j.k===k))return;Q.push({k,f,arg});}
 window.mpPrep=function(g,p,kind){if(!p)return;const mk=meKey();   // 그 승객이 칸에 나타날 때(놀이가 정해질 때): 찍을 그림을 줄 세움
   for(const n of ME_OF[kind]||[])want(mk+":"+n,ME_POSE[n]);const P0=P_POSE[kind]||{};for(const n in P0)want("p"+p.id+":"+n,P0[n],p);
+  if(kind==="nod")nodPrep(g,p);if(kind==="words"){const b=g.brawl&&g.brawl.b;if(b)for(const i of[0,1,2])want("p"+p.id+":fb"+i,q=>pFight(q,1,i),b);}
   if(kind==="cups"){const L=lookOf(p).o;VCOL[p.id]={arm:L.sleeve||L.shirt||"#4a4f57",hand:L.skin||SK};}
   const ck="p"+p.id+":crowd";if(kind==="gap"&&!SPR[ck]&&!Q.some(j=>j.k.startsWith(ck))){const acc=document.createElement("canvas");acc.width=CRW.w;acc.height=CRW.h;const L=crowdPlan(g,p);   // 틈새 자세의 승객 벽: 한 사람씩 줄 세움 (마지막에 한 장으로)
     L.forEach((J,i)=>want(ck+"~"+i,()=>{const r=crowd1(J,acc);if(i===L.length-1){r.bb=crowdBox(acc);SPR[ck]=r;}return 1;}));}};
@@ -443,7 +586,8 @@ const S3=1/58,X3=v=>(v-640)*S3,Z3=v=>(v-370)*S3;
 const BGC={floor:{cy:2.0,cz:2.95,ty:.55,tz:.9,fov:72},seat:{cy:1.2,cz:2.9,ty:.85,tz:.3,fov:60},   // 시안 bg_floor(통로에서 내려다본 좌석 줄과 바닥)·bg_seatp(좌석 높이에서 본 좌석 줄)에 겹쳐 맞춘 값. 높이 cy·보는 높이 ty(m), cz: 좌석 줄에서 카메라까지(통로 쪽), tz: 좌석 줄에서 보는 곳까지, 시야 fov(도)
   aisle:{cy:1.45,ty:1.3,fov:64,off:.35},door:{cy:1.3,cz:3.3,ty:1.05,fov:64}};   // v1.51 10 둘째 묶음: 시안 bg_aisle(문 앞에서 통로를 따라 칸 안쪽으로)·bg_door(문을 건너편에서)에 겹쳐 맞춘 값. aisle off: 문 가운데에서 뒤로 물린 거리, door cz: 문이 있는 벽에서 카메라까지
 function bench(x0){let b=null,bd=1e9;for(const s of SEAT_SECS){if(s.elder)continue;const d=Math.abs(s.x+s.w/2-x0);if(d<bd){bd=d;b=s;}}return b;}
-const BG_KIND={cups:"seat",snot:"seat",bite:"seat",gap:"aisle",puff:"door",echo:"door",cue:"aisle",lane:"door"};   // 놀이마다 배경 카메라 (없으면 바닥형)
+const BG_KIND={cups:"seat",snot:"seat",bite:"seat",gap:"aisle",puff:"door",echo:"door",cue:"aisle",lane:"door",nod:"seat",rub:"seat",kimbap:"seat",words:"aisle"};   // 놀이마다 배경 카메라 (없으면 바닥형)
+const BG_SEAT={snot:g=>g.pl.seat,nod:g=>g.pl.seat,bite:g=>g.food&&g.food.s,rain:g=>g.food&&g.food.s,rub:g=>g.stain&&g.stain.s,kimbap:g=>g.lie&&g.lie.s};   // 그 좌석이 있는 7인석을 찍고 그 줄의 앉은 승객은 비움
 function bgShot(g,F,R3){const P=g.pl,r=R3.renderer,k=BG_KIND[F.k]||"floor",c0=BGC[k],cam=new THREE.PerspectiveCamera(c0.fov,W/H,.05,60);
   let lie=null,clr=null;
   if(k==="aisle"||k==="door"){const px=P.seat?P.seat.fx:P.x;let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-px)<Math.abs(d.cx-px))d=o;const dx=X3(d.cx);   // 가까운 문
@@ -451,7 +595,7 @@ function bgShot(g,F,R3){const P=g.pl,r=R3.renderer,k=BG_KIND[F.k]||"floor",c0=BG
     else{const tp=P.y<MID_Y,wz=Z3(tp?CAR.y:CAR.y+CAR.h),sg=tp?1:-1;cam.position.set(dx,c0.cy,wz+sg*c0.cz);cam.lookAt(dx,c0.ty,wz);}}   // 내 쪽 벽의 문을 건너편에서
   else{let bx,top;
     if(F.k==="castL"){const L=g.lie,s=L&&L.s;if(!s)return {cv:null};lie=s;top=s.side==="top";bx=s.x;}   // 그 승객이 누운 좌석 줄
-    else if(F.k==="snot"||F.k==="bite"){const s=F.k==="snot"?P.seat:g.food&&g.food.s;if(!s)return {cv:null};const b=bench(s.x);bx=b.x+b.w/2;top=s.side==="top";clr={top,x0:b.x-2,x1:b.x+b.w+2};}   // 나(콧방울)·그 승객(몰래 한 입)이 앉은 7인석. 그림 속 크게 앉은 두 사람과 겹치지 않게 그 줄의 앉은 승객은 비움 (시안처럼 거의 빈 좌석)
+    else if(BG_SEAT[F.k]){const s=BG_SEAT[F.k](g);if(!s)return {cv:null};const b=bench(s.x);bx=b.x+b.w/2;top=s.side==="top";clr={top,x0:b.x-2,x1:b.x+b.w+2};}   // 나(콧방울)·그 승객(몰래 한 입)이 앉은 7인석. 그림 속 크게 앉은 두 사람과 겹치지 않게 그 줄의 앉은 승객은 비움 (시안처럼 거의 빈 좌석)
     else{const ex=F.k==="cups"?P.x:(g.flr?g.flr.x:P.x),b=bench(ex);bx=b.x+b.w/2;top=F.k==="cups"?Math.sin(P.gaze)<0:P.y>=MID_Y;}   // 가까운 7인석 (판매원은 내가 보는 쪽 줄, 바닥은 내 쪽에서 건너편 줄)
     const sz=Z3(top?TOP_Y:BOT_Y),sg=top?1:-1,cz=sz+sg*c0.cz,tz=sz+sg*c0.tz;let cx=X3(bx);   // sg: 좌석 줄에서 통로 쪽
     if(lie){const ht=Math.tan(c0.fov/2*PI/180)*W/H;cx-=sg*(1000-640)/640*ht*Math.abs(cz-sz);}   // 누운 좌석이 오른쪽(시안의 누운 승객 자리)에 오게
