@@ -23,7 +23,7 @@
 .was{color:var(--sub)}.t3 td:nth-child(n+3){min-width:150px}
 </style></head>
 <body><div class="wrap">
-<header class="doc"><div class="line"><span class="num">12</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">정해 주실 것 있음</span><span class="tag">2026-12-31</span></div>
+<header class="doc"><div class="line"><span class="num">12</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">만드는 중</span><span class="tag">2026-12-31</span></div>
 <h1>빌런 퇴치와 난이도</h1><p>빌런을 쫓아내는 놀이 일곱, 고친 놀이 둘, 놀이마다 세 단계와 여러 패턴</p></header>
 
 <h2>1. 무엇을 왜</h2>
@@ -83,6 +83,7 @@
 <tr><td class="id">12-3</td><td><b>퇴치에 성공하면</b> <span class="st mk">덧붙임</span></td><td><ul><li>"퇴치!" 도장, +15P</li><li>그 빌런은 다음 역에서 내리고, 그 통근에는 다시 안 나옴</li></ul></td></tr>
 <tr><td class="id">12-4</td><td><b>실패하면</b></td><td>그 승객의 지금 값 그대로 (<a href="06_special_passengers_v151.html">06</a>)</td></tr>
 <tr><td class="id">12-5</td><td><b>언제 나오나</b></td><td>곁에서 E를 누를 때 (12-20). 처음 만나도 퇴치가 나올 수 있음</td></tr>
+<tr><td class="id">12-26</td><td><b>퇴치가 있는 승객의 옛 놀이</b></td><td><ul><li>버티기로 함께 뽑힘: 백팩은 가방 줄넘기, 큰 소리는 딴 데 보기, 스피커는 지금의 노려보기, 손발톱은 지금의 피하기</li><li>누운 승객, 자전거, 운동하는 승객은 퇴치만</li></ul></td></tr>
 </table></div>
 <h3 id="again">E를 누르면 미니게임이 시작됨</h3>
 <ul><li>특수 승객이 나타났다고 화면이 바뀌거나 놀이가 저절로 시작하지 않음</li><li>곁에서 <span class="k">E</span>를 누르면 바로 미니게임. 이기고 진 결과로 자리에 앉거나, 쫓아내거나, 벌을 받음</li></ul>
@@ -173,7 +174,7 @@
 <tr><td class="id">12-15</td><td><b>세 단계</b></td><td><ul><li>놀이마다 1·2·3단계. 시작 알림 위에 별로 보임</li><li>1단계는 쉽게, 2단계는 <a href="11_minigame_remake_v151.html">11</a>에서 정한 빠르기쯤, 3단계는 능숙한 사람용</li></ul></td></tr>
 <tr><td class="id">12-16</td><td><b>단계가 오르내림</b> <span class="st mk">덧붙임</span></td><td><ul><li>놀이마다 따로 기억. 처음은 1단계</li><li>성공하면 다음에 한 단계 위, 실패하면 한 단계 아래</li></ul></td></tr>
 <tr><td class="id">12-17</td><td><b>단계 보너스</b> <span class="st mk">덧붙임</span></td><td>2단계를 성공하면 +3P, 3단계는 +5P 더</td></tr>
-<tr><td class="id">12-18</td><td><b>패턴</b></td><td><ul><li>놀이마다 셋이나 넷 가운데 하나. 바로 앞에 나온 것은 안 나옴</li><li>패턴 이름도 시작 알림에 함께</li><li>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모는 아직 단계만 있음</li></ul></td></tr>
+<tr><td class="id">12-18</td><td><b>패턴</b></td><td><ul><li>놀이마다 셋이나 넷 가운데 하나. 바로 앞에 나온 것은 안 나옴</li><li>패턴 이름도 시작 알림에 함께</li><li>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모는 아직 단계만 있음. 패턴 셋씩을 시안에 더하는 중</li></ul></td></tr>
 </table></div>
 <h3>놀이마다의 값</h3>
 <div class="tw"><table class="t3">
@@ -215,18 +216,16 @@
 <li><b>승객 건너기</b>: 자동 손이 서둘러 건너는 편이라(평균 5초) 1단계에서도 절반만 성공하고 단계 차이가 잘 안 보임. 이것도 해 보고 정해야 함</li>
 </ul>
 
-<h2 id="c6">6. 정해 주실 것</h2>
+<h2 id="c6">6. 만드는 차례</h2>
+<p class="note">같은 파일을 고치므로 하나씩. 지금은 모두 눌러 보는 시안이고, 묶음이 끝날 때마다 dev에 들어감</p>
 <div class="tw"><table>
-<tr><th>무엇</th><th>추천</th></tr>
-<tr><td><b>퇴치 놀이 일곱</b>: 넣을 것, 고칠 것, 뺄 것 (12-6 ~ 12-12)</td><td>일곱 다</td></tr>
-<tr><td><b>고친 둘</b>: 승객 건너기와 박수의 난이도가 맞는지 (12-13, 12-14)</td><td>이대로</td></tr>
-<tr><td><b>퇴치의 값</b>: +15P, 그 통근에 다시 안 나옴 (12-3)</td><td>이대로. 버티기는 +5P나 +10P라 퇴치가 더 남음</td></tr>
-<tr><td><b>단계가 저절로 오르내리는 것</b> (12-16)과 보너스 +3P·+5P (12-17)</td><td>이대로</td></tr>
-<tr><td><b>퇴치가 있는 승객의 옛 놀이</b>: 백팩은 가방 줄넘기, 큰 소리는 딴 데 보기가 버티기로 남음. 나머지 다섯은 퇴치만 있음</td><td><ul><li>스피커는 지금의 노려보기, 손발톱은 지금의 피하기를 버티기로 함께 씀</li><li>누운 승객, 자전거, 운동하는 승객은 처음부터 퇴치</li></ul></td></tr>
-<tr><td><b>E로 시작하는 규칙</b> (12-19 ~ 12-25)</td><td><span class="st ok">승인됨, dev에 있음</span></td></tr>
-<tr><td><b>승객마다의 E와 결과</b>: 자리에 앉는 넷(누운 승객, 얼룩, 놓인 가방, 손발톱)이 맞는지, 이름이 어색한 것</td><td><span class="st ok">승인됨, dev에 있음</span></td></tr>
-<tr><td><b>처음 만났을 때의 소개 장면</b>을 아주 뺄지 (12-19, 12-21)</td><td><span class="st ok">승인됨, dev에 있음</span> 빼고, 첫 E의 시작 알림이 대신</td></tr>
-<tr><td><b>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모에도 패턴을 셋씩</b> 만들지</td><td>만들기. 정해 주시면 여기에 더함</td></tr>
+<tr><th>차례</th><th>무엇</th><th>상태</th></tr>
+<tr><td>1</td><td><ul><li>단계와 패턴의 틀 (12-15 ~ 12-18), 퇴치의 값 (12-3)</li><li>박자 셋: 메아리 토닥이기, 춤추는 대로 박수, 겨드랑이 간지럼</li><li>틈새 자세를 내릴 역 9초 전에 시작 (<a href="10_minigame_pool_v151.html">10</a>)</li></ul></td><td><span class="st in">만드는 중</span></td></tr>
+<tr><td>2</td><td>앉아서, 자리 앞에서 하는 다섯: 줄줄이 졸기, 구석구석 닦기, 겉옷 김밥, 욕은 막고 사과는 보내고, 국물 폭우</td><td><span class="st wait">다음</span></td></tr>
+<tr><td>3</td><td>서서 하는 다섯: 자전거 내보내기, 승객 건너기, 가방 줄넘기, 딴 데 보기, 엉덩이 스모</td><td><span class="st wait">다음</span></td></tr>
+<tr><td>4</td><td>퇴치 넷: 다 같이 쉿!, 이어폰 꽂기, 가방 앞으로, 몰래 신고하기. 스피커와 손발톱의 옛 놀이를 버티기로 (12-26)</td><td><span class="st wait">다음</span></td></tr>
+<tr><td>5</td><td>출발 전 준비물, 냄새나는 승객 피해 다니기 (<a href="11_minigame_remake_v151.html">11</a>), 밸런스 확인</td><td><span class="st wait">다음</span></td></tr>
+<tr><td>따로</td><td>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모의 패턴 셋씩</td><td><span class="st in">시안 만드는 중</span> 나오면 해 보고 정해 주실 것</td></tr>
 </table></div>
 <nav class="foot"><a href="11_minigame_remake_v151.html">← 11 미니게임 다시 짜기</a><a href="index.html">목록</a><a href="06_special_passengers_v151.html">06 특수 승객 →</a></nav>
 </div>
