@@ -12,6 +12,7 @@
 .gs button.on,.gs button:hover{border-color:var(--g)}
 .lv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 2px 4px;font-size:15px}
 .lv button{min-width:58px;padding:7px 14px;border:2px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.lv button svg{display:none;vertical-align:-2px;margin-right:5px}.lv button:disabled{color:var(--sub);cursor:not-allowed}.lv button:disabled svg{display:inline-block}
 .lv button.on{background:var(--y);border-color:var(--y);color:#1d2320}.lv button:focus-visible{outline:3px solid var(--g)}
 .lv label{color:var(--sub);font-size:14px;margin-left:6px;cursor:pointer}
 .kb{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}.kb button{min-width:46px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;touch-action:none;user-select:none}
@@ -43,9 +44,9 @@
 <div class="play">
 <canvas id="fc" width="1280" height="720" tabindex="0" aria-label="미니게임 해 보기"></canvas>
 <div class="kb"><button type="button" data-k="KeyA">A</button><button type="button" data-k="KeyD">D</button><button type="button" data-k="KeyW">W</button><button type="button" data-k="KeyS">S</button><button type="button" data-k="Space">Space</button></div>
-<div class="lv"><b>단계</b><button type="button" data-lv="1">1</button><button type="button" data-lv="2">2</button><button type="button" data-lv="3">3</button><label><input type="checkbox" id="fauto" checked> 성공하면 한 단계 위로, 실패하면 한 단계 아래로</label></div>
-<p>아래 그림을 누르면 바로 시작합니다. 끝나면 Enter로 다시. 단계를 누르면 모든 놀이가 그 단계로 바뀌고 지금 놀이가 다시 시작됩니다.</p>
-<p><label><input type="checkbox" id="fsnd" checked> 소리 켜기</label> &nbsp; <label><input type="checkbox" id="fkit"> <b>준비물 챙기고 하기</b>: 비닐봉지, 접이식 우산, 선글라스, 물티슈, 목베개 (퇴치 놀이에는 아직 없음)</label></p>
+<div class="lv"><b>단계</b><button type="button" data-lv="1">1</button><button type="button" data-lv="2">2</button><button type="button" data-lv="3">3</button><button type="button" data-lv="4" disabled><svg viewBox="0 0 16 18" width="14" height="16" aria-label="잠김"><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="8" width="12" height="9" rx="2" fill="currentColor"/></svg>4 달인</button><label><input type="checkbox" id="fauto" checked> 성공하면 한 단계 위로, 실패하면 한 단계 아래로</label></div>
+<p>아래 그림을 누르면 바로 시작합니다. 끝나면 Enter로 다시. 단계를 누르면 모든 놀이가 그 단계로 바뀌고 지금 놀이가 다시 시작됩니다. 4단계 "달인"은 준비물이 통하는 놀이에서, 아래의 준비물을 켰을 때만 열립니다.</p>
+<p><label><input type="checkbox" id="fsnd" checked> 소리 켜기</label> &nbsp; <label><input type="checkbox" id="fkit"> <b>준비물 챙기고 하기</b>: 퇴치 놀이 일곱과 승객 건너기, 줄줄이 졸기, 구석구석 닦기, 메아리 토닥이기, 국물 폭우, 딴 데 보기에 통함</label> (<a href="14_kit_v151.html#c3">무엇이 달라지나</a>)</p>
 <h3>퇴치 놀이 일곱</h3>
 <div class="gs">
 <button type="button" data-g="kimbap"><img src="img/fun/t_kimbap.jpg" alt="" loading="lazy"><span>겉옷 김밥</span><small>좌석에 누운 승객</small><i></i></button>
@@ -171,9 +172,9 @@
 <h2 id="c5">5. 난이도 단계와 패턴</h2>
 <div class="tw"><table>
 <tr><th>번호</th><th>무엇</th><th>어떻게</th></tr>
-<tr><td class="id">12-15</td><td><b>세 단계</b></td><td><ul><li>놀이마다 1·2·3단계. 시작 알림 위에 별로 보임</li><li>1단계는 쉽게, 2단계는 <a href="11_minigame_remake_v151.html">11</a>에서 정한 빠르기쯤, 3단계는 능숙한 사람용</li></ul></td></tr>
+<tr><td class="id">12-15</td><td><b>세 단계</b></td><td><ul><li>놀이마다 1·2·3단계. 시작 알림 위에 별로 보임</li><li>1단계는 쉽게, 2단계는 <a href="11_minigame_remake_v151.html">11</a>에서 정한 빠르기쯤, 3단계는 능숙한 사람용</li><li>준비물을 챙긴 놀이는 4단계 "달인"까지 (<a href="14_kit_v151.html#c4">14</a>의 4장)</li></ul></td></tr>
 <tr><td class="id">12-16</td><td><b>단계가 오르내림</b> <span class="st mk">덧붙임</span></td><td><ul><li>놀이마다 따로 기억. 처음은 1단계</li><li>성공하면 다음에 한 단계 위, 실패하면 한 단계 아래</li></ul></td></tr>
-<tr><td class="id">12-17</td><td><b>단계 보너스</b> <span class="st mk">덧붙임</span></td><td>2단계를 성공하면 +3P, 3단계는 +5P 더</td></tr>
+<tr><td class="id">12-17</td><td><b>단계 보너스</b> <span class="st mk">덧붙임</span></td><td>2단계를 성공하면 +3P, 3단계는 +5P, 4단계는 +8P 더</td></tr>
 <tr><td class="id">12-18</td><td><b>패턴</b></td><td><ul><li>놀이마다 셋이나 넷 가운데 하나. 바로 앞에 나온 것은 안 나옴</li><li>패턴 이름도 시작 알림에 함께</li><li>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모의 패턴 셋씩은 <a href="#p4">아래 표</a>. <span class="st wait">해 보고 정해 주실 것</span></li></ul></td></tr>
 </table></div>
 <h3>놀이마다의 값</h3>

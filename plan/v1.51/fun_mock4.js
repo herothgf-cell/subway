@@ -1,7 +1,7 @@
 /* v1.51 미니게임 다시 짜기(11 문서)의 해 보기 둘째: 국물, 비집고 내리기, 가방 줄넘기, 딴 데 보기, 엉덩이 스모. 자전거는 fun_mock6.js(12 문서) */
 (()=>{
 "use strict";
-const {G,K,M,end,H:h}=window.FUN,{x,W,H,SP,IM,I,Y,GR,RD,TAU,rnd,pick,cl,ez,SFX,beep,F,rr,bg,spr,t,pill,bub,key,cloud,pop,box,clock,arm,mitt,star,rainbow,kA,kD,kW,kS,kE,kSp}=h,{joy,heart,lives,sit,tag,arrow,bum,ax,ay,T,Sh,R,P5,P10,bad,pick2,lv,pat}=window.FUN3;
+const {G,K,M,end,H:h}=window.FUN,{x,W,H,SP,IM,I,Y,GR,RD,TAU,rnd,pick,cl,ez,SFX,beep,F,rr,bg,spr,t,pill,bub,key,cloud,pop,box,clock,arm,mitt,star,rainbow,kA,kD,kW,kS,kE,kSp}=h,{joy,heart,lives,sit,tag,arrow,bum,ax,ay,T,Sh,R,P5,P10,bad,pick2,lv,pat,blow,whis}=window.FUN3;
 
 Object.assign(G,{
 /* 6. 국물 폭우 */
@@ -13,7 +13,7 @@ rain:{re:1,name:"국물 폭우",who:"음식 먹는 승객",say:"덜컹거릴 때
   if(P==="c"){chase(.5,4,.42);ahead(2.5);ahead(3.1);whip(3.9,d2);chase(5,5,.36);ahead(7);one(7.6,-130);one(7.6,130);whip(8.2,-d2);chase(9.2,5,.33);ahead(11.1);}
   else if(P==="g"){fan(.5);one(1.8);fan(2.4);one(3.7);whip(4.1,d2);fan(5.5);fan(6.9);one(8.1);sweep(8.5,d2);fan(10.3);}
   else{whip(.5,d2);whip(1.25,-d2);one(2.3);one(2.65);whip(3.3,-d2);whip(3.95,d2);whip(4.6,-d2);one(5.8);one(5.8,120);one(6.5);whip(6.95,d2);one(8);whip(8.45,-d2);whip(9.1,d2);one(10.2);one(10.55);one(10.9);}
-  const k=lv(g,[1.16,1,.91]),q=lv(g,[1.12,1,1]);for(const e of g.L){e[0]*=k;if(e[1]!=="w")e[3]*=q;}g.lim=lv(g,[13.6,12.6,11.6]);g.L.sort((a,b)=>a[0]-b[0]);},
+  const k=lv(g,[1.16,1,.91,.84]),q=lv(g,[1.12,1,1]);for(const e of g.L){e[0]*=k;if(e[1]!=="w")e[3]*=q;}g.lim=lv(g,[13.6,12.6,11.6,10.7]);g.L.sort((a,b)=>a[0]-b[0]);},
  /* 빈틈: 지금 자리에서 달려야 닿는 곳에 */
  gap(g){const c=[2,3,4,5].map(i=>[i,Math.abs(150+(i+.5)*140-g.x)]),o=c.filter(e=>e[1]>170&&e[1]<400);return pick(o.length?o:c.filter(e=>e[1]<400))[0];},
  key(){},ow(g,s){g.hit++;g.inv=.9;SFX.bad();Sh(.25);pop(s,g.x,330,RD,48);if(g.hit>=g.mx)end(0,"옷이 라면이 됐다!",bad("체력 -5"),"회사까지 국물 냄새가 따라온다");},
@@ -33,24 +33,25 @@ rain:{re:1,name:"국물 폭우",who:"음식 먹는 승객",say:"덜컹거릴 때
 
 /* 7. 승객 건너기: 줄 수와 빠르기는 단계마다, 움직이는 모양은 패턴마다 */
 cross:{re:1,name:"승객 건너기",who:"문 앞에서 안 비키는 승객",say:"다들 폰만 보며 오간다. 가다가 멈칫하기도 한다",cmd:"문까지 뚫어라!",keys:[kW,kS,{t:"한 줄 앞뒤"},kA,kD,{t:"옆으로"}],
- start(g){g.N=lv(g,[4,5,5]);g.lim=lv(g,[15,14,14]);const N=g.N,k=lv(g,[1.06,1.2,1.3]);g.P=pat(g,"cross",[["줄마다 엇갈려","z"],["한쪽으로 우르르","o"],["밀려왔다 밀려가는 물결","w"]]);
-  g.Y=[676];for(let i=1;i<=N;i++)g.Y.push(676-(676-312)/N*i);g.Y.push(226);g.m=N>4?104:114;g.x=640;g.r=0;g.py=676;g.hit=0;g.inv=0;g.stun=0;g.hop=9;g.L=[];let d=pick([-1,1]);
-  for(let i=0;i<N;i++){const S=[268,250,262,240,256][i],n=Math.ceil(1500/S)+1,v=d*[95,130,120,165,140][i]*k,w2=g.lv===3&&i%2===1;g.L.push({v,S,n,o:rnd(0,S),ph:rnd(0,9),k:Array.from({length:n},()=>Math.random()*6|0),st:Array.from({length:n},()=>g.lv!==1&&Math.random()<.4?rnd(0,5):-1),wd:Array.from({length:n},(_,j)=>w2&&j%4===(i+3)%4),gap:Array.from({length:n},(_,j)=>j%4===(i+1)%4)});if(g.P!=="o")d=-d;}},
+ start(g){g.N=lv(g,[4,5,5]);g.lim=lv(g,[15,14,14]);const N=g.N,k=lv(g,[1.06,1.2,1.3,1.4]);g.P=pat(g,"cross",[["줄마다 엇갈려","z"],["한쪽으로 우르르","o"],["밀려왔다 밀려가는 물결","w"]]);
+  g.Y=[676];for(let i=1;i<=N;i++)g.Y.push(676-(676-312)/N*i);g.Y.push(226);g.m=N>4?104:114;g.x=640;g.r=0;g.py=676;g.hit=0;g.inv=0;g.stun=0;g.hop=9;g.pt=0;g.fz=0;g.L=[];let d=pick([-1,1]);
+  for(let i=0;i<N;i++){const S=[268,250,262,240,256][i],n=Math.ceil(1500/S)+1,v=d*[95,130,120,165,140][i]*k,w2=g.lv>2&&i%2===1;g.L.push({v,S,n,o:rnd(0,S),ph:rnd(0,9),k:Array.from({length:n},()=>Math.random()*6|0),st:Array.from({length:n},()=>g.lv!==1&&Math.random()<.4?rnd(0,5):-1),wd:Array.from({length:n},(_,j)=>w2&&j%4===(i+3)%4),gap:Array.from({length:n},(_,j)=>j%4===(i+1)%4)});if(g.P!=="o")d=-d;}},
  /* 부딪히면 한 줄 뒤로 밀리고 0.5초 못 움직임, 다시 안 부딪히는 시간도 그 0.5초뿐 (게임과 같게. 2026-12-31) */
  /* 멈칫: 0.6초 섰다가 0.6초에 따라잡는다 */
  lag(L,j,t){if(L.st[j]<0)return 0;const u=((t+L.st[j])%4.4);return u<.6?-L.v*u:u<1.2?-L.v*(1.2-u):0;},
- at(g,i,dt){const L=g.L[i],w=L.n*L.S,o=[],t=g.t+(dt||0);for(let j=0;j<L.n;j++){if(L.gap[j])continue;const q=L.o+(dt||0)*L.v,a=((q+j*L.S)%w+w)%w-150+this.lag(L,j,t);o.push([a,L.k[j],L.wd[j],L.st[j]>=0&&(t+L.st[j])%4.4<.6]);}return o;},
+ /* g.pt: 승객들의 시간. 호루라기를 불면 g.fz초 멈춘다 */
+ at(g,i,dt){dt=Math.max(0,(dt||0)-Math.max(0,g.fz));const L=g.L[i],w=L.n*L.S,o=[],t=g.pt+dt;for(let j=0;j<L.n;j++){if(L.gap[j])continue;const q=L.o+dt*L.v,a=((q+j*L.S)%w+w)%w-150+this.lag(L,j,t);o.push([a,L.k[j],L.wd[j],L.st[j]>=0&&(t+L.st[j])%4.4<.6]);}return o;},
  hw(g,o){return (g.N>4?57:62)+(o[2]?36:0);},
- key(g,c){if(g.hop<.12||g.stun>0)return;if(c==="KeyW"&&g.r<=g.N){if(g.r===g.N&&Math.abs(g.x-640)>112){pop("문은 가운데!",g.x,g.Y[g.N]-150,"#fff",32);return;}g.r++;g.hop=0;SFX.step();}else if(c==="KeyS"&&g.r>0){g.r--;g.hop=0;SFX.step();}},
- tick(g,dt){const N=g.N;g.inv-=dt;g.stun-=dt;g.hop+=dt;for(const L of g.L)L.o+=L.v*dt*(g.P==="w"?1+.55*Math.sin(g.t*1.9+L.ph):1);if(g.stun<=0)g.x=cl(g.x+ax()*360*dt,90,1190);g.py+=(g.Y[g.r]-g.py)*Math.min(1,dt*18);
+ key(g,c){if(c==="Space")return blow(g);if(g.hop<.12||g.stun>0)return;if(c==="KeyW"&&g.r<=g.N){if(g.r===g.N&&Math.abs(g.x-640)>112){pop("문은 가운데!",g.x,g.Y[g.N]-150,"#fff",32);return;}g.r++;g.hop=0;SFX.step();}else if(c==="KeyS"&&g.r>0){g.r--;g.hop=0;SFX.step();}},
+ tick(g,dt){const N=g.N;g.inv-=dt;g.stun-=dt;g.hop+=dt;if(g.fz>0)g.fz-=dt;else{g.pt+=dt;for(const L of g.L)L.o+=L.v*dt*(g.P==="w"?1+.55*Math.sin(g.pt*1.9+L.ph):1);}if(g.stun<=0)g.x=cl(g.x+ax()*360*dt,90,1190);g.py+=(g.Y[g.r]-g.py)*Math.min(1,dt*18);
   if(g.r===N+1&&g.hop>.22)return end(1,"제때 내렸다!",P5,"문이 닫히기 직전에 빠져나왔다");
   if(g.r>0&&g.r<=N&&g.inv<=0&&g.hop>.06){for(const o of this.at(g,g.r-1))if(Math.abs(o[0]-g.x)<this.hw(g,o)){g.hit++;g.inv=g.stun=.5;SFX.bang();Sh(.25);pop(pick(["아야!","밀지 마요!","어머!"]),o[0],g.Y[g.r]-170,RD,38);if(g.hit>=3)return end(0,"승객들에게 떠밀렸다!",bad("민폐 +8","체력 -3"),"세 번 부딪혔다");g.r=Math.max(0,g.r-1);g.hop=0;break;}}
   if(g.t>g.lim)return end(0,"문이 닫혔다!",bad("민폐 +8","체력 -3"),"결국 밀고 내렸다");},
  draw(g){const N=g.N,Y=g.Y,m=g.m;x.fillStyle="#dcd9cb";x.fillRect(0,0,W,H);for(let i=0;i<=N;i++){x.fillStyle=i%2?"#cfeadb":"#d8d5c6";x.fillRect(0,Y[i+1]+6,W,Y[i]-Y[i+1]);}x.fillStyle="rgba(47,179,106,.28)";x.fillRect(528,Y[N]-8,224,108);
   x.drawImage(IM.bg_door,640,200,640,345,640,-60,640,288);x.save();x.translate(640,0);x.scale(-1,1);x.drawImage(IM.bg_door,640,200,640,345,0,-60,640,288);x.restore();const f=g.t/g.lim,o=1-ez(cl((f-.62)/.38,0,1));x.fillStyle="#26314a";x.fillRect(480,-60,320,286);x.fillStyle="#ffe9b0";x.fillRect(490,-60,300,286);x.fillStyle="rgba(47,179,106,.55)";x.fillRect(490,180,300,46);tag("나가는 곳",640,54,"#fff",30);x.fillStyle="#e8edf7";x.strokeStyle=I;x.lineWidth=5;const w=150*(1-o);if(w>1){x.fillRect(490,-60,w,286);x.strokeRect(490,-60,w,286);x.fillRect(790-w,-60,w,286);x.strokeRect(790-w,-60,w,286);}
   const me=()=>{const hp=Math.sin(cl(g.hop/.2,0,1)*Math.PI)*26;x.save();if(g.inv>0&&Math.floor(T()*14)%2)x.globalAlpha=.5;x.fillStyle="rgba(242,183,5,.5)";x.beginPath();x.ellipse(g.x,g.py,44,14,0,0,TAU);x.fill();spr(Math.floor(T()*(ax()?9:3))%2?"mbk0":"mbk1",g.x,g.py-hp,m-2);x.restore();pill("나",g.x,g.py-m*1.84-hp,1);};
-  for(let i=N;i>=1;i--){if(g.r===N+1&&i===N)me();for(const [a,k,wd,st] of this.at(g,i-1)){x.save();if(i<g.r&&Math.abs(a-g.x)<110)x.globalAlpha=.55;for(const [q,c] of wd?[[-40,k],[40,(k+2)%6]]:[[0,k]]){x.fillStyle="rgba(20,24,40,.18)";x.beginPath();x.ellipse(a+q,Y[i],42,12,0,0,TAU);x.fill();const s=st?0:Math.sin(T()*7+(a+q)*.02);spr("cb"+c,a+q,Y[i]-Math.abs(s)*7,m,{rot:s*.05});}x.restore();if(st)tag("멈칫",a,Y[i]-m*1.95,"#fff",22);}if(g.r===i)me();}if(g.r===0)me();
-  if(f>.6)tag("문이 닫힙니다!",1040,60,Math.floor(T()*6)%2?RD:"#fff",34);lives(3-g.hit,3,150);box(this,g.r/(N+1),"#4fb6ff","문까지 "+(N+1-g.r)+"줄");clock(1-f);},
+  for(let i=N;i>=1;i--){if(g.r===N+1&&i===N)me();for(const [a,k,wd,st] of this.at(g,i-1)){x.save();if(i<g.r&&Math.abs(a-g.x)<110)x.globalAlpha=.55;for(const [q,c] of wd?[[-40,k],[40,(k+2)%6]]:[[0,k]]){x.fillStyle="rgba(20,24,40,.18)";x.beginPath();x.ellipse(a+q,Y[i],42,12,0,0,TAU);x.fill();const s=st||g.fz>0?0:Math.sin(T()*7+(a+q)*.02);spr("cb"+c,a+q,Y[i]-Math.abs(s)*7,m,{rot:s*.05});}x.restore();if(g.fz>0){if(k%2)tag("차렷!",a,Y[i]-m*1.95,"#ffe066",22);}else if(st)tag("멈칫",a,Y[i]-m*1.95,"#fff",22);}if(g.r===i)me();}if(g.r===0)me();
+  if(f>.6)tag("문이 닫힙니다!",1040,60,Math.floor(T()*6)%2?RD:"#fff",34);lives(3-g.hit,3,150);whis(g);box(this,g.r/(N+1),"#4fb6ff","문까지 "+(N+1-g.r)+"줄");clock(1-f);},
  res(ok){if(ok){joy(430);spr("db1",880,650,280);bub("언제 지나갔지…?",880,90,{z:28});}else{x.drawImage(IM.crowd,250,60,780,780*IM.crowd.naturalHeight/IM.crowd.naturalWidth);spr("pw",640,640,300,{sx:1.5,sy:.72});t("찌부…",980,210,60,"#fff",{st:11});}}},
 
 /* 8. 가방 줄넘기 */
@@ -89,7 +90,7 @@ rope:{re:1,name:"가방 줄넘기",who:"백팩 승객",say:"통화하며 빙글�
 gaze:{re:1,name:"딴 데 보기",who:"큰 소리 승객",say:"눈이 마주치면 말을 건다",cmd:"눈을 피해라!",keys:[kW,kA,kS,kD,{t:"또는 마우스로 시선 옮기기"}],mouse:1,kit:["선글라스","들키는 속도 절반"],lim:22,N:6,
  TG:[["노선도",0],["광고판",1],["내 폰",2],["창밖 한강",3],["내 신발",4],["비상 버튼",5]],
  SAY:{c:"졸졸 따라오다 와락 달려든다",m:"사라졌다가 엉뚱한 데서 불쑥 나온다",k:"볼 것 앞을 막아선다. 달려들게 하고 돌아갈 것"},
- start(g){g.N=lv(g,[5,6,7]);g.vk=lv(g,[.8,1,1.1]);g.two=lv(g,[99,3,2]);g.x=640;g.y=560;g.n=0;g.m=0;const P=g.P=pat(g,"gaze",[["졸졸 따라오다 와락","c"],["불쑥불쑥 두더지","m"],["골키퍼처럼 막아서기","k"]]);this.say=this.SAY[P];g.F=[{x:640,y:-60,vx:0,vy:0,n:"ldh",s:.9,st:0,w:P==="m"?.5:P==="k"?.8:2,ph:0,up:0}];g.px=M.x;g.py=M.y;this.next(g);},
+ start(g){g.N=lv(g,[5,6,7]);g.vk=lv(g,[.8,1,1.1,1.19]);g.two=lv(g,[99,3,2]);g.x=640;g.y=560;g.n=0;g.m=0;const P=g.P=pat(g,"gaze",[["졸졸 따라오다 와락","c"],["불쑥불쑥 두더지","m"],["골키퍼처럼 막아서기","k"]]);this.say=this.SAY[P];g.F=[{x:640,y:-60,vx:0,vy:0,n:"ldh",s:.9,st:0,w:P==="m"?.5:P==="k"?.8:2,ph:0,up:0}];g.px=M.x;g.py=M.y;this.next(g);},
  /* 두더지: 숨음 → 나올 자리가 흔들림 → 불쑥. 볼 것 위와 내 눈 자리에 번갈아 */
  mole(g,f,dt){f.w-=dt;f.vx=f.vy=0;f.up=cl(f.up+(f.ph===2?dt*8:-dt*8),0,1);if(f.ph===0&&f.w<=0){f.tg=!f.tg;const at=q=>q?[g.o.x+rnd(-40,40),g.o.y+rnd(-30,30)]:[g.x,g.y];let p=at(f.tg);const o=g.F.find(e=>e!==f&&e.ph);if(o&&Math.hypot(o.x-p[0],o.y-p[1])<200){f.tg=!f.tg;p=at(f.tg);}f.x=cl(p[0],120,1160);f.y=cl(p[1],100,500);f.ph=1;f.w=.8/g.vk;SFX.tick();}
   else if(f.ph===1&&f.w<=0){f.ph=2;f.w=rnd(1.2,1.7);f.say=pick(["까꿍!","여기지~","찾았다!","어딜 봐요?"]);SFX.pop();}
