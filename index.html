@@ -3078,6 +3078,7 @@ const FC={   // v1.51 09 (plan/v1.51/09_minigame_focus_v151.html 1~4장)
 };
 const MP_ON=STICK_ON&&DEBUG&&(!DEV_BASE||(()=>{try{return /[?&]mp=1(&|$)/.test(location.search);}catch(e){return false;}})());   // v1.51 10 새 미니게임 첫 묶음 (2026-12-28 기획자 승인 "새로 만든 게임 모두 OK"): 놀이 뽑기와 통로의 셋 (아래 MP, 그림은 minigames.js). ?dev=1이면 켜짐, ?dev=1&base=1이면 &stick=1&mp=1로
 const EGO_ON=FB_ON&&FC_ON&&MP_ON&&(()=>{try{return !DEV_BASE?!/[?&]ego=0(&|$)/.test(location.search):/[?&]ego=1(&|$)/.test(location.search);}catch(e){return false;}})();   // v1.51 12-19 ~ 12-25 E를 누르면 미니게임이 시작됨 (2026-12-31 기획자 승인, 아래 EGO). ?dev=1이면 켜짐(&ego=0이면 앞선 방식 그대로), ?dev=1&base=1이면 &stick=1&fb=1&fc=1&mp=1&ego=1로
+const EST_ON=EGO_ON&&(()=>{try{return !DEV_BASE?!/[?&]est=0(&|$)/.test(location.search):/[?&]est=1(&|$)/.test(location.search);}catch(e){return false;}})();   // v1.51 13-1 ~ 13-11, 13-16 ~ 13-19 E의 말, 앉기, 맞수, 앉아 있을 때 (2026-12-31 기획자 승인 "모두 추천대로", 아래 EST). ?dev=1이면 켜짐(&est=0이면 앞선 방식 그대로)
 const SC_ON=FC_ON||MP_ON;   // 미니게임 장면의 틀(FC_*)을 켜는 스위치: 09 장면(FC_ON)이나 10 새 놀이(MP_ON) 가운데 하나라도 켜져 있으면. 둘 다 꺼져 있으면 지금 그대로
 const MP={   // v1.51 10 (plan/v1.51/10_minigame_pool_v151.html 3장 10-1·10-2·10-7, 4장, 5장 10-8 ~ 10-13). 놀이의 규칙·빠르기는 시안 fun_mock.js 그대로 (minigames.js)
   cmdT:.7,          // 승인 10-10: 시작 알림 뒤 화면 가득 한마디 명령 0.7초
@@ -5568,6 +5569,54 @@ const EGO={cd:20,   // 승인 12-23: 진 뒤 E로 다시 할 수 있을 때까�
   showR:200,        // 구경거리 승객이 이만큼(px) 안을 지나갈 때 E 박수
   doorR:120};       // 문 앞 승객 곁 (Q "잠시만요"와 같은 거리)
 const EGO_ACT={lie:"일으키기",stain:"닦기",thrower:"치우기",nail:"그만 깎게 하기",elder:"자는 척",floor:"일으키기",drunk:"부축하기",vomit:"토닥이기",backpack:"말 걸기",loud:"조용히 시키기",vendor:"구경하기",bike:"내보내기",door:"비집기",food:"슬쩍하기",speaker:"소리 끄게 하기",pullup:"간지럼 태우기",brawl:"말리기",show:"박수"};
+/* ========== v1.51 13-1 ~ 13-11, 13-16 ~ 13-19 E와 앉기 (EST_ON. 기획자 승인 2026-12-31 "모두 추천대로", plan/v1.51/13_playtest3_v151.html 2·3·4·6장. 5장은 위의 tpStep) ==========
+   13-1·13-2 곁에 섰을 때(E 안내가 뜰 때) 놀이를 미리 뽑아 두고(egPre), E의 말을 그 놀이의 갈래에 맞춘다(egWord).
+   13-3 ~ 13-5 백팩: 놀이 도중에는 못 앉음(estLock). 붙은 채 앉으면 자리 앞에 서서 계속 휘두름(s.sit). 앉아 있는 나에게 새로 붙지는 않음.
+   13-6 ~ 13-9 맞수: E 앉기를 눌렀을 때 그 자리를 노리는 승객이 있으면(estRival). 저절로 뜨는 soMaybe·soScan은 쉼. 노리는 승객이 움직이기 시작하는 때는 EST.ct초.
+   13-10·13-11 앉아서 통로 판매: 내 자리 앞을 지날 때 E (estVnd). 지면 잃는 것 없음.
+   13-16 ~ 13-19 앉아 있을 때: 취객·큰 소리 승객이 자리 앞에 와서 섬(estReady, 한 통근에 EST.visit번까지). 옆과 앞의 승객은 고개를 돌리면 E(estLook). 잃는 값은 EST.half배, 백팩만 그대로 */
+const EST={ct:[.8,3],   // 승인 13-8: 노리는 승객이 움직이기 시작하는 때 (초). 승객마다 다른 정도(빠른 승객·느린 승객의 차례)는 ct0을 여기로 옮겨 그대로
+  ct0:[.1,2.4],     // 지금 값의 폭 (seatOpen)
+  visit:1,          // 승인 13-18: 앉아 있는 동안 찾아오는 것은 한 통근에 이만큼
+  half:.5,          // 승인 13-18: 앉아서 E를 안 누르거나 졌을 때 잃는 값 (백팩은 빼고)
+  // 아래는 가장 작게 정함 (기획자 확인 전)
+  vdR:60,           // 판매원이 내 자리 앞에서 좌우로 이만큼(px) 안이면 E 구경하기 (걸음 46px/초로 2.6초)
+  look:.75,         // 옆·앞의 승객 쪽으로 고개를 이만큼(rad) 안까지 돌리면 E 안내
+  brR:80,           // 앉아서 말리기: 좌석 앞에서 다툼 가운데까지 (px)
+  come:20};         // 자리 앞까지 오는 데 이만큼(초) 넘게 걸리면 그만둠
+/* 놀이의 갈래 (12-1, 12-26): out 퇴치 "퇴치하기" / av 버티기 "피하기" / bear 버티기 "버티기". 여기 없는 놀이(달래기, 자리가 걸린 놀이 등)는 그 승객의 지금 말(EGO_ACT) 그대로.
+   새 놀이를 넣을 때 MP.list에 적은 이름으로 한 줄 적으면 E의 말이 따라온다. 예: 가방 앞으로·다 같이 쉿!·이어폰 꽂기·몰래 신고하기·겉옷 김밥·자전거 내보내기는 out, 가방 줄넘기·딴 데 보기·국물 폭우는 av, 줄줄이 졸기는 bear */
+const MP_WAY={lane:"out",
+  soup:"av",duck:"av",shard:"av",kick:"av",   // 국물 피하기, 백팩 숙여서 피하기, 손발톱 파편 피하기, 턱걸이 다리 피하기
+  glare:"bear",yesno:"bear"};   // 스피커 노려보기, 큰 소리 네·아니요
+const MP_WORD={out:"퇴치하기",av:"피하기",bear:"버티기"};
+const EGO_OLD={backpack:"duck",loud:"yesno",nail:"shard",speaker:"glare",pullup:"kick"};   // MP.list에 놀이가 없는 승객이 지금 하는 놀이
+function egPre(p,k){if(!EST_ON||!MP_ON||!p||p.mpDev||!MP.list[k]||p.egPk===k)return;mpChoose(G,k,p);p.egPk=k;}   // 13-1 곁에 섰을 때 미리 뽑음. 놀이를 시작하면(egRun) 지워져 다음에는 새로 뽑음
+function egWord(c){if(!EST_ON)return EGO_ACT[c.k];const k=c.p&&MP.list[c.k]&&c.p.mpG||EGO_OLD[c.k];return MP_WORD[MP_WAY[k]]||EGO_ACT[c.k];}
+const estStk=g=>EST_ON&&!!g&&!!g.pl.seat&&!!g.stick&&!!g.stick.sit;   // 붙은 승객이 내 자리 앞에 (오는 중 포함)
+const estSit=g=>EST_ON&&!!g&&!!g.pl.seat&&(estStk(g)||!!(g.brawl&&g.brawl.ms)||mpTwo(g)||!!(g.pull&&g.pull.bt&&!g.pull.bt.pv));   // 앉은 채 하는 놀이의 창을 보임
+const estHold=g=>estStk(g)&&(!!g.se||!!(g.yieldEv&&g.yieldEv.active));   // 옆자리 일·양보의 띠가 떠 있으면 그 승객은 기다림
+const estK=g=>EST_ON&&g.pl.seat?EST.half:1;   // 앉아서 잃는 값의 배수
+const estLock=g=>{const s=g&&g.stick;return EST_ON&&!!g&&!g.pl.seat&&!!(s&&(s.eg||s.bl||s.vb)||g.spk&&g.spk.gl);};   // 13-3 놀이 도중에는 앉을 수 없음
+const estPlay=g=>{const s=g&&g.stick;return estStk(g)&&!!(s.eg||s.bl||s.vb);};   // 앉은 채 붙은 승객과 놀이 도중 (일어나지 않음)
+const estFace=(g,x,y)=>{const s=g.pl.seat;return Math.abs(angDiff(Math.atan2(y-s.y,x-s.x),g.pl.gaze))<EST.look;};   // 13-17 고개를 그쪽으로 돌렸나
+const estBr=g=>{const B=g.brawl,s=g.pl.seat;return EST_ON&&!!s&&!!B&&hyp(s.fx-B.x,s.fy-B.y)<EST.brR;};   // 다툼이 바로 앞에서
+const estPu=g=>{const U=g.pull,s=g.pl.seat;return EST_ON&&!!s&&!!U&&U.stage==="hang"&&Math.abs(s.fy-U.ry)<30&&Math.abs(s.fx-U.x)<STICK.puNear;};   // 바로 앞 봉에 매달려 있음
+const estVnd=g=>{const v=g.vend,s=g.pl.seat;return EST_ON&&!!s&&!g.stick&&!!v&&!!v.p&&!v.done&&g.ps.includes(v.p)&&v.p.state==="vend"&&!v.p.stkOn&&!v.p.egVd&&!v.noHurt&&Math.abs(v.p.x-s.fx)<EST.vdR?v.p:null;};   // 13-10 판매원이 내 자리 앞을 지나는 중
+const estSlow=g=>EST_ON&&!!g&&!!g.pl.seat&&(estStk(g)||!!estVnd(g)||!!(g.brawl&&g.brawl.stage==="fight"&&!g.brawl.med&&estBr(g))||!!(g.brawl&&g.brawl.ms)||!!(g.pull&&g.pull.bt&&!g.pull.bt.pv));   // 앉은 배속이 풀리는 때 (어르신과 같게)
+function estReady(g){return EST_ON&&stickOn(g)&&mode==="play"&&!!g.pl.seat&&g.ending==null&&g.st<g.N&&(g.estN||0)<EST.visit&&!g.stick&&!g.so&&!g.pass&&!g.nap&&!g.se&&!g.yieldEv&&!g.yieldGo&&!eldNear(g)&&!(g.phase==="dwell"&&xferAt(g.st));}   // 13-16 자리로 찾아올 수 있는 때
+function estVisit(g){if(!g.stick||!g.pl.seat)return;g.estN=(g.estN||0)+1;estIn(g,g.stick);}   // 방금 붙은 승객을 자리로 오게 하고 한 번으로 셈
+function estIn(g,s){const st=g.pl.seat;s.sit=1;s.sitS=st;s.pg=null;s.bl=null;s.vb=null;s.my=0;s.push=0;if(s.stage!=="warn")s.stage="come";s.ct=0;s.vp=0;bpCancel(s);ynDrop(s);s.an=stkAnchor(g,s);g.ff=false;   // 앉음: 내 자리 앞으로
+  if(st.holder&&st.holder!==s.p)stepAside(st.holder,st);}
+function estOut(s){s.sit=0;s.sitS=null;s.an=null;s.pg=null;s.my=0;if(s.stage==="on"){s.stage="come";s.ct=0;s.vp=1;}}   // 일어남: 서 있을 때처럼 곁으로
+function estVendGo(g,p){if(!mpNew(p))return;const k=p.mpG,dv=!!p.mpDev;stkStart2(g,p,"vendor");mpSet("vendor",p,k,dv);const s=g.stick;s.stage="on";s.att=1;s.wt=0;s.wEnd=-9;s.act=2.6;s.sit=1;s.sitS=g.pl.seat;s.an={x:p.x,y:p.y};p.egVd=1;if(!mpBegin(g,"vendor",p))stkEnd(g,"time");}   // 13-10 판매원이 앞에 멈추고 앉은 채 컵 섞기
+function estVendPlan(g){if(g.s6K!=="vendor"||!g.s6At||g.s6Board||!estReady(g)&&!(EST_ON&&g.pl.seat&&(g.estN||0)>=EST.visit&&!g.stick&&!g.nap&&!g.se&&!g.yieldEv)||g.phase!=="run"||!mgCalm(g)||!(g.st>g.s6At.st||g.t>=g.s6At.f*runT()&&g.st===g.s6At.st))return;   // 이 통근에 정해 둔 통로 판매: 앉아 있으면 붙지 않고 통로를 걸어 지나감 (찾아온 횟수에 넣지 않음)
+  g.s6K=null;if(!mgRoom(g,"S"))return;mgUse(g,"vendor");const v=g.vend;if(v&&!v.done)return;g.vend={st:g.st,at:g.t,dir:pick([-1,1]),p:null,done:false,hitT:0,hits:0};}
+function estRival(g,s){   // 13-6 E 앉기: 그 자리로 걸어가거나 노리는 승객이 아직 못 앉았으면 맞수. 없으면 false (바로 앉음)
+  if(!TUNE.soOn||g.tut||g.so||g.melt>0||g.ending!=null||spSeat(s))return false;let o=null,b=1e9;
+  for(const q of g.ps){if(q.elder)continue;const go=q.state==="toSeat"&&q.target===s&&!q.soWin&&!q.mvWalk,eye=q.state==="standing"&&q.contend===s&&q.ct!=null;if(!go&&!eye)continue;const v=go?hyp(q.x-s.fx,q.y-s.fy)/100:10+q.ct;if(v<b){b=v;o=q;}}   // 걸어오는 승객 가운데 가까운 쪽, 없으면 먼저 움직일 승객
+  if(!o)return false;soStart(s,o,playerSlot()===s,"approach");return true;}
+function estBrLose(g,B){const P=g.pl,n=STICK.brInNuis*EST.half*(1-.2*sk("face"));stkHurt(g,STICK.brInDmg*EST.half,"쿵!",{x:B.x,y:B.y,h:1.1});g.nuis+=n;g.fx.push({x:P.x,y:P.y-26,t:0,txt:"말리다 밀침당함 · 민폐 +"+Math.round(n)});say(P,"윽…! (자리에 주저앉는다)");P.bt=1.8;egLose(B.a);}   // 13-18 앉아서 말리기에 짐: 끌려가지 않고(자리 그대로) 절반
 const EGO_STK=["drunk","vomit","backpack","loud","vendor"];   // 붙는 승객: 손이 닿는 빈자리가 있으면 E는 앉기가 먼저
 if(EGO_ON){const R=(o,k,t,w,s)=>{const T=o[k];if(T){if(s)T.s=s;T.r=[[k==="stain"?"E 누르고 있기":T.r[0][0],t],["이기면",w]];}};   // 처음 E를 눌렀을 때의 글: 하는 법 한 줄, 이기면 한 줄
   R(FB_T,"backpack","가방이 초록일 때 누르고 있으면 숙여서 피함. 25초 버티기","가방을 앞으로 메고 떠남 +10P");
@@ -5633,21 +5682,21 @@ function egList(g){   // 지금 E로 시작할 수 있는 것: {k 유형, p 승�
 function egNow(g){   // E 한 번에 시작할 하나: 급한 것(문 앞·우욱·어르신) 먼저, 그다음 가까운 것. 더 가까운 빈자리가 있으면 앉기가 먼저라 없음
   if(egBusy(g))return null;const L=egList(g);if(!L.length)return null;const c=L.sort((a,b)=>(b.first||0)-(a.first||0)||a.d-b.d)[0];
   if(!g.pl.seat&&!c.first&&c.k!=="brawl"){const f=nearestFreeSeat();if(f&&f!==c.seat&&(EGO_STK.includes(c.k)||hyp(g.pl.x-f.fx,g.pl.y-f.fy)<c.d))return null;}
-  return c;}
-function egHtml(g,c){const nm=fbNm(c.k);return `<span class="fbnm">${nm}</span><kbd${c.wait?' class="off"':' class="on"'}>E</kbd><span class="t">${EGO_ACT[c.k]}</span>`
+  egPre(c.p,c.k);return c;}
+function egHtml(g,c){const nm=fbNm(c.k);return `<span class="fbnm">${nm}</span><kbd${c.wait?' class="off"':' class="on"'}>E</kbd><span class="t">${egWord(c)}</span>`
   +(c.wait?`<span class="en off">${c.wait}</span>`:c.k==="elder"?`<kbd>W</kbd><kbd>S</kbd><span class="en">일어나면 양보</span>`:g.pl.seat?`<kbd>W</kbd><span class="en">일어나기</span>`:"");}   // 앉아 있을 때 E가 놀이로 가면 일어나기는 W
 function egE(){const g=G;if(!EGO_ON||!stickOn(g)||g.so)return false;   // keydown E
   if(egBusy(g)){if(egLong(g)&&!g.fc)return false;return true;}
   const c=egNow(g);if(!c)return false;if(c.wait){sfx("tick");return true;}egGo(g,c);return true;}
 function egGo(g,c){const p=c.p,k=c.k;   // E로 시작: 놀이가 여럿이면 여기서 뽑고(10-8), 처음 만난 유형이면 하는 법을 아무 키나 누를 때까지 보인 뒤에
-  g.ff=false;g.stkGo=null;if(MP_ON&&p&&!p.mpDev&&MP.list[k])mpChoose(g,k,p);
+  g.ff=false;g.stkGo=null;if(MP_ON&&p&&!p.mpDev&&MP.list[k]&&!(EST_ON&&p.egPk===k))mpChoose(g,k,p);
   if(fbIntroFor(k)){fbShow(g,{k,id:"eg:"+k,p,ps:null,seat:c.seat||null,nm:null,line:null,eg:1});g.egQ={k,p};return;}
   egRun(g,k,p);}
 function egTick(g,dt){   // 매 프레임 (stickTick 앞)
   for(const p of g.ps)if(p.egCd>0)p.egCd-=dt;
   const q=g.egQ;if(q&&!(g.fbCur&&g.fbCur.intro)){g.egQ=null;egRun(g,q.k,q.p);}
   const L=g.lie;if(L&&L.eg&&!L.hr&&(g.pl.seat||!L.p.lie||lieD(g,L)>STICK.lieNear))L.eg=0;}   // 자리 앞을 떠나면 그만
-function egRun(g,k,p){const s=g.stick,P=g.pl,c=egList(g).find(c=>c.k===k&&c.p===p);if(!c)return;P.vx=P.vy=0;
+function egRun(g,k,p){const s=g.stick,P=g.pl,c=egList(g).find(c=>c.k===k&&c.p===p);if(!c)return;P.vx=P.vy=0;if(p)p.egPk=null;
   if(k==="lie"){if(mpNew(p)){mpBegin(g,"lie",p,{seat:g.lie.s});return;}g.lie.eg=1;g.lie.hr=null;mpDid(g,"lie","coat",p);}
   else if(k==="stain"){g.wipe={t:STICK.wipeTap};return;}
   else if(k==="thrower"){thrE();return;}
