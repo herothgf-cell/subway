@@ -1,7 +1,7 @@
 // 전체 UX/UI 흐름 문서의 내용. index.html이 읽어 그린다. 케이스를 고치거나 더할 때는 이 파일만 고친다 (그림은 img/)
 window.UX={
- "at": "2026-12-28",
- "commit": "af14a34",
+ "at": "2026-12-31",
+ "commit": "c9af0e2",
  "map": "<svg viewBox=\"0 0 1400 1126\" role=\"img\" aria-label=\"전체 흐름 지도\"><text x=\"40\" y=\"30\" class=\"h\">켜고 시작하기</text><path class=\"ln b\" d=\"M90 74H1010\"/><path class=\"ln b\" d=\"M550 62C660 14 1110 14 1230 62\"/><path class=\"ln b\" d=\"M780 128C780 178 190 130 190 206\"/><path class=\"ln b\" d=\"M1021 74C1130 76 1210 120 1210 200\"/><a href=\"#A1-01\"><circle class=\"st b\" cx=\"90\" cy=\"74\" r=\"11\"/><text x=\"90\" y=\"105\">인트로</text><text class=\"s\" x=\"90\" y=\"122\">처음 켤 때 넷</text></a><a href=\"#A1-06\"><circle class=\"st b\" cx=\"320\" cy=\"74\" r=\"11\"/><text x=\"320\" y=\"105\">타이틀</text></a><a href=\"#A1-07\"><circle class=\"st b\" cx=\"550\" cy=\"74\" r=\"11\"/><text x=\"550\" y=\"105\">슬롯 고르기</text><text class=\"s\" x=\"550\" y=\"122\">새로 시작 · 불러오기</text></a><a href=\"#A1-09\"><circle class=\"st b\" cx=\"780\" cy=\"74\" r=\"11\"/><text x=\"780\" y=\"105\">출근할 사람</text><text class=\"s\" x=\"780\" y=\"122\">둘째 런부터 바로 하루로</text></a><a href=\"#A3-02\"><circle class=\"st b\" cx=\"1010\" cy=\"74\" r=\"11\"/><text x=\"1010\" y=\"105\">튜토리얼 통근</text><text class=\"s\" x=\"1010\" y=\"122\">첫 런의 월요일 출근</text></a><a href=\"#A1-10\"><circle class=\"st b\" cx=\"1230\" cy=\"74\" r=\"11\"/><text x=\"1230\" y=\"105\">불러와 이어하기</text><text class=\"s\" x=\"1230\" y=\"122\">멈췄던 화면으로</text></a><path class=\"ln \" d=\"M130 230H1270Q1340 230 1340 300V600Q1340 670 1270 670H130Q60 670 60 600V300Q60 230 130 230Z\"/><text x=\"84\" y=\"204\" class=\"h\">출근길</text><text x=\"1250\" y=\"722\" class=\"h\">퇴근길</text><a href=\"#A2-02\"><circle class=\"st \" cx=\"190\" cy=\"230\" r=\"11\"/><text x=\"190\" y=\"261\">주간 일정</text><text class=\"s\" x=\"190\" y=\"278\">월요일에만</text></a><a href=\"#A2-09\"><circle class=\"st \" cx=\"336\" cy=\"230\" r=\"11\"/><text x=\"336\" y=\"261\">장비 고르기</text><text class=\"s\" x=\"336\" y=\"278\">물건이 있으면</text></a><a href=\"#A2-12\"><circle class=\"st \" cx=\"481\" cy=\"230\" r=\"11\"/><text x=\"481\" y=\"261\">오늘의 계획표</text></a><a href=\"#A2-17\"><circle class=\"st \" cx=\"627\" cy=\"230\" r=\"11\"/><text x=\"627\" y=\"261\">제목 카드</text></a><a href=\"#A2-22\"><circle class=\"st \" cx=\"773\" cy=\"230\" r=\"11\"/><text x=\"773\" y=\"261\">승강장</text><text class=\"s\" x=\"773\" y=\"278\">칸과 문 고르기</text></a><a href=\"#A2-33\"><circle class=\"st \" cx=\"919\" cy=\"230\" r=\"11\"/><text x=\"919\" y=\"261\">탑승</text></a><a href=\"#B1-01\"><circle class=\"st \" cx=\"1064\" cy=\"230\" r=\"11\"/><text x=\"1064\" y=\"261\">출근 통근</text><text class=\"s\" x=\"1064\" y=\"278\">아래 파란 줄</text></a><a href=\"#E1-01\"><circle class=\"st \" cx=\"1210\" cy=\"230\" r=\"11\"/><text x=\"1210\" y=\"261\">출근 정산</text></a><a href=\"#E1-14\"><circle class=\"st \" cx=\"1340\" cy=\"400\" r=\"11\"/><text x=\"1320\" y=\"405\" style=\"text-anchor:end\">회사 카드</text></a><a href=\"#E1-23\"><circle class=\"st \" cx=\"1340\" cy=\"500\" r=\"11\"/><text x=\"1320\" y=\"505\" style=\"text-anchor:end\">퇴근 시계</text></a><a href=\"#A2-12\"><circle class=\"st \" cx=\"1190\" cy=\"670\" r=\"11\"/><text x=\"1190\" y=\"701\">계획표</text></a><a href=\"#A2-18\"><circle class=\"st \" cx=\"1025\" cy=\"670\" r=\"11\"/><text x=\"1025\" y=\"701\">제목 카드</text></a><a href=\"#A2-25\"><circle class=\"st \" cx=\"860\" cy=\"670\" r=\"11\"/><text x=\"860\" y=\"701\">승강장</text></a><a href=\"#B1-01\"><circle class=\"st \" cx=\"695\" cy=\"670\" r=\"11\"/><text x=\"695\" y=\"701\">퇴근 통근</text></a><a href=\"#E1-05\"><circle class=\"st \" cx=\"530\" cy=\"670\" r=\"11\"/><text x=\"530\" y=\"701\">퇴근 정산</text></a><a href=\"#E1-24\"><circle class=\"st \" cx=\"365\" cy=\"670\" r=\"11\"/><text x=\"365\" y=\"701\">집 카드</text></a><a href=\"#E1-28\"><circle class=\"st \" cx=\"200\" cy=\"670\" r=\"11\"/><text x=\"200\" y=\"701\">미리 한 줄</text></a><a href=\"#E1-29\"><circle class=\"st \" cx=\"60\" cy=\"450\" r=\"11\"/><text x=\"80\" y=\"455\" style=\"text-anchor:start\">밤과 알람</text></a><path class=\"ar \" transform=\"translate(263 230) rotate(0)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar \" transform=\"translate(700 230) rotate(0)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar \" transform=\"translate(1137 230) rotate(0)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar \" transform=\"translate(1107 670) rotate(180)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar \" transform=\"translate(612 670) rotate(180)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar \" transform=\"translate(283 670) rotate(180)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar \" transform=\"translate(1340 450) rotate(90)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar \" transform=\"translate(60 560) rotate(-90)\" d=\"M-5 -6L5 0L-5 6\"/><rect class=\"zone\" x=\"160\" y=\"308\" width=\"1080\" height=\"306\" rx=\"16\"/><text x=\"184\" y=\"336\" class=\"h\">통근 안에서</text><text x=\"286\" y=\"336\" class=\"hs\">역마다 한 바퀴씩 돌다가, 내릴 역에서 정산으로</text><path class=\"ln i\" d=\"M240 384H1120Q1160 384 1160 424V528Q1160 568 1120 568H240Q200 568 200 528V424Q200 384 240 384Z\"/><a href=\"#B2-03\"><circle class=\"st i\" cx=\"280\" cy=\"384\" r=\"11\"/><text x=\"280\" y=\"415\">출발</text></a><a href=\"#B2-04\"><circle class=\"st i\" cx=\"440\" cy=\"384\" r=\"11\"/><text x=\"440\" y=\"415\">달리는 중</text></a><a href=\"#B2-05\"><circle class=\"st i\" cx=\"600\" cy=\"384\" r=\"11\"/><text x=\"600\" y=\"415\">급정거</text></a><a href=\"#D1\"><circle class=\"st i\" cx=\"760\" cy=\"384\" r=\"11\"/><text x=\"760\" y=\"415\">특수 승객</text></a><a href=\"#B2-08\"><circle class=\"st i\" cx=\"920\" cy=\"384\" r=\"11\"/><text x=\"920\" y=\"415\">도착 예고</text></a><a href=\"#B2-09\"><circle class=\"st i\" cx=\"1080\" cy=\"384\" r=\"11\"/><text x=\"1080\" y=\"415\">정차, 타고 내림</text></a><a href=\"#C1-07\"><circle class=\"st i\" cx=\"1080\" cy=\"568\" r=\"11\"/><text x=\"1080\" y=\"548\">빈자리</text></a><a href=\"#C1-16\"><circle class=\"st i\" cx=\"920\" cy=\"568\" r=\"11\"/><text x=\"920\" y=\"548\">맞수와 눈치 순간</text></a><a href=\"#C1-08\"><circle class=\"st i\" cx=\"760\" cy=\"568\" r=\"11\"/><text x=\"760\" y=\"548\">앉기</text></a><a href=\"#C2-04\"><circle class=\"st i\" cx=\"600\" cy=\"568\" r=\"11\"/><text x=\"600\" y=\"548\">앉아서 할 일</text></a><a href=\"#C2-13\"><circle class=\"st i\" cx=\"440\" cy=\"568\" r=\"11\"/><text x=\"440\" y=\"548\">옆자리에 생기는 일</text></a><a href=\"#C2-20\"><circle class=\"st i\" cx=\"280\" cy=\"568\" r=\"11\"/><text x=\"280\" y=\"548\">양보</text></a><path class=\"ar i\" transform=\"translate(360 384) rotate(0)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar i\" transform=\"translate(1160 476) rotate(90)\" d=\"M-5 -6L5 0L-5 6\"/><path class=\"ar i\" transform=\"translate(360 568) rotate(180)\" d=\"M-5 -6L5 0L-5 6\"/><text x=\"240\" y=\"482\" class=\"hs\">언제든</text><a href=\"#C3-01\"><circle class=\"st i\" cx=\"320\" cy=\"477\" r=\"11\"/><text x=\"340\" y=\"482\" style=\"text-anchor:start\">체력 50·25·10</text></a><a href=\"#C3-07\"><circle class=\"st i\" cx=\"500\" cy=\"477\" r=\"11\"/><text x=\"520\" y=\"482\" style=\"text-anchor:start\">계획 붕괴</text></a><a href=\"#C3-08\"><circle class=\"st i\" cx=\"650\" cy=\"477\" r=\"11\"/><text x=\"670\" y=\"482\" style=\"text-anchor:start\">멘붕</text></a><a href=\"#C3-15\"><circle class=\"st i\" cx=\"765\" cy=\"477\" r=\"11\"/><text x=\"785\" y=\"482\" style=\"text-anchor:start\">계획이 깨짐</text></a><a href=\"#B2-23\"><circle class=\"st i\" cx=\"930\" cy=\"477\" r=\"11\"/><text x=\"950\" y=\"476\" style=\"text-anchor:start\">내릴 역 도착</text><text class=\"s\" x=\"950\" y=\"493\" style=\"text-anchor:start\">→ 정산</text></a><text x=\"40\" y=\"760\" class=\"h\">금요일 퇴근 뒤</text><path class=\"ln \" d=\"M530 712C530 790 180 740 180 796\"/><path class=\"ln \" d=\"M180 806H1140\"/><a href=\"#E2-02\"><circle class=\"st \" cx=\"180\" cy=\"806\" r=\"11\"/><text x=\"180\" y=\"837\">주말로</text></a><a href=\"#E2-01\"><circle class=\"st \" cx=\"372\" cy=\"806\" r=\"11\"/><text x=\"372\" y=\"837\">이번 주 돌아보기</text></a><a href=\"#E2-03\"><circle class=\"st \" cx=\"564\" cy=\"806\" r=\"11\"/><text x=\"564\" y=\"837\">주말 화면</text><text class=\"s\" x=\"564\" y=\"854\">토요일, 일요일</text></a><a href=\"#E2-04\"><circle class=\"st \" cx=\"756\" cy=\"806\" r=\"11\"/><text x=\"756\" y=\"837\">약속에 나가기</text><text class=\"s\" x=\"756\" y=\"854\">갔다가 귀갓길</text></a><a href=\"#E2-05\"><circle class=\"st \" cx=\"948\" cy=\"806\" r=\"11\"/><text x=\"948\" y=\"837\">쉬기</text></a><a href=\"#E2-07\"><circle class=\"st \" cx=\"1140\" cy=\"806\" r=\"11\"/><text x=\"1140\" y=\"837\">새 주의 일정</text></a><text x=\"1190\" y=\"811\" class=\"hs\">→ 월요일 출근길로</text><text x=\"40\" y=\"900\" class=\"h\">다른 하루</text><path class=\"ln b\" d=\"M180 940H1140\"/><a href=\"#E1-06\"><circle class=\"st b\" cx=\"180\" cy=\"940\" r=\"11\"/><text x=\"180\" y=\"971\">외근 출근</text></a><a href=\"#E1-07\"><circle class=\"st b\" cx=\"287\" cy=\"940\" r=\"11\"/><text x=\"287\" y=\"971\">현지 퇴근</text></a><a href=\"#E1-08\"><circle class=\"st b\" cx=\"393\" cy=\"940\" r=\"11\"/><text x=\"393\" y=\"971\">저녁 약속</text></a><a href=\"#E1-10\"><circle class=\"st b\" cx=\"500\" cy=\"940\" r=\"11\"/><text x=\"500\" y=\"971\">주말 약속 길</text></a><a href=\"#E2-06\"><circle class=\"st b\" cx=\"607\" cy=\"940\" r=\"11\"/><text x=\"607\" y=\"971\">평일 공휴일</text></a><a href=\"#E2-09\"><circle class=\"st b\" cx=\"713\" cy=\"940\" r=\"11\"/><text x=\"713\" y=\"971\">월급날</text></a><a href=\"#B2-31\"><circle class=\"st b\" cx=\"820\" cy=\"940\" r=\"11\"/><text x=\"820\" y=\"971\">들렀다 가기</text></a><a href=\"#B2-35\"><circle class=\"st b\" cx=\"927\" cy=\"940\" r=\"11\"/><text x=\"927\" y=\"971\">발표 날</text></a><a href=\"#B2-36\"><circle class=\"st b\" cx=\"1033\" cy=\"940\" r=\"11\"/><text x=\"1033\" y=\"971\">케이크 상자</text></a><a href=\"#B2-37\"><circle class=\"st b\" cx=\"1140\" cy=\"940\" r=\"11\"/><text x=\"1140\" y=\"971\">감기</text></a><text x=\"40\" y=\"1026\" class=\"h\">체력이 0이 되면</text><path class=\"ln r\" d=\"M180 1066H1140\"/><a href=\"#C3-05\"><circle class=\"st r\" cx=\"180\" cy=\"1066\" r=\"11\"/><text x=\"180\" y=\"1097\">탈락하는 순간</text></a><a href=\"#E3-01\"><circle class=\"st r\" cx=\"372\" cy=\"1066\" r=\"11\"/><text x=\"372\" y=\"1097\">결과 화면</text></a><a href=\"#E3-09\"><circle class=\"st r\" cx=\"564\" cy=\"1066\" r=\"11\"/><text x=\"564\" y=\"1097\">새 기술 카드</text><text class=\"s\" x=\"564\" y=\"1114\">처음 탈락에만</text></a><a href=\"#E3-11\"><circle class=\"st r\" cx=\"756\" cy=\"1066\" r=\"11\"/><text x=\"756\" y=\"1097\">스킬 노선도</text></a><a href=\"#E3-14\"><circle class=\"st r\" cx=\"948\" cy=\"1066\" r=\"11\"/><text x=\"948\" y=\"1097\">상점</text></a><a href=\"#E3-19\"><circle class=\"st r\" cx=\"1140\" cy=\"1066\" r=\"11\"/><text x=\"1140\" y=\"1097\">다시 출근하기</text></a><text x=\"1190\" y=\"1071\" class=\"hs\">→ 새 런의 출근길로</text></svg>",
  "chapters": [
   {
@@ -66,7 +66,7 @@ window.UX={
      "cap": [
       "손이 알람을 끄는 순간"
      ],
-     "src": "index.html 8598 introCut(c1), 8611",
+     "src": "index.html 8729 introCut(c1), 8742",
      "tm": "at"
     },
     {
@@ -118,7 +118,7 @@ window.UX={
      "cap": [
       "형광펜이 다 칠해진 모습"
      ],
-     "src": "index.html 8599 introCut(c2), 8589 INTRO",
+     "src": "index.html 8730 introCut(c2), 8720 INTRO",
      "odd": "오른쪽 아래 \"클릭 또는 아무 키…\" 안내가 흰 글자라 밝은 바탕에서 거의 안 보임 (다음 컷의 밝은 승강장에서도 같음)",
      "tm": "at"
     },
@@ -202,7 +202,7 @@ window.UX={
       "열차가 들어오는 중",
       "제목이 다 나타난 뒤"
      ],
-     "src": "index.html 8601 introCut(c3), 8612, 8531 platBg",
+     "src": "index.html 8732 introCut(c3), 8743, 8662 platBg",
      "tm": "at"
     },
     {
@@ -253,7 +253,7 @@ window.UX={
      "cap": [
       "문이 다 열리고 착석 줄이 지워진 뒤"
      ],
-     "src": "index.html 8602 introCut(c4), 8613",
+     "src": "index.html 8733 introCut(c4), 8744",
      "tm": "at"
     },
     {
@@ -307,7 +307,7 @@ window.UX={
      ],
      "img": [],
      "noimg": "갈래 설명이라 그림 없음 (화면은 인트로 1~4)",
-     "src": "index.html 8604~8627, 9517~9519"
+     "src": "index.html 8735~8758, 9650~9652"
     },
     {
      "id": "A1-06",
@@ -353,7 +353,7 @@ window.UX={
       "저장이 하나도 없을 때",
       "개근 기록과 저장이 있을 때"
      ],
-     "src": "index.html 8538 showMenu",
+     "src": "index.html 8669 showMenu",
      "odd": "게임 이름이 여기서는 \"계획대로, 지하철\"인데 객차 안 광고판과 저장한 일기 그림에는 \"계획대로, 2호선\"으로 나옴"
     },
     {
@@ -409,7 +409,7 @@ window.UX={
       "쓰는 슬롯 둘과 빈 슬롯",
       "쓰던 슬롯을 한 번 눌렀을 때의 경고"
      ],
-     "src": "index.html 8571 showSlots(new), 8563 useSlot"
+     "src": "index.html 8702 showSlots(new), 8694 useSlot"
     },
     {
      "id": "A1-08",
@@ -443,7 +443,7 @@ window.UX={
      "cap": [
       "빈 슬롯은 막혀 있음"
      ],
-     "src": "index.html 8571 showSlots(load), 8557 slotInfo",
+     "src": "index.html 8702 showSlots(load), 8688 slotInfo",
      "odd": "창 뒤의 어두운 화면에 저장 내용과 상관없이 \"월요일 출근 1주차\", 체력 100이 비침 (첫 통근을 타기 전의 모든 창이 같음)"
     },
     {
@@ -500,7 +500,7 @@ window.UX={
       "처음: 한 명만 열림",
       "모두 열린 뒤 아래로 내린 모습"
      ],
-     "src": "index.html 8661 showChars, 1468 CHARS",
+     "src": "index.html 8792 showChars, 1468 CHARS",
      "odd": "네 번째 사원증(정부장)만 둘째 줄에 혼자 놓여 화면 폭을 다 차지하고, 아래로 내려야 보임"
     },
     {
@@ -559,7 +559,7 @@ window.UX={
      "cap": [
       "목요일 출근 준비에서 저장된 슬롯을 불러온 직후"
      ],
-     "src": "index.html 8586 resumeRun, 8682·8913 saveRun"
+     "src": "index.html 8717 resumeRun, 8813·9044 saveRun"
     },
     {
      "id": "A1-11",
@@ -592,7 +592,7 @@ window.UX={
       "맨 위: 조작과 곧 내릴 사람 읽기",
       "아래로 내린 모습: 상자마다 길이가 크게 다름"
      ],
-     "src": "index.html 8747 GUIDE, 8768 showGuide",
+     "src": "index.html 8878 GUIDE, 8899 showGuide",
      "odd": "\"칸 옮기기\"에 \"화면 왼쪽 위의 10칸 띠\"라고 적혀 있으나 실제 10칸 띠는 오른쪽 위에 있음"
     }
    ]
@@ -662,7 +662,7 @@ window.UX={
      "diff": "본편에는 제목 카드가 없고 계획표에서 바로 승강장으로 감",
      "img": [],
      "noimg": "갈래 설명이라 그림 없음",
-     "src": "index.html 8677 showPlatform, 8700 afterPlatform"
+     "src": "index.html 8808 showPlatform, 8831 afterPlatform"
     },
     {
      "id": "A2-02",
@@ -741,7 +741,7 @@ window.UX={
      "cap": [
       "3주차 월요일 아침"
      ],
-     "src": "index.html 8813 showWeek"
+     "src": "index.html 8944 showWeek"
     },
     {
      "id": "A2-03",
@@ -834,7 +834,7 @@ window.UX={
       "비·공휴일·저녁 약속·한산·만원·행사·월급날이 모두 있는 주, 행사에 마우스를 올린 모습",
       "장보기, 발표, 저녁 약속이 있는 주"
      ],
-     "src": "index.html 8818 cell, 1337 makeWeek, 6433"
+     "src": "index.html 8949 cell, 1337 makeWeek, 6564"
     },
     {
      "id": "A2-04",
@@ -896,7 +896,7 @@ window.UX={
      "diff": "본편에는 저녁 약속, 들렀다 가기, 발표 날, 케이크 상자, 감기가 없고 외근은 2주차부터",
      "img": [],
      "noimg": "목록이라 그림 없음 (모습은 A2-03)",
-     "src": "index.html EVENTS, APPTS, 3223 EVE, 3178 FLD"
+     "src": "index.html EVENTS, APPTS, 3230 EVE, 3185 FLD"
     },
     {
      "id": "A2-05",
@@ -939,7 +939,7 @@ window.UX={
      "cap": [
       "저녁 약속이 있는 날의 퇴근 때"
      ],
-     "src": "index.html 8861 wkMapTile"
+     "src": "index.html 8992 wkMapTile"
     },
     {
      "id": "A2-06",
@@ -987,7 +987,7 @@ window.UX={
      "cap": [
       "네 날을 다닌 주의 끝"
      ],
-     "src": "index.html 8883 weekReviewHTML, 2113 weekReview"
+     "src": "index.html 9014 weekReviewHTML, 2113 weekReview"
     },
     {
      "id": "A2-07",
@@ -1023,7 +1023,7 @@ window.UX={
      "cap": [
       "3주차에 본 2주차 플래너"
      ],
-     "src": "index.html 8813 showWeek(vw), 2096 bookCloseWeek"
+     "src": "index.html 8944 showWeek(vw), 2096 bookCloseWeek"
     },
     {
      "id": "A2-08",
@@ -1073,7 +1073,7 @@ window.UX={
      "cap": [
       "출근과 퇴근 두 번이 묶인 하루"
      ],
-     "src": "index.html 8892 showDayBook"
+     "src": "index.html 9023 showDayBook"
     },
     {
      "id": "A2-09",
@@ -1125,7 +1125,7 @@ window.UX={
       "위: 예보와 가방·옷",
       "아래: 신발과 소지품"
      ],
-     "src": "index.html 8704 showEquip, 1428 ITEMS",
+     "src": "index.html 8835 showEquip, 1428 ITEMS",
      "odd": "아래로 내린 채 \"이대로 나가기\"를 누르면 다음 계획표도 내려간 채 열려 제목이 가려짐"
     },
     {
@@ -1256,7 +1256,7 @@ window.UX={
      "cap": [
       "글은 정장, 표시는 셔츠"
      ],
-     "src": "index.html 8704 showEquip, 1452 eq",
+     "src": "index.html 8835 showEquip, 1452 eq",
      "odd": "정장과 구두로 정해져 있는데 화면에는 \"셔츠와 사원증\"과 \"운동화\"가 고른 것으로 표시되고, 다른 옷을 눌러도 표시만 바뀌고 효과는 정장·구두 그대로임"
     },
     {
@@ -1329,7 +1329,7 @@ window.UX={
      "cap": [
       "한산한 날의 출근길 계획표"
      ],
-     "src": "index.html 8733 showPlanner, 3760 plnPickHead, 2345 infoNow",
+     "src": "index.html 8864 showPlanner, 3767 plnPickHead, 2345 infoNow",
      "odd": "후보 다섯 개가 한 화면에 다 들어오지 않아 다섯째 후보(★★★)는 아래로 내려야 보임"
     },
     {
@@ -1384,7 +1384,7 @@ window.UX={
      "cap": [
       "두 개를 고른 모습"
      ],
-     "src": "index.html 3766 plnPickTag, 3767 plnDesc, 3780 plnFitWhy, 1493 DPLANS",
+     "src": "index.html 3773 plnPickTag, 3774 plnDesc, 3787 plnFitWhy, 1493 DPLANS",
      "odd": "\"체력 관리\"의 이름표에 맞춤법 틀림: \"만원: 붐벼 체력이 빨리 닮\" (닳음)"
     },
     {
@@ -1511,7 +1511,7 @@ window.UX={
      "diff": "본편은 조건 글이 더 뭉뚱그려짐 (예: \"3정거장 안에 착석\", \"출발 후 4정거장 동안 앉지 않기\")",
      "img": [],
      "noimg": "목록이라 그림 없음 (한 줄의 모습은 A2-13)",
-     "src": "index.html 1493 DPLANS, 3767 plnDesc"
+     "src": "index.html 1493 DPLANS, 3774 plnDesc"
     },
     {
      "id": "A2-15",
@@ -1595,7 +1595,7 @@ window.UX={
      "cap": [
       "새로 뽑을 후보를 고르는 중"
      ],
-     "src": "index.html 8774 rerollPlan"
+     "src": "index.html 8905 rerollPlan"
     },
     {
      "id": "A2-17",
@@ -1771,7 +1771,7 @@ window.UX={
       "낮의 현지 퇴근",
       "접대 뒤 밤의 현지 퇴근"
      ],
-     "src": "index.html 1887~1921, 3194 fldDep"
+     "src": "index.html 1887~1921, 3201 fldDep"
     },
     {
      "id": "A2-21",
@@ -1814,7 +1814,7 @@ window.UX={
       "평일 저녁 약속",
       "주말 귀갓길: 밤인데 13:05"
      ],
-     "src": "index.html 1887~1921, 3241 eveDep",
+     "src": "index.html 1887~1921, 3248 eveDep",
      "odd": "주말 귀갓길 카드가 밤(남색 띠, ☾)인데 출발 시각은 낮 13:05로 나옴"
     },
     {
@@ -1874,7 +1874,7 @@ window.UX={
      "cap": [
       "평소 출근의 승강장"
      ],
-     "src": "index.html 8782 showDoors, 6049 carStripHtml"
+     "src": "index.html 8913 showDoors, 6180 carStripHtml"
     },
     {
      "id": "A2-23",
@@ -1933,7 +1933,7 @@ window.UX={
      "cap": [
       "비 오는 행사일 퇴근, 피로 지침 (저녁 바탕색)"
      ],
-     "src": "index.html 8782 showDoors, 5536 mixItems"
+     "src": "index.html 8913 showDoors, 5667 mixItems"
     },
     {
      "id": "A2-24",
@@ -1991,7 +1991,7 @@ window.UX={
      "cap": [
       "외근 날 출근: 문의 붐빔 글이 가려짐"
      ],
-     "src": "index.html 1399 fieldInfo, 8782 showDoors",
+     "src": "index.html 1399 fieldInfo, 8913 showDoors",
      "odd": "파란 줄이 두 개면 문 단추 아래쪽의 \"보통\" \"혼잡\" 글이 아래 단추 줄에 가려, 창을 내려야 보임"
     },
     {
@@ -2030,7 +2030,7 @@ window.UX={
       "저녁 퇴근",
       "야근한 날의 밤 퇴근"
      ],
-     "src": "index.html 8782 showDoors, 1859 DAY.paper"
+     "src": "index.html 8913 showDoors, 1859 DAY.paper"
     },
     {
      "id": "A2-26",
@@ -2071,7 +2071,7 @@ window.UX={
      "cap": [
       "단골 칸 2단계와 두 번째 알람 2단계"
      ],
-     "src": "index.html 8782 showDoors, 1412 slackN"
+     "src": "index.html 8913 showDoors, 1412 slackN"
     },
     {
      "id": "A2-27",
@@ -2112,7 +2112,7 @@ window.UX={
      "cap": [
       "한 대 보낸 직후"
      ],
-     "src": "index.html 8804 skipTrain, 1412 slackN",
+     "src": "index.html 8935 skipTrain, 1412 slackN",
      "odd": "알림이 2·3번 문의 \"여유\" 글자를 덮음"
     },
     {
@@ -2148,7 +2148,7 @@ window.UX={
      "cap": [
       "두 대를 보낸 뒤"
      ],
-     "src": "index.html 8804 skipTrain",
+     "src": "index.html 8935 skipTrain",
      "odd": "빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에서 거의 읽히지 않음 (게임 전체의 빨간 알림이 모두 같음)"
     },
     {
@@ -2185,7 +2185,7 @@ window.UX={
       "누적 피로",
       "이번 주 압박"
      ],
-     "src": "index.html 8479 TIPS.fat, 8486 press, 8528 tipShow"
+     "src": "index.html 8610 TIPS.fat, 8617 press, 8659 tipShow"
     },
     {
      "id": "A2-30",
@@ -2222,7 +2222,7 @@ window.UX={
       "행사일 퇴근의 오늘",
       "피로가 있는 날의 체력"
      ],
-     "src": "index.html 8490 TIPS.day, 8502 today, 8509 sta"
+     "src": "index.html 8621 TIPS.day, 8633 today, 8640 sta"
     },
     {
      "id": "A2-31",
@@ -2248,7 +2248,7 @@ window.UX={
       "승강장 안내판",
       "칸 고르기"
      ],
-     "src": "index.html 8514 TIPS.board, 8517 cars"
+     "src": "index.html 8645 TIPS.board, 8648 cars"
     },
     {
      "id": "A2-32",
@@ -2275,7 +2275,7 @@ window.UX={
       "출근",
       "퇴근"
      ],
-     "src": "index.html 8521 TIPS.late",
+     "src": "index.html 8652 TIPS.late",
      "odd": "출근용 글만 \"만 받는다\", \"늘지 않는다\"로 끝나 다른 안내의 \"~합니다\"와 말투가 다름"
     },
     {
@@ -2369,7 +2369,7 @@ window.UX={
       "비 오는 날 출근",
       "외근 날: 위에 오늘 한 줄, 오른쪽에 처음 보는 승객의 작은 칸"
      ],
-     "src": "index.html 5895 startLeg, 5984~6003, 5509 mixTop",
+     "src": "index.html 6026 startLeg, 6115~6134, 5640 mixTop",
      "odd": "회식 다음 날 + 피로 + 외근이 겹치면 알림이 네 개라 \"회식 다음 출근: 체력 -8\"이 뜨자마자 밀려나 볼 수 없음 (한 번에 세 개까지, dev 알림이 한 자리를 차지)",
      "tm": "at"
     },
@@ -2434,7 +2434,7 @@ window.UX={
      "cap": [
       "역명판을 뺀 배경만"
      ],
-     "src": "index.html 8531 platBg"
+     "src": "index.html 8662 platBg"
     }
    ]
   },
@@ -2495,7 +2495,7 @@ window.UX={
       "dev: 통근 화면 전체",
       "본편: 같은 장면"
      ],
-     "src": "index.html 870 #hud, 8373 hud"
+     "src": "index.html 870 #hud, 8504 hud"
     },
     {
      "id": "B1-02",
@@ -2545,7 +2545,7 @@ window.UX={
       "퇴근 노을색 칩",
       "회식 뒤 밤 남색 칩"
      ],
-     "src": "index.html 1906 dayChip, 1896 dayLabel, 8373 hud"
+     "src": "index.html 1906 dayChip, 1896 dayLabel, 8504 hud"
     },
     {
      "id": "B1-03",
@@ -2586,7 +2586,7 @@ window.UX={
      "cap": [
       "정부장의 긴 노선, 오른쪽 끝 7›"
      ],
-     "src": "index.html 8330 buildRoute, 8342"
+     "src": "index.html 8461 buildRoute, 8473"
     },
     {
      "id": "B1-04",
@@ -2634,7 +2634,7 @@ window.UX={
      "cap": [
       "정차 중 글"
      ],
-     "src": "index.html 6202 depart, 6220 arrive, 6236",
+     "src": "index.html 6333 depart, 6351 arrive, 6367",
      "odd": "탄 역에 서 있는 처음 3초쯤은 전광판이 비어 있음"
     },
     {
@@ -2696,7 +2696,7 @@ window.UX={
      "cap": [
       "체력 44, 피로 26, 민폐 19"
      ],
-     "src": "index.html 8390 hud, 5583 STA"
+     "src": "index.html 8521 hud, 5714 STA"
     },
     {
      "id": "B1-06",
@@ -2726,7 +2726,7 @@ window.UX={
      "cap": [
       "35P와 초록 막대"
      ],
-     "src": "index.html 3793 plnHudGoal"
+     "src": "index.html 3800 plnHudGoal"
     },
     {
      "id": "B1-07",
@@ -2767,7 +2767,7 @@ window.UX={
      "cap": [
       "9번 칸, 늦을 수 있는 날"
      ],
-     "src": "index.html 6139 carHud, 6150"
+     "src": "index.html 6270 carHud, 6281"
     },
     {
      "id": "B1-08",
@@ -2846,7 +2846,7 @@ window.UX={
       "지키는 중, 깨짐, 남은 정거장",
       "위험할 때 노란 줄과 혼잣말"
      ],
-     "src": "index.html 3717 plnRow, 3750 plnWarnTick, 3754 plnHud"
+     "src": "index.html 3724 plnRow, 3757 plnWarnTick, 3761 plnHud"
     },
     {
      "id": "B1-09",
@@ -2879,7 +2879,7 @@ window.UX={
      "cap": [
       "접힌 계획표"
      ],
-     "src": "index.html 3754 plnHud"
+     "src": "index.html 3761 plnHud"
     },
     {
      "id": "B1-30",
@@ -2938,7 +2938,7 @@ window.UX={
       "감기 날, 펼친 계획표의 맨 위",
       "접었을 때"
      ],
-     "src": "index.html 3459 myPlanLine, 8419 hud"
+     "src": "index.html 3466 myPlanLine, 8550 hud"
     },
     {
      "id": "B1-10",
@@ -3026,7 +3026,7 @@ window.UX={
      "cap": [
       "왼손 서류 가방, 오른손 휴대용 손잡이"
      ],
-     "src": "index.html 7448 handsNow, 7442 HAND_IC"
+     "src": "index.html 7579 handsNow, 7573 HAND_IC"
     },
     {
      "id": "B1-12",
@@ -3100,7 +3100,7 @@ window.UX={
       "커피 28초, 가방 앞으로",
       "Q 쓸 수 있음"
      ],
-     "src": "index.html 8405 hud skillbar"
+     "src": "index.html 8536 hud skillbar"
     },
     {
      "id": "B1-13",
@@ -3137,7 +3137,7 @@ window.UX={
      "cap": [
       "앉은 직후: 끝이 착석 중"
      ],
-     "src": "index.html 886 #bottom, 8418 hud",
+     "src": "index.html 886 #bottom, 8549 hud",
      "odd": "앉아 있어도 쓸 수 없는 \"이동\" \"자리 찜\" \"손잡이\" 안내가 그대로 보임"
     },
     {
@@ -3186,7 +3186,7 @@ window.UX={
      "cap": [
       "흘끗 볼 때 흰 테두리와 고리"
      ],
-     "src": "game3d.js 548 focusOutline, 1352",
+     "src": "game3d.js 548 focusOutline, 1353",
      "odd": "어깨 너머 시점에서 내 몸 뒤에 가린 승객이 잡히면, 내 뒤통수 위에 그 승객 모양의 회색 덩어리가 겹쳐 보임 (B2-01, B1-18 그림에서도 보임)"
     },
     {
@@ -3251,7 +3251,7 @@ window.UX={
      "cap": [
       "내리는 사람에게 길 터 주기 안내"
      ],
-     "src": "index.html 7636 prompt",
+     "src": "index.html 7767 prompt",
      "odd": "안내 글이 전광판 오른쪽 위에 겹쳐 \"내리실 문은 오른쪽입니다\"를 가림"
     },
     {
@@ -3289,7 +3289,7 @@ window.UX={
      "cap": [
       "급정거 예고와 초록 바닥"
      ],
-     "src": "index.html 8354 banner, 7471",
+     "src": "index.html 8485 banner, 7602",
      "odd": "예고 상자가 전광판 줄 아래쪽에 걸쳐 뜸"
     },
     {
@@ -3326,7 +3326,7 @@ window.UX={
      "cap": [
       "계획대로! 도장"
      ],
-     "src": "index.html 8358 stamp, 8365 toast, 131 #toasts",
+     "src": "index.html 8489 stamp, 8496 toast, 131 #toasts",
      "odd": "떠오르는 초록 글은 옅어지면서 승객 머리와 겹쳐 읽기 어려움 (B3-03, B3-06, B3-14 그림)"
     },
     {
@@ -3381,7 +3381,7 @@ window.UX={
       "비 오는 날 탄 순간",
       "타고 가다 급정거"
      ],
-     "src": "index.html 5536 mixItems, 5551 mixLine, 5555 mixTop, 5382 MIX",
+     "src": "index.html 5667 mixItems, 5682 mixLine, 5686 mixTop, 5513 MIX",
      "odd": "비 오는 날은 \"오늘: ☂ 비 · 비: 환승역에서 갈아타는 사람이 많음\"으로 비가 두 번 적힘"
     },
     {
@@ -3432,7 +3432,7 @@ window.UX={
      "cap": [
       "어깨 너머"
      ],
-     "src": "game3d.js 1263 카메라, index.html 9468"
+     "src": "game3d.js 1264 카메라, index.html 9601"
     },
     {
      "id": "B1-20",
@@ -3466,7 +3466,7 @@ window.UX={
      "cap": [
       "1인칭"
      ],
-     "src": "index.html 9468 KeyV"
+     "src": "index.html 9601 KeyV"
     },
     {
      "id": "B1-21",
@@ -3516,7 +3516,7 @@ window.UX={
      "cap": [
       "당겨진 화면과 카드"
      ],
-     "src": "index.html 7827 ctlStare, 8438 카드, game3d.js 1273"
+     "src": "index.html 7958 ctlStare, 8569 카드, game3d.js 1274"
     },
     {
      "id": "B1-22",
@@ -3590,7 +3590,7 @@ window.UX={
       "dev: 관찰력 1단계 카드",
       "본편: 보기만 해도 뜨는 카드"
      ],
-     "src": "index.html 8438 hud 카드"
+     "src": "index.html 8569 hud 카드"
     },
     {
      "id": "B1-23",
@@ -3654,7 +3654,7 @@ window.UX={
       "엿보는 중",
       "다 본 뒤"
      ],
-     "src": "index.html 7832 ctlStare, 8446",
+     "src": "index.html 7963 ctlStare, 8577",
      "odd": "보통 승객은 1.5초면 눈이 마주쳐 2초를 못 채움. 성향이 무던한 승객만 들키지 않고 볼 수 있음",
      "tm": "at"
     },
@@ -3697,7 +3697,7 @@ window.UX={
       "외근 낯선 구간",
       "옮긴 칸 5초 안"
      ],
-     "src": "index.html 8451 hud 카드, 6088 carBuild"
+     "src": "index.html 8582 hud 카드, 6219 carBuild"
     },
     {
      "id": "B1-25",
@@ -3741,7 +3741,7 @@ window.UX={
      "cap": [
       "\"잠시만요, 내려요\""
      ],
-     "src": "index.html 7415 say, game3d.js 1374"
+     "src": "index.html 7546 say, game3d.js 1375"
     },
     {
      "id": "B1-26",
@@ -3813,7 +3813,7 @@ window.UX={
       "1단계 몸짓들",
       "2단계 일어설 자세"
      ],
-     "src": "index.html 6554 hint, 7490, 5405 MIX_FAKE, game3d.js 927 standCue",
+     "src": "index.html 6685 hint, 7621, 5536 MIX_FAKE, game3d.js 927 standCue",
      "odd": "\"(졸다가 내릴 역을 지나쳤나 보다)\"는 다른 승객 이야기인데 내 머리 위에 주어 없이 떠서, 내가 지나친 것처럼 읽힘",
      "tm": "len"
     },
@@ -3894,7 +3894,7 @@ window.UX={
       "찜 표시",
       "빈자리 E"
      ],
-     "src": "game3d.js 1359 overlay"
+     "src": "game3d.js 1360 overlay"
     },
     {
      "id": "B1-29",
@@ -3942,7 +3942,7 @@ window.UX={
      "cap": [
       "\"사당이다. 문 앞은 위험해.\""
      ],
-     "src": "index.html 7415 say, 1549 COMBO_SAY, 5623 staLine"
+     "src": "index.html 7546 say, 1549 COMBO_SAY, 5754 staLine"
     }
    ]
   },
@@ -4008,7 +4008,7 @@ window.UX={
      "cap": [
       "2번 문으로 막 탄 순간"
      ],
-     "src": "index.html 5895 startLeg, 7504",
+     "src": "index.html 6026 startLeg, 7635",
      "odd": "그림처럼 맞은편 승객이 가운데 점에 잡히면 내 뒤통수에 회색 덩어리가 겹쳐 보임 (B1-14와 같은 문제)",
      "tm": "at"
     },
@@ -4082,7 +4082,7 @@ window.UX={
      "cap": [
       "피로 알림과 dev 안내"
      ],
-     "src": "index.html 5985 startLeg",
+     "src": "index.html 6116 startLeg",
      "odd": "맨 위 빨간 알림(피로, 회식)의 글자가 바탕과 비슷한 빨강이라 읽히지 않음"
     },
     {
@@ -4159,7 +4159,7 @@ window.UX={
      "cap": [
       "출발 예고"
      ],
-     "src": "index.html 6180 depart",
+     "src": "index.html 6311 depart",
      "tm": "at"
     },
     {
@@ -4222,7 +4222,7 @@ window.UX={
      "cap": [
       "달리는 중"
      ],
-     "src": "index.html 6180 depart, 9043 announceNext, 7497",
+     "src": "index.html 6311 depart, 9174 announceNext, 7628",
      "tm": "at"
     },
     {
@@ -4291,7 +4291,7 @@ window.UX={
      "cap": [
       "손잡이로 버티는 순간"
      ],
-     "src": "index.html 7468 update, 6199",
+     "src": "index.html 7599 update, 6330",
      "tm": "at"
     },
     {
@@ -4363,7 +4363,7 @@ window.UX={
       "dev: 1인칭",
       "본편"
      ],
-     "src": "index.html 7478, 5610 staHit, game3d.js staDraw",
+     "src": "index.html 7609, 5741 staHit, game3d.js staDraw",
      "tm": "at"
     },
     {
@@ -4417,7 +4417,7 @@ window.UX={
       "퍽!",
       "우르르"
      ],
-     "src": "index.html 5589 STA, 5610 staHit, 5620 staDrag"
+     "src": "index.html 5720 STA, 5741 staHit, 5751 staDrag"
     },
     {
      "id": "B2-08",
@@ -4470,7 +4470,7 @@ window.UX={
      "cap": [
       "곧 정차합니다"
      ],
-     "src": "index.html 6201, game3d.js 415 wNewRun",
+     "src": "index.html 6332, game3d.js 415 wNewRun",
      "tm": "at"
     },
     {
@@ -4548,7 +4548,7 @@ window.UX={
       "내리는 중",
       "타는 중"
      ],
-     "src": "index.html 6210 arrive, 7551 승객",
+     "src": "index.html 6341 arrive, 7682 승객",
      "tm": "at"
     },
     {
@@ -4622,7 +4622,7 @@ window.UX={
       "비켜 달라는 승객",
       "몸을 돌려 길을 튼 모습"
      ],
-     "src": "index.html 7556 leaving, 6588 turnBody",
+     "src": "index.html 7687 leaving, 6719 turnBody",
      "tm": "at"
     },
     {
@@ -4699,7 +4699,7 @@ window.UX={
       "사당에서 떠밀리는 중",
       "기둥을 잡고 버팀"
      ],
-     "src": "index.html 7705 update"
+     "src": "index.html 7836 update"
     },
     {
      "id": "B2-12",
@@ -4780,7 +4780,7 @@ window.UX={
       "새로 타는 승객",
       "도착 전 알림과 혼잣말"
      ],
-     "src": "index.html 1554 XG, 7497, 6210 arrive",
+     "src": "index.html 1554 XG, 7628, 6341 arrive",
      "tm": "at"
     },
     {
@@ -4948,7 +4948,7 @@ window.UX={
       "문이 등 뒤에 있을 때",
       "역에 닿아 문이 열린 뒤"
      ],
-     "src": "index.html 3268 stopTick, 3264 stopDoorMark, game3d.js 1501",
+     "src": "index.html 3275 stopTick, 3271 stopDoorMark, game3d.js 1502",
      "tm": "ord"
     },
     {
@@ -5009,7 +5009,7 @@ window.UX={
      "cap": [
       "사당에서 장을 본 뒤"
      ],
-     "src": "index.html 3273 stopOff, 3285 stopBuild"
+     "src": "index.html 3280 stopOff, 3292 stopBuild"
     },
     {
      "id": "B2-33",
@@ -5060,7 +5060,7 @@ window.UX={
       "다시 탄 직후의 알림과 손 칸",
       "왼손에 든 장바구니"
      ],
-     "src": "index.html 3313 stopBoard, game3d.js 988"
+     "src": "index.html 3320 stopBoard, game3d.js 989"
     },
     {
      "id": "B2-34",
@@ -5103,7 +5103,7 @@ window.UX={
      "cap": [
       "사당에서 문이 닫힌 뒤"
      ],
-     "src": "index.html 6183 depart"
+     "src": "index.html 6314 depart"
     },
     {
      "id": "B2-15",
@@ -5153,7 +5153,7 @@ window.UX={
      "cap": [
       "옮겨 탈 문 고르기"
      ],
-     "src": "index.html 1642 jumpBoard, 9469 KeyB",
+     "src": "index.html 1642 jumpBoard, 9602 KeyB",
      "odd": "창을 취소하는 단추가 없음. 잘못 눌러도 문 하나를 골라야 함"
     },
     {
@@ -5212,7 +5212,7 @@ window.UX={
       "통로까지 찬 칸",
       "물결에 끌리는 순간"
      ],
-     "src": "index.html 2917 CRUSH, 7720"
+     "src": "index.html 2917 CRUSH, 7851"
     },
     {
      "id": "B2-17",
@@ -5236,7 +5236,7 @@ window.UX={
      "cap": [
       "한산한 칸"
      ],
-     "src": "index.html 8676 MODS"
+     "src": "index.html 8807 MODS"
     },
     {
      "id": "B2-18",
@@ -5272,7 +5272,7 @@ window.UX={
      "cap": [
       "비 오는 날 칸 안"
      ],
-     "src": "index.html 8676 MODS, 7419 bump, 7478"
+     "src": "index.html 8807 MODS, 7550 bump, 7609"
     },
     {
      "id": "B2-19",
@@ -5296,7 +5296,7 @@ window.UX={
      "cap": [
       "오늘: 지연"
      ],
-     "src": "index.html 8676 MODS"
+     "src": "index.html 8807 MODS"
     },
     {
      "id": "B2-20",
@@ -5327,7 +5327,7 @@ window.UX={
      "cap": [
       "탈 때의 오늘 한 줄"
      ],
-     "src": "index.html 6234 arrive"
+     "src": "index.html 6365 arrive"
     },
     {
      "id": "B2-35",
@@ -5338,7 +5338,7 @@ window.UX={
      "see": [
       "탄 직후 알림 네 줄: 왼손에 자료 봉투, 몇 번까지 부딪혀도 되는지, 결과, 앉으면 무릎 위",
       "처음 겪는 날은 혼잣말 \"(오늘 발표 자료다. 구겨지면 안 된다)\"",
-      "왼손에 누런 서류 봉투. 부딪힐 때마다 구겨진 자국이 늘고 여섯 번이면 모두 구겨짐",
+      "왼손에 누런 서류 봉투. 두 번 부딪힐 때마다 한 단계씩 구겨지고 열두 번이면 다 구겨짐",
       "왼손 칸에 \"자료\", 계획표 맨 위에 오늘의 줄 (B1-30)"
      ],
      "cases": [
@@ -5372,14 +5372,15 @@ window.UX={
      "diff": "본편에는 없음",
      "img": [
       "B2-35.webp",
-      "B2-35b.webp"
+      "B2-35b.webp",
+      "B2-35c.webp"
      ],
      "cap": [
       "탄 직후. 왼손에 자료 봉투",
-      "열두 번 부딪힌 뒤. 줄이 \"구겨진 자료\"로"
+      "열두 번 부딪힌 뒤. 줄이 \"구겨진 자료\"로",
+      "여덟 번 부딪힌 뒤"
      ],
-     "src": "index.html 3401 myLegStart, 3408 myLegToast, game3d.js 996",
-     "odd": "봉투 그림은 여섯 번이면 다 구겨지는데 결과는 12번부터 나빠져, 6~11번 사이에는 그림과 결과가 어긋남"
+     "src": "index.html 3408 myLegStart, 3415 myLegToast, game3d.js 997"
     },
     {
      "id": "B2-36",
@@ -5447,7 +5448,7 @@ window.UX={
       "손잡이를 잡으려 했을 때의 빨간 알림"
      ],
      "odd": "상자를 몸 앞에 들어 뒤에서 보는 시점에서는 거의 보이지 않음. 빨간 알림의 글자가 바탕에 묻혀 읽히지 않음",
-     "src": "index.html 3411 myLegToast, 7437 handRule, 7477 급정거, game3d.js 996"
+     "src": "index.html 3418 myLegToast, 7568 handRule, 7608 급정거, game3d.js 997"
     },
     {
      "id": "B2-37",
@@ -5523,7 +5524,7 @@ window.UX={
       "예고 칸",
       "못 참고 기침한 순간. 곁 승객이 움찔"
      ],
-     "src": "index.html 3423 myColdTick, 3429 myCough, 3434 myCoughHud",
+     "src": "index.html 3430 myColdTick, 3436 myCough, 3441 myCoughHud",
      "tm": "at"
     },
     {
@@ -5549,7 +5550,7 @@ window.UX={
      "cap": [
       "건너기 시작할 때 알림"
      ],
-     "src": "index.html 6198 depart"
+     "src": "index.html 6329 depart"
     },
     {
      "id": "B2-22",
@@ -5573,7 +5574,7 @@ window.UX={
       ],
       [
        "문 앞을 막은 승객 (dev)",
-       "D2-27"
+       "D2-27, D2-32"
       ],
       [
        "눈을 붙이는 중",
@@ -5596,7 +5597,7 @@ window.UX={
      "cap": [
       "마지막 구간"
      ],
-     "src": "index.html 6208 depart, 9471 KeyX",
+     "src": "index.html 6339 depart, 9604 KeyX",
      "odd": "앉아 있으면 \"X 도착까지 건너뛰기\" 안내가 그대로 보이지만, 마지막 구간에서는 X를 눌러도 아무 일이 없음 (코드로 확인)"
     },
     {
@@ -5638,6 +5639,10 @@ window.UX={
       [
        "눈을 붙인 채 닿음",
        "음악 없음 (C2-12)"
+      ],
+      [
+       "틈새 자세를 하는 중 (dev)",
+       "놀이가 끝날 때까지 정산 창이 기다림 (D2-32)"
       ]
      ],
      "next": [
@@ -5654,7 +5659,7 @@ window.UX={
       "도착한 순간",
       "정산 창으로 넘어감"
      ],
-     "src": "index.html 6219 arrive, 9019 playArriveMusic, 6389 endLeg",
+     "src": "index.html 6350 arrive, 9150 playArriveMusic, 6520 endLeg",
      "odd": "정산 창이 열린 뒤에도 통근 알림(\"계획 실패…\" \"계획 달성…\")이 창 위에 남아 일기 칸을 가림",
      "tm": "at"
     },
@@ -5691,6 +5696,10 @@ window.UX={
       [
        "일어나지 않아도",
        "내린 것으로 침"
+      ],
+      [
+       "틈새 자세를 하는 중 (dev)",
+       "놀이가 끝날 때까지 정산 창이 기다림 (D2-32)"
       ]
      ],
      "next": [
@@ -5709,7 +5718,7 @@ window.UX={
      "cap": [
       "+10 앉아서 도착"
      ],
-     "src": "index.html 6217 arrive",
+     "src": "index.html 6348 arrive",
      "odd": "닿은 뒤에도 \"빨리 감기 · … 도착까지 건너뛰기\" 안내가 그대로 떠 있음",
      "tm": "at"
     },
@@ -5845,7 +5854,7 @@ window.UX={
      "cap": [
       "외근 구간의 카드"
      ],
-     "src": "index.html 5996 startLeg"
+     "src": "index.html 6127 startLeg"
     },
     {
      "id": "B2-27",
@@ -5885,7 +5894,7 @@ window.UX={
       "낮에 현지 퇴근",
       "접대 뒤 밤"
      ],
-     "src": "index.html 1899 dayDep, 5996"
+     "src": "index.html 1899 dayDep, 6127"
     },
     {
      "id": "B2-28",
@@ -5928,7 +5937,7 @@ window.UX={
      "cap": [
       "건대입구 저녁 약속"
      ],
-     "src": "index.html 1896 dayLabel, 5985 startLeg"
+     "src": "index.html 1896 dayLabel, 6116 startLeg"
     },
     {
      "id": "B2-29",
@@ -5976,7 +5985,7 @@ window.UX={
      "cap": [
       "회식 뒤 사당에서 출발"
      ],
-     "src": "index.html 1904 dayPmT, 7662"
+     "src": "index.html 1904 dayPmT, 7793"
     },
     {
      "id": "B2-30",
@@ -6013,7 +6022,7 @@ window.UX={
       ]
      ],
      "noimg": "화면이 다른 구역(C2-12, D2-27)의 것이라 그쪽 그림을 봄",
-     "src": "index.html 6213 napArrive, 6219 arrive"
+     "src": "index.html 6344 napArrive, 6350 arrive"
     }
    ]
   },
@@ -6097,7 +6106,7 @@ window.UX={
      "cap": [
       "통로를 걷는 중"
      ],
-     "src": "index.html 7650 update"
+     "src": "index.html 7781 update"
     },
     {
      "id": "B3-02",
@@ -6163,7 +6172,7 @@ window.UX={
      "cap": [
       "탁, 죄송합니다!"
      ],
-     "src": "index.html 7417 bump"
+     "src": "index.html 7548 bump"
     },
     {
      "id": "B3-03",
@@ -6223,7 +6232,7 @@ window.UX={
       "밀 때 승객 반응",
       "비집고 들어간 뒤"
      ],
-     "src": "index.html 7692, 7408 shove",
+     "src": "index.html 7823, 7539 shove",
      "tm": "at"
     },
     {
@@ -6259,7 +6268,7 @@ window.UX={
      "cap": [
       "퍽! 비켜요"
      ],
-     "src": "index.html 7681, 5874"
+     "src": "index.html 7812, 6005"
     },
     {
      "id": "B3-05",
@@ -6298,7 +6307,7 @@ window.UX={
      "cap": [
       "잠긴 Q 칸"
      ],
-     "src": "index.html 7382 excuse, 3089 EXC"
+     "src": "index.html 7513 excuse, 3096 EXC"
     },
     {
      "id": "B3-06",
@@ -6357,6 +6366,10 @@ window.UX={
       [
        "만원인 날",
        "4초마다 (B2-16)"
+      ],
+      [
+       "틈새 자세를 하는 중 (dev)",
+       "Q가 안 먹음 (D2-32)"
       ]
      ],
      "next": [
@@ -6372,7 +6385,7 @@ window.UX={
      "cap": [
       "비켜 주는 순간"
      ],
-     "src": "index.html 7382 excuse, 7407 EXCUSE",
+     "src": "index.html 7513 excuse, 7538 EXCUSE",
      "odd": "떠오르는 초록 글이 승객 머리와 겹쳐 읽기 어려움",
      "tm": "at"
     },
@@ -6410,7 +6423,7 @@ window.UX={
      "cap": [
       "8초 남음"
      ],
-     "src": "index.html 8405 hud"
+     "src": "index.html 8536 hud"
     },
     {
      "id": "B3-08",
@@ -6447,7 +6460,7 @@ window.UX={
      "cap": [
       "노란 테두리"
      ],
-     "src": "index.html 3138 excGuideTick"
+     "src": "index.html 3145 excGuideTick"
     },
     {
      "id": "B3-09",
@@ -6515,7 +6528,7 @@ window.UX={
      "cap": [
       "안내 창"
      ],
-     "src": "index.html 3142 excBlkSense, 3156 excBlkUI",
+     "src": "index.html 3149 excBlkSense, 3163 excBlkUI",
      "tm": "at"
     },
     {
@@ -6575,7 +6588,7 @@ window.UX={
      "cap": [
       "고리를 잡고 초록 바닥이 보임"
      ],
-     "src": "index.html 7641 update, 2845 nearHandle"
+     "src": "index.html 7772 update, 2845 nearHandle"
     },
     {
      "id": "B3-11",
@@ -6603,7 +6616,7 @@ window.UX={
      "cap": [
       "잡을 것이 없는 통로"
      ],
-     "src": "index.html 7646"
+     "src": "index.html 7777"
     },
     {
      "id": "B3-12",
@@ -6654,7 +6667,7 @@ window.UX={
       "손잡이를 놓침",
       "통로에서 휴대용 손잡이"
      ],
-     "src": "index.html 7431 handRule",
+     "src": "index.html 7562 handRule",
      "odd": "빨간 알림 글자가 바탕에 묻혀 읽히지 않음"
     },
     {
@@ -6703,7 +6716,7 @@ window.UX={
      "cap": [
       "좁아진 시야"
      ],
-     "src": "index.html 9460 KeyR, game3d.js 1284",
+     "src": "index.html 9593 KeyR, game3d.js 1285",
      "odd": "위쪽 안내가 전광판 오른쪽을 덮음"
     },
     {
@@ -6794,7 +6807,7 @@ window.UX={
       "알아챈 순간 (노랑)",
       "눈이 마주침 (빨강)"
      ],
-     "src": "index.html 7827 ctlStare",
+     "src": "index.html 7958 ctlStare",
      "tm": "at"
     },
     {
@@ -6831,7 +6844,7 @@ window.UX={
      "cap": [
       "…뭘 보세요?"
      ],
-     "src": "index.html 7838"
+     "src": "index.html 7969"
     },
     {
      "id": "B3-16",
@@ -6871,7 +6884,7 @@ window.UX={
      "cap": [
       "쯧"
      ],
-     "src": "index.html 5666 staNuis"
+     "src": "index.html 5797 staNuis"
     },
     {
      "id": "B3-17",
@@ -6906,7 +6919,7 @@ window.UX={
      "cap": [
       "양옆의 눈과 혼잣말"
      ],
-     "src": "index.html 5675, game3d.js 1361"
+     "src": "index.html 5806, game3d.js 1362"
     },
     {
      "id": "B3-18",
@@ -6964,7 +6977,7 @@ window.UX={
      "cap": [
       "마신 직후"
      ],
-     "src": "index.html 9473 KeyC",
+     "src": "index.html 9606 KeyC",
      "tm": "at"
     },
     {
@@ -7009,7 +7022,7 @@ window.UX={
      "cap": [
       "앞으로 멘 뒤"
      ],
-     "src": "index.html 9472 KeyT"
+     "src": "index.html 9605 KeyT"
     },
     {
      "id": "B3-20",
@@ -7047,7 +7060,7 @@ window.UX={
      "cap": [
       "문 옆에 붙어 선 모습 (체력 22)"
      ],
-     "src": "index.html 7721, 5633",
+     "src": "index.html 7852, 5764",
      "odd": "기대고 있는지 화면에서 알 수 없음. 자세도, 게이지 옆 표시도 바뀌지 않음"
     },
     {
@@ -7099,7 +7112,7 @@ window.UX={
       "문 바로 앞, 처음 안내",
       "조금 떨어져 창 너머를 봄"
      ],
-     "src": "index.html 6133 carPromptTxt, 6148 TIP_TXT, game3d.js 96"
+     "src": "index.html 6264 carPromptTxt, 6279 TIP_TXT, game3d.js 96"
     },
     {
      "id": "B3-22",
@@ -7162,7 +7175,7 @@ window.UX={
      "cap": [
       "연결 통로"
      ],
-     "src": "index.html 6074 carGo, 6115 carTick",
+     "src": "index.html 6205 carGo, 6246 carTick",
      "tm": "at"
     },
     {
@@ -7227,7 +7240,7 @@ window.UX={
       "밝아지는 순간",
       "알림까지 뜬 뒤"
      ],
-     "src": "index.html 6083 carBuild, 6123",
+     "src": "index.html 6214 carBuild, 6254",
      "odd": "dev에서 처음 보는 물건의 혼잣말이 큰 글 \"5번 칸\" 뒤에 겹쳐 뭉개져 보임",
      "tm": "at"
     },
@@ -7259,7 +7272,7 @@ window.UX={
       "승무원실",
       "두 번 다 옮긴 뒤"
      ],
-     "src": "index.html 6064 carCanGo, 6133"
+     "src": "index.html 6195 carCanGo, 6264"
     },
     {
      "id": "B3-25",
@@ -7299,7 +7312,7 @@ window.UX={
      "cap": [
       "옆 칸에서 들어온 승객"
      ],
-     "src": "index.html 6155 carNpc"
+     "src": "index.html 6286 carNpc"
     },
     {
      "id": "B3-26",
@@ -7463,7 +7476,7 @@ window.UX={
      "cap": [
       "스쳐 가는 열차"
      ],
-     "src": "game3d.js 425 wPass, 428 wDwellOpp, index.html 9129 sfxPass"
+     "src": "game3d.js 425 wPass, 428 wDwellOpp, index.html 9260 sfxPass"
     },
     {
      "id": "B3-30",
@@ -7570,7 +7583,7 @@ window.UX={
      "cap": [
       "비어 있는 창"
      ],
-     "src": "game3d.js 150, 437 outSync, index.html 8984"
+     "src": "game3d.js 150, 437 outSync, index.html 9115"
     },
     {
      "id": "B3-33",
@@ -7642,7 +7655,7 @@ window.UX={
      "cap": [
       "안내방송: 끔"
      ],
-     "src": "index.html 9474 KeyM"
+     "src": "index.html 9607 KeyM"
     }
    ]
   },
@@ -7716,7 +7729,7 @@ window.UX={
      "cap": [
       "찜한 승객 머리 위의 노란 동그라미와 아래 줄의 찜 1 / 1"
      ],
-     "src": "index.html 7370 togglePlan, 8410 planslots, 8448 카드 안내, game3d.js 1221"
+     "src": "index.html 7501 togglePlan, 8541 planslots, 8579 카드 안내, game3d.js 1222"
     },
     {
      "id": "C1-02",
@@ -7770,7 +7783,7 @@ window.UX={
       ]
      ],
      "noimg": "따로 뜨는 화면 없이 표시가 사라지거나 알림 한 줄만 뜸",
-     "src": "index.html 7370~7381 togglePlan"
+     "src": "index.html 7501~7512 togglePlan"
     },
     {
      "id": "C1-03",
@@ -7821,7 +7834,7 @@ window.UX={
      "cap": [
       "다음 역에서 내리려고 일어설 자세를 잡은 승객 (머리 위 \"찜\")"
      ],
-     "src": "index.html 6554 hint, 7378, 6630 npcSit"
+     "src": "index.html 6685 hint, 7509, 6761 npcSit"
     },
     {
      "id": "C1-04",
@@ -7871,7 +7884,7 @@ window.UX={
      "cap": [
       "뺏긴 순간의 빨간 알림, 작은 체력 막대, 붕괴 ●○○"
      ],
-     "src": "index.html 6764 planStolen, 6630 npcSit",
+     "src": "index.html 6895 planStolen, 6761 npcSit",
      "odd": "빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (본편도 같음. 알림에 쓰는 흰 글자를 다른 화면용 글자색이 덮어씀)"
     },
     {
@@ -7938,7 +7951,7 @@ window.UX={
      "cap": [
       "위쪽 안내와 \"내릴게요!\""
      ],
-     "src": "index.html 6576 standUp, 7636 위 안내",
+     "src": "index.html 6707 standUp, 7767 위 안내",
      "tm": "len"
     },
     {
@@ -7971,7 +7984,7 @@ window.UX={
      "cap": [
       "\"아직 내리는 중이에요\"와 오른 민폐"
      ],
-     "src": "index.html 7329~7332 trySit"
+     "src": "index.html 7460~7463 trySit"
     },
     {
      "id": "C1-07",
@@ -8023,7 +8036,7 @@ window.UX={
      "cap": [
       "빈자리 위의 초록 E"
      ],
-     "src": "game3d.js 1382~1385, index.html 7271 sitRange·canReach, 7294 meChal"
+     "src": "game3d.js 1383~1386, index.html 7402 sitRange·canReach, 7425 meChal"
     },
     {
      "id": "C1-08",
@@ -8087,7 +8100,7 @@ window.UX={
      "cap": [
       "앉은 직후. 초록 알림과 할 일 띠"
      ],
-     "src": "index.html 7310~7369 trySit"
+     "src": "index.html 7441~7500 trySit"
     },
     {
      "id": "C1-09",
@@ -8128,7 +8141,7 @@ window.UX={
      "cap": [
       "내려앉는 도중 (왼쪽에 내 뒷모습이 남아 있음)"
      ],
-     "src": "index.html 7347~7348, 7779, game3d.js 601~737",
+     "src": "index.html 7478~7479, 7910, game3d.js 601~737",
      "tm": "len"
     },
     {
@@ -8183,7 +8196,7 @@ window.UX={
      "cap": [
       "왼쪽 위의 빨간 도장"
      ],
-     "src": "index.html 7359~7367 trySit, #stamp",
+     "src": "index.html 7490~7498 trySit, #stamp",
      "tm": "len"
     },
     {
@@ -8243,7 +8256,7 @@ window.UX={
      "cap": [
       "좌석에서 떨어져 E를 누른 순간. 아무 안내도 뜨지 않음"
      ],
-     "src": "index.html 7329~7337 trySit, 9445 E키",
+     "src": "index.html 7460~7468 trySit, 9578 E키",
      "odd": "멀리서 E를 누르면 아무 반응이 없음. \"앞줄로 가야 앉을 수 있습니다.\"라는 안내가 코드에 있지만 자리를 직접 눌러 고를 때만 뜨는데, 3D 화면에는 그런 조작이 없어 볼 수 없음"
     },
     {
@@ -8297,7 +8310,7 @@ window.UX={
       "임산부 배려석",
       "노약자석"
      ],
-     "src": "index.html 7356~7357",
+     "src": "index.html 7487~7488",
      "odd": "빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (본편도 같음. 알림에 쓰는 흰 글자를 다른 화면용 글자색이 덮어씀). 두 자리의 안내가 바로 그런 빨간 알림임"
     },
     {
@@ -8352,7 +8365,7 @@ window.UX={
       "앉은 직후. 위쪽 안내와 알림",
       "Q로 부탁했다가 무시당함"
      ],
-     "src": "index.html 7355, 7636, 2717 askRoom",
+     "src": "index.html 7486, 7767, 2717 askRoom",
      "odd": "빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (본편도 같음. 알림에 쓰는 흰 글자를 다른 화면용 글자색이 덮어씀) (\"못 들은 척합니다\")"
     },
     {
@@ -8396,7 +8409,7 @@ window.UX={
      "cap": [
       "강아지 이동장 옆자리에 앉은 직후"
      ],
-     "src": "index.html 7353~7354, 2723~2725 askRoom",
+     "src": "index.html 7484~7485, 2723~2725 askRoom",
      "odd": "위쪽 안내가 \"60% 성공, 실패하면 민폐 +5\"라고 하지만 이동장 승객은 실제로 80% 성공이고 실패해도 민폐가 오르지 않음"
     },
     {
@@ -8432,7 +8445,7 @@ window.UX={
      "cap": [
       "가운데 하늘색 셔츠 승객이 정장 승객의 자리를 노려 그 앞으로 다가서고 몸을 돌림. 머리 위 표시는 없음"
      ],
-     "src": "index.html 6630~6763, game3d.js 1078~1248"
+     "src": "index.html 6761~6894, game3d.js 1079~1249"
     },
     {
      "id": "C1-16",
@@ -8527,7 +8540,7 @@ window.UX={
       "카메라가 맞수를 잡은 순간. 아래 창에 누구와 다투는지와 S 물러서기",
       "눈이 마주친 순간. \"나\"와 \"맞수\" 얼굴 칸"
      ],
-     "src": "index.html 6803 soStart, 6810 soMaybe, 6823 soScan, 6830 soTick, game3d.js 613~656, 1662~1668",
+     "src": "index.html 6934 soStart, 6941 soMaybe, 6954 soScan, 6961 soTick, game3d.js 613~656, 1663~1669",
      "odd": "눈치 순간 동안에도 화면 가운데 놓인 승객을 쳐다본 것으로 쳐서, 뒤에 앉은 승객과 \"눈 마주침 · 민폐 +4\"나 \"…뭘 보세요?\"가 뜸 (여러 번 봄). 카메라가 저절로 돈 것이라 억울함",
      "keys": [
       [
@@ -8614,7 +8627,7 @@ window.UX={
      "cap": [
       "고르는 순간. 미리 보기 막대와 시간 막대"
      ],
-     "src": "index.html 6894 soUI, 6840",
+     "src": "index.html 7025 soUI, 6971",
      "diff": "dev에는 이 단계가 없음. 도입이 끝나면 바로 미니게임 (C1-31)",
      "tm": "raw"
     },
@@ -8683,7 +8696,7 @@ window.UX={
      "cap": [
       "타이밍 바의 이름이 뜬 순간"
      ],
-     "src": "index.html 5210 rvBegin, 5213 rvGo, game3d.js 1608",
+     "src": "index.html 5341 rvBegin, 5344 rvGo, game3d.js 1609",
      "tm": "len"
     },
     {
@@ -8772,7 +8785,7 @@ window.UX={
       "바늘이 초록을 지나는 중",
       "본편의 타이밍 바"
      ],
-     "src": "index.html 6779~6796, 6841~6843",
+     "src": "index.html 6910~6927, 6972~6974",
      "tm": "raw"
     },
     {
@@ -8856,7 +8869,7 @@ window.UX={
      "cap": [
       "내가 밀고 있는 중"
      ],
-     "src": "index.html 5222 rvTick, 5231 rvPush",
+     "src": "index.html 5353 rvTick, 5362 rvPush",
      "tm": "raw"
     },
     {
@@ -8944,7 +8957,7 @@ window.UX={
       "맞수가 움찔한 순간 (속임)",
       "\"지금!\" 신호"
      ],
-     "src": "index.html 5213 rvGo, 5233 rvFirst",
+     "src": "index.html 5344 rvGo, 5364 rvFirst",
      "tm": "at"
     },
     {
@@ -9000,7 +9013,7 @@ window.UX={
      "cap": [
       "이기고 앉은 직후. \"깔끔!\"은 할 일 띠 뒤에 가려 보이지 않음"
      ],
-     "src": "index.html 6867 soResolve",
+     "src": "index.html 6998 soResolve",
      "odd": "이기고 바로 앉으면 결과 글자가 같은 자리에 뜨는 \"앉아서 할 일\" 띠에 가려 보이지 않음 (걸어가 앉을 때만 잠깐 보임)",
      "tm": "len"
     },
@@ -9040,7 +9053,7 @@ window.UX={
       "보통 승객을 밀치고 앉음",
       "지친 승객을 밀치고 앉음 (민폐 +16)"
      ],
-     "src": "index.html 6868",
+     "src": "index.html 6999",
      "odd": "\"밀치고 앉았다\" 글자가 할 일 띠에 가려 보이지 않고, \"밀치고 앉음 · 민폐 +8\"과 \"+6 착석\"이 같은 자리에 겹쳐 떠 읽을 수 없음"
     },
     {
@@ -9073,7 +9086,7 @@ window.UX={
      "cap": [
       "맞수가 앉고 빨간 결과 글자"
      ],
-     "src": "index.html 6869"
+     "src": "index.html 7000"
     },
     {
      "id": "C1-22",
@@ -9104,7 +9117,7 @@ window.UX={
      "cap": [
       "맞수가 먼저 앉음"
      ],
-     "src": "index.html 6870"
+     "src": "index.html 7001"
     },
     {
      "id": "C1-23",
@@ -9150,7 +9163,7 @@ window.UX={
      "cap": [
       "물러선 뒤 맞수가 앉음"
      ],
-     "src": "index.html 6872~6873",
+     "src": "index.html 7003~7004",
      "diff": "본편은 도입이 끝난 뒤 고르는 4초 동안에만 받음 (C1-17)"
     },
     {
@@ -9181,7 +9194,7 @@ window.UX={
      "cap": [
       "시간이 지나 맞수가 앉음"
      ],
-     "src": "index.html 6874",
+     "src": "index.html 7005",
      "diff": "dev에는 고르는 단계가 없어 이 결과도 없음"
     },
     {
@@ -9214,7 +9227,7 @@ window.UX={
       ]
      ],
      "noimg": "결과 글자나 새 표시가 없어 보통 화면과 같음",
-     "src": "index.html 6833~6836, 6875"
+     "src": "index.html 6964~6967, 7006"
     },
     {
      "id": "C1-26",
@@ -9258,7 +9271,7 @@ window.UX={
      "cap": [
       "네 성격의 몸짓과 얼굴 칸을 한 장에 모음"
      ],
-     "src": "index.html 6635~6645 perApply, 6780~6791, game3d.js 1223~1243",
+     "src": "index.html 6766~6776 perApply, 6911~6922, game3d.js 1224~1244",
      "diff": "본편은 타이밍 바에만 걸림"
     },
     {
@@ -9327,7 +9340,7 @@ window.UX={
      "cap": [
       "이긴 뒤 자리로 걸어가는 중"
      ],
-     "src": "index.html 7296 soWalkTo",
+     "src": "index.html 7427 soWalkTo",
      "tm": "len"
     },
     {
@@ -9383,7 +9396,7 @@ window.UX={
       "옆자리가 비어 안내가 뜸",
       "옮겨 앉은 뒤"
      ],
-     "src": "index.html 6765 playerSlide, 9451"
+     "src": "index.html 6896 playerSlide, 9584"
     },
     {
      "id": "C1-30",
@@ -9435,7 +9448,7 @@ window.UX={
      "cap": [
       "일어선 직후"
      ],
-     "src": "index.html 7323~7327"
+     "src": "index.html 7454~7458"
     }
    ]
   },
@@ -9530,7 +9543,7 @@ window.UX={
      "cap": [
       "앉아서 둘러보는 중"
      ],
-     "src": "game3d.js 1417, index.html 7193 할 일 표시, 7636 위 안내",
+     "src": "game3d.js 1418, index.html 7324 할 일 표시, 7767 위 안내",
      "odd": "맨 아래 조작 줄이 서 있을 때 것 그대로임 (WASD 이동, F 자리 찜, 손잡이, R 휴대폰 보기). 앉아 있으면 F와 손잡이는 아무 일도 하지 않고, 앉아서 쓰는 1·2·3과 A/D는 나오지 않음"
     },
     {
@@ -9580,7 +9593,7 @@ window.UX={
      "cap": [
       "배속을 4배로 올린 순간"
      ],
-     "src": "index.html 2884~2886, 7464"
+     "src": "index.html 2884~2886, 7595"
     },
     {
      "id": "C2-03",
@@ -9632,7 +9645,7 @@ window.UX={
      "cap": [
       "건너뛰기를 켠 직후"
      ],
-     "src": "index.html 9465, 9510",
+     "src": "index.html 9598, 9643",
      "odd": "마지막 구간에서는 X가 듣지 않는데 아래 안내 글에는 \"X 도착까지 건너뛰기\"가 그대로 나옴"
     },
     {
@@ -9691,7 +9704,7 @@ window.UX={
       ],
       [
        "호통치는 어르신이 내 앞에 섰음 (dev)",
-       "띠가 안 뜨고, 자는 척이 끝난 뒤에 뜸"
+       "띠가 안 뜨고, 자는 척이나 콧방울 불기가 끝난 뒤에 뜸"
       ]
      ],
      "next": [
@@ -9716,7 +9729,7 @@ window.UX={
       "세 가지를 모두 고를 수 있음",
       "오늘 일을 끝내 휴대폰 보기가 흐림"
      ],
-     "src": "index.html 6943~6958 saPick, 7185 seUI"
+     "src": "index.html 7074~7089 saPick, 7316 seUI"
     },
     {
      "id": "C2-05",
@@ -9762,7 +9775,7 @@ window.UX={
      "cap": [
       "옆 승객의 휴대폰을 엿보는 중"
      ],
-     "src": "index.html 7231 nbPeekable, 7826 ctlStare, 8457 카드",
+     "src": "index.html 7362 nbPeekable, 7957 ctlStare, 8588 카드",
      "odd": "화면이 보이기까지 2초가 걸리는데, 엿보는 동안은 들키는 게이지가 두 배로 차서 보통 승객은 1.5초면 눈이 마주침. 무던한 승객이나 스킬·소품이 없으면 보기 전에 먼저 들킴 (찍을 때도 들켜 민폐가 20 넘게 오름)"
     },
     {
@@ -9817,7 +9830,7 @@ window.UX={
      "cap": [
       "메일 5개 가운데 2개를 끝냄"
      ],
-     "src": "index.html 7053~7073 working·workTxt, 8412 휴대폰 화면",
+     "src": "index.html 7184~7204 working·workTxt, 8543 휴대폰 화면",
      "odd": "작은 표시 \"앉아서 둘러보기 / 휴대폰 보기 / 눈 붙이기\"가 휴대폰 그림 위에 겹쳐 흐린 글자가 읽히지 않고, 배속 안내 글은 어둠과 휴대폰에 가려 보이지 않음"
     },
     {
@@ -9858,7 +9871,7 @@ window.UX={
      "cap": [
       "퇴근길에 일을 끝냄"
      ],
-     "src": "index.html 7066 workFinish"
+     "src": "index.html 7197 workFinish"
     },
     {
      "id": "C2-08",
@@ -9926,7 +9939,7 @@ window.UX={
      "cap": [
       "눈을 감은 직후. 붉은빛이 남아 있음"
      ],
-     "src": "index.html 6959 napStart, 7039 napFx",
+     "src": "index.html 7090 napStart, 7170 napFx",
      "tm": "len"
     },
     {
@@ -9988,7 +10001,7 @@ window.UX={
      "cap": [
       "얕은 잠에서 들린 끊긴 방송"
      ],
-     "src": "index.html 6965~6983 napLoop, 6998~7038",
+     "src": "index.html 7096~7114 napLoop, 7129~7169",
      "tm": "len"
     },
     {
@@ -10033,7 +10046,7 @@ window.UX={
      "cap": [
       "깊은 잠이라 늦게 떠지는 중"
      ],
-     "src": "index.html 6979 napWakeTry",
+     "src": "index.html 7110 napWakeTry",
      "tm": "at"
     },
     {
@@ -10099,7 +10112,7 @@ window.UX={
       "눈을 뜬 직후. 흐린 화면",
       "지금 어디인지 드러난 뒤"
      ],
-     "src": "index.html 6985 napReveal, 6993 napRevTick, 6998 napWake",
+     "src": "index.html 7116 napReveal, 7124 napRevTick, 7129 napWake",
      "tm": "len"
     },
     {
@@ -10165,7 +10178,7 @@ window.UX={
      "cap": [
       "지나친 뒤 드러난 노선도와 큰 글"
      ],
-     "src": "index.html 7201 napArrive",
+     "src": "index.html 7332 napArrive",
      "odd": "내릴 역을 지나쳤는데도 전광판에 \"신림역 도착. 수고하셨습니다.\"가 그대로 뜸. 빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (C1-04와 같은 문제)",
      "tm": "len"
     },
@@ -10268,7 +10281,7 @@ window.UX={
      "cap": [
       "띠의 모습 (화장하는 옆자리)"
      ],
-     "src": "index.html 7079~7123, 7185 seUI",
+     "src": "index.html 7210~7254, 7316 seUI",
      "diff": "본편은 첫 구간에 반드시 생기는 규칙이 없음",
      "tm": "raw"
     },
@@ -10316,7 +10329,7 @@ window.UX={
      "cap": [
       "휴대폰을 보는 중에 뜬 띠"
      ],
-     "src": "index.html 7167~7171 seResolve",
+     "src": "index.html 7298~7302 seResolve",
      "odd": "휴대폰을 보는 동안의 어둠이 그대로라, 고개를 돌려도 옆 승객이 거의 새까맣게 보여 누가 보는지 알아볼 수 없음"
     },
     {
@@ -10361,7 +10374,7 @@ window.UX={
       "영상 소리와 띠",
       "눈치를 줬지만 안 통함"
      ],
-     "src": "index.html 7172~7176"
+     "src": "index.html 7303~7307"
     },
     {
      "id": "C2-16",
@@ -10420,7 +10433,7 @@ window.UX={
       "말을 걸어 띠가 뜸",
       "이야기를 다 듣고 사탕을 받음"
      ],
-     "src": "index.html 7162~7166, 7129~7134"
+     "src": "index.html 7293~7297, 7260~7265"
     },
     {
      "id": "C2-17",
@@ -10462,7 +10475,7 @@ window.UX={
      "cap": [
       "덜컹해서 팔꿈치에 맞은 직후"
      ],
-     "src": "index.html 7215~7222 elbowJolt, 7177~7180"
+     "src": "index.html 7346~7353 elbowJolt, 7308~7311"
     },
     {
      "id": "C2-18",
@@ -10522,7 +10535,7 @@ window.UX={
      "cap": [
       "어깨에 기댄 순간의 띠와 위쪽 안내"
      ],
-     "src": "index.html 2753~2761, 2719 askRoom, 7208 leanEnd",
+     "src": "index.html 2753~2761, 2719 askRoom, 7339 leanEnd",
      "tm": "len"
     },
     {
@@ -10565,7 +10578,7 @@ window.UX={
      "cap": [
       "옆자리 어르신의 핀잔"
      ],
-     "src": "index.html 7136~7141, 7163~7165"
+     "src": "index.html 7267~7272, 7294~7296"
     },
     {
      "id": "C2-20",
@@ -10646,7 +10659,7 @@ window.UX={
      "cap": [
       "어르신이 바로 앞에 선 모습"
      ],
-     "src": "index.html 6236~6240, 7621~7633, 6919 고르기, game3d.js 1387~1393",
+     "src": "index.html 6367~6371, 7752~7764, 7050 고르기, game3d.js 1388~1394",
      "odd": "어르신이 바로 앞에 서면 머리 위 \"어르신 ▼\" 표시와 \"아이고, 다리야…\" 말풍선이 위쪽 정보 칸 뒤에 가려 보이지 않고, 화면 아래에 뜨는 대신 글도 띠에 가려짐. 등이나 옆모습을 보이고 서 있을 때도 있음",
      "tm": "raw"
     },
@@ -10701,7 +10714,7 @@ window.UX={
       "배지를 알아보기 전. 아무 안내 없음",
       "1초 바라본 뒤"
      ],
-     "src": "index.html 2630~2632, 7625~7628"
+     "src": "index.html 2630~2632, 7756~7759"
     },
     {
      "id": "C2-22",
@@ -10813,7 +10826,7 @@ window.UX={
       "비켜 선 직후. 오른쪽 승객이 끼어들려 함",
       "어르신이 앉고 받은 보상"
      ],
-     "src": "index.html 7313~7325 trySit, 6876 yieldGoTick, 6890 yieldSide",
+     "src": "index.html 7444~7456 trySit, 7007 yieldGoTick, 7021 yieldSide",
      "tm": "len"
     },
     {
@@ -10846,7 +10859,7 @@ window.UX={
      "cap": [
       "다른 승객이 앉아 버림"
      ],
-     "src": "index.html 6886~6888",
+     "src": "index.html 7017~7019",
      "odd": "빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (C1-04와 같은 문제)"
     },
     {
@@ -10905,7 +10918,7 @@ window.UX={
      "cap": [
       "자는 척하는 중"
      ],
-     "src": "index.html 7235 fakeSleep, 8414 화면 어둡기"
+     "src": "index.html 7366 fakeSleep, 8545 화면 어둡기"
     },
     {
      "id": "C2-26",
@@ -10936,7 +10949,7 @@ window.UX={
      "cap": [
       "들킨 직후. 가운데 글이 겹쳐 있음"
      ],
-     "src": "index.html 7239~7241",
+     "src": "index.html 7370~7372",
      "odd": "\"자는 척을 들킴 · 민폐 +20\" 글이 가운데 \"자는 척\" 글자와 같은 자리에 겹치고 어둡기까지 해서 읽기 어려움"
     },
     {
@@ -10983,7 +10996,7 @@ window.UX={
      "cap": [
       "어르신이 떠나는 순간"
      ],
-     "src": "index.html 7631",
+     "src": "index.html 7762",
      "odd": "빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (C1-04와 같은 문제)"
     },
     {
@@ -11031,7 +11044,7 @@ window.UX={
      "cap": [
       "교대역에 섬. +10 앉아서 도착"
      ],
-     "src": "index.html 6202~6240 arrive"
+     "src": "index.html 6333~6371 arrive"
     },
     {
      "id": "C2-29",
@@ -11082,7 +11095,7 @@ window.UX={
      "cap": [
       "내릴 역에 닿은 순간"
      ],
-     "src": "index.html 6180~6217 arrive, 1614 dpFinal",
+     "src": "index.html 6311~6348 arrive, 1614 dpFinal",
      "odd": "이미 도착했는데도 아래에 \"▶▶ ×3 빨리 감기 … X 도착까지 건너뛰기\" 글이 그대로 남아 있음",
      "tm": "len"
     }
@@ -11136,7 +11149,7 @@ window.UX={
      "cap": [
       "50 아래로 내려간 순간의 독백"
      ],
-     "src": "index.html 5562~5618"
+     "src": "index.html 5693~5749"
     },
     {
      "id": "C3-02",
@@ -11202,7 +11215,7 @@ window.UX={
      "cap": [
       "무릎을 짚은 모습과 붉은 가장자리"
      ],
-     "src": "index.html 5562~5658, game3d.js 몸짓"
+     "src": "index.html 5693~5789, game3d.js 몸짓"
     },
     {
      "id": "C3-03",
@@ -11242,7 +11255,7 @@ window.UX={
      "cap": [
       "색이 빠진 화면과 빨간 알림"
      ],
-     "src": "index.html 5562~5668"
+     "src": "index.html 5693~5799"
     },
     {
      "id": "C3-04",
@@ -11304,7 +11317,7 @@ window.UX={
      "cap": [
       "덜컹에 밀려 \"쿵!!\". 게이지의 하얀 자국과 작은 막대"
      ],
-     "src": "index.html 5562~5674, 7417 bump"
+     "src": "index.html 5693~5805, 7548 bump"
     },
     {
      "id": "C3-05",
@@ -11366,7 +11379,7 @@ window.UX={
       "주저앉고 \"괜찮으세요?\"",
       "어두워지는 화면"
      ],
-     "src": "index.html 5675 staDownStart, 5708 staDownTick",
+     "src": "index.html 5806 staDownStart, 5839 staDownTick",
      "odd": "주저앉는 동안에도 \"체력이 바닥납니다. 0이 되면 이번 주 통근이 끝납니다.\" 알림이 위에 남아 있음",
      "tm": "len"
     },
@@ -11428,7 +11441,7 @@ window.UX={
      "cap": [
       "탈락 화면의 원인 요약"
      ],
-     "src": "index.html 5723~5751 원인 요약"
+     "src": "index.html 5854~5882 원인 요약"
     },
     {
      "id": "C3-07",
@@ -11488,7 +11501,7 @@ window.UX={
       "1칸 (●○○)",
       "2칸 (●●○)"
      ],
-     "src": "index.html 1621 addCollapse, 8410 아래 줄",
+     "src": "index.html 1621 addCollapse, 8541 아래 줄",
      "odd": "앉아 있으면 붕괴 동그라미가 \"착석 중\" 글로 바뀌어, 앉아 있는 동안 몇 칸이 찼는지 볼 수 없음"
     },
     {
@@ -11569,7 +11582,7 @@ window.UX={
       "멘붕이 온 순간",
       "4초 뒤. 독백과 심호흡 창"
      ],
-     "src": "index.html 1621~1626, 7591 멘붕, 5753 BR",
+     "src": "index.html 1621~1626, 7722 멘붕, 5884 BR",
      "odd": "멘붕 알림이 심호흡 창 위를 덮어 처음 몇 초 동안 창이 가려짐. 빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (C1-04와 같은 문제)",
      "tm": "raw"
     },
@@ -11651,7 +11664,7 @@ window.UX={
       "들이쉬는 중. 원이 초록 고리로 커짐",
       "한 번 성공해 점 하나가 참"
      ],
-     "src": "index.html 5753~5828 BR",
+     "src": "index.html 5884~5959 BR",
      "tm": "len"
     },
     {
@@ -11695,7 +11708,7 @@ window.UX={
      "cap": [
       "세 번 모두 맞혀 체력 +3"
      ],
-     "src": "index.html 1627 meltEnd, 5818"
+     "src": "index.html 1627 meltEnd, 5949"
     },
     {
      "id": "C3-11",
@@ -11731,7 +11744,7 @@ window.UX={
      "cap": [
       "둘레 승객이 돌아보며 \"쯧\""
      ],
-     "src": "index.html 5638~5663"
+     "src": "index.html 5769~5794"
     },
     {
      "id": "C3-12",
@@ -11767,7 +11780,7 @@ window.UX={
      "cap": [
       "가장자리의 눈과 독백"
      ],
-     "src": "index.html 5638~5674"
+     "src": "index.html 5769~5805"
     },
     {
      "id": "C3-13",
@@ -11792,7 +11805,7 @@ window.UX={
      "cap": [
       "민폐로 탈락한 정산 화면"
      ],
-     "src": "index.html 7531 민폐 100, 정산"
+     "src": "index.html 7662 민폐 100, 정산"
     },
     {
      "id": "C3-14",
@@ -11849,7 +11862,7 @@ window.UX={
      "cap": [
       "✔와 +15P, 초록 알림"
      ],
-     "src": "index.html 1602 dpSet, 3741 plnMark, 3743 plnLine"
+     "src": "index.html 1602 dpSet, 3748 plnMark, 3750 plnLine"
     },
     {
      "id": "C3-15",
@@ -11899,7 +11912,7 @@ window.UX={
      "cap": [
       "✕와 까닭, 붕괴 한 칸"
      ],
-     "src": "index.html 1602~1608 dpSet, 3743 plnLine",
+     "src": "index.html 1602~1608 dpSet, 3750 plnLine",
      "odd": "빨간 알림의 글자가 짙은 빨강이라 빨간 바탕에 묻혀 거의 안 읽힘 (C1-04와 같은 문제)"
     },
     {
@@ -11960,7 +11973,7 @@ window.UX={
      "cap": [
       "노란 형광펜이 칠해진 줄과 독백"
      ],
-     "src": "index.html 3752 plnWarnTick, 3743 plnLine",
+     "src": "index.html 3759 plnWarnTick, 3750 plnLine",
      "tm": "len"
     }
    ]
@@ -12092,10 +12105,14 @@ window.UX={
       [
        "만남이 시작됨",
        "D1-05"
+      ],
+      [
+       "그 승객의 놀이가 정해짐",
+       "D1-18"
       ]
      ],
      "diff": "본편에는 만남도 놀이 창도 없음",
-     "src": "index.html 3844 mgPlanInit, 3867 mgGrpTick, 3885 stickStart",
+     "src": "index.html 3851 mgPlanInit, 3874 mgGrpTick, 3892 stickStart",
      "noimg": "화면 없이 정해지는 규칙"
     },
     {
@@ -12247,8 +12264,8 @@ window.UX={
        "창이 흐려짐 (D1-11)"
       ],
       [
-       "얼룩 닦기, 자는 척",
-       "이 창 대신 옆에서 본 장면 (D1-17). 장면이 잠깐 끊긴 동안 닦기만 이 창으로 뜸"
+       "얼룩 닦기, 자는 척, 컵 섞기 등 새 놀이 일곱",
+       "이 창 대신 옆에서 본 장면 (D1-17). 닦기는 장면이 잠깐 끊긴 동안 이 창으로 뜨고, 새 놀이는 \"… 잠시 멈춤\" 창"
       ]
      ],
      "next": [
@@ -12276,21 +12293,23 @@ window.UX={
      "cap": [
       "취객의 균형 잡기 창. 왼쪽 위에 이름 꼬리표, D가 노란 때"
      ],
-     "src": "index.html 4211 mgHtml, 4258 stkGUI, 4165 mgPostSet, 5758~5770 창 모양"
+     "src": "index.html 4223 mgHtml, 4270 stkGUI, 4177 mgPostSet, 5889~5901 창 모양"
     },
     {
      "id": "D1-17",
      "name": "미니게임 장면: 옆에서 본 화면",
      "ver": "dev",
      "kind": "연출",
-     "when": "호통치는 어르신의 \"자는 척\"과 이유 있는 빈자리의 \"얼룩 닦기\". 나머지 놀이는 작은 창 그대로 (D1-04)",
+     "when": "통로 판매, 바닥에 누운 승객의 놀이와 자는 척, 얼룩 닦기, 새 놀이 일곱. 나머지 놀이는 작은 창 그대로 (D1-04)",
      "see": [
       "화면이 옆에서 본 나와 상대로 툭 바뀜. 카메라가 도는 움직임은 없음",
       "노선, 체력, 계획표, 손 칸 등 다른 표시는 0.2초에 걸쳐 모두 사라짐",
       "이름표 둘: 나는 파랑 \"나\", 상대는 노랑. 말풍선은 머리 옆에",
-      "시작 알림: 아래 큰 칸에 누구인지, 무슨 일인지 한 줄, 누를 키",
-      "하는 동안: 같은 자리에 놀이 이름, 할 일 한 줄, 키, 파란 막대",
-      "결과: 큰 글자 한 줄과 바뀐 값 알약. 성공은 초록, 실패는 빨강"
+      "시작 알림: 누구인지, 무슨 일인지 한 줄, 누를 키. 자는 척과 닦기는 아래 큰 칸, 새 놀이는 가운데 검은 칸",
+      "하는 동안: 아래 칸에 놀이 이름, 할 일 한 줄, 키, 막대",
+      "결과: 큰 글자 한 줄과 바뀐 값 알약. 자는 척과 닦기는 초록과 빨강 글자. 새 놀이는 화면 가득 빛살이 퍼지고 성공은 노랑, 실패는 남색 바탕",
+      "새 놀이는 시작 알림 뒤에 화면 가득 한마디 명령 (예: \"굴려라!\")",
+      "새 놀이의 배경은 지금 타고 있는 칸, 사람은 고른 캐릭터와 그 승객의 차림 그대로"
      ],
      "tl": [
       {
@@ -12299,7 +12318,7 @@ window.UX={
       },
       {
        "s": 1.2,
-       "t": "놀이 시작"
+       "t": "놀이 시작. 새 놀이는 한마디 명령 0.7초 뒤 1.9초에 시작"
       },
       {
        "s": null,
@@ -12325,7 +12344,7 @@ window.UX={
       ],
       [
        "소개 장면이 막 끝났음",
-       "시작 알림 없이 바로 놀이"
+       "시작 알림 없이 바로 놀이. 새 놀이는 한마디 명령부터"
       ],
       [
        "급정거 예고, 정차, 눈치 순간, 심호흡, 소개 장면, 앞선 놀이, 옆자리 일이나 양보 띠",
@@ -12337,11 +12356,23 @@ window.UX={
       ],
       [
        "그 놀이에 없는 키",
-       "안 먹음. 일시정지, 계획표, 시점 바꾸기, Space, 손잡이는 됨"
+       "안 먹음. 일시정지, 계획표, 시점 바꾸기, Space, 손잡이는 됨. 새 놀이 동안은 걷기도 안 됨"
       ],
       [
        "놀이가 도중에 사라짐",
        "결과 없이 원래 시점으로"
+      ],
+      [
+       "새 놀이의 한마디 명령",
+       "컵 섞기 \"어디 있게?\", 굴려서 치우기 \"굴려라!\", 종점 방송 흉내 \"방송을 흉내 내라!\", 콧방울 불기 \"자는 척!\", 몰래 한 입 \"몰래 먹어라!\", 틈새 자세 \"틈에 맞춰라!\", 볼 눌러 넣기 \"틀어막아!\""
+      ],
+      [
+       "새 놀이가 끊긴 동안",
+       "원래 시점에 작은 창 \"컵 섞기 잠시 멈춤 · 지나가면 이어서\". 이어질 때 0.6초 준비 뒤 다시 흐름"
+      ],
+      [
+       "틈새 자세",
+       "역에 닿아도 끊기지 않음 (D2-32)"
       ]
      ],
      "next": [
@@ -12352,21 +12383,122 @@ window.UX={
       [
        "자는 척",
        "D2-19"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ],
+      [
+       "컵 섞기",
+       "D2-04"
+      ],
+      [
+       "굴려서 치우기",
+       "D2-11"
+      ],
+      [
+       "종점 방송 흉내",
+       "D2-28, D2-29"
+      ],
+      [
+       "콧방울 불기",
+       "D2-30"
+      ],
+      [
+       "몰래 한 입",
+       "D2-31"
+      ],
+      [
+       "틈새 자세",
+       "D2-32"
+      ],
+      [
+       "볼 눌러 넣기",
+       "D2-33"
       ]
      ],
      "diff": "본편에는 없음",
      "img": [
       "D1-17.webp",
       "D1-17b.webp",
-      "D1-17c.webp"
+      "D1-17c.webp",
+      "D1-17d.webp",
+      "D1-17e.webp",
+      "D1-17f.webp",
+      "D1-17g.webp"
      ],
      "cap": [
       "시작 알림",
       "하는 동안. 다른 표시가 모두 사라짐",
-      "결과"
+      "결과",
+      "새 놀이의 시작 알림",
+      "새 놀이의 한마디 명령",
+      "새 놀이의 결과",
+      "새 놀이가 급정거 예고로 끊긴 동안의 작은 창"
      ],
-     "src": "index.html 4716 FC_G, 4722 fcStart, 4731 fcBrk0, 4773 fcHtml, 4777 fcHud, game3d.js 1101 fcCam, 1141 fcOverlay",
+     "src": "index.html 4745 FC_G, 4761 fcStart, 4770 fcBrk0, 4778 fcTick, 4787 fcResume, 4820 fcHtml, 4824 fcHud, minigames.js",
      "tm": "at"
+    },
+    {
+     "id": "D1-18",
+     "name": "놀이 뽑기: 승객마다 놀이 여러 개",
+     "ver": "dev",
+     "kind": "갈래",
+     "when": "그 승객이 붙거나 자리를 잡을 때 한 번 정함",
+     "see": [
+      "안 해 본 놀이를 앞에서부터 하나씩",
+      "목록을 다 해 봤으면 바로 앞에 한 것만 빼고 고르게 뽑음",
+      "놀이를 시작한 순간 해 본 것으로 적음. 저장 칸마다 따로 기억",
+      "개발용 미니게임 탭에서 부른 것은 안 적음",
+      "받는 포인트와 벌은 놀이가 아니라 승객을 따름"
+     ],
+     "cases": [
+      [
+       "통로 판매",
+       "컵 섞기 하나 (D2-04)"
+      ],
+      [
+       "통로 바닥에 누운 승객",
+       "굴려서 치우기 (D2-11), 종점 방송 흉내 (D2-28)"
+      ],
+      [
+       "좌석에 누운 승객",
+       "겉옷을 내린다 (D2-09), 종점 방송 흉내 (D2-29)"
+      ],
+      [
+       "호통치는 어르신",
+       "자는 척 (D2-19), 콧방울 불기 (D2-30)"
+      ],
+      [
+       "음식 먹는 승객",
+       "국물이 튄다! (D2-25), 몰래 한 입 (D2-31)"
+      ],
+      [
+       "문 앞 승객",
+       "비집고 나간다 (D2-27), 틈새 자세 (D2-32)"
+      ],
+      [
+       "토하는 취객",
+       "등을 토닥토닥 (D2-03), 볼 눌러 넣기 (D2-33)"
+      ],
+      [
+       "나머지 특수 승객",
+       "놀이가 하나라 늘 같음"
+      ]
+     ],
+     "next": [
+      [
+       "장면으로 하는 놀이",
+       "D1-17"
+      ],
+      [
+       "창으로 하는 놀이",
+       "D1-04"
+      ]
+     ],
+     "diff": "본편에는 없음",
+     "src": "index.html 3081 MP, 4867 mpPick, 4876 mpBegin",
+     "noimg": "화면 없이 정해지는 규칙"
     },
     {
      "id": "D1-05",
@@ -12448,7 +12580,7 @@ window.UX={
      "cap": [
       "백팩 승객의 예고. 둘레가 어두워지고 머리 위에 이름표와 \"!\", 오른쪽에 작은 칸"
      ],
-     "src": "index.html 3885 stickStart, 4991 stkMarks, 4053 stickTick, game3d.js 1199~1288",
+     "src": "index.html 3892 stickStart, 5114 stkMarks, 4061 stickTick, game3d.js 1200~1289",
      "odd": "내 머리 위 독백이 그 승객의 노란 이름표를 가릴 때가 있음",
      "tm": "len"
     },
@@ -12467,7 +12599,7 @@ window.UX={
      "cases": [
       [
        "시간이 다 됨",
-       "저절로 떠남. 백팩·취객·냄새 25초, 큰 소리 15초, 통로 판매 8초"
+       "저절로 떠남. 백팩·취객·냄새 25초, 큰 소리 15초. 통로 판매는 남은 시간이 없고 컵 섞기가 끝나면 떠남"
       ],
       [
        "놀이에 성공",
@@ -12507,7 +12639,7 @@ window.UX={
      "cap": [
       "곁에 붙은 취객. 이름표 옆 하늘색 고리와 노란 테두리"
      ],
-     "src": "index.html 4053 stickTick, 4991 stkMarks, 4140 stkLeave",
+     "src": "index.html 4061 stickTick, 5114 stkMarks, 4151 stkLeave",
      "odd": "그 승객의 말풍선과 내 독백이 이름표 위에서 서로 겹침"
     },
     {
@@ -12555,11 +12687,11 @@ window.UX={
      "cap": [
       "뒤따라오는 취객. 이름표와 테두리가 그대로"
      ],
-     "src": "index.html 4053 stickTick"
+     "src": "index.html 4061 stickTick"
     },
     {
      "id": "D1-08",
-     "name": "놀이 창 위의 한 줄 안내와 놀이 방식 열셋",
+     "name": "놀이 창 위의 한 줄 안내와 놀이 방식 열하나",
      "ver": "dev",
      "kind": "표시",
      "when": "그 유형을 처음 만났을 때. 같은 방식의 안내는 한 통근에 한 번",
@@ -12582,10 +12714,6 @@ window.UX={
        "\"고리가 겹칠 때마다 Space\""
       ],
       [
-       "시선 (통로 판매)",
-       "\"마우스로 가운데 점을 물건에서 떼고 있기\""
-      ],
-      [
        "네·아니요 (큰 소리)",
        "\"그 승객이 듣고 싶어 하는 대답을 · A 네(끄덕) · D 아니요(절레)\""
       ],
@@ -12602,10 +12730,6 @@ window.UX={
        "\"E를 누르고 있으면 3초면 다 닦임 · A D를 번갈아 누르면 더 빨리\". 장면(D1-17) 동안은 안 보이고 시작 알림이 대신"
       ],
       [
-       "걷다 멈추기 (바닥 승객)",
-       "\"초록일 때 걸음 · 노랑이 뜨면 키에서 손을 떼고 기다리기\""
-      ],
-      [
        "자는 척 (어르신)",
        "\"어르신이 허리를 숙여 얼굴을 들이밀면 S를 누르고, 다시 펼 때까지 떼지 않기\""
       ],
@@ -12620,6 +12744,10 @@ window.UX={
       [
        "노려보기 (스피커)",
        "\"마우스로 가운데 점을 그 승객에게 3초\""
+      ],
+      [
+       "장면으로 하는 새 놀이 일곱",
+       "한 줄 안내 없음. 장면의 시작 알림이 대신 (D1-17)"
       ]
      ],
      "diff": "본편에는 없음",
@@ -12629,7 +12757,7 @@ window.UX={
      "cap": [
       "자전거 핸들을 처음 잡을 때"
      ],
-     "src": "index.html 4163 안내 글, index.html 4164 mgTipSet"
+     "src": "index.html 4175 안내 글, index.html 4176 mgTipSet"
     },
     {
      "id": "D1-09",
@@ -12649,7 +12777,7 @@ window.UX={
       },
       {
        "s": null,
-       "t": "2 도착 직전의 문 앞"
+       "t": "2 도착 직전의 문 앞 (틈새 자세도)"
       },
       {
        "s": null,
@@ -12657,11 +12785,11 @@ window.UX={
       },
       {
        "s": null,
-       "t": "4 누르고 있던 겉옷"
+       "t": "4 누르고 있던 겉옷, 좌석의 종점 방송"
       },
       {
        "s": null,
-       "t": "5 바닥 승객 살금살금"
+       "t": "5 굴려서 치우기, 바닥의 종점 방송"
       },
       {
        "s": null,
@@ -12677,7 +12805,7 @@ window.UX={
       },
       {
        "s": null,
-       "t": "9 어르신 앞 자는 척"
+       "t": "9 어르신 앞 자는 척, 콧방울 불기"
       },
       {
        "s": null,
@@ -12689,7 +12817,7 @@ window.UX={
       },
       {
        "s": null,
-       "t": "12 손톱 파편, 국물 피하기"
+       "t": "12 손톱 파편, 국물 피하기, 몰래 한 입"
       },
       {
        "s": null,
@@ -12701,7 +12829,7 @@ window.UX={
       },
       {
        "s": null,
-       "t": "15 붙은 승객(백팩, 취객, 판매, 냄새, 큰 소리)의 창"
+       "t": "15 붙은 승객(백팩, 취객, 냄새, 큰 소리)의 창, 컵 섞기, 볼 눌러 넣기"
       }
      ],
      "cases": [
@@ -12718,7 +12846,7 @@ window.UX={
        "그 유형과 그 뒤 차례의 창이 모두 기다림 (D1-15)"
       ],
       [
-       "닦기나 자는 척 장면 중에 앞선 놀이가 뜸",
+       "장면으로 하는 놀이 중에 앞선 놀이가 뜸",
        "장면이 원래 시점으로 돌아가 기다렸다가 이어짐 (D1-17)"
       ]
      ],
@@ -12729,7 +12857,7 @@ window.UX={
      "cap": [
       "백팩이 붙어 있는 동안 박수 창이 먼저 뜬 모습"
      ],
-     "src": "index.html 3968 차례, index.html 3969 mgWait, 4258 stkGUI",
+     "src": "index.html 3976 차례, index.html 3977 mgWait, 4270 stkGUI",
      "tm": "ord"
     },
     {
@@ -12740,7 +12868,7 @@ window.UX={
      "when": "놀이에 성공했을 때",
      "see": [
       "창 테두리가 초록으로 0.4초",
-      "흰 만화 글자가 튐: \"휙!\", \"탁!\", \"포옥!\", \"그만!\", \"꽉!\", \"짝짝짝!\", \"휘청~\", \"살금…\"",
+      "흰 만화 글자가 튐: \"휙!\", \"탁!\", \"포옥!\", \"그만!\", \"꽉!\", \"짝짝짝!\", \"휘청~\"",
       "받은 포인트가 머리 위에 초록 글씨로 뜸 (예: \"+10 말리기\")",
       "오른쪽 위 보유 포인트가 오름",
       "그 승객이나 내 말풍선 한 줄"
@@ -12763,12 +12891,12 @@ window.UX={
      "cap": [
       "다툼 말리기 성공"
      ],
-     "src": "index.html 3978 mgPay, 4165 mgPostSet",
+     "src": "index.html 3986 mgPay, 4177 mgPostSet",
      "odd": "만화 글자 \"그만!\"과 \"+10 말리기\" 글이 같은 자리에 겹침",
      "cases": [
       [
        "장면으로 하는 놀이 (D1-17)",
-       "창 대신 결과 한 줄. 만화 글자와 머리 위 포인트 글은 안 보임"
+       "창 대신 장면의 결과. 새 놀이는 노란 빛살과 큰 글자. 만화 글자와 머리 위 포인트 글은 안 보임"
       ]
      ],
      "tm": "at"
@@ -12824,7 +12952,7 @@ window.UX={
       ],
       [
        "장면으로 하는 놀이 (D1-17)",
-       "결과 한 줄과 \"민폐 +18\" \"체력 -5\" 알약. 붉은 번쩍 대신"
+       "결과 한 줄과 \"민폐 +18\" \"체력 -5\" 알약. 붉은 번쩍 대신. 새 놀이는 남색 빛살과 큰 글자"
       ]
      ],
      "diff": "본편은 머리 위 글 한 줄로만 알림 (예: \"가방에 밀림 · 체력 -3\")",
@@ -12834,7 +12962,7 @@ window.UX={
      "cap": [
       "가방에 맞은 순간"
      ],
-     "src": "index.html 3928 stkHurt, 3933 stkHudHit, 3916 stkPush",
+     "src": "index.html 3936 stkHurt, 3941 stkHudHit, 3924 stkPush",
      "tm": "at"
     },
     {
@@ -12880,7 +13008,7 @@ window.UX={
      "cap": [
       "턱걸이하는 승객의 이름표와 노란 테두리"
      ],
-     "src": "index.html 4991 stkMarks, game3d.js 1199~1288"
+     "src": "index.html 5114 stkMarks, game3d.js 1200~1289"
     },
     {
      "id": "D1-13",
@@ -12931,7 +13059,7 @@ window.UX={
       ],
       [
        "통로 판매",
-       "앞을 막고 물건을 내민다. 8초 동안 / 마우스: 가운데 점을 물건에서 2.5초 떼면 \"다음 분~\" +10P / E: 사기: 10P 내고 체력 +8"
+       "앞을 막고 양말을 컵에 넣어 섞는다 / A S D: 양말이 든 컵 고르기 (왼쪽 · 가운데 · 오른쪽). 찾으면 +10P / 꽝: 밀치고 지나간다. 체력 -5"
       ],
       [
        "냄새나는 승객",
@@ -12955,7 +13083,7 @@ window.UX={
       ],
       [
        "통로 바닥에 누운 승객",
-       "통로 바닥에 누워 길을 막는다. 급정거에 굴러온다 / W: 초록일 때 걷고 노랑이 뜨면 멈추기: 넘어가기 +5P / E: 곁에서 깨우기"
+       "통로 바닥에 누워 길을 막는다. 급정거에 굴러온다 / A D: 다가가면 번갈아 빨리: 구석으로 굴려서 치우기 +5P / E: 곁에서 깨우기"
       ],
       [
        "구경거리 승객",
@@ -13000,6 +13128,10 @@ window.UX={
       [
        "튜토리얼",
        "나오지 않음"
+      ],
+      [
+       "놀이가 여럿인 승객",
+       "그때 뽑힌 놀이의 글이 나옴 (D1-18). 처음 만나면 보통 첫 놀이의 글"
       ]
      ],
      "next": [
@@ -13021,7 +13153,7 @@ window.UX={
       "냄새나는 승객을 처음 만났을 때",
       "구경거리 승객을 처음 만났을 때"
      ],
-     "src": "index.html 5241 FB_T, 5327 fbShow, 5332 fbIntroTick, game3d.js 1553",
+     "src": "index.html 5372 FB_T, 5458 fbShow, 5463 fbIntroTick, game3d.js 1554",
      "tm": "at"
     },
     {
@@ -13057,11 +13189,11 @@ window.UX={
       ],
       [
        "토하는 취객",
-       "Space: 고리가 겹칠 때 세 번: 등 토닥이기"
+       "등 토닥이기면 Space: 고리가 겹칠 때 세 번: 등 토닥이기. 볼이면 작은 칸 없이 바로 장면 (D2-33)"
       ],
       [
        "통로 판매",
-       "마우스: 가운데 점을 물건에서 떼기"
+       "A S D: 양말이 든 컵 고르기"
       ],
       [
        "냄새나는 승객",
@@ -13081,11 +13213,11 @@ window.UX={
       ],
       [
        "좌석에 누운 승객",
-       "Space: 초록에서 떼기: 겉옷 덮어 주기"
+       "겉옷이면 Space: 초록에서 떼기: 겉옷 덮어 주기. 방송이면 Space: 자리 앞에서: 종점 방송 흉내"
       ],
       [
        "통로 바닥에 누운 승객",
-       "W: 초록일 때만 걷기: 넘어가기"
+       "굴리기면 A D: 다가가면 번갈아 빨리: 굴려서 치우기. 방송이면 Space: 다가가면 맞는 말에서: 종점 방송 흉내"
       ],
       [
        "구경거리 승객",
@@ -13113,7 +13245,7 @@ window.UX={
       ],
       [
        "음식 먹는 승객",
-       "A D: 국물이 오는 쪽의 반대로 피하기"
+       "국물이면 A D: 국물이 오는 쪽의 반대로 피하기. 한 입이면 E: 안 볼 때 한 입: 몰래 한 입"
       ],
       [
        "스피커로 영상 보는 승객",
@@ -13121,7 +13253,7 @@ window.UX={
       ],
       [
        "문 앞 승객",
-       "A D: 번갈아 눌러 비집고 내리기"
+       "비집기면 A D: 번갈아 눌러 비집고 내리기. 틈새면 W A D S: 틈과 같은 자세로: 틈새 자세"
       ],
       [
        "본편 특수 승객을 처음 봄",
@@ -13149,7 +13281,7 @@ window.UX={
      "cap": [
       "취객을 또 만났을 때"
      ],
-     "src": "index.html 5327 fbShow, 5311 fbTick, game3d.js 1547",
+     "src": "index.html 5458 fbShow, 5442 fbTick, game3d.js 1548",
      "tm": "len"
     },
     {
@@ -13199,7 +13331,7 @@ window.UX={
        "놀이가 알림을 기다리지 않고 이어짐"
       ],
       [
-       "닦기나 자는 척 장면 중",
+       "장면으로 하는 놀이 중",
        "다른 승객의 작은 칸은 장면이 끝날 때까지 기다림. 소개 장면은 장면을 잠시 끊고 나옴"
       ]
      ],
@@ -13222,7 +13354,7 @@ window.UX={
       "먼저 작은 칸",
       "칸이 닫힌 뒤 박수 창"
      ],
-     "src": "index.html 5295 fbHard, 5311 fbTick, 3968 차례",
+     "src": "index.html 5426 fbHard, 5442 fbTick, 3976 차례",
      "tm": "ord"
     },
     {
@@ -13280,7 +13412,7 @@ window.UX={
       "기둥에 가려도 보이는 취객의 테두리",
       "화면 밖에 있는 승객의 화살표 (오른쪽)"
      ],
-     "src": "index.html 5346 fbMarks, game3d.js 1489"
+     "src": "index.html 5477 fbMarks, game3d.js 1490"
     }
    ]
   },
@@ -13390,7 +13522,7 @@ window.UX={
       "예고 (노랑). 처음이라 한 줄 안내가 함께",
       "Space를 누르고 있어 숙인 중"
      ],
-     "src": "index.html 3994 bpTick, 4009 bpDodge, 4012 bpWin",
+     "src": "index.html 4002 bpTick, 4017 bpDodge, 4020 bpWin",
      "tm": "raw"
     },
     {
@@ -13464,6 +13596,10 @@ window.UX={
       [
        "토하는 취객이면",
        "D2-03"
+      ],
+      [
+       "토하는 취객, 볼 눌러 넣기가 뽑힘",
+       "D2-33"
       ]
      ],
      "img": [
@@ -13472,7 +13608,7 @@ window.UX={
      "cap": [
       "D가 노란 때"
      ],
-     "src": "index.html 4170 balTick, 4053 stickTick",
+     "src": "index.html 4182 balTick, 4061 stickTick",
      "tm": "raw"
     },
     {
@@ -13527,6 +13663,10 @@ window.UX={
       [
        "남은 자국 위에 섬",
        "\"자국 위 · 체력 초당 -0.5\""
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "예고와 고리 대신 볼 눌러 넣기 장면이 열림 (D2-33)"
       ]
      ],
      "img": [
@@ -13537,79 +13677,187 @@ window.UX={
       "토닥이는 창",
       "토한 뒤. 체력이 깎이고 자국 위에 선 모습"
      ],
-     "src": "index.html 4178 vomBeat, 4180 vomPat, 4503 vomDo",
+     "src": "index.html 4190 vomBeat, 4192 vomPat, 4532 vomDo",
+     "next": [
+      [
+       "볼 눌러 넣기",
+       "D2-33"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
      "tm": "raw"
     },
     {
-     "id": "D2-04",
-     "name": "통로 판매: 시선 돌리기",
+     "id": "D2-33",
+     "name": "취객: 볼 눌러 넣기",
      "ver": "dev",
-     "kind": "창",
-     "when": "통로를 걸어오던 판매원이 내 앞을 막아섰을 때. 최대 8초",
+     "kind": "연출",
+     "tm": "raw",
+     "when": "토하는 취객이 붙은 지 10~18초에 한 번. 이 취객의 놀이로 볼이 뽑힌 경우",
      "see": [
-      "\"잠깐만요, 이것 좀 보고 가세요~\"와 함께 물건을 내밂",
-      "창 \"시선 돌리기\": \"가운데 점을 물건에서 2.5초 떼기 · 물건이 따라옴 0/1\"",
-      "창 오른쪽 \"E 사기 10P → 체력 +8\""
+      "취객이 \"우욱…\" 하면 바로 장면으로 바뀜 (D1-17). 한마디 명령 \"틀어막아!\"",
+      "취객의 얼굴이 크게 보이고 왼쪽 볼, 입, 오른쪽 볼이 번갈아 부풂",
+      "부푼 곳을 누르면 \"꾹!\", \"쏙!\", \"꿀꺽!\" 하고 들어감",
+      "못 누르면 무지개가 \"푸웃!\" 샘",
+      "놀이 칸 \"샌 것 0 / 3이면 끝\"과 줄어드는 막대",
+      "장면 동안 취객이 떠날 때까지의 시간과 말 걸기는 멈춤"
      ],
      "tl": [
       {
-       "s": 0,
-       "t": "앞을 막아서며 물건을 내밂"
+       "s": 9,
+       "t": "이만큼 버티면 성공. 갈수록 빨리 부풂"
       },
       {
-       "s": 1,
-       "t": "눈을 떼고 1초면 물건이 한 번 따라옴. \"여기 보세요~\", \"손님, 이거요~\""
-      },
-      {
-       "s": 2.5,
-       "t": "합쳐 2.5초를 떼면 성공"
-      },
-      {
-       "s": 8,
-       "t": "끝나면 가던 길로 지나감"
+       "s": 1.5,
+       "t": "결과"
       }
      ],
      "keys": [
       [
-       "마우스",
-       "가운데 점을 물건에서 떼기"
-      ],
-      [
-       "E",
-       "사기. 손 닿는 곳에 빈자리가 있으면 앉기"
+       "A / S / D",
+       "왼쪽 볼, 입, 오른쪽 볼 누르기"
       ]
      ],
-     "sound": "성공과 사기는 밝은 두 음",
+     "sound": "성공은 밝은 두 음, 토하면 낮은 두 음",
      "cases": [
       [
-       "눈을 돌림",
-       "\"(눈을 돌린다)\", 판매원 \"다음 분~\". \"시선 돌리기\" +10P"
+       "9초를 버팀",
+       "\"다음 역까지 버텼다!\" \"+5P\" \"문이 열리자마자 뛰어내렸다\". 취객 \"살았다…!\""
       ],
       [
-       "삼",
-       "\"하나 주세요\", \"감사합니다~\". \"샀다 · -10P · 체력 +8\""
+       "세 번 샘",
+       "\"무지개가 쏟아졌다!\" \"체력 -12\" \"새 신발이었는데\". 취객 \"개운하다~!\". 비킬 틈은 없고 바닥에 자국이 남음 (D2-03)"
       ],
       [
-       "포인트가 모자람",
-       "단추가 흐리고 \"(포인트 모자람)\". 누르면 \"포인트 모자람 (사기 10P)\""
+       "안 부푼 곳을 누름",
+       "부푼 곳이 더 커짐"
       ],
       [
-       "앞으로 밀고 나감",
-       "\"툭!\" 체력 -5"
+       "다른 놀이가 뽑힘",
+       "등을 토닥토닥 (D2-03)"
+      ]
+     ],
+     "next": [
+      [
+       "등 토닥이기, 자국",
+       "D2-03"
       ],
       [
-       "그냥 둠",
-       "8초 뒤 떠남. 벌 없음"
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
+     "src": "index.html 4099 stickTick, 4908 mpOut, minigames.js puff",
+     "odd": "결과 글은 \"문이 열리자마자 뛰어내렸다\"인데 열차는 아직 달리는 중이고 취객은 칸에 남아 \"(꿀꺽)… 휴우, 고마워~\" 하고 걸어감",
+     "img": [
+      "D2-33.webp",
+      "D2-33b.webp",
+      "D2-33c.webp",
+      "D2-33d.webp",
+      "D2-33e.webp"
+     ],
+     "cap": [
+      "볼과 입이 부푼 때",
+      "시작 알림",
+      "버텼을 때",
+      "쏟아졌을 때",
+      "성공한 뒤 원래 시점. 취객이 아직 칸에 있음"
+     ]
+    },
+    {
+     "id": "D2-04",
+     "name": "통로 판매: 컵 섞기",
+     "ver": "dev",
+     "kind": "연출",
+     "when": "통로를 걸어오던 판매원이 내 앞을 막아섰을 때",
+     "see": [
+      "막아서자마자 장면으로 바뀜 (D1-17). 한마디 명령 \"어디 있게?\"",
+      "판매원이 양말을 들어 보이고 빨간 컵 셋 가운데 하나에 넣음. \"여기 양말 들어갑니다~\"",
+      "컵이 일곱 번 자리를 바꿈. \"자, 돌아갑니다~\", \"눈 크게 뜨시고~\", \"빙글빙글~\"",
+      "다 섞으면 \"자, 어디 있게요?\"와 컵마다 A, S, D",
+      "놀이 칸 \"컵 섞기\". 섞는 동안 \"잘 보기\", 고를 때 \"고르기까지\"와 줄어드는 막대"
+     ],
+     "tl": [
+      {
+       "s": 1.5,
+       "t": "양말을 보여 주고 컵에 넣음"
+      },
+      {
+       "s": 0.46,
+       "t": "첫 번 섞는 시간. 갈수록 빨라져 마지막은 0.2초"
+      },
+      {
+       "s": 5,
+       "t": "고르는 시간"
+      },
+      {
+       "s": 1.1,
+       "t": "고른 컵이 열림"
+      },
+      {
+       "s": 1.5,
+       "t": "결과"
+      }
+     ],
+     "keys": [
+      [
+       "A / S / D",
+       "왼쪽, 가운데, 오른쪽 컵 고르기"
+      ]
+     ],
+     "sound": "성공은 밝은 두 음",
+     "cases": [
+      [
+       "맞힘",
+       "\"찾았다!\" \"+10P\" \"양말은 덤으로 받았다\". 판매원 \"어, 어떻게 아셨지?!\""
+      ],
+      [
+       "틀림",
+       "\"꽝! 휴지였다\" \"체력 -5\" \"밀치고 지나갔다\". 판매원 \"하하하! 다음 분~\""
+      ],
+      [
+       "5초 안에 못 고름",
+       "틀린 컵을 고른 것으로 침"
+      ],
+      [
+       "장면이 끊긴 동안 E",
+       "물건 사기. 10P를 내고 체력 +8, 놀이는 거기서 끝 (D1-17)"
+      ],
+      [
+       "결과 뒤",
+       "판매원은 가던 길로 지나감"
       ]
      ],
      "img": [
-      "D2-04.webp"
+      "D2-04.webp",
+      "D2-04b.webp",
+      "D2-04c.webp",
+      "D2-04d.webp"
      ],
      "cap": [
-      "물건을 내민 판매원"
+      "컵을 고를 때. 컵마다 A, S, D",
+      "시작 알림",
+      "맞혔을 때",
+      "틀렸을 때"
      ],
-     "src": "index.html 4183 vendGaze, 3979 vendE",
-     "odd": "이미 앞을 막고 붙었는데 화면 위에 \"판매원이 옵니다 · 좌석 앞 줄로 비켜서면 밀리지 않습니다\" 안내가 남아 있음",
+     "src": "index.html 4891 mpVendHold, 3987 vendE, minigames.js cups",
+     "next": [
+      [
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
      "tm": "raw"
     },
     {
@@ -13691,7 +13939,7 @@ window.UX={
       "안개 안에 서 있을 때. 체력 밑에 초당 깎이는 값",
       "숨을 참는 중. 가장자리의 초록이 옅어짐"
      ],
-     "src": "index.html 4120 stkBreath, 4145 stkSpace, 4131",
+     "src": "index.html 4131 stkBreath, 4156 stkSpace, 4142",
      "tm": "raw"
     },
     {
@@ -13753,7 +14001,7 @@ window.UX={
       "던지기 전 예고",
       "날아오는 가방의 원"
      ],
-     "src": "index.html 4322 thrTick",
+     "src": "index.html 4340 thrTick",
      "tm": "raw"
     },
     {
@@ -13812,7 +14060,7 @@ window.UX={
      "cap": [
       "가방이 놓인 자리 앞. \"E 앉기\". 왼쪽은 화면 밖 주인의 화살표"
      ],
-     "src": "index.html 4322 thrTick, 4303~4358",
+     "src": "index.html 4340 thrTick, 4321~4376",
      "tm": "raw"
     },
     {
@@ -13823,7 +14071,7 @@ window.UX={
      "when": "사람이 많은데 비어 있는 자리. 서 있는 승객이 60명 이상일 때",
      "see": [
       "약 4m 안으로 가면 이름표가 뜸. 처음 만나면 소개 장면이 먼저",
-      "다른 승객은 아무도 앉지 않음. 지나가며 \"(흘끗… 외면)\", \"(으…)\", \"(저긴 좀…)\"",
+      "다른 승객은 아무도 앉지 않고, 그 자리 바로 앞 한 칸도 비어 있음. 지나가며 \"(흘끗… 외면)\", \"(으…)\", \"(저긴 좀…)\"",
       "얼룩은 멀리서 흐릿하고 두 칸 안이나 자세히 보면 또렷함. 옅은 냄새 물결",
       "E가 먹는 자리에 서면 안내 \"E 누르고 있기: 닦기\"",
       "E를 누르고 있으면 옆에서 본 장면으로 바뀜 (D1-17): 허리를 숙여 휴지로 문지르는 나, 이름표 \"이유 있는 빈자리\"",
@@ -13898,21 +14146,27 @@ window.UX={
       [
        "급정거, 정차",
        "원래 시점으로 돌아갔다가 지나가면 좌석 앞에서 이어짐 (D1-17)"
+      ],
+      [
+       "자리 앞 한 칸",
+       "서려던 승객은 옆으로 비켜 섬. 지나가는 것은 됨. 다 닦이거나 누가 앉으면 풀림"
       ]
      ],
      "img": [
       "D2-08.webp",
       "D2-08b.webp",
       "D2-08c.webp",
-      "D2-08d.webp"
+      "D2-08d.webp",
+      "D2-08e.webp"
      ],
      "cap": [
       "자리 앞의 안내",
       "닦는 중",
       "시작 알림",
-      "다 닦고 앉은 결과"
+      "다 닦고 앉은 결과",
+      "붐비는 칸에서 비어 있는 자리 앞"
      ],
-     "src": "index.html 4373 stainTick, 4195 stainMashKey, 4202 fcWipeTick, 4208 stainDone",
+     "src": "index.html 4399 stainTick, 4394 자리 앞 비우기, 4220 stainDone",
      "next": [
       [
        "장면의 공통 모양",
@@ -13974,12 +14228,24 @@ window.UX={
       [
        "실패했거나 붙은 승객이 있음",
        "창 \"누운 승객이 세 칸을 차지했다\", \"E 발치에 앉기\"만"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "창이 \"종점 방송 흉내\"로 바뀜 (D2-29)"
       ]
      ],
      "next": [
       [
        "E",
        "D2-10"
+      ],
+      [
+       "종점 방송 흉내",
+       "D2-29"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
       ]
      ],
      "img": [
@@ -13990,7 +14256,7 @@ window.UX={
       "자리 앞의 창",
       "성공한 순간"
      ],
-     "src": "index.html 4412 lieCoat, 4391~4421",
+     "src": "index.html 4439 lieCoat, 4418~4448",
      "tm": "raw"
     },
     {
@@ -14031,58 +14297,145 @@ window.UX={
      "cap": [
       "발치에 앉은 순간. 누운 승객의 이름표와 테두리"
      ],
-     "src": "index.html 4417 lieE, 4391~4421",
+     "src": "index.html 4444 lieE, 4418~4448",
      "tm": "raw"
     },
     {
-     "id": "D2-11",
-     "name": "바닥에 누운 승객: 살금살금",
+     "id": "D2-29",
+     "name": "좌석에 누운 승객: 종점 방송 흉내",
      "ver": "dev",
-     "kind": "창",
-     "when": "통로에 가로로 누운 승객 가까이 갔을 때",
+     "kind": "연출",
+     "tm": "raw",
+     "when": "세 칸을 차지하고 누운 승객의 자리 앞에서 Space를 눌렀을 때. 이 승객의 놀이로 방송이 뽑힌 경우. 한 번만",
      "see": [
-      "약 4m 안으로 가면 이름표와 알림이 먼저 뜸",
-      "누운 승객 머리 위 \"z\". 둘레 \"(발을 들고 비켜 선다)\", \"(어휴, 누워 있네…)\", \"(조심조심…)\". 지나는 승객 \"(발을 들고 넘어간다)\"",
-      "가까이 가면 안내 \"E 깨우기 · W 넘기\"",
-      "몸 쪽으로 걸으면 창 \"살금살금\". 파란 줄과 신호등, 노랑이 뜨면 \"떼고 기다림\"",
-      "걸음이 절반 아래로 느려짐"
+      "자리 앞에 서면 창 \"종점 방송 흉내\"에 Space와 \"E 발치에 앉기\"",
+      "Space를 누르면 장면으로 바뀜 (D1-17). 한마디 명령 \"방송을 흉내 내라!\"",
+      "돌림판과 세 판의 글은 바닥에 누운 승객과 같음 (D2-28)"
      ],
      "tl": [
       {
-       "s": null,
-       "t": "초록: 1.6~2.4초. 이때 걸음"
+       "s": 16,
+       "t": "세 판을 합친 제한 시간"
       },
       {
-       "s": 0.5,
-       "t": "노랑: \"으음… (뒤척)\". 키에서 손을 뗌"
+       "s": 1.5,
+       "t": "결과"
+      }
+     ],
+     "keys": [
+      [
+       "Space",
+       "시작. 장면에서는 맞는 말에서 멈추기"
+      ],
+      [
+       "E",
+       "장면 전에 발치에 앉기"
+      ]
+     ],
+     "sound": "성공은 밝은 두 음",
+     "cases": [
+      [
+       "세 판을 다 맞힘",
+       "\"벌떡 일어나 내렸다!\" \"+10P\". 세 칸이 빔"
+      ],
+      [
+       "두 번 틀림",
+       "\"가짜인 걸 들켰다!\" 민폐 +8. \"뭐예요!\" 그대로 누워 있다. 다시 못 함"
+      ],
+      [
+       "시간이 다 됨",
+       "\"방송이 끊겼다!\" \"승객은 그대로 잔다\". 바뀌는 값 없음. 다시 못 함"
+      ],
+      [
+       "붙은 승객이 있음",
+       "놀이는 안 되고 \"E 발치에 앉기\"만"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "겉옷을 내린다 (D2-09)"
+      ]
+     ],
+     "next": [
+      [
+       "E",
+       "D2-10"
+      ],
+      [
+       "겉옷",
+       "D2-09"
+      ],
+      [
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
+     "src": "index.html 4160 stkSpace, 4291 stkGUI, 4908 mpOut, minigames.js cast",
+     "odd": "소개 글은 \"누워 휴대폰을 본다\"인데 장면에서는 \"드르렁~\" 자고 있음. 들켰을 때 그림은 벌떡 일어나 \"너 기관사 아니지!!\"라고 하는데 결과 글은 그대로 누워 있다고 함",
+     "img": [
+      "D2-29.webp",
+      "D2-29b.webp",
+      "D2-29c.webp",
+      "D2-29d.webp",
+      "D2-29e.webp"
+     ],
+     "cap": [
+      "돌림판이 도는 중",
+      "시작 알림",
+      "다 맞혔을 때",
+      "들켰을 때",
+      "자리 앞의 창"
+     ]
+    },
+    {
+     "id": "D2-11",
+     "name": "바닥에 누운 승객: 굴려서 치우기",
+     "ver": "dev",
+     "kind": "연출",
+     "when": "통로에 가로로 누운 승객 쪽으로 걸어갔을 때. 이 승객의 놀이로 굴리기가 뽑힌 경우",
+     "see": [
+      "약 4m 안으로 가면 이름표와 알림이 먼저 뜸",
+      "누운 승객 머리 위 \"z\". 둘레 \"(발을 들고 비켜 선다)\", \"(어휴, 누워 있네…)\", \"(조심조심…)\"",
+      "가까이 가면 안내 \"E 깨우기 · W 다가가기: 굴려서 치우기\"",
+      "몸 쪽으로 걸으면 장면으로 바뀜 (D1-17). 한마디 명령 \"굴려라!\"",
+      "A와 D를 번갈아 누를 때마다 \"데굴\", \"데구르르\" 하고 \"구석\" 쪽으로 구름. 손을 떼면 조금씩 되굴러옴",
+      "잠꼬대 \"음냐…\", \"5분만…\", \"엄마…\", \"여기 우리 집인데…\""
+     ],
+     "tl": [
+      {
+       "s": 7,
+       "t": "이 안에 구석까지. 1초에 다섯 번이면 아슬아슬, 여덟 번이면 넉넉"
       },
       {
-       "s": 0.6,
-       "t": "빨강: 멈춰 있기"
-      },
-      {
-       "s": 2.5,
-       "t": "걸은 시간이 합쳐 2.5초면 다 넘음"
+       "s": 1.5,
+       "t": "결과"
       }
      ],
      "keys": [
       [
        "W",
-       "걷기"
+       "몸 쪽으로 다가가기"
+      ],
+      [
+       "A, D 번갈아",
+       "굴리기"
       ],
       [
        "E",
-       "깨우기"
+       "장면 전에 곁에서 깨우기"
       ]
      ],
      "cases": [
       [
-       "다 넘음",
-       "\"살금…\", \"살금살금 넘기\" +5P"
+       "구석까지 굴림",
+       "\"구석으로 치웠다!\" \"+5P\" \"길이 뚫렸다\". 구석에 누운 채 남고, 다시 밟히거나 놀이가 되지 않음"
       ],
       [
-       "빨강에 걸음",
-       "D2-12"
+       "7초가 지남",
+       "\"굴리다 깨웠다!\" 민폐 +12, 체력 -6 \"일어나 취객으로 붙는다\" (D2-12)"
       ],
       [
        "E로 깨움",
@@ -14091,35 +14444,61 @@ window.UX={
       [
        "급정거",
        "0.6초 굴러옴. 가까우면 \"(발에 걸렸다)\", \"어이쿠, 발이…\" 반걸음 밀림. 체력은 그대로"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "종점 방송 흉내 (D2-28)"
       ]
      ],
      "next": [
       [
-       "밟음",
+       "깨어남",
        "D2-12"
+      ],
+      [
+       "종점 방송 흉내",
+       "D2-28"
+      ],
+      [
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
       ]
      ],
      "img": [
       "D2-11.webp",
-      "D2-11b.webp"
+      "D2-11b.webp",
+      "D2-11c.webp",
+      "D2-11d.webp",
+      "D2-11e.webp",
+      "D2-11f.webp"
      ],
      "cap": [
-      "가까이 갔을 때의 이름표",
-      "빨강이라 멈춰 있는 중"
+      "구석으로 굴리는 중",
+      "시작 알림",
+      "구석으로 치웠을 때",
+      "시간 안에 못 굴렸을 때",
+      "가까이 갔을 때의 안내",
+      "치운 뒤. 이름표가 그대로 남아 있음"
      ],
-     "src": "index.html 4445 flrTick, 4488 flrDone, 4496 flrE, 4481 flrRoll",
+     "src": "index.html 4894 mpFlrGo, 4901 mpCorner, 4472 flrTick, 4525 flrE, 5130 안내, minigames.js roll",
+     "sound": "성공은 밝은 두 음, 실패는 부딪힘 소리",
+     "odd": "가까이 갔을 때의 안내 글을 노란 이름표가 가림. 구석으로 치워 다 끝난 뒤에도 이름표와 노란 테두리가 그대로 남음",
      "tm": "raw"
     },
     {
      "id": "D2-12",
-     "name": "바닥에 누운 승객: 밟음",
+     "name": "바닥에 누운 승객: 밟거나 깨움",
      "ver": "dev",
      "kind": "연출",
-     "when": "살금살금 빨강에 걸었거나 창 없이 몸 위로 들어갔을 때",
+     "when": "놀이에 져서 깨웠거나, 놀이가 열리지 않을 때 몸 위로 들어갔을 때",
      "see": [
-      "\"으악!\"과 별. 체력 -6",
-      "\"사람을 밟음 · 민폐 +12\"",
-      "나 \"헉, 죄송합니다…!\", 승객 \"아야야… 뭐야! (벌떡)\"",
+      "\"으악!\"과 별. 체력 -6, 민폐 +12",
+      "놀이에 졌으면 장면의 결과 한 줄 뒤에 원래 시점으로. 승객 \"누구야!!\"",
+      "밟았으면 머리 위 글 \"사람을 밟음 · 민폐 +12\". 나 \"헉, 죄송합니다…!\", 승객 \"아야야… 뭐야! (벌떡)\"",
       "일어나 예고 없이 바로 취객으로 따라붙음"
      ],
      "sound": "부딪힘 소리",
@@ -14133,10 +14512,123 @@ window.UX={
       "D2-12.webp"
      ],
      "cap": [
-      "밟은 직후"
+      "굴리다 깨운 뒤 원래 시점. 취객으로 따라붙음"
      ],
-     "src": "index.html 4445 flrTick, 4487 flrMiss",
-     "odd": "\"사람을 밟음 · 민폐 +12\" 글과 바로 뒤의 \"취객 곁 · 체력 초당 -0.5\" 글이 같은 자리에 겹쳐 앞의 글을 읽을 수 없음"
+     "src": "index.html 4472 flrTick, 4516 flrMiss, 4899 mpWake",
+     "odd": "\"사람을 밟음 · 민폐 +12\" 글과 바로 뒤의 \"취객 곁 · 체력 초당 -0.5\" 글이 같은 자리에 겹쳐 앞의 글을 읽을 수 없음",
+     "cases": [
+      [
+       "굴리다 시간이 다 됨",
+       "\"굴리다 깨웠다!\" (D2-11)"
+      ],
+      [
+       "방송을 두 번 틀림",
+       "\"가짜인 걸 들켰다!\" (D2-28)"
+      ],
+      [
+       "방송이 끊긴 뒤 그대로 몸 위로 걸어 들어감",
+       "밟음"
+      ]
+     ]
+    },
+    {
+     "id": "D2-28",
+     "name": "바닥에 누운 승객: 종점 방송 흉내",
+     "ver": "dev",
+     "kind": "연출",
+     "tm": "raw",
+     "when": "통로에 누운 승객 쪽으로 걸어갔을 때. 이 승객의 놀이로 방송이 뽑힌 경우",
+     "see": [
+      "가까이 가면 안내 \"E 깨우기 · W 다가가기: 종점 방송 흉내\"",
+      "몸 쪽으로 걸으면 장면으로 바뀜 (D1-17). 한마디 명령 \"방송을 흉내 내라!\"",
+      "내가 두 손을 입에 모으고 섬. 가운데에 낱말 여섯이 적힌 돌림판",
+      "아래 줄에 방송 글이 뜨고 빈 곳에 돌림판의 낱말이 바뀌며 들어감",
+      "세 판: \"이번 역은 종점, 종점역입니다\", \"모두 내려 주시기 바랍니다\", \"안녕히 가십시오\"",
+      "놀이 칸 \"한 번은 틀려도 됨\". 한 번 틀리면 \"한 번 더 틀리면 들킴\""
+     ],
+     "tl": [
+      {
+       "s": 2.5,
+       "t": "첫 판에서 한 바퀴 도는 시간. 둘째 1.8초, 셋째 1.4초"
+      },
+      {
+       "s": 16,
+       "t": "세 판을 합친 제한 시간. 멈춘 동안은 안 줄어듦"
+      },
+      {
+       "s": 1.5,
+       "t": "결과"
+      }
+     ],
+     "keys": [
+      [
+       "Space",
+       "맞는 말에서 돌림판 멈추기"
+      ],
+      [
+       "E",
+       "장면 전에 곁에서 깨우기"
+      ]
+     ],
+     "sound": "성공은 밝은 두 음, 실패는 부딪힘 소리",
+     "cases": [
+      [
+       "세 판을 다 맞힘",
+       "\"벌떡 일어나 내렸다!\" \"+5P\" \"2호선은 빙빙 도는데도 믿었다\". 문 앞으로 가 다음 역에서 내림"
+      ],
+      [
+       "한 번 틀림",
+       "그 판을 다시"
+      ],
+      [
+       "두 번 틀림",
+       "\"가짜인 걸 들켰다!\" 민폐 +12, 체력 -6 \"일어나 취객으로 붙는다\". 승객 \"너 기관사 아니지!!\" (D2-12)"
+      ],
+      [
+       "시간이 다 됨",
+       "\"방송이 끊겼다!\" \"승객은 그대로 잔다\". 바뀌는 값 없음. 곁을 벗어났다가 다가가면 다시 열림"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "굴려서 치우기 (D2-11)"
+      ]
+     ],
+     "next": [
+      [
+       "들킴",
+       "D2-12"
+      ],
+      [
+       "굴려서 치우기",
+       "D2-11"
+      ],
+      [
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
+     "src": "index.html 4894 mpFlrGo, 4908 mpOut, 5130 안내, minigames.js cast",
+     "odd": "성공 결과에서 말풍선 \"종점?! 내려야 해!!\"가 승객의 머리 윗부분을 가림",
+     "img": [
+      "D2-28.webp",
+      "D2-28b.webp",
+      "D2-28c.webp",
+      "D2-28d.webp",
+      "D2-28e.webp",
+      "D2-28f.webp"
+     ],
+     "cap": [
+      "돌림판이 도는 중",
+      "시작 알림",
+      "다 맞혔을 때",
+      "들켰을 때",
+      "가까이 갔을 때의 안내",
+      "시간이 다 됐을 때"
+     ]
     },
     {
      "id": "D2-13",
@@ -14181,7 +14673,7 @@ window.UX={
      "cap": [
       "이름표와 머리 위 붉은 눈"
      ],
-     "src": "index.html 4550 showTick, 4525 loudMatch, 4519~4551"
+     "src": "index.html 4579 showTick, 4554 loudMatch, 4548~4580"
     },
     {
      "id": "D2-14",
@@ -14263,7 +14755,7 @@ window.UX={
       "질문과 대답 창",
       "급정거 예고에 흐려진 채 멈춘 질문"
      ],
-     "src": "index.html 4038 ynTick, 4048 ynPress",
+     "src": "index.html 4046 ynTick, 4056 ynPress",
      "tm": "raw"
     },
     {
@@ -14323,7 +14815,7 @@ window.UX={
      "cap": [
       "내 앞을 지날 때의 박수 창. 위에는 눈이 안 마주친다는 글"
      ],
-     "src": "index.html 4550 showTick, 4191 showClap, 4566 showFreeze",
+     "src": "index.html 4579 showTick, 4203 showClap, 4595 showFreeze",
      "tm": "raw"
     },
     {
@@ -14392,7 +14884,7 @@ window.UX={
      "cap": [
       "말다툼. 두 사람 모두 노란 테두리"
      ],
-     "src": "index.html 4579 brStart, 4615 brTick",
+     "src": "index.html 4608 brStart, 4644 brTick",
      "tm": "raw"
     },
     {
@@ -14441,7 +14933,7 @@ window.UX={
       "떼어 놓는 중",
       "휘말렸을 때"
      ],
-     "src": "index.html 4609 brE, 4644 brMashKey, 4601 brStop, 4604 brIn",
+     "src": "index.html 4638 brE, 4673 brMashKey, 4630 brStop, 4633 brIn",
      "tm": "raw"
     },
     {
@@ -14475,7 +14967,7 @@ window.UX={
      "cap": [
       "칸 끝 비상 통화 장치 앞. 왼쪽은 다투는 승객 쪽 화살표"
      ],
-     "src": "index.html 4609 brE, 4590 brPay"
+     "src": "index.html 4638 brE, 4619 brPay"
     },
     {
      "id": "D2-19",
@@ -14555,6 +15047,10 @@ window.UX={
       [
        "옆자리 일이나 양보 띠가 떠 있음",
        "끝날 때까지 기다림"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "같은 때에 콧방울 불기 장면이 열림 (D2-30)"
       ]
      ],
      "next": [
@@ -14569,6 +15065,14 @@ window.UX={
       [
        "양보",
        "D2-21"
+      ],
+      [
+       "콧방울 불기",
+       "D2-30"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
       ]
      ],
      "img": [
@@ -14579,7 +15083,7 @@ window.UX={
       "내 앞에 선 어르신과 호통 게이지. 아직 장면 앞",
       "얼굴을 들이민 동안 눈을 감고 버티는 중"
      ],
-     "src": "index.html 4676 eldTick, 4668 eldS, 4757 fcElEnd",
+     "src": "index.html 4705 eldTick, 4697 eldS, 4804 fcElEnd",
      "tm": "raw"
     },
     {
@@ -14623,7 +15127,7 @@ window.UX={
      "cap": [
       "너무 일찍 감아 들켰을 때"
      ],
-     "src": "index.html 4660 eldScold, 4758 fcElBad",
+     "src": "index.html 4689 eldScold, 4805 fcElBad",
      "odd": "내 말풍선 \"(눈을 감는다…)\"가 호통 말풍선의 뒷부분을 가림. 한 번도 안 감아도 결과 글이 \"너무 늦게 감아 들켰다!\". 1인칭에서는 \"호통 · 민폐 +9\" 글이 호통 말풍선의 앞부분을 가림",
      "next": [
       [
@@ -14671,7 +15175,107 @@ window.UX={
       "얼굴을 들이민 뒤에 일어났을 때",
       "들이밀기 전에 양보했을 때"
      ],
-     "src": "index.html 4672 eldE"
+     "src": "index.html 4701 eldE"
+    },
+    {
+     "id": "D2-30",
+     "name": "호통치는 어르신: 콧방울 불기",
+     "ver": "dev",
+     "kind": "연출",
+     "tm": "raw",
+     "when": "앉아 있을 때 앞에 선 어르신이 얼굴을 들이밀기 1.5초 앞. 이 어르신의 놀이로 콧방울이 뽑힌 경우",
+     "see": [
+      "어르신이 앞에 서고 게이지가 차는 것까지는 자는 척과 같음 (D2-19)",
+      "장면으로 바뀌고 한마디 명령 \"자는 척!\"",
+      "잠든 내 코에서 콧방울이 나옴. Space를 누르면 커지고 떼면 작아짐",
+      "초록 고리가 커졌다 작아졌다 함. 콧방울을 고리 크기에 맞추면 파란 막대가 참",
+      "고리를 벗어나 있으면 \"의심\" 막대가 참",
+      "남은 시간 표시는 없음"
+     ],
+     "tl": [
+      {
+       "s": 0.6,
+       "t": "처음 0.6초는 의심을 안 셈"
+      },
+      {
+       "s": 4,
+       "t": "고리 안에 합쳐 4초면 성공"
+      },
+      {
+       "s": 1.5,
+       "t": "결과"
+      }
+     ],
+     "keys": [
+      [
+       "Space 누르고 있기, 떼기",
+       "콧방울 키우기, 줄이기"
+      ],
+      [
+       "E",
+       "장면이 열리기 전에 일어나면 양보"
+      ]
+     ],
+     "sound": "성공은 밝은 두 음, 실패는 낮은 두 음",
+     "cases": [
+      [
+       "합쳐 4초를 채움",
+       "\"코까지 골며 속였다!\" \"+10P\" \"어르신이 혀를 차며 갔다\". 어르신 \"젊은 사람이 피곤했구먼… 쯧쯧\", 나 \"(찡긋)\""
+      ],
+      [
+       "너무 크게 붊",
+       "\"펑! 콧방울이 터졌다\" \"눈이 마주쳤다\". 민폐 +18, 체력 -5. 어르신 \"안 자는구먼!!!\""
+      ],
+      [
+       "의심이 다 참",
+       "\"자는 척이 들켰다!\" \"콧방울이 안 자랐다\". 민폐 +18, 체력 -5"
+      ],
+      [
+       "들킨 뒤의 다음 게이지",
+       "장면이 다시 안 열림. 1인칭에서 호통 (D2-20)"
+      ],
+      [
+       "장면 안에서 E",
+       "안 먹음. 양보는 장면 전에만 (D2-21)"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "자는 척 (D2-19)"
+      ]
+     ],
+     "next": [
+      [
+       "들킨 뒤의 호통",
+       "D2-20"
+      ],
+      [
+       "양보",
+       "D2-21"
+      ],
+      [
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
+     "src": "index.html 4795 fcElHold, 4908 mpOut, minigames.js snot",
+     "img": [
+      "D2-30.webp",
+      "D2-30b.webp",
+      "D2-30c.webp",
+      "D2-30d.webp",
+      "D2-30e.webp"
+     ],
+     "cap": [
+      "콧방울을 고리에 맞추는 중",
+      "시작 알림",
+      "속였을 때",
+      "콧방울이 터졌을 때",
+      "의심이 다 차서 들켰을 때"
+     ]
     },
     {
      "id": "D2-22",
@@ -14728,7 +15332,7 @@ window.UX={
       "자전거가 굴러올 때의 창",
       "핸들을 잡는 중"
      ],
-     "src": "index.html 4859 bikeTick, 4879 bikeRoll",
+     "src": "index.html 4980 bikeTick, 5000 bikeRoll",
      "tm": "raw"
     },
     {
@@ -14784,7 +15388,7 @@ window.UX={
      "cap": [
       "파편이 날아오는 중. 아래는 앉아서 할 일 띠"
      ],
-     "src": "index.html 4892 nailTick, 4890 nailStop, 4828 s6DgRes",
+     "src": "index.html 5013 nailTick, 5011 nailStop, 4949 s6DgRes",
      "tm": "raw"
     },
     {
@@ -14844,7 +15448,7 @@ window.UX={
      "cap": [
       "첫 고리가 줄어드는 중"
      ],
-     "src": "index.html 4908 pullTick, 4925 pullBeat, 4927 pullFall",
+     "src": "index.html 5029 pullTick, 5046 pullBeat, 5048 pullFall",
      "tm": "raw"
     },
     {
@@ -14882,6 +15486,10 @@ window.UX={
       [
        "두 칸 밖",
        "피해 없음. 창이 떴다가도 걸어 나가면 닫힘"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "국물 대신 몰래 한 입 장면이 열림 (D2-31)"
       ]
      ],
      "img": [
@@ -14890,8 +15498,110 @@ window.UX={
      "cap": [
       "급정거 예고 때의 창"
      ],
-     "src": "index.html 4935 foodTick, 4828 s6DgRes",
-     "odd": "내 독백과 떠오르는 글이 이름표를 가릴 때가 있음"
+     "src": "index.html 5056 foodTick, 4949 s6DgRes",
+     "odd": "내 독백과 떠오르는 글이 이름표를 가릴 때가 있음",
+     "next": [
+      [
+       "몰래 한 입",
+       "D2-31"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ]
+    },
+    {
+     "id": "D2-31",
+     "name": "음식 먹는 승객: 몰래 한 입",
+     "ver": "dev",
+     "kind": "연출",
+     "tm": "raw",
+     "when": "음식을 먹는 승객 두 칸 안에서 급정거 예고가 떴을 때. 이 승객의 놀이로 한 입이 뽑힌 경우. 서서도 앉아서도",
+     "see": [
+      "급정거가 지나간 뒤 장면으로 바뀜 (D1-17). 한마디 명령 \"몰래 먹어라!\"",
+      "옆에 앉은 승객의 무릎에 김밥 도시락. E를 누를 때마다 하나씩 집어 먹음",
+      "돌아보기 바로 앞에 승객이 \"음…\" 하고 멈칫. 다섯 번에 한 번꼴은 안 돌아봄",
+      "돌아보면 \"…?\". 이때는 가만히. 나는 \"♪~\" 딴청",
+      "놀이 칸에 먹은 개수와 줄어드는 막대"
+     ],
+     "tl": [
+      {
+       "s": 0.34,
+       "t": "한 입 먹는 시간"
+      },
+      {
+       "s": 0.42,
+       "t": "\"음…\"부터 돌아보기까지"
+      },
+      {
+       "s": 0.7,
+       "t": "돌아보고 있는 시간. 길면 1.25초"
+      },
+      {
+       "s": 12,
+       "t": "이 안에 다섯 개"
+      },
+      {
+       "s": 1.5,
+       "t": "결과"
+      }
+     ],
+     "keys": [
+      [
+       "E",
+       "안 볼 때 한 입"
+      ]
+     ],
+     "sound": "성공은 밝은 두 음, 들키면 부딪힘 소리",
+     "cases": [
+      [
+       "다섯 개를 먹음",
+       "\"다섯 개를 몰래 먹었다!\" \"+5P\" \"아무도 못 봤다\". 승객 \"어… 내 김밥이 왜 이거밖에…?\""
+      ],
+      [
+       "보고 있을 때 먹음",
+       "\"눈이 딱 마주쳤다!\" \"체력 -5\" \"국물이 날아왔다\". 승객 \"내 김밥!!!\""
+      ],
+      [
+       "12초가 지남",
+       "\"다 못 먹었다!\" \"도시락 뚜껑이 닫혔다\". 승객 \"잘 먹었습니다~\". 바뀌는 값 없음"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "국물이 튄다! (D2-25)"
+      ]
+     ],
+     "next": [
+      [
+       "국물 피하기",
+       "D2-25"
+      ],
+      [
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
+     "src": "index.html 5063 foodTick, 4908 mpOut, minigames.js bite",
+     "odd": "서서 시작해도 장면에서는 그 승객 옆에 앉아 있음. 먹는 것은 김밥인데 들키면 \"국물이 날아왔다\"",
+     "img": [
+      "D2-31.webp",
+      "D2-31b.webp",
+      "D2-31c.webp",
+      "D2-31d.webp",
+      "D2-31e.webp"
+     ],
+     "cap": [
+      "돌아봐서 딴청을 부리는 중",
+      "시작 알림",
+      "다섯 개를 다 먹었을 때",
+      "들켰을 때",
+      "시간이 다 됐을 때"
+     ]
     },
     {
      "id": "D2-26",
@@ -14942,7 +15652,7 @@ window.UX={
      "cap": [
       "3초를 채우는 중"
      ],
-     "src": "index.html 4952 spkTick",
+     "src": "index.html 5074 spkTick",
      "tm": "raw"
     },
     {
@@ -14997,6 +15707,10 @@ window.UX={
       [
        "잠시만요가 대기 중",
        "Q가 흐림. A·D로만"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "이 창 대신 틈새 자세 장면이 열림 (D2-32)"
       ]
      ],
      "img": [
@@ -15005,9 +15719,113 @@ window.UX={
      "cap": [
       "닿기 직전의 창. 이름표는 \"막힘\""
      ],
-     "src": "index.html 4973 dbTick, 4990 dbArrive, 4985 dbQ, 4983 dbFail",
+     "src": "index.html 5095 dbTick, 5113 dbArrive, 5108 dbQ, 5106 dbFail",
      "odd": "창에는 \"Q 잠시만요\"가 쓸 수 있다고 뜨는데 왼쪽 아래 Q 칸은 \"잠김\"으로 보임 (스킬을 얻기 전)",
+     "next": [
+      [
+       "틈새 자세",
+       "D2-32"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
      "tm": "raw"
+    },
+    {
+     "id": "D2-32",
+     "name": "문 앞을 막은 승객: 틈새 자세",
+     "ver": "dev",
+     "kind": "연출",
+     "tm": "raw",
+     "when": "만원인 날, 내릴 역에 닿기 2초 전. 이 승객의 놀이로 틈새가 뽑힌 경우",
+     "see": [
+      "장면으로 바뀌고 한마디 명령 \"틈에 맞춰라!\"",
+      "칸의 승객들이 벽이 되어 다가옴. 가운데에 사람 모양 틈",
+      "틈과 같은 자세를 하고 있으면 \"쏙!\" 하고 지나감. 벽은 셋",
+      "위쪽에 동그라미 셋이 지나간 벽의 수",
+      "열차가 역에 닿아도 놀이가 이어지고, 도착 화면은 끝날 때까지 기다림"
+     ],
+     "tl": [
+      {
+       "s": 2,
+       "t": "닿기 2초 전에 시작"
+      },
+      {
+       "s": 2.5,
+       "t": "첫 벽이 다가오는 시간. 둘째 1.95초, 셋째 1.55초"
+      },
+      {
+       "s": 1.5,
+       "t": "결과"
+      }
+     ],
+     "keys": [
+      [
+       "W",
+       "두 팔을 들어 만세"
+      ],
+      [
+       "A / D",
+       "왼쪽, 오른쪽으로 기울기"
+      ],
+      [
+       "S",
+       "쪼그리기"
+      ]
+     ],
+     "sound": "성공은 밝은 두 음, 실패는 부딪힘 소리",
+     "cases": [
+      [
+       "벽 셋을 다 지나감",
+       "\"셋 다 빠져나왔다!\" \"+5P\" \"제때 내렸다\""
+      ],
+      [
+       "자세가 틀림",
+       "\"퍽! 틈에 걸렸다\" 민폐 +8, 체력 -3 \"도착이 늦었다\". \"찌부…\". 거기서 끝"
+      ],
+      [
+       "장면 동안 Q",
+       "안 먹음"
+      ],
+      [
+       "다른 놀이가 뽑힘",
+       "비집고 나간다 (D2-27)"
+      ]
+     ],
+     "next": [
+      [
+       "끝난 뒤",
+       "B2-23, B2-24"
+      ],
+      [
+       "비집고 나간다",
+       "D2-27"
+      ],
+      [
+       "장면의 공통 모양",
+       "D1-17"
+      ],
+      [
+       "놀이가 뽑히는 규칙",
+       "D1-18"
+      ]
+     ],
+     "src": "index.html 5101 dbTick, 4907 mpGapEnd, 7601 도착 기다림, 4908 mpOut, minigames.js gap",
+     "odd": "역에 닿은 뒤에야 끝나는데 성공 글은 \"제때 내렸다\". 닿고 나서 도착 화면까지 9초쯤 늦어짐. 벽 승객의 머리가 위쪽 동그라미 셋과 겹침",
+     "img": [
+      "D2-32.webp",
+      "D2-32b.webp",
+      "D2-32c.webp",
+      "D2-32d.webp"
+     ],
+     "cap": [
+      "둘째 벽이 다가오는 중",
+      "시작 알림",
+      "셋 다 지나갔을 때",
+      "틈에 걸렸을 때"
+     ]
     }
    ]
   },
@@ -15045,7 +15863,7 @@ window.UX={
      "cap": [
       "넓게 앉은 승객의 카드"
      ],
-     "src": "index.html 8426 카드, 2453 SP_INFO"
+     "src": "index.html 8557 카드, 2453 SP_INFO"
     },
     {
      "id": "D3-02",
@@ -15130,7 +15948,7 @@ window.UX={
      "cap": [
       "좁은 자리에 막 앉았을 때. 안내줄, 알림, 앉아서 할 일 띠가 함께"
      ],
-     "src": "index.html 2717 askRoom, 7355"
+     "src": "index.html 2717 askRoom, 7486"
     },
     {
      "id": "D3-04",
@@ -15286,7 +16104,7 @@ window.UX={
       ],
       [
        "dev에서 만남으로 뽑힘",
-       "앞을 막아서고 시선 돌리기 놀이로 이어짐 (D2-04)"
+       "앞을 막아서고 컵 섞기 놀이로 이어짐 (D2-04)"
       ]
      ],
      "diff": "본편은 머리 위 글 \"판매원에게 밀림 · 체력 -3\". dev는 \"퍽!\"과 화면 위 한 줄 \"! 통로 판매\"",
@@ -15480,7 +16298,7 @@ window.UX={
      "cap": [
       "처음 기댔을 때의 띠"
      ],
-     "src": "index.html 7211 leanEnd, 7214 leanPass, 2717 askRoom, 7155 seResolve"
+     "src": "index.html 7342 leanEnd, 7345 leanPass, 2717 askRoom, 7286 seResolve"
     },
     {
      "id": "D3-12",
@@ -15550,7 +16368,7 @@ window.UX={
      "cap": [
       "앉아서 조는 취객"
      ],
-     "src": "index.html 2485 drunkNear, 7727 회복"
+     "src": "index.html 2485 drunkNear, 7858 회복"
     },
     {
      "id": "D3-14",
@@ -15604,7 +16422,7 @@ window.UX={
      "cap": [
       "배지를 알아본 뒤의 띠"
      ],
-     "src": "index.html 6908 choiceOpts, 7185 seUI, 7235~7245"
+     "src": "index.html 7039 choiceOpts, 7316 seUI, 7366~7376"
     },
     {
      "id": "D3-15",
@@ -15694,7 +16512,7 @@ window.UX={
      "cap": [
       "앞에 선 다친 승객"
      ],
-     "src": "index.html 6908 choiceOpts, 7185 seUI"
+     "src": "index.html 7039 choiceOpts, 7316 seUI"
     },
     {
      "id": "D3-17",
@@ -15812,7 +16630,7 @@ window.UX={
      "cap": [
       "어르신이 앞에 섰을 때"
      ],
-     "src": "index.html 6908 choiceOpts, 7185 seUI, 7314~7328, game3d.js 1387~1395",
+     "src": "index.html 7039 choiceOpts, 7316 seUI, 7445~7459, game3d.js 1388~1396",
      "odd": "화면 아래의 노란 표시 \"어르신이 앞에 서 계십니다 · E 양보\"가 양보 띠에 가려 보이지 않음. 띠를 숨기면 바로 뒤에 있음"
     },
     {
@@ -15854,7 +16672,7 @@ window.UX={
      "cap": [
       "눈을 감고 있는 동안의 띠"
      ],
-     "src": "index.html 7235 fakeSleep, 7185 seUI, 1126~1127"
+     "src": "index.html 7366 fakeSleep, 7316 seUI, 1126~1127"
     },
     {
      "id": "D3-20",
@@ -15917,7 +16735,7 @@ window.UX={
       "자리를 지키는 동안의 안내줄",
       "양보가 끝난 뒤"
      ],
-     "src": "index.html 6876 yieldGoTick, 6891 yieldSide, 6872 yieldReward, 1043~1045",
+     "src": "index.html 7007 yieldGoTick, 7022 yieldSide, 7003 yieldReward, 1043~1045",
      "tm": "at"
     },
     {
@@ -16019,7 +16837,7 @@ window.UX={
      "cap": [
       "말을 거는 어르신. 단추 다섯"
      ],
-     "src": "index.html 6908 choiceOpts, 6924 cbHtml, 7185 seUI, 7079 SE_TXT"
+     "src": "index.html 7039 choiceOpts, 7055 cbHtml, 7316 seUI, 7210 SE_TXT"
     },
     {
      "id": "D3-23",
@@ -16070,7 +16888,7 @@ window.UX={
      "cap": [
       "막 앉았을 때"
      ],
-     "src": "index.html 6908 choiceOpts, 6950 saPick, 6947 saSeated, 7185 seUI"
+     "src": "index.html 7039 choiceOpts, 7081 saPick, 7078 saSeated, 7316 seUI"
     },
     {
      "id": "D3-24",
@@ -16100,7 +16918,7 @@ window.UX={
      "cap": [
       "도입 중이라 흐린 단추"
      ],
-     "src": "index.html 6894 soUI, 6908 choiceOpts"
+     "src": "index.html 7025 soUI, 7039 choiceOpts"
     },
     {
      "id": "D3-25",
@@ -16134,7 +16952,7 @@ window.UX={
      "cap": [
       "메일을 보느라 늦게 알아챈 띠"
      ],
-     "src": "index.html 7185 seUI, 1076, 7104"
+     "src": "index.html 7316 seUI, 1076, 7235"
     },
     {
      "id": "D3-26",
@@ -16183,7 +17001,7 @@ window.UX={
      "cap": [
       "번호 단추의 모양"
      ],
-     "src": "index.html 6908 choiceOpts, 6924 cbHtml, 6925 choicePick, 9437 번호 키, 9482 클릭"
+     "src": "index.html 7039 choiceOpts, 7055 cbHtml, 7056 choicePick, 9570 번호 키, 9615 클릭"
     }
    ]
   },
@@ -16287,7 +17105,7 @@ window.UX={
      "cap": [
       "계획 두 줄을 모두 지킨 화요일 출근"
      ],
-     "src": "index.html 6389 endLeg, 3788 plnGoLine, 3805 plnStampLine",
+     "src": "index.html 6520 endLeg, 3795 plnGoLine, 3812 plnStampLine",
      "odd": "뒤에 비치는 오른쪽 위 보유 포인트는 이번 통근에서 번 점수를 두 번 더한 값 (정산 153P일 때 199)"
     },
     {
@@ -16341,7 +17159,7 @@ window.UX={
      "cap": [
       "한 번도 앉지 못한 목요일 출근"
      ],
-     "src": "index.html 6389 endLeg, 5658 staLegLine"
+     "src": "index.html 6520 endLeg, 5789 staLegLine"
     },
     {
      "id": "E1-03",
@@ -16386,7 +17204,7 @@ window.UX={
      "cap": [
       "세 줄을 모두 지킨 금색 도장. 앉아서 간 역 8/8이라 제목은 “완벽한 통근”"
      ],
-     "src": "index.html 6389 endLeg",
+     "src": "index.html 6520 endLeg",
      "odd": "줄이 많은 날은 도장 아래쪽이 단추 줄에 가려 내려야 다 보임"
     },
     {
@@ -16451,7 +17269,7 @@ window.UX={
       "지각한 수요일 출근",
       "눈을 붙이다 집 역을 지나친 퇴근"
      ],
-     "src": "index.html 6389 endLeg, 1405 slackN",
+     "src": "index.html 6520 endLeg, 1405 slackN",
      "odd": "긴 줄(“계획은 모두 지켰지만 역을 지나침 (루틴 콤보 2 그대로)”, “계단에서 먼 칸 …”)이 두 줄로 넘치면서 오른쪽 0과 붙음"
     },
     {
@@ -16566,7 +17384,7 @@ window.UX={
       "제시간에 닿은 홍대입구 외근",
       "지각한 시청 외근"
      ],
-     "src": "index.html 6389 endLeg",
+     "src": "index.html 6520 endLeg",
      "odd": "긴 역 이름(홍대입구, 건대입구)에서는 정시 도장이 “거래처 도착” 글을 가림. 정거장이 많은 통근은 정산 창 위쪽에 뒤 노선 띠의 조각(흰 숫자 표지 “‹6”과 검은 네모)이 창 위로 비쳐 나옴 (외근, 현지 퇴근, 저녁 약속, 주말 약속 정산 모두)"
     },
     {
@@ -16604,7 +17422,7 @@ window.UX={
      "cap": [
       "저녁 접대 뒤 늦은 열차로 돌아온 날"
      ],
-     "src": "index.html 6389 endLeg, 1397 fieldPmTxt"
+     "src": "index.html 6520 endLeg, 1397 fieldPmTxt"
     },
     {
      "id": "E1-08",
@@ -16649,7 +17467,7 @@ window.UX={
      "cap": [
       "건대입구 저녁 약속에 제시간 도착"
      ],
-     "src": "index.html 6389 endLeg, 3328 eveNight",
+     "src": "index.html 6520 endLeg, 3335 eveNight",
      "odd": "정시 도장이 “약속 장소 도착” 글을 가림. “계단에서 먼 칸 …” 줄이 두 줄로 넘쳐 숫자와 붙음"
     },
     {
@@ -16699,7 +17517,7 @@ window.UX={
       "그날의 일기",
       "다음 날 출근"
      ],
-     "src": "index.html 6423 endLeg, 2013 makeDiary, 5901 startLeg"
+     "src": "index.html 6554 endLeg, 2013 makeDiary, 6032 startLeg"
     },
     {
      "id": "E1-37",
@@ -16747,7 +17565,7 @@ window.UX={
       "그날의 일기"
      ],
      "odd": "“계획대로!” 도장이 “이번 편도 합계” 숫자를 가림",
-     "src": "index.html 3442 myLegEnd, 5902 startLeg"
+     "src": "index.html 3449 myLegEnd, 6033 startLeg"
     },
     {
      "id": "E1-09",
@@ -16793,7 +17611,7 @@ window.UX={
       "사당에서 회식한 뒤 밤 퇴근",
       "반차를 낸 날 낮 퇴근"
      ],
-     "src": "index.html 6389 endLeg, 3320 eveDinePick",
+     "src": "index.html 6520 endLeg, 3327 eveDinePick",
      "odd": "계획이 1개인 날(콤보 줄이 없는 날) “계획대로!” 도장이 “이번 편도 합계” 숫자를 가림 (반차 그림의 +78P)"
     },
     {
@@ -16858,7 +17676,7 @@ window.UX={
       "결혼식 가는 길",
       "친구 모임 귀갓길"
      ],
-     "src": "index.html 6389 endLeg, 1329 APPTS",
+     "src": "index.html 6520 endLeg, 1329 APPTS",
      "odd": "귀갓길은 집에 닿았는데 역명판이 “약속 장소 도착”이라고 적힘. 귀갓길도 늘 13:05 출발이라 친구 모임 설명 “막차가 붐비고”와 밤 색 바탕에 시각 13:44가 어긋남. 계획 1개만 지킨 날 도장이 합계 숫자(+183P)를 가림"
     },
     {
@@ -16905,7 +17723,7 @@ window.UX={
      "cap": [
       "2주차 금요일 퇴근"
      ],
-     "src": "index.html 6389 endLeg, 6495 apptNote"
+     "src": "index.html 6520 endLeg, 6626 apptNote"
     },
     {
      "id": "E1-12",
@@ -17213,7 +18031,7 @@ window.UX={
      "cap": [
       "드묾·특별 카드가 함께 나온 날"
      ],
-     "src": "index.html 2155 WORK_CARDS, 2264 cardGain, 3350"
+     "src": "index.html 2155 WORK_CARDS, 2264 cardGain, 3357"
     },
     {
      "id": "E1-16",
@@ -17353,7 +18171,7 @@ window.UX={
      "cap": [
       "건대입구 19:30 약속이 있는 수요일"
      ],
-     "src": "index.html 3335 eveCardNote"
+     "src": "index.html 3342 eveCardNote"
     },
     {
      "id": "E1-19",
@@ -17395,7 +18213,7 @@ window.UX={
      "cap": [
       "연락이 온 수요일"
      ],
-     "src": "index.html 3350 eveAsk, 3335 eveCardNote"
+     "src": "index.html 3357 eveAsk, 3342 eveCardNote"
     },
     {
      "id": "E1-20",
@@ -17444,7 +18262,7 @@ window.UX={
       "단추를 고르기 전",
       "“다시 잡기”를 누른 뒤"
      ],
-     "src": "index.html 3335 eveCardNote, 3345 eveOtResolve"
+     "src": "index.html 3342 eveCardNote, 3352 eveOtResolve"
     },
     {
      "id": "E1-32",
@@ -17498,7 +18316,7 @@ window.UX={
       "집에서 연락이 온 화요일",
       "주간 일정에 미리 나와 있던 날"
      ],
-     "src": "index.html 3259 stopCardNote, 3258 stopChoose, 3242 eveWeek"
+     "src": "index.html 3266 stopCardNote, 3265 stopChoose, 3249 eveWeek"
     },
     {
      "id": "E1-34",
@@ -17546,7 +18364,7 @@ window.UX={
       "자료가 구겨진 날. 카드마다 체력 -6"
      ],
      "odd": "계획이 1개인 날은 “계획대로!” 도장이 “이번 편도 합계” 숫자를 가림 (첫 그림)",
-     "src": "index.html 3442 myLegEnd, 3449 myCardNote"
+     "src": "index.html 3449 myLegEnd, 3456 myCardNote"
     },
     {
      "id": "E1-35",
@@ -17577,7 +18395,7 @@ window.UX={
      "cap": [
       "케이크를 산 수요일"
      ],
-     "src": "index.html 3452 myCardNote1"
+     "src": "index.html 3459 myCardNote1"
     },
     {
      "id": "E1-36",
@@ -17629,7 +18447,7 @@ window.UX={
      "cap": [
       "감기 날 수요일의 회사 카드"
      ],
-     "src": "index.html 3439 WORK_CARDS, 3438 myHospOk"
+     "src": "index.html 3446 WORK_CARDS, 3445 myHospOk"
     },
     {
      "id": "E1-21",
@@ -17678,7 +18496,7 @@ window.UX={
      "cap": [
       "회식 카드에 마우스를 올린 모습"
      ],
-     "src": "index.html 1945 dayPlaceVar, 3321 eveDineTxt"
+     "src": "index.html 1945 dayPlaceVar, 3328 eveDineTxt"
     },
     {
      "id": "E1-22",
@@ -18217,7 +19035,7 @@ window.UX={
      "cap": [
       "경품 추첨에 당첨된 알림이 퇴근길 계획표 위에 뜬 모습"
      ],
-     "src": "index.html 2409 chooseCard, 2281 modPreRoll, 2286 appRoll, 2289 spPreRoll, 8365 toast",
+     "src": "index.html 2409 chooseCard, 2281 modPreRoll, 2286 appRoll, 2289 spPreRoll, 8496 toast",
      "odd": "알림이 화면 아래 가운데에 떠서 계획 후보 줄을 가림"
     },
     {
@@ -18251,7 +19069,7 @@ window.UX={
      "cap": [
       "집 카드의 설명 창"
      ],
-     "src": "index.html 8478 TIPS card"
+     "src": "index.html 8609 TIPS card"
     }
    ]
   },
@@ -18331,7 +19149,7 @@ window.UX={
       "2주차 돌아보기",
       "정산 창을 아래로 내린 뒤 “주말로”를 누르면 이 화면도 내려간 채로 열림"
      ],
-     "src": "index.html 8813 showWeek, 8883 weekReviewHTML, 2123 obsMemo",
+     "src": "index.html 8944 showWeek, 9014 weekReviewHTML, 2123 obsMemo",
      "odd": "앞 화면을 아래로 내려 두었으면 이 화면도 내려간 채로 열려 맨 위 띠(주차, 보유 포인트)가 안 보임 (둘째 그림). ✔·✕·줄 긋기·기록 꼬리표·금색 별의 뜻이 “표시 설명” 창에 없음"
     },
     {
@@ -18452,7 +19270,7 @@ window.UX={
       "야구 관람 제안이 있는 토요일",
       "약속이 없는 토요일"
      ],
-     "src": "index.html 8912 showWeekend, 1329 APPTS"
+     "src": "index.html 9043 showWeekend, 1329 APPTS"
     },
     {
      "id": "E2-04",
@@ -18492,7 +19310,7 @@ window.UX={
      "cap": [
       "시청 결혼식 가는 길의 계획표"
      ],
-     "src": "index.html 8912 showWeekend, 8700 afterPlatform"
+     "src": "index.html 9043 showWeekend, 8831 afterPlatform"
     },
     {
      "id": "E2-05",
@@ -18540,7 +19358,7 @@ window.UX={
      "cap": [
       "토요일을 쉬고 바로 바뀐 일요일 화면 (체력 83 / 83, 피로 53)"
      ],
-     "src": "index.html 8930 restDay, 8925 nextWeekendDay",
+     "src": "index.html 9061 restDay, 9056 nextWeekendDay",
      "odd": "평일 밤에는 하루가 넘어가는 연출이 있는데 쉬는 날은 화면 글자만 바뀌어 하루가 지난 것이 잘 안 보임"
     },
     {
@@ -18594,7 +19412,7 @@ window.UX={
       "전날 밤의 연출",
       "공휴일에 연 주간 일정"
      ],
-     "src": "index.html 8912 showWeekend",
+     "src": "index.html 9043 showWeekend",
      "odd": "공휴일 화면에서 “주간 일정”을 누르면 주가 끝나지 않은 화요일인데도 “이번 주 돌아보기”가 뜨고, 돌아가는 단추가 “주말로” (셋째 그림)"
     },
     {
@@ -18668,7 +19486,7 @@ window.UX={
       "3주차: 압박 2겹",
       "5주차: 압박 4겹과 승객 +8%"
      ],
-     "src": "index.html 8932 startWeek, 8813 showWeek, 8720 PRESS",
+     "src": "index.html 9063 startWeek, 8944 showWeek, 8851 PRESS",
      "odd": "새 압박이 시작돼도 알려 주는 말이 없음. 코드에는 “개강 주간. 낯선 얼굴이 많다.” 같은 문장이 있는데 어디서도 쓰지 않아 칸의 이름표로만 알 수 있음"
     },
     {
@@ -18707,7 +19525,7 @@ window.UX={
      "cap": [
       "3주차에 연 설명"
      ],
-     "src": "index.html 8483 TIPS press"
+     "src": "index.html 8614 TIPS press"
     },
     {
      "id": "E2-09",
@@ -18752,7 +19570,7 @@ window.UX={
      "cap": [
       "4주차 금요일 정산"
      ],
-     "src": "index.html 1335 isPayday, 6389 endLeg"
+     "src": "index.html 1335 isPayday, 6520 endLeg"
     },
     {
      "id": "E2-10",
@@ -18807,7 +19625,7 @@ window.UX={
      "cap": [
       "월요일 출근과 퇴근 기록"
      ],
-     "src": "index.html 8892 showDayBook"
+     "src": "index.html 9023 showDayBook"
     },
     {
      "id": "E2-11",
@@ -18838,7 +19656,7 @@ window.UX={
      "cap": [
       "월요일이 대체공휴일인 2주차"
      ],
-     "src": "index.html 8813 showWeek, 8925 nextWeekendDay",
+     "src": "index.html 8944 showWeek, 9056 nextWeekendDay",
      "odd": "월요일이 쉬는 날인데도 단추가 “월요일 출근 준비”"
     },
     {
@@ -18884,7 +19702,7 @@ window.UX={
       "성탄절 전날 목요일 정산",
       "성탄절 금요일 화면"
      ],
-     "src": "index.html 6389 endLeg, 8912 showWeekend",
+     "src": "index.html 6520 endLeg, 9043 showWeekend",
      "odd": "다음 날이 금요일 공휴일인데도 돌아보기의 단추는 “주말로”"
     },
     {
@@ -18921,7 +19739,7 @@ window.UX={
      "cap": [
       "3주차에 넘겨 본 2주차"
      ],
-     "src": "index.html 8813 showWeek, 2109 bookCloseWeek"
+     "src": "index.html 8944 showWeek, 2109 bookCloseWeek"
     }
    ]
   },
@@ -18992,7 +19810,7 @@ window.UX={
      "cap": [
       "2주차 수요일 퇴근에 방전"
      ],
-     "src": "index.html 6505 finishRun"
+     "src": "index.html 6636 finishRun"
     },
     {
      "id": "E3-02",
@@ -19019,7 +19837,7 @@ window.UX={
      "cap": [
       "2주차 수요일 출근에 민폐 100"
      ],
-     "src": "index.html 6505 finishRun, 6542 overRecs"
+     "src": "index.html 6636 finishRun, 6673 overRecs"
     },
     {
      "id": "E3-03",
@@ -19050,7 +19868,7 @@ window.UX={
      "cap": [
       "지나친 뒤 되돌아오다 방전"
      ],
-     "src": "index.html 6505 finishRun"
+     "src": "index.html 6636 finishRun"
     },
     {
      "id": "E3-04",
@@ -19093,7 +19911,7 @@ window.UX={
      "cap": [
       "1주차 토요일에 퇴사"
      ],
-     "src": "index.html 6505 finishRun, 8912 showWeekend",
+     "src": "index.html 6636 finishRun, 9043 showWeekend",
      "odd": "“계획표로 번 포인트”는 그 주 것만 세서 주말에 퇴사하면 늘 0P. 바로 위 “앉아서 지난 역 · 계획대로 · 양보”는 런 전체라 “7”과 “0P”가 나란히 보임. 되돌릴 수 없는 단추인데 확인을 묻지 않음"
     },
     {
@@ -19145,7 +19963,7 @@ window.UX={
      "cap": [
       "왼쪽 판 가운데의 막대 세 줄"
      ],
-     "src": "index.html 5656 staSumHtml, 5646 STA_TIP",
+     "src": "index.html 5787 staSumHtml, 5777 STA_TIP",
      "odd": "“다음에는:”과 바로 아래 “다음엔” 조언이 비슷한 말로 두 번 나옴"
     },
     {
@@ -19207,7 +20025,7 @@ window.UX={
       "하나 찍은 뒤",
       "포인트가 모자란 카드"
      ],
-     "src": "index.html 6542 overRecs"
+     "src": "index.html 6673 overRecs"
     },
     {
      "id": "E3-07",
@@ -19247,7 +20065,7 @@ window.UX={
      "cap": [
       "오른쪽 종이"
      ],
-     "src": "index.html 6505 finishRun, 6504",
+     "src": "index.html 6636 finishRun, 6635",
      "odd": "제목은 “이번 주 정산”인데 앉은 역·계획·양보와 버틴 날은 런 전체, 계획표로 번 포인트만 이번 주"
     },
     {
@@ -19284,7 +20102,7 @@ window.UX={
      "cap": [
       "방전한 날의 일기"
      ],
-     "src": "index.html 1993 makeDiary, 6505 finishRun"
+     "src": "index.html 1993 makeDiary, 6636 finishRun"
     },
     {
      "id": "E3-09",
@@ -19341,7 +20159,7 @@ window.UX={
      "cap": [
       "처음 탈락한 결과 화면 위의 카드"
      ],
-     "src": "index.html 3118 excCardOpen, 3089 EXC"
+     "src": "index.html 3125 excCardOpen, 3096 EXC"
     },
     {
      "id": "E3-10",
@@ -19378,7 +20196,7 @@ window.UX={
       "카드를 닫은 첫 모습",
       "내려서 추천 스킬과 함께 본 모습"
      ],
-     "src": "index.html 3115 excNewHtml",
+     "src": "index.html 3122 excNewHtml",
      "odd": "카드를 닫은 첫 화면에서 추천 스킬은 창 아래로 밀려 안 보임"
     },
     {
@@ -19437,7 +20255,7 @@ window.UX={
      "cap": [
       "아무것도 찍지 않은 노선도"
      ],
-     "src": "index.html 8940 showShop, 1461 LINES"
+     "src": "index.html 9071 showShop, 1461 LINES"
     },
     {
      "id": "E3-12",
@@ -19525,7 +20343,7 @@ window.UX={
      "cap": [
       "몸 노선 8/13단계: 환승 보너스 둘을 얻은 모습"
      ],
-     "src": "index.html 1406 SKILLS, 8940 showShop",
+     "src": "index.html 1406 SKILLS, 9071 showShop",
      "odd": "비용 단추만 흐려지고 얼마가 모자라는지는 안 보임 (결과 화면의 추천 스킬은 “116 P 부족”이라고 적음)"
     },
     {
@@ -19567,7 +20385,7 @@ window.UX={
       "한 번 누른 뒤",
       "초기화된 뒤"
      ],
-     "src": "index.html 8940 showShop",
+     "src": "index.html 9071 showShop",
      "odd": "10%를 잃는다는 말이 화면에 없음"
     },
     {
@@ -19612,7 +20430,7 @@ window.UX={
      "cap": [
       "보유 135P일 때의 진열"
      ],
-     "src": "index.html 8962 showItemShop"
+     "src": "index.html 9093 showItemShop"
     },
     {
      "id": "E3-15",
@@ -19665,7 +20483,7 @@ window.UX={
       "집에서 들른 상점",
       "월급날 뒤 주말: 물건 6개"
      ],
-     "src": "index.html 8962 showItemShop",
+     "src": "index.html 9093 showItemShop",
      "odd": "평일 공휴일에 열어도 단추가 “주말로 돌아가기”"
     },
     {
@@ -19826,7 +20644,7 @@ window.UX={
       "책을 산 바로 뒤",
       "살 물건이 없는 상점"
      ],
-     "src": "index.html 8962 showItemShop",
+     "src": "index.html 9093 showItemShop",
      "odd": "알림이 “책을(를)”처럼 조사를 둘 다 적음 (“중고 거래” 알림은 하나만 적음)"
     },
     {
@@ -19882,7 +20700,7 @@ window.UX={
       "출근 전 챙기기",
       "소지품 칸이 모자란 알림"
      ],
-     "src": "index.html 8704 showEquip"
+     "src": "index.html 8835 showEquip"
     },
     {
      "id": "E3-19",
@@ -19921,7 +20739,7 @@ window.UX={
      "cap": [
       "새 런의 첫 화면"
      ],
-     "src": "index.html 5787 startRun"
+     "src": "index.html 5918 startRun"
     },
     {
      "id": "E3-20",
@@ -19956,7 +20774,7 @@ window.UX={
      "cap": [
       "개발용 저장이라 “불러오기”가 흐린 처음 화면"
      ],
-     "src": "index.html 8538 showMenu",
+     "src": "index.html 8669 showMenu",
      "odd": "제목이 “계획대로, 지하철”인데 저장한 일기 그림에는 “계획대로, 2호선”이라고 적힘"
     },
     {
@@ -20000,7 +20818,7 @@ window.UX={
      "cap": [
       "게임을 열자마자 처음 화면에 뜬 알림"
      ],
-     "src": "index.html 3108 excInit"
+     "src": "index.html 3115 excInit"
     }
    ]
   },
@@ -20053,7 +20871,7 @@ window.UX={
      ],
      "img": [],
      "noimg": "갈래 설명이라 그림 없음 (화면은 다음 14단계)",
-     "src": "index.html 6247~6387 TUTS, tutTick"
+     "src": "index.html 6378~6518 TUTS, tutTick"
     },
     {
      "id": "A3-02",
@@ -20078,7 +20896,7 @@ window.UX={
      "cap": [
       "승강장과 메모"
      ],
-     "src": "index.html 8782 showDoors, tutmemo"
+     "src": "index.html 8913 showDoors, tutmemo"
     },
     {
      "id": "A3-03",
@@ -20110,7 +20928,7 @@ window.UX={
       "할 일 카드",
       "해냈을 때의 \"계획대로! ✓\""
      ],
-     "src": "index.html 6247 TUTS look"
+     "src": "index.html 6378 TUTS look"
     },
     {
      "id": "A3-04",
@@ -20474,7 +21292,7 @@ window.UX={
       "도입. \"연습\"이라고 적힌 아래 창과 카드",
       "타이밍 바 연습"
      ],
-     "src": "index.html 6331 tutSoGo, tutSoTxt",
+     "src": "index.html 6462 tutSoGo, tutSoTxt",
      "odd": "오른쪽 맞수 얼굴 칸의 윗부분이 튜토리얼 카드에 가려 얼굴이 보이지 않음. 놀이 창에는 \"E\", 카드에는 \"1 또는 E\"로 키 안내가 서로 다름",
      "diff": "본편은 도입 뒤에 고르는 단계가 있음: \"앉을까, 물러설까? 화면 아래 띠에서 1(또는 E) 앉기, 2(또는 S) 물러서기. 실제로는 4초 안에 골라야 하지만 지금은 기다립니다.\""
     },
@@ -20563,7 +21381,7 @@ window.UX={
       "Tab을 누를 차례",
       "눈을 감고 있을 때"
      ],
-     "src": "index.html 6306 TUTS finish, 8419 dplan",
+     "src": "index.html 6437 TUTS finish, 8550 dplan",
      "odd": "튜토리얼 통근에는 적은 계획이 없어 계획표가 화면에 나오지 않는데, \"Tab을 눌러 오늘의 계획표를 접어 보세요\"라고 시킴. 눌러도 화면에는 아무 변화가 없음"
     },
     {
@@ -20611,7 +21429,7 @@ window.UX={
       "완료 카드",
       "첫 출근의 정산"
      ],
-     "src": "index.html TUTS end, 6374 tutTick",
+     "src": "index.html TUTS end, 6505 tutTick",
      "tm": "at"
     },
     {
@@ -20648,7 +21466,7 @@ window.UX={
       "일시정지의 건너뛰기 단추",
       "건너뛴 뒤"
      ],
-     "src": "index.html 8990, 6377",
+     "src": "index.html 9121, 6508",
      "odd": "13단계 전에 건너뛰면 그 통근에서는 앉아도 \"앉아서 할 일\" 고르기가 뜨지 않음"
     },
     {
@@ -20689,7 +21507,7 @@ window.UX={
       "연결문 앞",
       "계단에서 먼 칸"
      ],
-     "src": "index.html 6147 TIP_TXT, 6152 tipOnce"
+     "src": "index.html 6278 TIP_TXT, 6283 tipOnce"
     },
     {
      "id": "A3-19",
@@ -20788,7 +21606,7 @@ window.UX={
      "cap": [
       "위쪽: 키 목록"
      ],
-     "src": "index.html 8977 setPause",
+     "src": "index.html 9108 setPause",
      "odd": "\"이번 주 포기\"가 되묻지 않고 바로 끝나며 다른 단추와 같은 모양으로 나란히 있음. 키 목록에 M(안내방송)이 없음"
     },
     {
@@ -20829,7 +21647,7 @@ window.UX={
      "cap": [
       "설정 세 줄과 단추 줄"
      ],
-     "src": "index.html 8983~8989",
+     "src": "index.html 9114~9120",
      "odd": "소리에 대한 설정(음량, 효과음 끄기, 안내방송 끄기)이 없음"
     },
     {
@@ -20873,7 +21691,7 @@ window.UX={
      "cap": [
       "창 위에 겹친 글"
      ],
-     "src": "index.html 5509 mixTop, 8977 setPause",
+     "src": "index.html 5640 mixTop, 9108 setPause",
      "odd": "일시정지 창의 제목과 글 위에 다른 글이 겹쳐 보임. 창을 다시 열면 지난번에 내린 자리에서 열리기도 함"
     },
     {
@@ -20907,7 +21725,7 @@ window.UX={
      "cap": [
       "장비에서 넘어온 계획표: 제목이 위로 잘림"
      ],
-     "src": "index.html 8466 sheet",
+     "src": "index.html 8597 sheet",
      "odd": "새 창의 제목과 첫 줄이 잘린 채 열려 무슨 화면인지 바로 알 수 없음"
     },
     {
@@ -20958,7 +21776,7 @@ window.UX={
      "cap": [
       "찍은 직후"
      ],
-     "src": "index.html 9142~9219 SHOT"
+     "src": "index.html 9273~9351 SHOT"
     },
     {
      "id": "A3-26",
@@ -21061,7 +21879,7 @@ window.UX={
      "cap": [
       "M으로 끈 순간"
      ],
-     "src": "index.html 9000~9024",
+     "src": "index.html 9131~9155",
      "odd": "M이 화면 아래 키 안내 줄에도, 일시정지 키 목록에도 적혀 있지 않음. 일시정지나 다른 창에서는 눌러도 듣지 않음"
     },
     {
@@ -21136,7 +21954,7 @@ window.UX={
      "diff": "본편에는 체력 숨소리, 심장 소리, 쯧 소리가 없음",
      "img": [],
      "noimg": "소리라 그림 없음",
-     "src": "index.html 9000~9140 annSay, bell, sfx, napSnd"
+     "src": "index.html 9131~9271 annSay, bell, sfx, napSnd"
     },
     {
      "id": "A3-30",
