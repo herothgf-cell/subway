@@ -351,10 +351,12 @@ const sel=(f,opts,cur)=>`<select data-f="${f}">${opts.map(([v,n])=>`<option valu
 tabs.mg=el=>{const job=typeof MGT!=="undefined"&&MGT.job;
   el.innerHTML=`<h4>미니게임<small>v1.51 dev · 스물두 가지 · 조건을 대신 만들어 바로 시작</small></h4>
    <label class="dvck"><input type="checkbox" data-mgtfirst="1"${MGT.first?" checked":""}> 처음 만났을 때처럼<small>켜면 소개 장면(08-1)과 첫 차례의 느린 예고(07-9)까지. 끄면 알림 없이 바로. 어느 쪽이든 실제 만남 기록은 그대로 (그 통근에서 부른 유형에만)</small></label>
-   <div class="dvmg">${MGT_LIST.map(([k,n,w,key])=>{const off=mgtOff(k);return `<div class="${off?"off":""}"><b>${n}</b><small>${w} · ${key}${off?" · "+off:MGT_WHY[k]?" · "+MGT_WHY[k]:""}</small></div><button data-mgt="${k}"${off?" disabled":""}>해 보기</button>`;}).join("")}</div>
+   ${typeof MP_ON!=="undefined"&&MP_ON?`<div class="dvck" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>단계</span>${[1,2,3].map(v=>`<button data-mgtlv="${v}"${MGT.lv===v&&!Object.keys(MGT.lvs).length?' class="on" style="outline:2px solid #F2B705"':""}>${v}단계</button>`).join("")}<label><input type="checkbox" data-mgtauto="1"${MGT.auto?" checked":""}> 성공하면 위로, 실패하면 아래로</label><small>별이 붙은 놀이에만. 여기서 부른 놀이의 단계는 저장하지 않음</small></div>`:""}
+   <div class="dvmg">${MGT_LIST.map(([k,n,w,key])=>{const off=mgtOff(k),lk=MP_ON&&MGT_MP[k]?MGT_MP[k][1]:null,st=lk&&lvGame(lk)?" "+"★".repeat(lvOf(lk,true))+"☆".repeat(3-lvOf(lk,true)):"";return `<div class="${off?"off":""}"><b>${n}${st}</b><small>${w} · ${key}${off?" · "+off:MGT_WHY[k]?" · "+MGT_WHY[k]:""}</small></div><button data-mgt="${k}"${off?" disabled":""}>해 보기</button>`;}).join("")}</div>
    <p class="dvnote">통근 중이 아니면 상황 탭의 장면을 열고 이어서 시작합니다. 칸에 있는 특수 승객(앞서 부른 것과 저절로 나온 것)과 놀이 창은 치우고, 결과(포인트·체력·민폐)는 게임 그대로입니다. 한 통근의 만남 수에는 세지 않습니다. 맞수 셋은 유리한 눈치 순간으로 엽니다.${job?" · 지금 준비 중: "+MGT_LIST.find(r=>r[0]===job.k)[1]:""}</p>`;
-  el.onchange=e=>{if(e.target.dataset.mgtfirst){MGT.first=e.target.checked;tabs.mg(el);}};
-  el.onclick=e=>{const b=e.target.closest("button[data-mgt]");if(!b||b.disabled)return;close();if(mgtGo(b.dataset.mgt))mgtLock();};};   // 2026-12-28 ⓪-3: 누른 그 순간 마우스를 잡는다 (화면을 한 번 더 누르지 않아도 시선 떼기·노려보기를 바로)
+  el.onchange=e=>{if(e.target.dataset.mgtfirst){MGT.first=e.target.checked;tabs.mg(el);}if(e.target.dataset.mgtauto)MGT.auto=e.target.checked;};
+  el.onclick=e=>{const l=e.target.closest("button[data-mgtlv]");if(l){MGT.lv=+l.dataset.mgtlv;MGT.lvs={};tabs.mg(el);return;}
+    const b=e.target.closest("button[data-mgt]");if(!b||b.disabled)return;close();if(mgtGo(b.dataset.mgt))mgtLock();};};   // 2026-12-28 ⓪-3: 누른 그 순간 마우스를 잡는다 (화면을 한 번 더 누르지 않아도 시선 떼기·노려보기를 바로)
 const SP_OPT=[["auto","확률대로"],["force","반드시"],["off","안 나옴"]],SP_DRUNK=[["auto","확률대로 (퇴근길)"],["force","반드시"],["sit","반드시 (앉아서)"],["stand","반드시 (서서)"],["off","안 나옴"]];
 tabs.scene=el=>{
   if(!DEV.scene.press){DEV.scene.press=devPressFor(DEV.scene.week);devSave();}   // 압박 칸은 늘 숫자로 보인다. 5주차부터의 무작위 겹은 칸을 채울 때 뽑는다
