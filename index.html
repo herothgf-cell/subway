@@ -4802,7 +4802,8 @@ let fcSeq=0;
 const fcNow=()=>{try{return performance.now();}catch(e){return 0;}};
 function fcStart(g,k,o){if(!SC_ON||!g||g.fc||g.tut)return null;o=o||{};   // 장면을 연다. o.p 상대 승객, o.seat 그 자리, o.skip 시작 알림을 건너뜀
   const I=g.fcIntro,skip=!!o.skip||!!(I&&I.k===FC_G[k].fb&&fcNow()-I.t<FC.introGap*1000);   // 그 승객의 소개 장면이 막 끝났으면 시작 알림은 건너뜀
-  g.fc={k,id:++fcSeq,ph:skip?(FC_G[k].two?"cmd":"play"):"start",t:0,brk:false,p:o.p||null,seat:o.seat||null,res:null};return g.fc;}   // v1.51 10: 새 놀이는 시작 알림을 건너뛰어도 한마디 명령은 보임
+  g.fc={k,id:++fcSeq,ph:skip?(FC_G[k].two?"cmd":"play"):"start",t:0,brk:false,p:o.p||null,seat:o.seat||null,res:null};if(EGO_ON&&g.fbCur&&!g.fbCur.intro){g.fbCur=null;g.fbGap=FB.gap;g.fbHoldT=99;}   // E로 연 놀이가 떠 있던 작은 칸(처음 보는 승객)에 가려 열차만 흐르지 않게, 그 칸은 닫는다
+  return g.fc;}   // v1.51 10: 새 놀이는 시작 알림을 건너뛰어도 한마디 명령은 보임
 function fcSnap(g){return {p:g.pts,n:g.nuis,s:g.stamina};}   // 결과 앞의 값 (결과에 적는 바뀐 값은 실제로 적용된 수: 스킬로 줄면 줄어든 수)
 function fcResult(g,ok,txt,s0){const F=g.fc;if(!F)return;const c=[],dp=Math.round(g.pts-s0.p),dn=Math.round(g.nuis-s0.n),ds=Math.round(g.stamina-s0.s);
   if(dp)c.push({t:(dp>0?"+":"")+dp+"P",c:"pt"});if(dn)c.push({t:"민폐 "+(dn>0?"+":"")+dn,c:dn>0?"bad":"good"});if(ds)c.push({t:"체력 "+(ds>0?"+":"")+ds,c:ds<0?"bad":"good"});
@@ -5439,7 +5440,7 @@ function mgtNudge(g,J){const k=J.k,P=g.pl,s=g.stick;   // 매 프레임 (창이 
   if(k==="elder"&&g.eld){const E=g.eld,p=E.p,ss=P.seat;if(ss&&E.stage!=="front"){const a={x:ss.fx,y:ss.fy+(ss.side==="top"?8:-8)};E.s=ss;E.stage="come";p.x=p.hx=a.x+(Math.sign(p.x-a.x)||1)*3;p.y=p.hy=a.y;}
     if((J.mp==="snot"||J.mp==="nod")&&E.stage==="front"){const fs=1-STICK.elWin-FC.elLead/(STICK.elFill*(E.n?1:E.f1||1));E.f=Math.max(E.f,fs-.02);}return;}   // v1.51 10-3 콧방울 불기는 들이밀기 1.5초 앞에 시작: 기다림을 앞당김   // 걸어오는 시간을 앞당김
   if(k==="bike"&&g.bike){const B=g.bike,p=B.p;if(B.stage==="in"){p.x=p.hx=B.o.x;p.y=p.hy=B.o.y;B.x=B.o.x;B.y=MID_Y;B.stage="park";s6Jolts(g,"bk");}
-    if(B.stage==="park"&&!J.pl){J.pl=1;mgtAt(g,B.x,MID_Y+(B.o.y>MID_Y?-1:1)*((STICK.bkHit+STICK.bkNear)/2),B.x,MID_Y);mgtJolt(g);}return;}   // 곁에 서고 덜컹 예고를 지금
+    if(B.stage==="park"&&(!J.pl||EGO_ON&&J.f%20===0)){const n=J.pl=(J.pl||0)+1;mgtAt(g,B.x+(EGO_ON?[0,0,40,-40][(n-1)%4]:0),MID_Y+(B.o.y>MID_Y?-1:1)*(n%2?1:-1)*((STICK.bkHit+STICK.bkNear)/2),B.x,MID_Y);if(n===1)mgtJolt(g);}return;}   // 곁에 서고 덜컹 예고를 지금. 빈자리가 더 가까워 E가 앉기가 되면 다른 곁에 다시 선다
   if(k==="nail"&&g.nail){const N=g.nail;if(!J.pl){J.pl=1;mgtSit(g,N.nb);}if(P.seat===N.nb&&!N.dg)N.t=Math.min(N.t,.3);return;}
   if(k==="pullup"&&g.pull){const U=g.pull,p=U.p;if(U.stage==="go"){p.x=p.hx=U.x;p.y=p.hy=U.y;U.stage="hang";p.hang=true;s6Jolts(g,"pu");}if(!J.pl){J.pl=1;mgtAt(g,U.x+STICK.puNear*.5,U.ry,U.x,U.ry);}U.rest=0;return;}   // 같은 줄 곁
   if(k==="food"&&g.food&&!J.pl){J.pl=1;const se=g.food.s;mgtAt(g,se.fx,se.fy,se.x,se.y);mgtJolt(g);return;}
