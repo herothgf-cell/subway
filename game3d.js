@@ -1537,7 +1537,7 @@ function fbIntroDraw(x,c){const T=FB_T[c.k],t=c.t,a=fbEo(t/.25)*(1-(t>FB.introT-
   fbFit(x,T.s,W-X0-40,19,600);x.fillStyle="#d5dce6";x.fillText(T.s,X0,346);
   T.r.forEach((rw,i)=>{const y=372+i*42,kw=fbKey(x,rw[0],X0,y,i>0);fbFit(x,rw[1],W-X0-kw-54,18,700);x.fillStyle="#fff";x.textAlign="left";x.fillText(rw[1],X0+kw+14,y+21);});
   x.restore();x.lineWidth=6;x.strokeStyle=FBYEL;x.beginPath();x.moveTo(0,y0+22);x.lineTo(W,y0-22);x.moveTo(0,y0+h+22);x.lineTo(W,y0+h-22);x.stroke();x.restore();
-  if(a>.9){x.font="700 16px "+FONT;x.textAlign="center";x.fillStyle="#fff";x.fillText(t<FB.skipT?"시간이 멈춰 있음":"시간이 멈춰 있음 · 아무 키나 누르면 넘어감",640,590);x.fillStyle="rgba(255,255,255,.22)";x.fillRect(500,604,280,4);x.fillStyle=FBYEL;x.fillRect(500,604,280*Math.max(0,1-t/FB.introT),4);}}
+  if(a>.9){x.font="700 16px "+FONT;x.textAlign="center";x.fillStyle="#fff";x.fillText(t<FB.skipT?"시간이 멈춰 있음":c.eg?"시간이 멈춰 있음 · 아무 키나 누르면 시작":"시간이 멈춰 있음 · 아무 키나 누르면 넘어감",640,590);if(!c.eg){x.fillStyle="rgba(255,255,255,.22)";x.fillRect(500,604,280,4);x.fillStyle=FBYEL;x.fillRect(500,604,280*Math.max(0,1-t/FB.introT),4);}}}
 function fbCardDraw(x,c){const T=FB_T[c.k],t=c.t,D=FB.cardT,u=t<.25?fbEo(t/.25):t>D-.2?1-fbEo((t-D+.2)/.2):1;if(u<=0)return;   // 08-2 작은 칸 (맞수 얼굴 칸과 같은 자리·크기): 오른쪽에서 밀려 들어와 1.6초. 이름과 "키: 할 일" 한 줄
   const w=300,h=230,X0=Math.round(W-332*u),Y0=196,nm=T?T.n:c.nm||"";
   x.save();x.beginPath();x.roundRect(X0,Y0,w,h,4);x.clip();x.fillStyle=c.k==="smell"?"#3d4a1c":"#2b3340";x.fillRect(X0,Y0,w,h);
