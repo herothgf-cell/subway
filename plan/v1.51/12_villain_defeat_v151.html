@@ -23,7 +23,7 @@
 .was{color:var(--sub)}.t3 td:nth-child(n+3){min-width:150px}.t4 td:nth-last-child(-n+3){white-space:nowrap}
 </style></head>
 <body><div class="wrap">
-<header class="doc"><div class="line"><span class="num">12</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">만드는 중</span><span class="tag">2026-12-31</span></div>
+<header class="doc"><div class="line"><span class="num">12</span><span><a href="index.html">추가 기획서 v1.51</a></span><span class="tag">dev에 있음, 고칠 것 둘</span><span class="tag">2026-12-31</span></div>
 <h1>빌런 퇴치와 난이도</h1><p>빌런을 쫓아내는 놀이 일곱, 고친 놀이 둘, 놀이마다 세 단계와 여러 패턴</p></header>
 
 <h2>1. 무엇을 왜</h2>
@@ -245,7 +245,7 @@
 <tr><td>1</td><td><ul><li>단계와 패턴의 틀 (12-15 ~ 12-18), 퇴치의 값 (12-3)</li><li>박자 셋: 메아리 토닥이기, 춤추는 대로 박수, 겨드랑이 간지럼</li><li>놀이 동안 열차의 시간을 멈춤 (<a href="13_playtest3_v151.html#c5">13</a>). 틈새 자세의 늦은 도착도 이것으로 없어짐</li></ul></td><td><span class="st ok">dev에 있음</span></td></tr>
 <tr><td>2</td><td>앉아서, 자리 앞에서 하는 다섯: 줄줄이 졸기, 구석구석 닦기, 겉옷 김밥, 욕은 막고 사과는 보내고, 국물 폭우</td><td><span class="st ok">dev에 있음</span></td></tr>
 <tr><td>3</td><td>서서 하는 다섯: 자전거 내보내기, 승객 건너기, 가방 줄넘기, 딴 데 보기, 엉덩이 스모</td><td><span class="st ok">dev에 있음</span></td></tr>
-<tr><td>4</td><td>퇴치 넷: 다 같이 쉿!, 이어폰 꽂기, 가방 앞으로, 몰래 신고하기. 스피커와 손발톱의 옛 놀이를 버티기로 (12-26)</td><td><span class="st in">만드는 중</span></td></tr>
+<tr><td>4</td><td>퇴치 넷: 다 같이 쉿!, 이어폰 꽂기, 가방 앞으로, 몰래 신고하기. 스피커와 손발톱의 옛 놀이를 버티기로 (12-26)</td><td><span class="st ok">dev에 있음</span></td></tr>
 <tr><td>5</td><td>출발 전 준비물, 냄새나는 승객 피해 다니기 (<a href="11_minigame_remake_v151.html">11</a>), 밸런스 확인</td><td><span class="st wait">다음</span></td></tr>
 <tr><td>따로</td><td>국물 폭우, 가방 줄넘기, 딴 데 보기, 엉덩이 스모의 패턴 셋씩. 눌러 보는 시안 있음</td><td><span class="st wait">해 보고 정해 주실 것</span> <a href="#p4">5장의 12-27 ~ 12-30</a></td></tr>
 </table></div>
@@ -267,11 +267,18 @@
 <li><b>처음 보는 승객의 작은 칸</b>이 떠 있을 때 E를 누르면 그 칸이 닫히고 놀이가 바로 보임</li>
 <li><b>패턴 셋씩</b>은 해 보고 정하실 때까지 넣어 둠. 놀이마다 한 줄로 뺄 수 있음</li>
 </ul>
-<h3 id="crossfix">고칠 것 셋 <span class="st wait">다음</span></h3>
-<p class="note">퇴치 넷이 끝난 뒤 한 번에 고침</p>
+<h3>퇴치 넷을 dev에 넣으며 정한 것 <span class="st mk">덧붙임</span></h3>
+<ul>
+<li><b>뽑는 차례</b>: 지금 놀이가 먼저, 다음이 퇴치 놀이, 그 뒤 번갈아</li>
+<li><b>이어폰 꽂기</b>는 마우스로도 겨누고 클릭으로 누름. 지고 나서 소리가 커진 뒤로는 노려보기 한 번이면 꺼짐</li>
+<li><b>가방 앞으로</b>는 앉아서 져도 체력 -9 그대로</li>
+<li><b>퇴치한 유형</b>의 승객이 새로 다가와 붙는 것도 막음</li>
+<li><b>앉아서 졌을 때의 표시</b>: 실제로는 체력 1.5를 잃는데 "체력 -1", 민폐 2.5가 오르는데 "민폐 +3"으로 나옴</li>
+</ul>
+<h3 id="crossfix">고칠 것 <span class="st wait">만드는 중</span></h3>
 <div class="tw"><table>
 <tr><th>무엇</th><th>지금은</th><th>바꾸면</th></tr>
-<tr><td><b>승객 건너기가 너무 쉬움</b></td><td><span class="k">W</span>만 0.22초마다 눌러도 세 단계 모두 이김. 한 번 부딪히면 1초 동안 다시 안 부딪히고, 그사이 문까지 감</td><td><ul><li>부딪히면 한 줄 뒤로 밀리고 0.5초 동안 못 움직임</li><li>다시 안 부딪히는 시간은 그 0.5초뿐</li></ul></td></tr>
+<tr><td><b>승객 건너기가 너무 쉬움</b> <span class="st ok">dev에 있음</span></td><td><span class="k">W</span>만 0.22초마다 눌러도 세 단계 모두 이겼음</td><td><ul><li>부딪히면 한 줄 뒤로 밀리고 0.5초 동안 못 움직임</li><li><span class="k">W</span>만 0.22초마다 누르면 42, 32, 24%. 보고 피하는 자동 손은 58, 46, 39%</li><li>풀려나자마자 또 맞는 일이 맞은 횟수의 17%쯤. 해 보고 억울하면 0.25초 더 봐주기</li></ul></td></tr>
 <tr><td><b>승객 건너기의 시간이 다 됐을 때 글</b></td><td>"한 정거장 더 가야 한다". 실제로는 밀고 내림</td><td>"결국 밀고 내렸다"</td></tr>
 <tr><td><b>다툼과 김밥의 성공 글</b></td><td><ul><li>"둘이 어깨동무하고 내렸다". 두 사람은 떨어져 칸에 남음</li><li>"말린 채로 내린다". 놀이 밖에서는 보통 모습으로 걸어가 내림</li></ul></td><td><ul><li>"둘이 머쓱하게 떨어졌다"</li><li>"비틀비틀 일어나 다음 역에서 내린다"</li></ul></td></tr>
 </table></div>
