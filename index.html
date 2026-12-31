@@ -3082,9 +3082,6 @@ const SC_ON=FC_ON||MP_ON;   // 미니게임 장면의 틀(FC_*)을 켜는 스위
 const MP={   // v1.51 10 (plan/v1.51/10_minigame_pool_v151.html 3장 10-1·10-2·10-7, 4장, 5장 10-8 ~ 10-13). 놀이의 규칙·빠르기는 시안 fun_mock.js 그대로 (minigames.js)
   cmdT:.7,          // 승인 10-10: 시작 알림 뒤 화면 가득 한마디 명령 0.7초
   list:{vendor:["cups"],floor:["roll","cast"],lie:["coat","cast"],elder:["shut","snot"],food:["soup","bite"],door:["squeeze","gap"],vomit:["echo","puff"],show:["cue"],pullup:["lane"]},   // 승인 10-8 승객마다 놀이 목록 (앞에서부터 안 해 본 것 먼저). 빼기로 한 통로 판매 "gaze"(시선 떼기)·바닥 "creep"(넘어가기)도 한 줄 더하면 돌아옴. 둘째 묶음(2026-12-28): 어르신·음식·문 앞·토하는 취객은 지금 놀이(자는 척 shut·국물 피하기 soup·비집고 내리기 squeeze) 다음에 새 놀이. 2026-12-31 (11의 4장): 토하는 취객은 메아리 토닥이기·볼 눌러 넣기(등 토닥이기 "pat"은 뺌, 적으면 돌아옴), 구경거리·운동하는 승객은 박자 놀이 하나씩
-  arrLead:9,        // 승인 (10의 1장, 2026-12-31) 틈새 자세: 내릴 역에 닿기 이만큼(초) 전부터 E가 뜨고 시작할 수 있음
-  arrNeed:8.35,      // 틈새 자세를 끝까지 하는 데 드는 초 (한마디 명령부터 셋째 벽까지). 남은 시간이 모자라면 시작 알림을 그만큼 짧게
-  arrMin:3.5,       // 이보다 늦게 누르면 벽 하나도 못 지나므로 비집고 내리기로 (가장 작게 정함)
   lvPts:[0,3,5],    // 승인 12-17 단계 보너스: 1·2·3단계를 성공하면 더 받는 포인트 (아래 lvOut)
   outPts:15,        // 승인 12-3 퇴치 놀이로 이기면 받는 포인트 (그 승객의 성공 포인트 대신)
   out:["lane"],     // 퇴치 놀이 (장면 키). 뒤 묶음의 여섯도 여기에 더한다 (mpDefeat)
@@ -4775,7 +4772,7 @@ const FC_G={   // 놀이마다: tier 놀이 창의 차례(MG_R), fb 그 승객�
   lane:{tier:"pull",fb:"pullup",nm:"겨드랑이 간지럼",line:"봉에 매달려 안 내려온다. 깃털로 박자 맞춰 간질인다",keys:[["Space","고리에 겹칠 때 간질. 긴 것은 누르고 있기"]],allow:["Space"],two:1,beat:1},   // 손잡이에서 운동하는 승객 (퇴치)
   snot:{tier:"shut",fb:"elder",nm:"콧방울 불기",line:"자는지 얼굴을 들이민다",keys:[["Space","누르면 커지고 떼면 작아짐"]],allow:["Space"],two:1},   // 호통치는 어르신 (앉아서)
   bite:{tier:"dodge",fb:"food",nm:"몰래 한 입",line:"옆자리에서 김밥을 먹는다",keys:[["E","안 볼 때 한 입"]],allow:["KeyE"],two:1},   // 음식 먹는 승객 (앉아서도 서서도)
-  gap:{tier:"door",fb:"door",nm:"틈새 자세",line:"내릴 문을 막고 섰다",keys:[["W A D S","만세 · 기울기 · 쪼그리기"]],allow:["KeyW","KeyA","KeyS","KeyD"],two:1,arr:1},   // 문 앞에서 안 비키는 승객 (내릴 역)
+  gap:{tier:"door",fb:"door",nm:"틈새 자세",line:"내릴 문을 막고 섰다",keys:[["W A D S","만세 · 기울기 · 쪼그리기"]],allow:["KeyW","KeyA","KeyS","KeyD"],two:1},   // 문 앞에서 안 비키는 승객 (내릴 역)
   puff:{tier:"stick",fb:"vomit",nm:"볼 눌러 넣기",line:"\"우욱…\" 다음 역까지만 버티면 된다",keys:[["A S D","왼쪽 볼 · 입 · 오른쪽 볼"]],allow:["KeyA","KeyS","KeyD"],two:1}};   // 토하는 취객
 const FC_KEYS=["Escape","KeyP","KeyV","KeyM","F2","Backquote","Tab","Space","ShiftLeft","ShiftRight"];   // 장면 동안에도 받는 키: 일시정지·시점(V)·안내방송·스크린샷·개발용·계획표·숨 참기(Space)·손잡이(Shift)
 let fcSeq=0;
@@ -4789,8 +4786,32 @@ function fcResult(g,ok,txt,s0){const F=g.fc;if(!F)return;const c=[],dp=Math.roun
   F.ph="res";F.t=0;F.res={ok,txt,c};}
 function fcEnd(g){g.fc=null;}
 const fcTierWait=(g,k)=>mgWait(g,MG_R[FC_G[k].tier]);
-function fcBrk0(g,k){const P=g.pl;return mode!=="play"||(g.ending!=null||g.phase!=="run")&&!mpGapEnd(g)||stkJoltWarn(g)&&!mpArr(g)||!!g.so||!!g.soWalk||!!P.into||!!g.pass||!!g.nap||!!(FB_ON&&g.fbCur&&g.fbCur.intro)||!!(STA_ON&&(g.staDown||staBrOn(g)))||!!g.se||!!(g.yieldEv&&g.yieldEv.active)||!!(k&&fcTierWait(g,k));}   // 장면을 보여 줄 수 없는 때 (09-3: 급정거 예고, 정차와 문 열림·내릴 역, 눈치 순간, 소개 장면, 앞선 놀이 창. 하위 세션이 더함: 멘붕 심호흡, 옆자리 사건·양보 상황의 띠)
+function fcBrk0(g,k){const P=g.pl;return mode!=="play"||(g.ending!=null||!MP_ON&&g.phase!=="run")&&!mpGapEnd(g)||!MP_ON&&stkJoltWarn(g)||!!g.so||!!g.soWalk||!!P.into||!!g.pass||!!g.nap||!!(FB_ON&&g.fbCur&&g.fbCur.intro)||!!(STA_ON&&(g.staDown||staBrOn(g)))||!!g.se||!!(g.yieldEv&&g.yieldEv.active)||!!(k&&fcTierWait(g,k));}   // 장면을 보여 줄 수 없는 때 (09-3. v1.51 13-12부터 MP_ON이면 급정거 예고와 정차에는 끊기지 않음: 열차의 시간이 멈춰 있다, tpStep. 급정거 예고, 정차와 문 열림·내릴 역, 눈치 순간, 소개 장면, 앞선 놀이 창. 하위 세션이 더함: 멘붕 심호흡, 옆자리 사건·양보 상황의 띠)
 const fcBrk=g=>{const F=g.fc;return !F||fcBrk0(g,F.ph==="res"?null:F.k);};
+/* ----- 13-12 ~ 13-15 놀이 동안 열차의 시간을 멈춤 (MP_ON 안, 2026-12-31 기획자 승인 "모두 추천대로", plan/v1.51/13_playtest3_v151.html 5장) -----
+   멈추는 놀이: 장면 틀(FC_G)을 쓰는 놀이가 화면에 떠 있는 동안(시작 알림부터 결과까지)과 맞수 놀이(놀이 이름이 뜬 뒤부터). update()가 여기서 돌아가 정차·급정거·눈치 순간·승객·체력·대기 시간·안내방송이 모두 놀이 뒤로 미뤄진다.
+   멈추지 않는 것(13-15): 장면 틀을 안 쓰는 놀이(냄새, 노려보기, 가방 쳐내기, 옛 놀이).
+   장면을 보여 줄 수 없는 동안(fcBrk: 눈치 순간이 이미 떠 있거나 비집고 들어가는 중 등)은 열차가 달리며 그것이 끝나기를 기다린다. 놀이가 끝나고 calm초(실제 시간)는 급정거 예고가 오지 않는다(13-13): 그사이 올 예고는 뒤로 밀고, 밀려서 역에 닿은 뒤가 되면 그 급정거는 없음 */
+const TP={calm:1};
+const tpRv=g=>rvOn(g.so)&&!g.so.tut&&!g.pl.seat&&!keys.KeyW&&!keys.KeyS;   // 맞수 놀이 (W·S로 걸어서 떠나는 동안은 지금처럼 흐름: 떠나면 자리를 내줌)
+const tpIn=(g,F)=>!EGO_ON&&F.ph==="start"&&F.t<.3&&!!g.fbQ&&!!g.fbQ[0]&&fbIntroFor(g.fbQ[0].k);   // ego=0: 장면을 연 바로 뒤 그 승객의 소개 장면이 뜰 차례면 먼저 띄운다
+const tpOn=g=>mode==="play"&&!g.tut&&(!!g.fc&&!fcBrk(g)?!tpIn(g,g.fc):tpRv(g));
+function tpStep(g,rdt){   // update 맨 앞에서 매 프레임. true면 열차의 시간이 멈춰 있어 놀이만 돌렸다
+  if(!tpOn(g)){if(g.tpH){g.tpH=0;g.tpCalm=TP.calm;fbAnn(g,false);}
+    if(g.tpCalm>0){g.tpCalm-=rdt;if(g.phase==="run")for(const j of g.jolts||[])if(!j.done&&j.msg&&j.at-j.warn<g.t+.2)j.at=g.t+.2+j.warn;}   // .2: 한 프레임에 흐르는 시간(앉은 배속 포함)보다 길게
+    return false;}
+  if(!g.tpH){g.tpH=1;g.ff=false;banner(null);fbAnn(g,true);}
+  const F=g.fc&&!fcBrk(g)?g.fc:null,P=g.pl,age=p=>{if(p&&p.bt>0&&(p.bt-=rdt)<=0)p.bubble=null;};   // 화면에 남는 것(흔들림, 말풍선, 글자)의 수명은 그대로 흐름
+  g.shake=Math.max(0,g.shake-rdt);if(g.fakeT>0)g.fakeT-=rdt;age(P);age(F?F.p:g.so.opp);
+  if(g.stkWords)for(let i=g.stkWords.length-1;i>=0;i--)if((g.stkWords[i].t+=rdt)>.9)g.stkWords.splice(i,1);
+  for(let i=g.fx.length-1;i>=0;i--){g.fx[i].t+=rdt;if(g.fx[i].t>1.3)g.fx.splice(i,1);}
+  const c=g.fbCur;if(c&&!c.intro&&(c.t+=rdt)>=FB.cardT){g.fbCur=null;g.fbGap=FB.gap;}   // 떠 있던 작은 알림 칸
+  if(F){const E=g.eld;
+    if(F.k==="shut"){if(F.ph!=="res")eldTick(g,rdt,rdt);else if(E&&E.yell&&(E.yell.t+=rdt)>STICK.elYellT)E.yell=null;}   // 자는 척: 들여다보는 게이지는 어르신 쪽에 있다
+    else if(F.k==="wipe"&&F.ph!=="res"&&g.wipe&&g.wipe.ms)fcWipeTick(g,g.wipe.ms,rdt);   // 닦기
+    stkGUI(g);fcTick(g,rdt);}
+  else{updateGaze(rdt);updateSight(rdt);soTick(rdt,0);soUI(g);stkGUI(g);}   // 맞수 놀이: 바라보기(초록이 넓어짐)와 놀이
+  if(STA_ON&&g.staFx)staTick(g,rdt,g.stamina);if(DEBUG&&MGT.job)mgtTick(g,rdt);return true;}
 const fcVis=g=>SC_ON&&!!g&&!!g.fc&&mode==="play"&&!fcBrk(g);   // 장면이 화면에 떠 있다 (game3d.js와 hud가 씀)
 function fcAlive(g,F){if(F.ph==="res")return true;const P=g.pl;   // 놀이가 아직 이어지고 있나 (아니면 결과 없이 원래 시점으로)
   if(F.k==="shut"){const E=g.eld;return !!(E&&E.p===F.p&&g.ps.includes(E.p)&&E.stage==="front"&&P.seat&&P.seat===E.s);}
@@ -4799,7 +4820,6 @@ function fcAlive(g,F){if(F.ph==="res")return true;const P=g.pl;   // 놀이가 �
   return false;}
 function fcTick(g,rdt){const F=g.fc;if(!F)return;   // update에서 매 프레임 (stickTick 뒤)
   if(!fcAlive(g,F)){fcEnd(g);return;}
-  if(F.lv&&F.ph!=="res"&&g.phase==="run"&&F.p.dest<=g.st+1){F.p.dest=g.st+2;assignHints(F.p);}   // v1.51 12-15 단계가 있는 놀이는 여러 구간에 걸칠 수 있어, 하는 동안 그 승객이 내려 버리지 않게
   const b=fcBrk(g);if(b!==F.brk){F.brk=b;if(!b)fcResume(g,F);else if(FC_G[F.k].beat)mpHush();}
   if(b||!g.fc)return;
   F.t+=rdt;
@@ -4921,7 +4941,7 @@ function mpDefeat(g,F){const p=F.p;(g.mpOutK||(g.mpOutK={}))[F.t0]=1;mgPay(g,p,"
   p.s6Stay=false;if(p.state==="standing")mpDoor(g,p);else egLeave(g,p);F.out=1;}   // 서 있으면 문 앞으로 가서 내림
 const mpNew=p=>!!p&&!!p.mpG&&!MP_OLD.includes(p.mpG);   // 그 승객에게 새 놀이가 뽑혔다
 function mpBegin(g,t,p,o){const k=mpKind(t,p.mpG);if(!mpHas(k)||g.fc)return null;const F=fcStart(g,k,Object.assign({p},o||{}));if(!F)return null;   // 장면을 열고 놀이를 시작
-  F.t0=t;if(FC_G[k].arr&&F.ph==="start")F.t=clamp(MP.arrNeed+FC.startT-arrLeft(g),0,FC.startT);if(lvGame(k))F.lv=lvOf(k,!!p.mpDev);mpDid(g,t,p.mpG,p);mpInit(g,F);sfx("tick");return F;}
+  F.t0=t;if(lvGame(k))F.lv=lvOf(k,!!p.mpDev);mpDid(g,t,p.mpG,p);mpInit(g,F);sfx("tick");return F;}
 function mpAlive(g,F){const P=g.pl,p=F.p;if(!p||!g.ps.includes(p))return false;   // 놀이가 이어지고 있나 (fcAlive)
   if(F.k==="snot"){const E=g.eld;return !!(E&&E.p===p&&E.stage==="front"&&P.seat&&P.seat===E.s);}   // v1.51 10 둘째 묶음: 어르신이 내 자리 앞에 있고 내가 앉아 있는 동안
   if(F.k==="bite"){const D=g.food;return !!(D&&D.p===p);}   // 음식 먹는 승객이 그 자리에서 먹는 동안 (앉아서도 서서도)
@@ -4953,12 +4973,7 @@ function mpCorner(g,F){const P=g.pl,p=F.p,y=P.y<MID_Y?AY1-FRONT_GAP:AY0+FRONT_GA
 function mpVom(g,s){const P=g.pl,p=s.p;s.vw=null;p.vomW=false;   // 볼 눌러 넣기 실패: 얼굴을 붙잡고 있던 나에게 쏟아짐 (vomDo와 같은 자국·값. 비킬 틈이 없어 늘 맞음)
   const dx=P.x-p.x,dy=P.y-p.y,d=hyp(dx,dy)||1,v={x:p.x+dx/d*STICK.vomOff,y:p.y+dy/d*STICK.vomOff};constrain(v);stkHurt(g,STICK.vomDmg,"우웩",{x:v.x,y:v.y,h:.9});say(P,pick(["으악…!","으윽, 신발에…!"]));P.bt=2;
   (g.voms||(g.voms=[])).push({x:v.x,y:v.y});g.vomFx={a:{x:p.x,y:p.y},b:v,t:0};stkEnd(g,"time");}
-/* 내릴 역에 닿기 전에 끝나야 하는 놀이 (FC_G의 arr. 지금은 틈새 자세, 뒤 묶음의 승객 건너기도): 도착 화면은 놀이를 기다리지 않는다.
-   급정거 예고에 끊기지 않고(그동안 덜컹에 밀리지도 않음), 닿을 때까지 못 끝냈으면 minigames.js MG.arr가 그때까지 한 것으로 결과를 정한다 (mpArrive) */
-const mpArr=g=>MP_ON&&!!g&&!!g.fc&&!!FC_G[g.fc.k].arr;
-const mpGapEnd=g=>mpArr(g)&&g.st>=g.N;   // 닿은 뒤에도 그 결과는 보임 (끝 화면이 뜰 때까지 1.1초)
-const arrLeft=g=>g.phase==="run"&&g.st>=g.N-1?runT()-g.t:0;   // 내릴 역에 닿기까지 남은 초
-function mpArrive(g){if(!mpArr(g)||g.fc.ph==="res")return;const F=g.fc,q=mpArrEnd(g,F);mpOut(g,F,q[0],q[1],q[2],q[0]?"ok":"bad");}   // arrive에서
+const mpGapEnd=g=>MP_ON&&!!g&&!!g.fc&&g.fc.k==="gap"&&g.st>=g.N;   // 틈새 자세를 내릴 역에 닿은 뒤(문이 막혀 2초 더 걸리는 동안) E로 시작했을 때: 닿은 뒤에도 장면을 보여 준다. 끝 화면은 열차의 시간과 함께 멈춰 있음 (tpStep)
 function mpOut(g,F,ok,txt,sub,why){g.egD=null;const s0=fcSnap(g),P=g.pl,p=F.p;   // 놀이가 끝남 (minigames.js): 그 승객의 지금 값을 적용하고 결과. why: ok 성공 / bad 실패 / time 시간이 다 됨
   if(F.k==="cups"){if(ok){addPts(STICK.mgPts,"컵 섞기");stkEnd(g,"look");}else{stkHurt(g,STICK.vnDmg,"툭!",stkAt(P,p));stkEnd(g,"time");}}   // 성공 +10P 판매원이 떠남 (지금 성공과 같음). 꽝: 밀치고 지나감, 체력 -5 ("8초 내내 막힘" 대신)
   else if(F.k==="roll"){const R0=g.flr;if(ok){if(!R0.paid){R0.paid=1;addPts(STICK.fwPts,"굴려서 치우기");}mpCorner(g,R0);}else mpWake(g,R0);}   // +5P (넘어가기와 같은 몫, 한 승객에 한 번). 시간이 다 되면 깨어나 취객으로
@@ -5165,7 +5180,7 @@ function dbTick(g,rdt,dt){const D=g.dblk;if(!D)return;const p=D.p;
   else if(D.stage==="aside"&&D.ax){stkWalk(p,D.ax,STICK.walk,dt,g.ps.filter(q=>q.state!=="seated"));if(hyp(p.x-D.ax.x,p.y-D.ax.y)<4){D.ax=null;s6Let(g,p);}}
   const m=D.ms;
   if(!m&&D.res==null&&dbNear(g)&&g.phase==="run"&&g.t>=runT()-STICK.dbLead&&mode==="play"&&EGO_ON){if(!(g.fc&&g.fc.k==="gap"))D.ms={n:0,last:null,t:0,res:null,N:STICK.dbN,lim:STICK.dbLead+STICK.dbExtra,pv:1};}   // v1.51 12-24 E를 안 누르면 지금처럼 늦게 내리고 밀고 나감 (창 없이)
-  else if(!m&&D.res==null&&dbNear(g)&&g.phase==="run"&&g.t>=runT()-MP.arrLead&&mode==="play"&&!EGO_ON&&MP_ON&&mpNew(p)){if(!D.mpT&&!g.fc){if(arrLeft(g)<MP.arrMin&&!p.mpDev)mpSet("door",p,"squeeze",false);else if(mpBegin(g,"door",p))D.mpT=1;}}   // v1.51 10-5 틈새 자세: 비집고 내리기 창 대신. 2026-12-31 닿기 9초 전부터
+  else if(!m&&D.res==null&&dbNear(g)&&g.phase==="run"&&g.t>=runT()-STICK.dbLead&&mode==="play"&&MP_ON&&mpNew(p)){if(!D.mpT&&!g.fc&&mpBegin(g,"door",p))D.mpT=1;}   // v1.51 10-5 틈새 자세: 비집고 내리기 창 대신 (그동안 열차의 시간이 멈춰 있어, 끝나면 남은 2초 뒤에 도착. tpStep)
   else if(!m&&D.res==null&&dbNear(g)&&g.phase==="run"&&g.t>=runT()-STICK.dbLead&&mode==="play"){if(MP_ON&&p.mpG==="squeeze"&&!D.mpRec){D.mpRec=1;mpDid(g,"door","squeeze",p);}D.ms={n:0,last:null,t:0,res:null,N:STICK.dbN,lim:STICK.dbLead+STICK.dbExtra,ttl:"비집고 나간다"};mgTipSet(g,"mash",D.ms);say(p,"(폰만 본다)");p.bt=1.6;sfx("tick");}   // 눈치 순간이 떠 있어도 뜬다 (그것 때문에 놓치지 않게)
   if(m&&m.res==null&&!mgWait(g,MG_R.door)){m.t=Math.min(m.t+rdt,g.st<g.N?STICK.dbLead:m.lim);if(m.t>=m.lim)dbFail(g);}}   // 2026-12-24 07-8 눈치 순간 동안은 숨기고 기다림   // 닿기 전에는 2초에서 멈춰 기다린다 (열차가 늦게 닿아도 닿은 뒤 2초를 준다)
 function dbAside(g){const D=g.dblk,p=D.p;D.stage="aside";p.dbPh=false;const sd=D.x<640?1:-1;D.ax={x:D.x+sd*44,y:D.y-6};constrain(D.ax);say(p,"아, 네네");p.bt=1.8;}   // 비켜 선다
@@ -5345,7 +5360,7 @@ function mgtPrep0(g,J){const k=J.k,P=g.pl;   // 한 번: 정리 → 자세 → �
   if(["brawl","show","pullup","bike","food","backpack","drunk","vomit","vendor","smell","loud","thrower"].includes(k)||FC_ON&&k==="stain")mgtRoom(g,k==="drunk"?8:6);   // 달리는 동안에만 되는 것
   if(k==="loud"){if(!(g.loudP&&g.ps.includes(g.loudP)))loudSpawn(g,true);loudMatch(g,g.loudP);}
   else if(!has){let ok=stickDev(k==="vomit"?"vomit":k);for(const fx of[.5,.3,.7]){if(ok||k==="elder")break;mgtAt(g,CAR.x+CAR.w*fx,MID_Y);ok=stickDev(k);}if(!ok)return false;}   // 둘레에 놓을 자리가 없으면 칸 가운데·양쪽으로 옮겨 다시
-  if(k==="door"){const D=g.dblk;D.p.x=D.p.hx=D.x;D.p.y=D.p.hy=D.y;D.stage="stand";g.st=Math.max(g.st,g.N-1);if(g.phase!=="run")depart();g.t=Math.max(0,runT()-(J.mp==="gap"?MP.arrLead:STICK.dbLead)-.3);mgtAt(g,D.x+(D.x<640?40:-40),D.y-30,D.x,D.y);}   // 내릴 역 바로 앞 (닿기 2초 전에 창, 틈새 자세는 9초 전)
+  if(k==="door"){const D=g.dblk;D.p.x=D.p.hx=D.x;D.p.y=D.p.hy=D.y;D.stage="stand";g.st=Math.max(g.st,g.N-1);if(g.phase!=="run")depart();g.t=Math.max(0,runT()-STICK.dbLead-.3);mgtAt(g,D.x+(D.x<640?40:-40),D.y-30,D.x,D.y);}   // 내릴 역 바로 앞 (닿기 2초 전에 창)
   if(J.mp){const p=mgtWho(g,J.k);if(p)mpSet(J.k,p,J.mp,true);}   // v1.51 10-13 그 줄의 놀이로 정함 (뽑기 기록에는 적지 않음)
   return true;}
 function mgtFace(g,x,y){const P=g.pl;P.gaze=P.gazeT=Math.atan2(y-P.y,x-P.x);P.gazeHold=2;}
@@ -5593,7 +5608,7 @@ function egBusy(g){const s=g.stick,N=g.nail,D=g.dblk;return !!(g.fc||g.egQ||g.el
 function egList(g){   // 지금 E로 시작할 수 있는 것: {k 유형, p 승객, d 거리, seat 그 자리, wait 잠깐 안 되는 까닭}
   const out=[],P=g&&g.pl;if(!EGO_ON||!stickOn(g)||mode!=="play"||g.so||g.soWalk||P.into||g.pass||g.nap||g.fc||g.se||g.yieldEv&&g.yieldEv.active)return out;
   const D=g.dblk,sit=P.seat,me=sit?{x:sit.x,y:sit.y}:P;
-  if(D&&D.stage==="stand"&&D.res==null&&dbNear(g)&&!(D.ms&&!D.ms.pv)&&(D.ms||g.ending==null&&arrLeft(g)>0&&arrLeft(g)<=MP.arrLead)&&(egPv(D.ms)||!sit&&hyp(P.x-D.x,P.y-D.y)<EGO.doorR))out.push({k:"door",p:D.p,d:0,first:1});
+  if(D&&D.stage==="stand"&&D.res==null&&dbNear(g)&&!(D.ms&&!D.ms.pv)&&(g.ending==null||D.ms)&&(egPv(D.ms)||!sit&&hyp(P.x-D.x,P.y-D.y)<EGO.doorR))out.push({k:"door",p:D.p,d:0,first:1});
   if(g.ending!=null)return out;
   const add=(k,p,d,o)=>{if(!egHot(p))out.push(Object.assign({k,p,d},o||{}));},front=s=>sit?1e9:hyp(P.x-s.fx,P.y-s.fy);
   const s=g.stick;if(s&&s.att&&s.stage==="on"&&!sit){const d=hyp(P.x-s.p.x,P.y-s.p.y);
@@ -5626,7 +5641,6 @@ function egE(){const g=G;if(!EGO_ON||!stickOn(g)||g.so)return false;   // keydow
   const c=egNow(g);if(!c)return false;if(c.wait){sfx("tick");return true;}egGo(g,c);return true;}
 function egGo(g,c){const p=c.p,k=c.k;   // E로 시작: 놀이가 여럿이면 여기서 뽑고(10-8), 처음 만난 유형이면 하는 법을 아무 키나 누를 때까지 보인 뒤에
   g.ff=false;g.stkGo=null;if(MP_ON&&p&&!p.mpDev&&MP.list[k])mpChoose(g,k,p);
-  if(k==="door"&&mpNew(p)&&arrLeft(g)<MP.arrMin)mpSet(k,p,"squeeze",!!p.mpDev);   // 늦게 눌러 틈새 자세를 할 시간이 없으면 비집고 내리기
   if(fbIntroFor(k)){fbShow(g,{k,id:"eg:"+k,p,ps:null,seat:c.seat||null,nm:null,line:null,eg:1});g.egQ={k,p};return;}
   egRun(g,k,p);}
 function egTick(g,dt){   // 매 프레임 (stickTick 앞)
@@ -6536,7 +6550,7 @@ function arrive(){
   buildRoute();
   if(g.pl.seat){g.seatStops++;addPts(spSeat(g.pl.seat)?4:10,"앉아서 도착");}
   if(g.st>=standHalf()&&!g.everSat)dpSet("stand",true);
-  if(g.st>=g.N){if(g.se)seEnd();if(g.pl.seat)leanPass(g.pl.seat);annStop();playArriveMusic();dpFinal();g.ending=g.napRev&&g.napRev.miss?4:1.1;if(STICK_ON)dbArrive(g);if(MP_ON)mpArrive(g);g.led=g.route[g.st]+"역 도착. 수고하셨습니다.";return;}
+  if(g.st>=g.N){if(g.se)seEnd();if(g.pl.seat)leanPass(g.pl.seat);annStop();playArriveMusic();dpFinal();g.ending=g.napRev&&g.napRev.miss?4:1.1;if(STICK_ON)dbArrive(g);g.led=g.route[g.st]+"역 도착. 수고하셨습니다.";return;}
   g.led=g.route[g.st]+"역입니다. 내리실 문은 오른쪽입니다.";napHear("arr",g.route[g.st]);
   let out=0;
   for(const p of g.ps){
@@ -7780,10 +7794,11 @@ function update(rdt){
   const g=G,pl=g.pl;g.zoneShow=false;
   if(STA_ON&&g.staDown){staDownTick(g,rdt);return;}   // v1.51 02-6 탈락하는 순간 (1.5초 동안 다른 것은 멈춘다)
   if(FB_ON&&g.fbCur&&g.fbCur.intro){fbIntroTick(g);return;}   // v1.51 08-1 소개 장면: 체력·시간·급정거·안내방송이 멈춘다
+  if(MP_ON&&tpStep(g,rdt))return;   // v1.51 13-12 놀이 동안 열차의 시간이 멈춤
   const s0=g.stamina,n0=g.nuis;   // 개발용(19 3-A): 수치 보기의 초당 변화와 체력 고정
   if(g.tut)tutTick(rdt);
   if(EXC_ON)excGuideTick(g,rdt);   // v1.51 08-21·08-22 잠시만요 안내: 이 통근에 낼지, 막혔을 때의 창이 풀리는 때
-  const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g)&&!clapNow(g)&&!s6Slow(g)&&!(mpTwo(g)&&g.fc.lv))?seatSpd():1)*(g.so?TUNE.soSlow:1)*(g.exBlk?EXC.slow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
+  const dt=g.tut&&g.tut.hold?0:rdt*(g.nap?TUNE.seatSpeed:(pl.seat&&!g.yieldEv&&!g.se&&!eldNear(g)&&!clapNow(g)&&!s6Slow(g))?seatSpd():1)*(g.so?TUNE.soSlow:1)*(g.exBlk?EXC.slow:1);   // v1.5 03-3: 앉아서 생긴 사건 중에는 배속이 풀린다   // v1.5 01-4: 눈치 순간에는 시간이 느려진다   // 튜토리얼: 조작을 기다리는 동안 열차와 승객이 멈춘다. 앉아 있으면 시간이 빨리 간다(기본 ×3, 휠·−/=로 조절, 2026-12-01)
   g.t+=dt;g.bumpCd-=rdt;g.excuseCd=Math.max(0,g.excuseCd-rdt);if(g.squeeze>0)g.squeeze-=rdt;g.shake=Math.max(0,g.shake-rdt);
   g.door+=((g.doorOpen?1:0)-g.door)*Math.min(1,rdt*6);
   if(g.phase==="run")g.scroll+=dt*clamp(Math.min(g.t,runT()-g.t)*1.2,0,1)*520;
@@ -7797,7 +7812,7 @@ function update(rdt){
       if(j.msg&&g.t>=j.at-j.warn){ban=j.msg;if(!pl.seat)g.zoneShow=true;}
       if(g.t>=j.at){j.done=true;g.shake=.3;sfx("jolt");napHear("jolt");elbowJolt(g,j);   // v1.5 03-8 화장하는 옆자리
         if(MY_ON&&g.my&&g.my.k==="cake"&&j.warn&&!j.dep&&g.nap)g.my.jp+=MY.napK;   // 2026-12-28 기획자 승인: 서서 급정거에 밀린 것은 세지 않고 눈을 붙인 동안의 급정거만 2번으로   // v1.51 05-9 케이크 상자: 급정거에 밀림 (출발 흔들림은 빼고 "급정거에 밀림" 계획과 같은 덜컹·정차). 눈을 붙인 동안은 2번, 앉아서 깨어 있으면 세지 않음
-        if(!pl.seat&&!mpArr(g)&&brK()<1){const jk=(1-brK())*(1-[0,.25,.45,.6][balLv()])*(1-.12*(stat("bal")-3))*(isRain()?(eq("boots")?1:eq("dress")?1.4:1.2):1)*(g.cfx.joltK||1);pl.vx+=j.dir*250*jk;if(j.warn&&!j.dep)dpSet("firm",false,"급정거에 밀림");
+        if(!pl.seat&&brK()<1){const jk=(1-brK())*(1-[0,.25,.45,.6][balLv()])*(1-.12*(stat("bal")-3))*(isRain()?(eq("boots")?1:eq("dress")?1.4:1.2):1)*(g.cfx.joltK||1);pl.vx+=j.dir*250*jk;if(j.warn&&!j.dep)dpSet("firm",false,"급정거에 밀림");
           const jl=Math.round(JOLT_STA*jk*10)/10;g.stamina-=jl;   // 손잡이를 안 잡아 밀리면 체력도 깎인다 (2026-11-30). 밀린 정도(균형·휴대용 손잡이·비)에 비례
           if(STA_ON)staHit(g,"kung",jl,{x:j.dir,y:0});else g.fx.push({x:pl.x,y:pl.y-26,t:0,txt:"덜컹! 손잡이를 안 잡아 밀림 · 체력 -"+jl});   // 왜 밀렸는지 바로 알려 준다 (02 체력 표현 시험판은 밀림 연출로)
           if(!g.joltTip){g.joltTip=1;toast("열차가 흔들릴 때 손잡이를 안 잡으면 밀립니다. 좌석 앞 손잡이 줄이나 문 옆 기둥에서 우클릭(Shift)을 누르고 계세요.");}}
@@ -9381,7 +9396,8 @@ function annTTS(name,tok){   // 한국어 안내는 짧게, 영어는 도착 전
   if(!ok&&enTxt)annSay(enTxt,"en");
 }
 function annStop(){annTok++;try{if(annAudio){annAudio.pause();annAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
-function annPause(v){try{if(annAudio)v?annAudio.pause():annAudio.play().catch(()=>{});if(window.speechSynthesis)v?speechSynthesis.pause():speechSynthesis.resume();}catch(e){}}
+function annPause(v){try{if(annAudio)v?annAudio.pause():annAudio.play().catch(()=>{});if(window.speechSynthesis)v?speechSynthesis.pause():speechSynthesis.resume();}catch(e){}
+  if(MP_ON&&!v&&mode==="play"&&G&&G.tpH)fbAnn(G,true);}   // v1.51 13-12 놀이 동안 멈춘 안내방송은 일시정지나 F2 뒤에도 놀이가 끝나야 이어짐
 
 /* ========== 소리 (간단한 합성음) ========== */
 let AC=null,MF=null,MG=null,NAPS=null,OUT=null,OAN=null;

@@ -76,7 +76,6 @@ function tone(f,d,ty,v,w,f2){try{const O=beatOut(),o=AC.createOscillator(),g=AC.
 function noi(d,v,hp,w){try{const O=beatOut(),b=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain(),s=AC.currentTime+Math.max(0,w||0);b.buffer=noiBuf();q.type="highpass";q.frequency.value=hp;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0004,s+d);b.connect(q);q.connect(g);g.connect(O);b.start(s);b.stop(s+d);}catch(e){}}
 const kick=w=>tone(140,.16,"sine",.26,w,45),hat=w=>noi(.04,.05,7000,w),clapS=w=>{noi(.1,.2,1400,w);noi(.05,.12,2400,(w||0)+.012);},bass=(f,w)=>tone(f,.2,"triangle",.13,w),mel=(f,w,d)=>tone(f,d||.14,"square",.035,w);
 function hushAt(v,w){if(!BO||!AC)return;try{const t0=AC.currentTime+(w||0);BO.gain.cancelScheduledValues(0);BO.gain.setValueAtTime(v,t0);}catch(e){}}   // 이미 예약한 소리를 끊거나(0) 다시 냄(1)
-let DK=null;function duck(v){const a=typeof annAudio!=="undefined"?annAudio:null;if(DK&&(!v||DK.a!==a)){try{DK.a.volume=DK.v;}catch(e){}DK=null;}if(v&&a&&!DK){DK={a,v:a.volume};a.volume=a.volume*.25;}}   // 놀이 동안 안내방송·도착 음악을 작게, 끝나거나 끊기면 되돌림
 const PF=.06,OK=.14;   // 딱, 좋아 (초)
 const beatInit=(g,mx)=>{g.nt=[];g.ev=[];g.ei=0;g.miss=0;g.mx=mx;g.pf=0;g.h=0;g.lr=null;g.lt=9;g.cb=0;g.bars=[];g.ml=[];g.cin=-9;g.ci=0;hushAt(1);};
 const beatReady=g=>{g.nt.sort((a,b)=>a.t-b.t);g.ev.sort((a,b)=>a[0]-b[0]);};
@@ -205,7 +204,6 @@ gap:{name:"틈새 자세",say:"내릴 문을 막고 섰다",cmd:"틈에 맞춰�
  key(g,c){const p={KeyW:"w",KeyA:"a",KeyD:"d",KeyS:"s"}[c];if(p){if(p!==g.p)SFX.tick();g.p=p;}},
  tick(g,dt){const v=this.V;if(g.gone>0){g.gone-=dt;if(g.gone<=0){if(g.n>=v.N)return end(1,"셋 다 빠져나왔다!","제때 내렸다");g.w=0;g.d=v.d[g.n];}return;}
   g.w+=dt/g.d;if(g.w>=1){if(g.p===g.L[g.n]){g.n++;g.gone=v.gone;pop("쏙!",640,250,Y,90);SFX.pop();}else{shake=.5;SFX.bang();return end(0,"퍽! 틈에 걸렸다","도착이 늦었다");}}},
- arr(g){return g.n>0?[1,"틈으로 빠져나왔다!","벽 "+g.n+"개를 지나 문이 열리자 내렸다"]:[0,"문이 열려 버렸다!","한 번도 못 빠져나왔다"];},   // 닿을 때까지 못 끝냄: 틀리지 않고 하나라도 빠져나왔으면 성공
  draw(g){const v=this.V;bg(.12);if(g.n<v.N)wall(g.L[g.n]);const y0=300,k=g.gone>0?1+(v.gone-g.gone)*1.6:.16+.84*Math.pow(cl(g.w,0,1),1.9),gy=y0+(662-y0)*k;
   const dw=()=>{x.save();if(g.gone>0)x.globalAlpha=cl(g.gone/v.gone,0,1);x.translate(640+(g.gone>0?0:Math.sin(T*9)*4),gy);x.scale(k,k);x.drawImage(WL,-WL.width/2,-WL.height+60);x.restore();};
   const j=g.gone>0?1:ez((g.w-.84)/.14),mx=250+390*j,my=690-28*j-Math.sin(j*PI)*70;if(g.gone<=0)dw();spr("p"+g.p,mx,my,270+30*j);if(g.gone>0)dw();if(j<.5)pill("나",mx,my-520,1);
@@ -304,17 +302,16 @@ const mgOf=k=>MG[k==="castL"?"cast":k];
 
 /* ---------- 놀이의 차례 (index.html fcTick·mpKey가 부름) ---------- */
 window.mpInit=function(g,F){const d=F.d={t:0,seat:F.k==="castL",lv:F.lv||0};CG=g;CF=F;FX.length=0;shake=0;mgOf(F.k).start(d);SFX.go();};   // 장면을 열 때 (시안 begin)
-window.mpTick=function(g,F,rdt){const d=F.d;if(!d)return;CG=g;CF=F;const M=mgOf(F.k);if(M.beat){duck(true);let q=beatDt(d,rdt);if(d.pz){beatBack(d);q=0;}rdt=q;}d.t+=rdt;M.tick(d,rdt);};   // 하는 동안 (끊긴 동안·시작 알림·한마디 명령·결과 동안은 부르지 않음)
+window.mpTick=function(g,F,rdt){const d=F.d;if(!d)return;CG=g;CF=F;const M=mgOf(F.k);if(M.beat){let q=beatDt(d,rdt);if(d.pz){beatBack(d);q=0;}rdt=q;}d.t+=rdt;M.tick(d,rdt);};   // 하는 동안 (끊긴 동안·시작 알림·한마디 명령·결과 동안은 부르지 않음)
 window.mpKeyDown=function(g,F,code){MK[code]=true;const d=F.d;if(!d)return;CG=g;CF=F;const M=mgOf(F.k);if(M.beat){const q=beatDt(d,0);if(d.pz)return;d.t+=q;}M.key(d,code);};   // 박자 놀이는 누른 바로 그 순간의 소리 시계로 판정
-window.mpArrEnd=function(g,F){FX.length=0;const M=mgOf(F.k),r=M.arr?M.arr(F.d):[0,"도착했다!",""];(r[0]?SFX.ok:SFX.bad)();return r;};   // 내릴 역에 닿음 (index.html mpArrive)
-window.mpHush=function(){hushAt(0);duck(false);};window.mpResume=function(g,F){if(F.d)F.d.pz=1;};   // 끊김 (index.html fcTick·fcResume)
+window.mpHush=function(){hushAt(0);};window.mpResume=function(g,F){if(F.d)F.d.pz=1;};   // 끊김 (index.html fcTick·fcResume)
 addEventListener("keyup",e=>{MK[e.code]=false;});addEventListener("blur",()=>{for(const k in MK)MK[k]=false;});
 addEventListener("keydown",e=>{if(!e.repeat&&e.code==="Space")MK.Space=true;},true);   // v1.51 10-3 콧방울 불기는 Space를 누르고 있는지를 본다: 명령이 뜨기 전부터 누르고 있던 것도 (게임의 keys는 놀이 키를 받지 않음)
 window.MPG={roll:1,cups:1,cast:1,snot:1,bite:1,gap:1,puff:1,echo:{lv:1},cue:{lv:1},lane:{lv:1}};   // 그릴 수 있는 새 놀이 (index.html mpHas). lv: 단계와 패턴이 있는 놀이 (index.html lvGame). 다음 묶음은 여기와 MG에 놀이를 하나씩 더한다
 
 /* ---------- 한 프레임 (game3d.js draw3D 끝) ---------- */
 window.mpDraw=function(g,dt){const F=g&&g.fc,on=!!F&&!!FC_G[F.k]&&!!FC_G[F.k].two&&mode==="play"&&(!paused||typeof SHOT!=="undefined"&&SHOT.busy)&&fcVis(g);   // F2 스크린샷을 찍는 동안(잠깐 멈춤)에도 그림
-  sprWork(g,on?F:null);if(!(on&&F.ph==="play"))duck(false);if(!on&&F&&F.ph==="play"&&F.d&&F.d.bars&&!F.d.pz){F.d.pz=1;hushAt(0);}   // 박자 놀이가 가려짐(일시정지, 끊김): 소리를 끊고, 보이면 예비 박부터
+  sprWork(g,on?F:null);if(!on&&F&&F.ph==="play"&&F.d&&F.d.bars&&!F.d.pz){F.d.pz=1;hushAt(0);}   // 박자 놀이가 가려짐(일시정지, 끊김): 소리를 끊고, 보이면 예비 박부터
   if(!canvas())return;
   if(!on){if(cv.style.display!=="none")cv.style.display="none";return;}
   if(cv.style.display==="none")cv.style.display="block";
