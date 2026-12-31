@@ -19,7 +19,8 @@ const calm=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").m
 function beep(f,d,ty,v,f2){try{if(typeof G!=="undefined"&&G&&G.nap)return;if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();   // 시안의 beep을 게임 소리 출력으로
   const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;o.type=ty||"square";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(v||.05,t);gn.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(gn);gn.connect(sfxOut());o.start(t);o.stop(t+d);}catch(e){}}
 const SFX={tick:()=>sfx("tick"),step:()=>beep(180,.07,"triangle",.09,120),pop:()=>beep(300,.12,"square",.06,900),ok:()=>sfx("good"),bad:()=>sfx("bad"),go:()=>sfx("soGo"),
-  ding:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2,"sine",.09),i*110))};   // ding: 종점 방송의 맞는 말
+  ding:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2,"sine",.09),i*110)),   // ding: 종점 방송의 맞는 말
+  bang:()=>beep(240,.35,"sawtooth",.08,40),yum:()=>beep(420,.09,"triangle",.1,700)};   // v1.51 10 둘째 묶음: 콧방울이 터짐·틈에 걸림·샘(bang), 한 입(yum). 시안 소리 그대로
 
 /* ---------- 그리기 (시안 그대로) ---------- */
 let cv=null,x=null,T=0,shake=0;
@@ -51,9 +52,20 @@ function sock(a,b,k){x.save();x.translate(a,b-8);x.scale(k||1,k||1);x.fillStyle=
 function cup(a,b,up){x.save();x.translate(a,b-up);if(up)x.rotate(up/130*-.18);x.fillStyle="#e5484d";x.strokeStyle=I;x.lineWidth=6;x.lineJoin="round";x.beginPath();x.moveTo(-46,-112);x.lineTo(46,-112);x.lineTo(66,0);x.lineTo(-66,0);x.closePath();x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.moveTo(-53,-74);x.lineTo(53,-74);x.lineTo(59,-40);x.lineTo(-59,-40);x.closePath();x.fill();x.stroke();x.restore();}
 function arm(a,b,c,d,col,z){x.lineCap="round";for(const [w,q] of[[z||46,I],[(z||46)-12,col||"#4a4f57"]]){x.lineWidth=w;x.strokeStyle=q;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo((a+c)/2,Math.min(b,d)-30,c,d-6);x.stroke();}}
 function mitt(a,b,k,col){k=k||1;x.fillStyle=col||SK;x.strokeStyle=I;x.lineWidth=6;x.beginPath();x.ellipse(a,b,34*k,26*k,0,0,TAU);x.fill();x.stroke();}
+function piece(a,b,r){x.fillStyle="#22332a";x.strokeStyle=I;x.lineWidth=4;x.beginPath();x.arc(a,b,r,0,TAU);x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.arc(a,b,r*.74,0,TAU);x.fill();x.fillStyle="#f2b705";x.fillRect(a-r*.4,b-r*.25,r*.36,r*.36);x.fillStyle="#e8622c";x.fillRect(a+r*.05,b-r*.3,r*.34,r*.34);x.fillStyle="#2fb36a";x.fillRect(a-r*.2,b+r*.12,r*.4,r*.24);}   // 김밥 한 알 (몰래 한 입)
+function kimbap(a,b,n){x.fillStyle="#d9d2c0";x.strokeStyle=I;x.lineWidth=5;rr(a-20,b-14,220,44,10);x.fill();x.stroke();for(let i=0;i<n;i++)piece(a+200-18-i*26,b-8,17);}
+function rainbow(P,w,sp){if(P.length<2)return;const C0=["#ff6b6b","#ffa94d","#ffe066","#69db7c","#4dabf7","#b197fc"];x.save();x.lineCap="round";x.lineJoin="round";x.lineWidth=w*6+8;x.strokeStyle=I;x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();C0.forEach((c,j)=>{x.strokeStyle=c;x.lineWidth=w+1.5;x.beginPath();P.forEach((p,i)=>{const a=p[0]+(j-2.5)*w*(sp?.9:0),b=p[1]+(j-2.5)*w*(sp?.45:.95);i?x.lineTo(a,b):x.moveTo(a,b);});x.stroke();});const q=P[P.length-1];for(let i=0;i<3;i++){const s=8+6*Math.sin(T*9+i*2);star(q[0]+Math.cos(i*2.1+T*2)*w*5,q[1]+Math.sin(i*2.1+T*2)*w*4,Math.max(3,s));}x.restore();}   // 새는 것은 무지개 (볼 눌러 넣기)
+function star(a,b,r){x.fillStyle="#fff";x.beginPath();for(let i=0;i<8;i++){const q=i/8*TAU,k=i%2?r*.35:r;x.lineTo(a+Math.cos(q)*k,b+Math.sin(q)*k);}x.fill();}
+/* 승객 벽 (틈새 자세): 내 자세 모양으로 구멍을 뚫는다 (시안 wall 그대로. 벽 그림은 그 칸의 실제 승객들, mpPrep의 crowd) */
+const WL=document.createElement("canvas");WL.width=1160;WL.height=900;let WLk="";
+function wall(p){const S=sprOf("crowd"),Q0=sprOf("p"+p),key=(CF&&CF.id)+":"+p+":"+!!S+":"+!!Q0;if(key===WLk)return;WLk=key;   // 한 번만 (그림이 아직 없으면 그림이 생긴 뒤 다시)
+ const w=WL.getContext("2d"),m=300,ox=580,oy=840;w.setTransform(1,0,0,1,0,0);w.globalCompositeOperation="source-over";w.clearRect(0,0,1160,900);if(!S)return;const cr=S.cv,s=S.s,k=m/s[2];
+ w.save();w.translate(ox,oy);w.scale(1.12,1.12);w.drawImage(cr,-s[0]*k,-s[1]*k,cr.width*k,cr.height*k);w.restore();if(!Q0)return;
+ const q=Q0.s,im=Q0.cv,e=m/q[2],put=(c,r)=>{for(let i=0;i<20;i++)c.drawImage(im,ox-q[0]*e+Math.cos(i/20*TAU)*r,oy-q[1]*e+Math.sin(i/20*TAU)*r,im.width*e,im.height*e);};
+ const o=document.createElement("canvas");o.width=1160;o.height=900;const c=o.getContext("2d");put(c,27);c.globalCompositeOperation="source-in";c.fillStyle=Y;c.fillRect(0,0,1160,900);w.drawImage(o,0,0);w.globalCompositeOperation="destination-out";put(w,16);w.globalCompositeOperation="source-over";}
 
 /* ---------- 놀이 (시안 fun_mock.js 그대로. 바꾼 곳: end()의 값 칸은 실제로 적용된 값(index.html mpOut), 승객 이름표는 그 승객의 이름, 판매원의 팔 색은 그 승객의 소매 색, 좌석에 누운 승객은 좌석 위에) ---------- */
-const kA={k:"A",c:"KeyA"},kD={k:"D",c:"KeyD"},kS={k:"S",c:"KeyS"},kSp={k:"Space",c:"Space"};
+const kA={k:"A",c:"KeyA"},kD={k:"D",c:"KeyD"},kS={k:"S",c:"KeyS"},kSp={k:"Space",c:"Space"},kW={k:"W",c:"KeyW"},kE={k:"E",c:"KeyE"};
 function end(ok,msg,sub,why){if(!CF||CF.ph!=="play")return;FX.length=0;mpOut(CG,CF,ok,msg,sub,why||(ok?"ok":"bad"));(ok?SFX.ok:SFX.bad)();}   // 결과: 값은 그 승객의 지금 값 (index.html)
 const who=()=>CF&&typeof fbNm==="function"?fbNm(CF.t0)||"":"";
 const MG={
@@ -108,7 +120,71 @@ cast:{name:"종점 방송 흉내",say:"종점인 줄 알면 벌떡 일어난다"
   const P=this.Q[g.i][2](st?g.w:g.o[n]).filter(Boolean);x.fillStyle="#1d2320";rr(130,514,1020,68,10);x.fill();x.strokeStyle="#fff";x.lineWidth=3;x.stroke();F_(34);const ws=P.map(p=>x.measureText(p).width),tot=ws.reduce((a,b)=>a+b,0)+12*(P.length-1);let a=640-tot/2;P.forEach((p,i)=>{t(p,a,560,34,i===0||i===2&&g.i===1?"#ffb35c":st?(g.ok?GR:RD):"#fff",{al:"left"});a+=ws[i]+12;});
   x.save();for(let i=0;i<3;i++){x.fillStyle=i<g.i||(i===g.i&&st&&g.ok)?"#2fb36a":"rgba(20,26,34,.85)";x.beginPath();x.arc(900+i*42,40,15,0,TAU);x.fill();x.lineWidth=3;x.strokeStyle="#fff";x.stroke();}x.restore();
   box(this,g.left/this.lim,g.left<4?"#e5484d":Y,g.bad?"한 번 더 틀리면 들킴":"한 번은 틀려도 됨");},
- res(ok,g,why){const S0=g&&g.seat?"lieS0":"roll0";if(ok){spr("cheer",440,650,300,{sy:1+Math.sin(T*14)*.03});spr("floorup",860,650,300,{sy:1+Math.abs(Math.sin(T*9))*.05});bub("종점?! 내려야 해!!",860,110,{z:32});}else if(why==="time"){spr("sad",440,650,300);spr(S0,890,430,300);t("드르렁~",990,200,40,"#fff",{st:10});}else{spr("floorup",840,650,300,{rot:Math.sin(T*30)*.03});spr("sad",430,650,300);bub("너 기관사 아니지!!",850,110,{z:32});}}}
+ res(ok,g,why){const S0=g&&g.seat?"lieS0":"roll0";if(ok){spr("cheer",440,650,300,{sy:1+Math.sin(T*14)*.03});spr("floorup",860,650,300,{sy:1+Math.abs(Math.sin(T*9))*.05});bub("종점?! 내려야 해!!",860,110,{z:32});}else if(why==="time"){spr("sad",440,650,300);spr(S0,890,430,300);t("드르렁~",990,200,40,"#fff",{st:10});}else{spr("floorup",840,650,300,{rot:Math.sin(T*30)*.03});spr("sad",430,650,300);bub("너 기관사 아니지!!",850,110,{z:32});}}},
+/* ----- v1.51 10 둘째 묶음 (기획자 승인 2026-12-28 "새로 만든 게임 모두 OK"): 시안 fun_mock.js의 G.snot·G.bite·G.gap·G.puff 그대로.
+   빠르기·횟수·버티는 수는 놀이마다 V 한곳에 모음(나중에 난이도 단계를 붙이기 쉽게. 값은 시안 그대로). 바꾼 곳: 값 칸은 실제로 적용된 값, 이름표는 그 승객의 이름, 2D 팔·손은 내 차림의 색 ----- */
+/* 10-3 콧방울 불기 (호통치는 어르신, 내 자리 앞) */
+snot:{name:"콧방울 불기",say:"자는지 얼굴을 들이민다",cmd:"자는 척!",keys:[kSp,{t:"누르면 커지고 떼면 작아짐"}],lim:11,
+ V:{r0:26,up:92,dn:74,min:12,w:22,mid:70,amp:24,hz:1.15,grace:.6,okIn:.35,susOut:.42,pop:62,popMax:150,need:4},   // 처음 크기, 커지고·작아지는 빠르기(px/초), 가장 작게, 초록 폭, 초록 가운데·흔들림·빠르기, 처음 쉬는 초, 의심 줄고·차는 빠르기, 펑 (초록+62 또는 150), 모을 초
+ start(g){g.r=this.V.r0;g.ok=0;g.sus=0;g.z=0;},key(){},
+ tick(g,dt){const v=this.V;g.r+=(MK.Space?v.up:-v.dn)*dt;g.r=Math.max(v.min,g.r);const c=this.mid(g);g.inn=Math.abs(g.r-c)<v.w;if(g.t>v.grace){if(g.inn){g.ok+=dt;g.sus=Math.max(0,g.sus-dt*v.okIn);}else g.sus+=dt*v.susOut;}
+  if(g.r>c+v.pop||g.r>v.popMax){SFX.bang();return end(0,"펑! 콧방울이 터졌다","눈이 마주쳤다");}
+  if(g.sus>=1)return end(0,"자는 척이 들켰다!","콧방울이 안 자랐다");
+  if(g.ok>=v.need)return end(1,"코까지 골며 속였다!","어르신이 혀를 차며 갔다");},
+ mid(g){const v=this.V;return v.mid+Math.sin(g.t*v.hz)*v.amp;},
+ draw(g){bg(.1);const by=655,m=330,v=this.V;spr("eld"+(g.sus>.45?1:0),900-g.sus*70,by+20,350);const n=Math.sin(T*2.4)*.02;spr("nap",500,by-28,m,{rot:n});
+  const S=sprOf("nap"),s=S&&S.s,k=s?m/s[2]:1,nx=s?500+(s[3]-s[0])*k:520,ny=s?by-28+(s[4]-s[1])*k:by-300,c=this.mid(g);const bx=nx+g.r*.75,byy=ny+g.r*.62;   // 콧방울은 내 코끝에서 (그림의 코끝 자리)
+  x.save();x.lineWidth=16;x.strokeStyle="rgba(123,224,164,.55)";x.beginPath();x.arc(bx,byy,c,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle="#2fb36a";for(const q of[c-v.w+2,c+v.w-2]){x.beginPath();x.arc(bx,byy,Math.max(4,q),0,TAU);x.stroke();}
+  x.fillStyle="rgba(190,232,255,.72)";x.strokeStyle=g.r>c+34?"#e5484d":I;x.lineWidth=5;const wb=1+Math.sin(T*18)*(g.r>c+30?.05:.012);x.beginPath();x.ellipse(bx,byy,g.r*wb,g.r/wb,0,0,TAU);x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.ellipse(bx-g.r*.35,byy-g.r*.4,g.r*.2,g.r*.12,-.6,0,TAU);x.fill();x.restore();
+  t(MK.Space?"쿠우우…":"드르렁…",330,250+Math.sin(T*5)*8,36,"#fff",{st:9});pill("나",470,130,1);pill(who()||"호통치는 어르신",930,150);bub(g.sus>.6?"수상한데…?":g.inn?"정말 자는 건가…":"흐음…?",930,110,{nt:1});
+  box(this,g.ok/v.need,"#7be0a4","초록 크기로 "+v.need+"초");if(g.sus>.05){t("의심",1040,560,20,"#fff",{st:6,al:"right"});bar(1050,546,170,16,g.sus,"#e5484d");}},
+ res(ok){if(ok){spr("nap",460,640,320);spr("eld3",880,650,330,{rot:Math.sin(T*6)*.02});bub("젊은 사람이 피곤했구먼… 쯧쯧",850,150,{z:26});t("(찡긋)",500,150,34,"#fff",{st:9});}else{spr("wake",440,640,320,{rot:Math.sin(T*34)*.02});spr("eld2",860,660,360);bub("안 자는구먼!!!",860,120,{z:34});}}},
+/* 10-4 몰래 한 입 (음식 먹는 승객, 덜컹할 때 두 칸 안) */
+bite:{name:"몰래 한 입",say:"옆자리에서 김밥을 먹는다",cmd:"몰래 먹어라!",keys:[kE,{t:"안 볼 때 한 입"}],lim:12,
+ V:{N:5,eat0:[1.1,1.7],warn:.42,fake:.22,fakeEat:[.5,1],look:[.7,1.25],eat:[.8,1.9],bite:.34},   // 먹을 개수, 처음 먹는 동안, 멈칫("음…"), 멈칫하고 안 돌아볼 몫·그 뒤 먹는 동안, 돌아보는 동안, 다시 먹는 동안, 한 입에 걸리는 초 (절반에 먹음)
+ start(g){const v=this.V;g.n=0;g.st="eat";g.s=0;g.d=rnd(v.eat0[0],v.eat0[1]);g.b=0;},
+ key(g,c){if(c!=="KeyE"||g.b>0)return;g.b=this.V.bite;},
+ tick(g,dt){const v=this.V;g.s+=dt;if(g.s>g.d){g.s=0;if(g.st==="eat"){g.st="warn";g.d=v.warn;}else if(g.st==="warn"){if(Math.random()<v.fake){g.st="eat";g.d=rnd(v.fakeEat[0],v.fakeEat[1]);}else{g.st="look";g.d=rnd(v.look[0],v.look[1]);SFX.tick();}}else{g.st="eat";g.d=rnd(v.eat[0],v.eat[1]);}}
+  if(g.b>0){if(g.st==="look")return end(0,"눈이 딱 마주쳤다!","국물이 날아왔다");const o=g.b;g.b-=dt;if(o>v.bite/2&&g.b<=v.bite/2){g.n++;pop(pick(["냠!","쏙!","옴뇸!"]),rnd(560,640),330,Y,50);SFX.yum();if(g.n>=v.N)return end(1,"다섯 개를 몰래 먹었다!","아무도 못 봤다");}}
+  if(g.t>this.lim)return end(0,"다 못 먹었다!","도시락 뚜껑이 닫혔다","time");},
+ draw(g){bg(.08);const by=628,m=330,lk=g.st==="look",v=this.V;spr(g.b>0?"bite":"innocent",470,by,m,{rot:g.b>0?.05:0});spr(lk?"eatlook":g.st==="warn"?"eat1":(Math.floor(T*4)%2?"eat0":"eat1"),790,by,m,{sy:g.st==="eat"?1+Math.sin(T*16)*.008:1});
+  kimbap(700,by-150,v.N+3-g.n);if(g.b>0)piece(630,by-190-Math.sin(g.b*9)*30,20);
+  pill("나",450,170,1);pill(who()||"음식 먹는 승객",820,132);if(lk)bub("…?",820,92,{z:32,nt:1});else if(g.st==="warn")bub("음…",820,92,{nt:1});else t("쩝쩝",930,250+Math.sin(T*9)*6,32,"#fff",{st:8});
+  if(lk&&!g.b)t("♪~",350,260+Math.sin(T*7)*6,40,"#fff",{st:9});box(this,g.n/v.N,Y,"먹은 김밥 "+g.n+" / "+v.N);clock(1-g.t/this.lim);},
+ res(ok,g,why){if(ok){spr("cheer",460,650,300,{sy:1+Math.sin(T*14)*.03});spr("eat1",840,640,310);bub("어… 내 김밥이 왜 이거밖에…?",840,130,{z:26});}else if(why==="time"){spr("sad",460,650,300);spr("eat0",840,640,310);bub("잘 먹었습니다~",850,130,{z:28});}else{spr("caught",430,640,310);spr("eatmad",820,640,330,{rot:Math.sin(T*30)*.03});bub("내 김밥!!!",830,110,{z:38});}}},
+/* 10-5 틈새 자세 (문 앞에서 안 비키는 승객, 내릴 역에 닿기 2초 전) */
+gap:{name:"틈새 자세",say:"내릴 문을 막고 섰다",cmd:"틈에 맞춰라!",keys:[kW,{t:"만세"},kA,kD,{t:"기울기"},kS,{t:"쪼그리기"}],lim:99,
+ V:{N:3,d:[2.5,1.95,1.55],gone:.5},   // 벽 수, 벽이 다가오는 초(세 번), 빠져나간 뒤 쉬는 초
+ start(g){g.n=0;g.p="0";g.L=[];let l=null;for(let i=0;i<this.V.N;i++){let q;do q=pick(["w","a","d","s"]);while(q===l);g.L.push(q);l=q;}g.w=0;g.d=this.V.d[0];g.gone=0;},
+ key(g,c){const p={KeyW:"w",KeyA:"a",KeyD:"d",KeyS:"s"}[c];if(p){if(p!==g.p)SFX.tick();g.p=p;}},
+ tick(g,dt){const v=this.V;if(g.gone>0){g.gone-=dt;if(g.gone<=0){if(g.n>=v.N)return end(1,"셋 다 빠져나왔다!","제때 내렸다");g.w=0;g.d=v.d[g.n];}return;}
+  g.w+=dt/g.d;if(g.w>=1){if(g.p===g.L[g.n]){g.n++;g.gone=v.gone;pop("쏙!",640,250,Y,90);SFX.pop();}else{shake=.5;SFX.bang();return end(0,"퍽! 틈에 걸렸다","도착이 늦었다");}}},
+ draw(g){const v=this.V;bg(.12);if(g.n<v.N)wall(g.L[g.n]);const y0=300,k=g.gone>0?1+(v.gone-g.gone)*1.6:.16+.84*Math.pow(cl(g.w,0,1),1.9),gy=y0+(662-y0)*k;
+  const dw=()=>{x.save();if(g.gone>0)x.globalAlpha=cl(g.gone/v.gone,0,1);x.translate(640+(g.gone>0?0:Math.sin(T*9)*4),gy);x.scale(k,k);x.drawImage(WL,-WL.width/2,-WL.height+60);x.restore();};
+  const j=g.gone>0?1:ez((g.w-.84)/.14),mx=250+390*j,my=690-28*j-Math.sin(j*PI)*70;if(g.gone<=0)dw();spr("p"+g.p,mx,my,270+30*j);if(g.gone>0)dw();if(j<.5)pill("나",mx,my-520,1);
+  x.save();for(let i=0;i<v.N;i++){x.fillStyle=i<g.n?"#2fb36a":"rgba(20,26,34,.85)";x.beginPath();x.arc(590+i*50,50,18,0,TAU);x.fill();x.lineWidth=3;x.strokeStyle="#fff";x.stroke();if(i<g.n)t("✓",590+i*50,59,24,"#fff");}x.restore();
+  box(this,g.w,"#4fb6ff");},
+ res(ok){if(ok){spr("cheer",640,650,310,{sy:1+Math.sin(T*14)*.03});}else{const S=sprOf("crowd");if(S&&S.bb){const b=S.bb;x.drawImage(S.cv,b[0],b[1],b[2],b[3],250,60,780,780*b[3]/b[2]);}spr("pw",640,640,300,{sx:1.5,sy:.72});t("찌부…",980,210,60,"#fff",{st:11});}}},
+/* 10-6 볼 눌러 넣기 (토하는 취객, "우욱…" 할 때). 준비물(비닐봉지 kit)은 다음 묶음: 이번에는 샌 것 셋이면 끝 */
+puff:{name:"볼 눌러 넣기",say:"\"우욱…\" 다음 역까지만 버티면 된다",cmd:"틀어막아!",keys:[kA,{t:"왼쪽 볼"},kS,{t:"입"},kD,{t:"오른쪽 볼"}],lim:9,
+ V:{d0:1.08,dK:.05,dMin:.62,gap0:.8,gapK:.05,gapMin:.36,stopB:.7,wrong:.15,fall:7,leak:3,leakKit:5},   // 부푸는 데 걸리는 초(처음, 초마다 줄어듦, 가장 짧게), 새로 부푸는 사이(처음, 줄어듦, 가장 짧게), 끝나기 몇 초 전부터 안 부풂, 안 부푼 곳을 누르면 더 부풂, 놓으면 줄어드는 빠르기, 샌 것 몇이면 끝(봉투 있으면)
+ start(g){g.P=[0,0,0];g.on=[0,0,0];g.h=[0,0,0];g.s=.3;g.n=0;g.m=0;g.l=[];g.last=-1;},
+ key(g,c){const i={KeyA:0,KeyS:1,KeyD:2}[c];if(i==null)return;g.h[i]=.2;if(g.on[i]){g.on[i]=0;g.n++;pop(pick(["꾹!","쏙!","꿀꺽!"]),[330,640,950][i],[250,560,250][i],GR,50);SFX.pop();}else{for(let j=0;j<3;j++)if(g.on[j])g.P[j]+=this.V.wrong;SFX.tick();}},
+ tick(g,dt){const v=this.V,d=Math.max(v.dMin,v.d0-g.t*v.dK),L=g.kit?v.leakKit:v.leak;g.s+=dt;for(let i=0;i<3;i++){g.h[i]=Math.max(0,g.h[i]-dt);if(g.on[i]){g.P[i]+=dt/d;if(g.P[i]>=1){g.on[i]=0;g.P[i]=0;g.m++;shake=.3;SFX.bang();g.l.push({i,t:0});pop("푸웃!",[300,640,980][i],[330,600,330][i],"#fff",58);if(g.m>=L)return end(0,"무지개가 쏟아졌다!","새 신발이었는데");}}else g.P[i]=Math.max(0,g.P[i]-dt*v.fall);}
+  for(const q of g.l)q.t+=dt;if(g.s>Math.max(v.gapMin,v.gap0-g.t*v.gapK)&&g.t<this.lim-v.stopB){const F=[0,1,2].filter(i=>!g.on[i]&&i!==g.last);if(F.length){g.s=0;const i=pick(F);g.on[i]=1;g.last=i;SFX.step();}}
+  if(g.t>this.lim)return end(1,"다음 역까지 버텼다!","문이 열리자마자 뛰어내렸다");},
+ draw(g){const v=this.V;bg(.32);const h1=g.l.some(e=>e.t<.45)&&!!sprOf("face1"),fn=h1?"face1":"face0",S=sprOf(fn),s=S&&S.s,k=1.02,mx=640,my=392,j=Math.max(...g.P),q=Math.sin(T*38)*j*5;   // 샌 순간은 눈을 질끈 감은 얼굴
+  x.save();x.translate(q,0);if(s)spr(fn,mx+(s[0]-s[7])*k,my+(s[1]-s[8])*k,s[2]*k);   // 취객 얼굴이 화면 가득 (입이 가운데)
+  const SKN="#fbffd5",SH="#f3f0bf";x.fillStyle=SKN;rr(mx-40,my-62,80,46,18);x.fill();const ly=my-34;
+  for(const i of[0,2]){const P=ez(g.P[i])*(g.on[i]?1:.8),d=i?1:-1;if(P<.02)continue;const a=mx+d*(150+P*62),b=my-8,r=62+P*78;x.fillStyle=SH;x.strokeStyle=I;x.lineWidth=8;x.beginPath();x.ellipse(a,b,r*(1+Math.sin(T*30+i)*.02*P),r*.94,0,0,TAU);x.fill();x.stroke();x.fillStyle=SKN;x.beginPath();x.ellipse(a-d*6,b-8,r*.84,r*.76,0,0,TAU);x.fill();x.fillStyle="rgba(255,120,130,"+(.35+.4*P)+")";x.beginPath();x.ellipse(a+d*r*.1,b+r*.1,r*.5,r*.4,0,0,TAU);x.fill();}
+  {const P=ez(g.P[1]);if(P<.05){x.strokeStyle=I;x.lineWidth=8;x.lineCap="round";x.beginPath();for(let i=0;i<=8;i++){const a=mx-34+i*8.5,b=ly+Math.sin(i*1.5+T*12)*5;i?x.lineTo(a,b):x.moveTo(a,b);}x.stroke();}else{const r=26+P*66;x.fillStyle="#e98a8f";x.strokeStyle=I;x.lineWidth=8;x.beginPath();x.ellipse(mx,ly+P*44,r,r*.82,0,0,TAU);x.fill();x.stroke();["#ff6b6b","#ffe066","#69db7c","#4dabf7"].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.ellipse(mx,ly+P*44,r*(.62-i*.14),r*(.46-i*.1),0,0,TAU);x.fill();});}}
+  x.fillStyle="#8fd3ff";x.strokeStyle=I;x.lineWidth=4;for(const d of[-1,1]){const b=my-250+((T*60+d*30)%70);x.beginPath();x.moveTo(mx+d*196,b-20);x.quadraticCurveTo(mx+d*196+16,b+8,mx+d*196,b+12);x.quadraticCurveTo(mx+d*196-16,b+8,mx+d*196,b-20);x.fill();x.stroke();}
+  x.restore();
+  for(const e of g.l)if(e.t<.8){const f=ez(e.t/.25),b=my,P=[];for(let i=0;i<=8;i++){const u=i/8*f;P.push(e.i===1?[mx+Math.sin(u*5)*14,b+30+u*260]:[mx+(e.i?1:-1)*(170+u*400),b-10-Math.sin(u*2.4)*110+u*u*170]);}rainbow(P,7,1);}
+  const MC=meCol(),hx=[mx-(g.h[0]>0?212:360),mx,mx+(g.h[2]>0?212:360)],hy=[my-4,g.h[1]>0?my+44:my+176,my-4];arm(-60,470,hx[0],hy[0]+10,MC.arm,84);mitt(hx[0],hy[0],1.9,MC.hand);arm(1340,470,hx[2],hy[2]+10,MC.arm,84);mitt(hx[2],hy[2],1.9,MC.hand);if(g.h[1]>0||g.on[1])mitt(mx,hy[1],1.7,MC.hand);   // 내 팔 (내 차림의 소매 색, 내 피부색)
+  [["A",0],["S",1],["D",2]].forEach(([n,i])=>{if(g.on[i]&&g.P[i]>.12)key(n,[hx[0]-28,mx+86,hx[2]-28][i],[my-160,my+90,my-160][i]+Math.sin(T*20)*4,0,30);});
+  pill(who()||"토하는 취객",640,52);box(this,g.t/this.lim,"#4fb6ff","샌 것 "+g.m+" / "+(g.kit?v.leakKit:v.leak)+"이면 끝");t("다음 역",1000,592,18,"#fff",{st:6,al:"right"});},
+ res(ok){if(ok){spr("cheer",400,650,300,{sy:1+Math.sin(T*14)*.03});spr("run",860,640+Math.abs(Math.sin(T*12))*-14,300);bub("살았다…!",880,110,{z:32});}else{rainbow([[300,640],[420,652],[560,640]],14);spr("sad",430,650,300);spr("dr2",860,650,300);bub("개운하다~!",860,120,{z:30});}}}
 };
 const mgOf=k=>MG[k==="castL"?"cast":k];
 
@@ -117,7 +193,8 @@ window.mpInit=function(g,F){const d=F.d={t:0,seat:F.k==="castL"};CG=g;CF=F;FX.le
 window.mpTick=function(g,F,rdt){const d=F.d;if(!d)return;CG=g;CF=F;d.t+=rdt;mgOf(F.k).tick(d,rdt);};   // 하는 동안 (끊긴 동안·시작 알림·한마디 명령·결과 동안은 부르지 않음)
 window.mpKeyDown=function(g,F,code){MK[code]=true;const d=F.d;if(!d)return;CG=g;CF=F;mgOf(F.k).key(d,code);};
 addEventListener("keyup",e=>{MK[e.code]=false;});addEventListener("blur",()=>{for(const k in MK)MK[k]=false;});
-window.MPG={roll:1,cups:1,cast:1};   // 그릴 수 있는 새 놀이 (index.html mpHas). 다음 묶음은 여기와 MG에 놀이를 하나씩 더한다
+addEventListener("keydown",e=>{if(!e.repeat&&e.code==="Space")MK.Space=true;},true);   // v1.51 10-3 콧방울 불기는 Space를 누르고 있는지를 본다: 명령이 뜨기 전부터 누르고 있던 것도 (게임의 keys는 놀이 키를 받지 않음)
+window.MPG={roll:1,cups:1,cast:1,snot:1,bite:1,gap:1,puff:1};   // 그릴 수 있는 새 놀이 (index.html mpHas). 다음 묶음은 여기와 MG에 놀이를 하나씩 더한다
 
 /* ---------- 한 프레임 (game3d.js draw3D 끝) ---------- */
 window.mpDraw=function(g,dt){const F=g&&g.fc,on=!!F&&!!FC_G[F.k]&&!!FC_G[F.k].two&&mode==="play"&&(!paused||typeof SHOT!=="undefined"&&SHOT.busy)&&fcVis(g);   // F2 스크린샷을 찍는 동안(잠깐 멈춤)에도 그림
@@ -145,21 +222,62 @@ function meLook(){return (typeof CH==="function"&&CH()&&CH().look)||{shirt:"#a9c
 function me(){const lk=meLook(),q=typeof makeMeLook==="function"?makeMeLook(lk):C.person(lk);if(!q.o)q.o={};return q;}   // 고른 캐릭터의 차림 (game3d.js makeMeLook)
 const meKey=()=>"me:"+(typeof CH==="function"&&CH()?CH().k:"x");
 let RN=null;
-function shot(grp,cam,w,h){   // 투명 바탕에 한 장 (newgames-cut.js shot과 같은 빛·카메라 [거리, 높이, 보는 높이, 시야])
+function shot(grp,cam,w,h,pts,into){   // 투명 바탕에 한 장 (newgames-cut.js shot과 같은 빛·카메라 [거리, 높이, 보는 높이, 시야]). pts: 그림 위의 자리를 더 잴 점들 (콧방울의 코끝, 얼굴의 볼·입). into: 새 캔버스 대신 이 캔버스 위에 겹쳐 그림 (승객 벽)
   if(!RN){const c=document.createElement("canvas");RN=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});RN.setClearColor(0,0);RN.setPixelRatio(1);}
   RN.setSize(w,h,false);const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,.7));const dl=new THREE.DirectionalLight(0xffffff,.45);dl.position.set(1.2,3,2.5);sc.add(dl);sc.add(grp);
   const c=new THREE.PerspectiveCamera(cam[3]||26,w/h,.1,40);c.position.set(cam[4]||0,cam[1],cam[0]);c.lookAt(cam[5]||0,cam[2],0);RN.render(sc,c);
-  c.updateMatrixWorld(true);const pj=v=>{const q=v.clone().project(c);return [(q.x*.5+.5)*w,(-q.y*.5+.5)*h];},O=pj(V(0,0,0)),L=pj(V(-.5,0,0)),K=pj(V(.5,0,0));
-  const out=document.createElement("canvas");out.width=w;out.height=h;out.getContext("2d").drawImage(RN.domElement,0,0);
+  c.updateMatrixWorld(true);grp.updateMatrixWorld(true);const pj=v=>{const q=v.clone().project(c);return [(q.x*.5+.5)*w,(-q.y*.5+.5)*h];},O=pj(V(0,0,0)),L=pj(V(-.5,0,0)),K=pj(V(.5,0,0)),E0=[];for(const f of pts||[])E0.push(...pj(f()));
+  const out=into||document.createElement("canvas");if(!into){out.width=w;out.height=h;}out.getContext("2d").drawImage(RN.domElement,0,0);
   grp.traverse(m=>{if(!m.isMesh)return;if(m.geometry)m.geometry.dispose();const mt=m.material;if(mt&&mt!==C.OM&&mt!==C.OM2){if(mt.map)mt.map.dispose();mt.dispose();}});   // 찍은 뒤 모델은 버림 (함께 쓰는 외곽선 재질은 그대로)
-  return {cv:out,s:[O[0],O[1],K[0]-L[0]]};}
+  return {cv:out,s:[O[0],O[1],K[0]-L[0],...E0]};}
 const PC=[4.4,1.15,1.0,30];   // 내 자세 카메라 (newgames-cut.js pose)
 const ME_POSE={   // 내 자세: newgames-cut.js의 값 그대로
   cheer:()=>{const p=me();p.eyes("closed");R(p,1,[.3,.85,.05]);R(p,-1,[-.3,.85,.05]);p.legs[0].th.rotation.x=-.5;p.legs[0].shn.rotation.x=.9;return shot(st(p,.15),PC,640,720);},
   sad:()=>{const p=me();p.eyes("closed");p.torso.rotation.x=.45;p.neck.rotation.x=.45;R(p,1,[.12,-.05,.2]);R(p,-1,[-.12,-.05,.2]);return shot(st(p,.3),PC,640,720);},
   mic:()=>{const p=me();p.eyes("closed");R(p,1,[.1,.52,.26]);R(p,-1,[-.1,.52,.26]);p.neck.rotation.x=-.2;p.torso.rotation.x=-.12;return shot(st(p,.5),PC,640,720);},
   oops:()=>{const p=me();p.eyes("wide");R(p,1,[.12,.5,.24]);R(p,-1,[-.12,.5,.24]);p.torso.rotation.x=-.12;p.neck.rotation.set(-.05,.35,0);return shot(st(p,.45),PC,640,720);},
-  push0:()=>mePush(0),push1:()=>mePush(1)};
+  push0:()=>mePush(0),push1:()=>mePush(1),
+  // v1.51 10 둘째 묶음: 앉은 나 (newgames-cut.js nap·eat), 뒤에서 본 선 나 (pose)
+  nap:()=>{const p=me();p.eyes("closed");p.neck.rotation.set(.12,.15,-.12);R(p,1,[.12,.02,.34]);R(p,-1,[-.12,.02,.34]);return shot(si(p,.35),PS,600,720,[()=>p.neck.localToWorld(V(0,.115,.15))]);},   // 코끝 자리를 함께 잼 (콧방울)
+  wake:()=>{const p=me();p.eyes("wide");R(p,1,[.34,.72,.16]);R(p,-1,[-.34,.72,.16]);p.neck.rotation.x=-.1;return shot(si(p,.35),PS,600,720);},
+  innocent:()=>{const p=me();p.neck.rotation.set(-.12,-.55,0);R(p,1,[.12,.02,.34]);R(p,-1,[-.12,.02,.34]);return shot(si(p,0),PS,600,720);},
+  bite:()=>{const p=me();p.eyes("closed");p.torso.rotation.set(.32,.2,-.38);p.neck.rotation.set(.1,.5,-.15);R(p,1,[.32,.2,.34]);R(p,-1,[-.12,.02,.34]);return shot(si(p,0),PS,600,720);},
+  caught:()=>{const p=me();p.eyes("wide");p.neck.rotation.set(0,.6,0);R(p,1,[.1,.52,.24]);R(p,-1,[-.1,.52,.24]);return shot(si(p,0),PS,600,720);},
+  pw:()=>{const p=me();R(p,1,[.2,.9,0]);R(p,-1,[-.2,.9,0]);return shot(st(p,PI),PC,640,720);},
+  pd:()=>{const p=me();const g=st(p,PI);p.torso.rotation.z=.75;p.neck.rotation.z=.2;R(p,1,[.5,.75,0]);R(p,-1,[-.35,.75,0]);p.legs[1].th.rotation.z=.12;p.legs[0].th.rotation.z=-.12;return shot(g,PC,640,720);},
+  pa:()=>{const p=me();const g=st(p,PI);p.torso.rotation.z=-.75;p.neck.rotation.z=-.2;R(p,1,[.35,.75,0]);R(p,-1,[-.5,.75,0]);p.legs[1].th.rotation.z=.12;p.legs[0].th.rotation.z=-.12;return shot(g,PC,640,720);},
+  ps:()=>{const p=me();const g=st(p,PI);legs(p,[-1.9,2.3],[-1.9,2.3]);p.legs[0].th.rotation.z=-.5;p.legs[1].th.rotation.z=.5;p.root.position.y=.42;p.torso.rotation.x=.3;R(p,1,[.2,.2,.35]);R(p,-1,[-.2,.2,.35]);return shot(g,PC,640,720);},
+  p0:()=>{const p=me();C.hang(p,1);C.hang(p,-1);return shot(st(p,PI),PC,640,720);}};
+const si=(p,yaw)=>{const g=G3();C.setSit(p,true);p.root.position.y=.53;p.root.rotation.y=yaw||0;g.add(p.root);return g;};   // 앉은 자세 (newgames-cut.js si)
+const PS=[3.6,1.3,.68,28];   // 앉은 사람 카메라 (newgames-cut.js nap·eat)
+function pEld(p,i){const q=pas(p);   // 어르신: 들이밂(0), 더 들이밂(1, 의심), 호통(2), 지나감(3). newgames-cut.js eldF·oops의 값
+  if(i===0){q.torso.rotation.x=.62;q.neck.rotation.set(-.5,.35,0);R(q,1,[.1,.02,.4]);R(q,-1,[-.1,.02,.4]);}
+  else if(i===1){q.eyes("wide");q.torso.rotation.x=.8;q.neck.rotation.set(-.62,.35,0);R(q,1,[.1,.02,.4]);R(q,-1,[-.1,.02,.4]);}
+  else if(i===2){q.eyes("wide");q.torso.rotation.x=.25;R(q,1,[.2,.66,.32]);R(q,-1,[-.26,.02,.1]);q.neck.rotation.set(-.2,.2,0);return shot(st(q,-.9),[3.8,1.4,.9,30],600,720);}
+  else{q.torso.rotation.x=.2;C.hang(q,1);R(q,-1,[-.1,0,-.2]);return shot(st(q,1.3),[3.8,1.4,.86,31.5],640,780);}
+  return shot(st(q,-1.15),[3.8,1.4,.86,31.5],640,780);}
+function pEat(p,i){const q=pas(p);   // 음식 먹는 승객 (앉음): 먹음(0·1), 돌아봄(2), 화냄(3). newgames-cut.js eat
+  if(i<2){q.eyes("closed");q.neck.rotation.set(i?.18:.02,-.12,0);R(q,1,i?[.08,.22,.34]:[.05,.5,.26]);R(q,-1,[-.12,.14,.36]);}
+  else if(i===2){q.eyes("wide");q.neck.rotation.set(0,-1.05,0);R(q,1,[.08,.22,.34]);R(q,-1,[-.12,.14,.36]);}
+  else{q.eyes("wide");q.neck.rotation.set(-.1,-.9,0);R(q,1,[.3,.72,.15]);R(q,-1,[-.3,.6,.3]);}
+  return shot(si(q,0),PS,600,720);}
+function pFace(p,i){const q=pas(p,{blush:true,skin:"#d9e6b8",brow:"sad"}),h=q.o.h||1;q.eyes(i?"closed":"wide");q.arms[1].sh.visible=q.arms[-1].sh.visible=false;   // 토하는 취객의 얼굴 (시안처럼 창백한 초록 얼굴): 눈 뜸(0)·질끈 감음(1). 볼·입·코의 자리를 함께 잼
+  return shot(st(q,0),[2.4,1.66*h,1.62*h,16],900,900,[()=>q.neck.localToWorld(V(-.105,.085,.09)),()=>q.neck.localToWorld(V(.105,.085,.09)),()=>q.neck.localToWorld(V(0,.075,.13)),()=>q.neck.localToWorld(V(0,.14,.13))]);}
+function pDr2(p){const q=pas(p,{blush:true,mouth:"smile"});q.eyes("closed");R(q,1,[.25,-.05,.05]);R(q,-1,[-.2,.8,.1]);q.neck.rotation.z=-.15;return shot(st(q,0),[4.2,1.35,.95,29],540,760);}   // 다 쏟고 개운한 취객
+function pRun(p){const q=pas(p,{blush:true});q.eyes("closed");q.torso.rotation.x=.4;q.neck.rotation.x=-.3;R(q,1,[.06,.52,.26]);R(q,-1,[-.24,.1,-.25]);legs(q,[-1.2,1.0],[.7,1.0]);return shot(st(q,PI/2-.2),[4.4,1.15,1.0,30],700,720);}   // 문이 열리자마자 뛰어내리는 취객
+/* 승객 벽 (틈새 자세): 시안 crowd와 같은 세 줄 스무 명(newgames-cut.js crowd의 자리·카메라). 사람은 그 칸의 실제 승객: 가운데 앞은 문 앞 승객, 나머지는 그에게서 가까운 서 있는 승객 (모자라면 시안의 유형으로).
+   한 장에 스무 명을 찍으면 한 프레임이 길어져, 한 사람씩 뒷줄부터 같은 카메라로 찍어 한 캔버스에 겹친다 (한 프레임에 한 사람) */
+const CRW={w:1240,h:1000,cam:[6.4,1.3,1.22,26],rows:[[7,0,0],[6,-.3,0],[7,-.6,.02]],fill:[["office",0],["hiker",0],["shopper",0],["transfer",0],["plain",0],["lawyer",0],["student",1],["sleeper",0],["office",1],["student",0],["hiker",1],["transfer",1],["shopper",1],["student",1],["lawyer",1],["sleeper",1],["teen",0],["office",0],["hiker",0],["transfer",0]]};   // 줄마다 [사람 수, 깊이 z, 옆으로 밀기]
+function crowdPlan(g,p){const L=[p];if(g&&g.ps){const c=g.ps.filter(q=>q!==p&&q.state==="standing"&&!q.stkOn&&!q.lie&&q.delay==null).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));for(const q of c){if(L.length>=20)break;L.push(q);}}
+  for(let i=0;L.length<20;i++){const [k,v]=CRW.fill[i%CRW.fill.length];L.push({arch:k,id:v+1+i*3});}   // 모자라면 시안의 유형 (lookOf의 변형 = id%3)
+  const seat=[];for(let r=0;r<3;r++){const [cnt,z,dx]=CRW.rows[r];for(let i=0;i<cnt;i++)seat.push({r,i,cnt,z,dx});}
+  const front=seat.filter(s=>s.r===0),mid=front.find(s=>s.i===3),order=[mid,...front.filter(s=>s!==mid),...seat.filter(s=>s.r>0)];   // 문 앞 승객은 앞줄 가운데, 가까운 승객부터 앞줄
+  return order.map((s,k)=>({s,q:L[k]})).sort((a,b)=>a.s.z-b.s.z||a.s.i-b.s.i);}   // 뒷줄부터 찍는다
+function crowd1(J,acc){const {s,q}=J,P=pas(q,{brow:"angry"}),T0=lookOf(q).T0;try{if(T0.stand)T0.stand(P,s.i);}catch(e){}   // 한 사람 (시안 crowd의 자세: 그 유형의 선 자세, 눈 번갈아, 고개 갸웃)
+  P.eyes(s.i%2?"wide":"open");P.neck.rotation.set(0,0,(s.i%3-1)*.12);P.torso.rotation.x=0;const h=G3();P.root.position.y=.86*(P.o.h||1);h.add(P.root);h.position.set((s.i-(s.cnt-1)/2)*.44+s.dx,-s.z*1.25,s.z);
+  return shot(h,CRW.cam,CRW.w,CRW.h,null,acc);}
+function crowdBox(cv){try{const d=cv.getContext("2d").getImageData(0,0,cv.width,cv.height).data,W0=cv.width;let x0=W0,y0=cv.height,x1=0,y1=0;for(let y=0;y<cv.height;y+=2)for(let x2=0;x2<W0;x2+=2)if(d[(y*W0+x2)*4+3]>8){if(x2<x0)x0=x2;if(x2>x1)x1=x2;if(y<y0)y0=y;if(y>y1)y1=y;}return x1>x0?[x0,y0,x1-x0+2,y1-y0+2]:[0,0,cv.width,cv.height];}catch(e){return [0,0,cv.width,cv.height];}}   // 그린 곳의 테두리 (실패 그림에 시안처럼 사람만)
+function meCol(){const lk=meLook();return {arm:lk.sleeve||lk.shirt||"#a9cdf5",hand:lk.skin||SK};}   // 볼 눌러 넣기의 내 팔·손 색 (고른 캐릭터의 차림)
 function mePush(i){const p=me();p.torso.rotation.x=.95;p.neck.rotation.x=-.6;R(p,1,[.13,i?.3:.36,.45]);R(p,-1,[-.13,i?.36:.3,.45]);legs(p,i?[-1.0,1.2]:[.35,.5],i?[.35,.5]:[-1.0,1.2]);const g=st(p,PI/2+.5);p.root.position.y=.74;return shot(g,[3.6,2.9,.5,34],600,700);}
 function pRoll(p,i,drunk,yaw,cam){const q=pas(p,drunk?{blush:true}:null);q.eyes("closed");R(q,1,[.26,-.03,.06]);R(q,-1,[-.26,-.03,.06]);q.neck.rotation.z=.12;q.root.rotation.y=i*PI/4;const a=G3();a.add(q.root);a.rotation.x=-PI/2;a.position.set(0,.2,.08);const y=G3();y.add(a);y.rotation.y=yaw;return shot(y,cam,640,560);}   // 누워서 구르는 몸 (i: 몸을 굴린 정도 ×45도)
 function pUp(p,drunk){const q=pas(p,drunk?{blush:true,brow:"angry"}:{brow:"angry"});q.eyes("wide");R(q,1,[.36,.72,.1]);R(q,-1,[-.36,.72,.1]);return shot(st(q,0),[4.2,1.7,1.1,30],520,680);}   // 벌떡 일어남
@@ -169,33 +287,48 @@ const P_POSE={   // 그 승객의 그림: 놀이(장면 키)마다
   cups:{vend0:p=>pVend(p,0),vend1:p=>pVend(p,1),vend2:p=>pVend(p,2)},
   roll:Object.assign({floorup:p=>pUp(p,1)},...[0,1,2,3,4,5,6,7].map(i=>({["roll"+i]:p=>pRoll(p,i,1,.66,[3.6,2.9,.12,32])}))),
   cast:{roll0:p=>pRoll(p,0,1,.66,[3.6,2.9,.12,32]),roll7:p=>pRoll(p,7,1,.66,[3.6,2.9,.12,32]),floorup:p=>pUp(p,1)},
-  castL:{lieS0:p=>pRoll(p,0,0,PI/2,[3.4,1.9,.3,32]),lieS7:p=>pRoll(p,7,0,PI/2,[3.4,1.9,.3,32]),floorup:p=>pUp(p,0)}};   // 좌석에 누운 승객: 몸이 좌석을 따라 눕게(옆으로), 좌석을 보는 카메라 높이로. 취객이 아니라 붉은 뺨 없음
-const ME_OF={cups:["cheer","sad"],roll:["push0","push1","cheer","oops"],cast:["mic","cheer","sad"],castL:["mic","cheer","sad"]};
+  castL:{lieS0:p=>pRoll(p,0,0,PI/2,[3.4,1.9,.3,32]),lieS7:p=>pRoll(p,7,0,PI/2,[3.4,1.9,.3,32]),floorup:p=>pUp(p,0)},   // 좌석에 누운 승객: 몸이 좌석을 따라 눕게(옆으로), 좌석을 보는 카메라 높이로. 취객이 아니라 붉은 뺨 없음
+  snot:{eld0:p=>pEld(p,0),eld1:p=>pEld(p,1),eld2:p=>pEld(p,2),eld3:p=>pEld(p,3)},
+  bite:{eat0:p=>pEat(p,0),eat1:p=>pEat(p,1),eatlook:p=>pEat(p,2),eatmad:p=>pEat(p,3)},
+  gap:{},   // 승객 벽은 mpPrep에서 한 사람씩 (crowdPlan)
+  puff:{face0:p=>pFace(p,0),face1:p=>pFace(p,1),dr2:pDr2,run:pRun}};
+const ME_OF={cups:["cheer","sad"],roll:["push0","push1","cheer","oops"],cast:["mic","cheer","sad"],castL:["mic","cheer","sad"],
+  snot:["nap","wake"],bite:["innocent","bite","caught","cheer","sad"],gap:["pw","pd","pa","ps","p0","cheer"],puff:["cheer","sad"]};
 const SPR={},Q=[];let SG=null;
 function sprOf(n){if(!CF)return null;return SPR[(ME_POSE[n]?meKey():"p"+(CF.p&&CF.p.id))+":"+n]||null;}
 function want(k,f,arg){if(SPR[k]||Q.some(j=>j.k===k))return;Q.push({k,f,arg});}
 window.mpPrep=function(g,p,kind){if(!p)return;const mk=meKey();   // 그 승객이 칸에 나타날 때(놀이가 정해질 때): 찍을 그림을 줄 세움
   for(const n of ME_OF[kind]||[])want(mk+":"+n,ME_POSE[n]);const P0=P_POSE[kind]||{};for(const n in P0)want("p"+p.id+":"+n,P0[n],p);
-  if(kind==="cups"){const L=lookOf(p).o;VCOL[p.id]={arm:L.sleeve||L.shirt||"#4a4f57",hand:L.skin||SK};}};
+  if(kind==="cups"){const L=lookOf(p).o;VCOL[p.id]={arm:L.sleeve||L.shirt||"#4a4f57",hand:L.skin||SK};}
+  const ck="p"+p.id+":crowd";if(kind==="gap"&&!SPR[ck]&&!Q.some(j=>j.k.startsWith(ck))){const acc=document.createElement("canvas");acc.width=CRW.w;acc.height=CRW.h;const L=crowdPlan(g,p);   // 틈새 자세의 승객 벽: 한 사람씩 줄 세움 (마지막에 한 장으로)
+    L.forEach((J,i)=>want(ck+"~"+i,()=>{const r=crowd1(J,acc);if(i===L.length-1){r.bb=crowdBox(acc);SPR[ck]=r;}return 1;}));}};
 const VCOL={};const vendC=()=>VCOL[CF&&CF.p&&CF.p.id]||{arm:"#4a4f57",hand:SK};   // 판매원의 팔(소매)·손 색
 function run1(j){try{SPR[j.k]=j.f(j.arg);}catch(e){SPR[j.k]=null;if(DEBUG)console.warn("[mp] 그림을 못 찍음",j.k,e);}}
-function sprWork(g,F){if(g!==SG){SG=g;for(const k in SPR)if(k[0]==="p")delete SPR[k];for(let i=Q.length-1;i>=0;i--)if(Q[i].k[0]==="p")Q.splice(i,1);}   // 새 통근: 승객 그림은 버림 (내 그림은 캐릭터마다 남김)
+function sprWork(g,F){if(g!==SG){SG=g;const live=new Set(((g&&g.ps)||[]).map(p=>"p"+p.id+":")),gone=k=>k[0]==="p"&&!live.has(k.slice(0,k.indexOf(":")+1));for(const k in SPR)if(gone(k))delete SPR[k];for(let i=Q.length-1;i>=0;i--)if(gone(Q[i].k))Q.splice(i,1);}   // 새 통근: 그 칸에 없는 승객의 그림은 버림 (내 그림은 캐릭터마다 남김). 승객 번호는 통근이 바뀌어도 이어지므로, 새 칸의 승객 것은 남긴다 (통근 밖에서 개발용 탭으로 부르면 그 프레임에 줄 세운 그림이 지워지던 것)
   if(F){const need=Q.filter(j=>F.p&&(j.k.startsWith("p"+F.p.id+":")||j.k.startsWith(meKey()+":")));for(const j of need){Q.splice(Q.indexOf(j),1);run1(j);}}   // 장면이 보이는데 아직 없는 그림은 바로
   if(Q.length)run1(Q.shift());}   // 평소에는 한 프레임에 한 장씩 (한 장에 15~30ms쯤이라 두 장이면 끊김이 보였다)
 
 /* ---------- 배경 (지금 칸, 서 있는 사람 없이) ---------- */
 const S3=1/58,X3=v=>(v-640)*S3,Z3=v=>(v-370)*S3;
-const BGC={floor:{cy:2.0,cz:2.95,ty:.55,tz:.9,fov:72},seat:{cy:1.2,cz:2.9,ty:.85,tz:.3,fov:60}};   // 시안 bg_floor(통로에서 내려다본 좌석 줄과 바닥)·bg_seatp(좌석 높이에서 본 좌석 줄)에 겹쳐 맞춘 값. 높이 cy·보는 높이 ty(m), cz: 좌석 줄에서 카메라까지(통로 쪽), tz: 좌석 줄에서 보는 곳까지, 시야 fov(도)
+const BGC={floor:{cy:2.0,cz:2.95,ty:.55,tz:.9,fov:72},seat:{cy:1.2,cz:2.9,ty:.85,tz:.3,fov:60},   // 시안 bg_floor(통로에서 내려다본 좌석 줄과 바닥)·bg_seatp(좌석 높이에서 본 좌석 줄)에 겹쳐 맞춘 값. 높이 cy·보는 높이 ty(m), cz: 좌석 줄에서 카메라까지(통로 쪽), tz: 좌석 줄에서 보는 곳까지, 시야 fov(도)
+  aisle:{cy:1.45,ty:1.3,fov:64,off:.35},door:{cy:1.3,cz:3.3,ty:1.05,fov:64}};   // v1.51 10 둘째 묶음: 시안 bg_aisle(문 앞에서 통로를 따라 칸 안쪽으로)·bg_door(문을 건너편에서)에 겹쳐 맞춘 값. aisle off: 문 가운데에서 뒤로 물린 거리, door cz: 문이 있는 벽에서 카메라까지
 function bench(x0){let b=null,bd=1e9;for(const s of SEAT_SECS){if(s.elder)continue;const d=Math.abs(s.x+s.w/2-x0);if(d<bd){bd=d;b=s;}}return b;}
-function bgShot(g,F,R3){const P=g.pl,r=R3.renderer,k=F.k==="cups"?"seat":"floor",c0=BGC[k];
-  let bx,top,lie=null;
-  if(F.k==="castL"){const L=g.lie,s=L&&L.s;if(!s)return {cv:null};lie=s;top=s.side==="top";bx=s.x;}   // 그 승객이 누운 좌석 줄
-  else{const ex=F.k==="cups"?P.x:(g.flr?g.flr.x:P.x),b=bench(ex);bx=b.x+b.w/2;top=F.k==="cups"?Math.sin(P.gaze)<0:P.y>=MID_Y;}   // 가까운 7인석 (판매원은 내가 보는 쪽 줄, 바닥은 내 쪽에서 건너편 줄)
-  const sz=Z3(top?TOP_Y:BOT_Y),sg=top?1:-1,cz=sz+sg*c0.cz,tz=sz+sg*c0.tz;   // sg: 좌석 줄에서 통로 쪽
-  const cam=new THREE.PerspectiveCamera(c0.fov,W/H,.05,60);let cx=X3(bx);
-  if(lie){const ht=Math.tan(c0.fov/2*PI/180)*W/H;cx-=sg*(1000-640)/640*ht*Math.abs(cz-sz);}   // 누운 좌석이 오른쪽(시안의 누운 승객 자리)에 오게
-  cam.position.set(cx,c0.cy,cz);cam.lookAt(cx,c0.ty,tz);cam.updateMatrixWorld(true);
-  const hid=[],on=[];for(const [id,u] of R3.units){const p=g.ps.find(q=>q.id===id);if(!u.hold.visible)continue;if(!(p&&p.state==="seated"&&p!==F.p&&!p.lie)){u.hold.visible=false;hid.push(u.hold);continue;}
+const BG_KIND={cups:"seat",snot:"seat",bite:"seat",gap:"aisle",puff:"door"};   // 놀이마다 배경 카메라 (없으면 바닥형)
+function bgShot(g,F,R3){const P=g.pl,r=R3.renderer,k=BG_KIND[F.k]||"floor",c0=BGC[k],cam=new THREE.PerspectiveCamera(c0.fov,W/H,.05,60);
+  let lie=null,clr=null;
+  if(k==="aisle"||k==="door"){const px=P.seat?P.seat.fx:P.x;let d=DOORS[0];for(const o of DOORS)if(Math.abs(o.cx-px)<Math.abs(d.cx-px))d=o;const dx=X3(d.cx);   // 가까운 문
+    if(k==="aisle"){const dir=d.cx<CAR.x+CAR.w/2?1:-1,z0=Z3(MID_Y);cam.position.set(dx-dir*c0.off,c0.cy,z0);cam.lookAt(dx+dir*20,c0.ty,z0);}   // 문 앞에서 칸 안쪽(긴 쪽)으로 통로를 따라
+    else{const tp=P.y<MID_Y,wz=Z3(tp?CAR.y:CAR.y+CAR.h),sg=tp?1:-1;cam.position.set(dx,c0.cy,wz+sg*c0.cz);cam.lookAt(dx,c0.ty,wz);}}   // 내 쪽 벽의 문을 건너편에서
+  else{let bx,top;
+    if(F.k==="castL"){const L=g.lie,s=L&&L.s;if(!s)return {cv:null};lie=s;top=s.side==="top";bx=s.x;}   // 그 승객이 누운 좌석 줄
+    else if(F.k==="snot"||F.k==="bite"){const s=F.k==="snot"?P.seat:g.food&&g.food.s;if(!s)return {cv:null};const b=bench(s.x);bx=b.x+b.w/2;top=s.side==="top";clr={top,x0:b.x-2,x1:b.x+b.w+2};}   // 나(콧방울)·그 승객(몰래 한 입)이 앉은 7인석. 그림 속 크게 앉은 두 사람과 겹치지 않게 그 줄의 앉은 승객은 비움 (시안처럼 거의 빈 좌석)
+    else{const ex=F.k==="cups"?P.x:(g.flr?g.flr.x:P.x),b=bench(ex);bx=b.x+b.w/2;top=F.k==="cups"?Math.sin(P.gaze)<0:P.y>=MID_Y;}   // 가까운 7인석 (판매원은 내가 보는 쪽 줄, 바닥은 내 쪽에서 건너편 줄)
+    const sz=Z3(top?TOP_Y:BOT_Y),sg=top?1:-1,cz=sz+sg*c0.cz,tz=sz+sg*c0.tz;let cx=X3(bx);   // sg: 좌석 줄에서 통로 쪽
+    if(lie){const ht=Math.tan(c0.fov/2*PI/180)*W/H;cx-=sg*(1000-640)/640*ht*Math.abs(cz-sz);}   // 누운 좌석이 오른쪽(시안의 누운 승객 자리)에 오게
+    cam.position.set(cx,c0.cy,cz);cam.lookAt(cx,c0.ty,tz);}
+  cam.updateMatrixWorld(true);
+  const inClr=p=>!!(clr&&p.seat&&(p.seat.side==="top")===clr.top&&p.seat.x>=clr.x0&&p.seat.x<=clr.x1);
+  const hid=[],on=[];for(const [id,u] of R3.units){const p=g.ps.find(q=>q.id===id);if(!u.hold.visible)continue;if(!(p&&p.state==="seated"&&p!==F.p&&!p.lie&&!inClr(p))){u.hold.visible=false;hid.push(u.hold);continue;}
     for(const L of[u.d1,u.d2,u.outl])if(L)for(const o of L)if(!o.visible){o.visible=true;on.push(o);}}   // 앉은 승객만 (가까운 모습으로). 누운 승객은 숨김
   if(R3.me&&R3.me.hold&&R3.me.hold.visible){R3.me.hold.visible=false;hid.push(R3.me.hold);}
   for(const q of R3.poles||[]){const dx=q.position.x-cam.position.x,dz=q.position.z-cam.position.z;if(q.visible&&dx*dx+dz*dz<.5){q.visible=false;hid.push(q);}}   // 카메라 바로 앞의 봉
