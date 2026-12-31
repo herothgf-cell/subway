@@ -22,7 +22,7 @@ kimbap:{re:1,out:[570,300],name:"겉옷 김밥",who:"좌석에 누운 승객",sa
   if(d){g.hd+=dt;const o=g.p;g.p+=dt*lv(g,[.118,.125,.132]);g.ro+=dt*8.5;g.a+=dt*lv(g,[.15,.19,.23])*(1+Math.min(g.hd,2)*.35)*(g.an>0?2.3:1);if(Math.floor(o*14)!==Math.floor(g.p*14)){SFX.step();if(Math.random()<.5)pop(pick(["돌돌","데굴","꽁꽁"]),rnd(560,760),300,"#fff",30);}
    const n=Math.floor(g.p*3+.001);if(n>g.c3){g.c3=n;if(n<3){pop("한 자리 확보!",[0,1000,790][n],380,GR,46);SFX.yum();}}}else{g.hd=Math.max(0,g.hd-dt*3);g.a-=dt*(s?lv(g,[.62,.55,.52]):.07);}
   g.a=Math.max(0,g.a);
-  if(g.p>=1)return end(1,"김밥 한 줄 완성!",P15,"두 자리가 바로 비었다. 다음 역에서 말린 채로 내린다");if(g.a>=1)return end(0,"깨 버렸다!",bad("민폐 +8"),"겉옷에 말린 채로 눈을 떴다");if(g.t>g.lim)return end(0,"덜 말렸는데 깼다!",bad("민폐 +8"),"다음 역 안내에 눈을 떴다");},
+  if(g.p>=1)return end(1,"김밥 한 줄 완성!",P15,"두 자리가 바로 비었다. 비틀비틀 일어나 다음 역에서 내린다");if(g.a>=1)return end(0,"깨 버렸다!",bad("민폐 +8"),"겉옷에 말린 채로 눈을 떴다");if(g.t>g.lim)return end(0,"덜 말렸는데 깼다!",bad("민폐 +8"),"다음 역 안내에 눈을 떴다");},
  draw(g){bg("bg_seatp",.18);const by=505,m=330,P=g.p,X0=[330,600,850],st=Math.min(2,Math.floor(P*3+.001));
   for(let i=0;i<3;i++){const fr=i>0&&st>=3-i;x.fillStyle=fr?"rgba(123,224,164,.55)":"rgba(229,72,77,.16)";x.strokeStyle=fr?GR:"rgba(255,255,255,.8)";x.lineWidth=5;x.setLineDash(fr?[]:[14,10]);rr(238+i*250,by-74,238,84,16);x.fill();x.stroke();x.setLineDash([]);if(fr)tag("빈자리",357+i*250,by-22,"#fff",30);}
   /* 누운 사람: 마는 만큼 겉옷이 감기고, 한 자리 비울 때마다 몸이 선다 */
