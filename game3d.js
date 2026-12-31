@@ -1560,7 +1560,7 @@ function fbDraw(g){   // HUD 위 캔버스 (#fbcv, z-index 8): 소개 장면·�
    엉덩이 밀기는 막대에 따라 두 칸이 밀리고, 먼저 움직이기는 "움찔"에 맞수 칸이 움찔한다. 카메라 연출 "줄임"이면 떨림을 끈다.
    얼굴 칸: 그 몸만 레이어 3으로 켜 따로 둔 카메라로, 본 장면을 그리기 전에 같은 WebGL 캔버스 한쪽에 그려 2D로 옮긴다(fbShot과 같은 방법). 30fps쯤으로 다시 그림 */
 const RVW=380,RVH=290,RV_ME="#2f6fdb",RV_OP="#d93a7c";
-const fbRvLive=g=>typeof FB_ON!=="undefined"&&FB_ON&&!!g&&!!g.so&&!g.pl.seat&&mode==="play";
+const fbRvLive=g=>typeof FB_ON!=="undefined"&&FB_ON&&!!g&&!!g.so&&g.so.mg!=="sumo"&&!g.pl.seat&&mode==="play";   // 엉덩이 스모는 화면 전체 장면 (minigames.js)
 function fbRvShot(u,side,keep){   // 한 사람의 얼굴 칸 (side -1 나: 오른쪽을 봄, +1 맞수: 왼쪽을 봄). keep: 다시 쓸 캔버스
   const r=R.renderer,F=R.rvF||(R.rvF={cam:new THREE.PerspectiveCamera(30,RVW/RVH,.05,30),col:new THREE.Color(),bg:{"-1":new THREE.Color("#2c3f63"),"1":new THREE.Color("#4a2b45")},v:new THREE.Vector3(),d:new THREE.Vector3()});
   if(!R.rvLit){R.rvLit=1;R.scene.traverse(o=>{if(o.isLight)o.layers.enable(3);});}
