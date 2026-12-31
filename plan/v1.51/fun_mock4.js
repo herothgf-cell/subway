@@ -33,9 +33,9 @@ rain:{re:1,name:"국물 폭우",who:"음식 먹는 승객",say:"덜컹거릴 때
 
 /* 7. 승객 건너기: 줄 수와 빠르기는 단계마다, 움직이는 모양은 패턴마다 */
 cross:{re:1,name:"승객 건너기",who:"문 앞에서 안 비키는 승객",say:"다들 폰만 보며 오간다. 가다가 멈칫하기도 한다",cmd:"문까지 뚫어라!",keys:[kW,kS,{t:"한 줄 앞뒤"},kA,kD,{t:"옆으로"}],
- start(g){g.N=lv(g,[4,5,5]);g.lim=lv(g,[15,14,14]);const N=g.N,k=lv(g,[1.06,1.2,1.3,1.4]);g.P=pat(g,"cross",[["줄마다 엇갈려","z"],["한쪽으로 우르르","o"],["밀려왔다 밀려가는 물결","w"]]);
-  g.Y=[676];for(let i=1;i<=N;i++)g.Y.push(676-(676-312)/N*i);g.Y.push(226);g.m=N>4?104:114;g.x=640;g.r=0;g.py=676;g.hit=0;g.inv=0;g.stun=0;g.hop=9;g.pt=0;g.fz=0;g.L=[];let d=pick([-1,1]);
-  for(let i=0;i<N;i++){const S=[268,250,262,240,256][i],n=Math.ceil(1500/S)+1,v=d*[95,130,120,165,140][i]*k,w2=g.lv>2&&i%2===1;g.L.push({v,S,n,o:rnd(0,S),ph:rnd(0,9),k:Array.from({length:n},()=>Math.random()*6|0),st:Array.from({length:n},()=>g.lv!==1&&Math.random()<.4?rnd(0,5):-1),wd:Array.from({length:n},(_,j)=>w2&&j%4===(i+3)%4),gap:Array.from({length:n},(_,j)=>j%4===(i+1)%4)});if(g.P!=="o")d=-d;}},
+ start(g){g.N=lv(g,[4,5,5,6]);g.lim=lv(g,[15,14,13,13]);const N=g.N,k=lv(g,[1.06,1.2,1.4,1.6]);g.P=pat(g,"cross",[["줄마다 엇갈려","z"],["한쪽으로 우르르","o"],["밀려왔다 밀려가는 물결","w"]]);
+  g.Y=[676];for(let i=1;i<=N;i++)g.Y.push(676-(676-312)/N*i);g.Y.push(226);g.m=N>5?94:N>4?104:114;g.x=640;g.r=0;g.py=676;g.hit=0;g.inv=0;g.stun=0;g.hop=9;g.pt=0;g.fz=0;g.L=[];let d=pick([-1,1]);
+  for(let i=0;i<N;i++){const S=[268,250,262,240,256,246][i],n=Math.ceil(1500/S)+1,v=d*[95,130,120,165,140,150][i]*k,w2=g.lv>2&&i%2===1;g.L.push({v,S,n,o:rnd(0,S),ph:rnd(0,9),k:Array.from({length:n},()=>Math.random()*6|0),st:Array.from({length:n},()=>g.lv!==1&&Math.random()<.4?rnd(0,5):-1),wd:Array.from({length:n},(_,j)=>w2&&j%4===(i+3)%4),gap:Array.from({length:n},(_,j)=>j%4===(i+1)%4)});if(g.P!=="o")d=-d;}},
  /* 부딪히면 한 줄 뒤로 밀리고 0.5초 못 움직임, 다시 안 부딪히는 시간도 그 0.5초뿐 (게임과 같게. 2026-12-31) */
  /* 멈칫: 0.6초 섰다가 0.6초에 따라잡는다 */
  lag(L,j,t){if(L.st[j]<0)return 0;const u=((t+L.st[j])%4.4);return u<.6?-L.v*u:u<1.2?-L.v*(1.2-u):0;},
